@@ -109,7 +109,11 @@ You need a rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-
    - **Install with Glasshouse:** the same, plus the Glasshouse Home design.
 5. Press the Settings button of your remote.
 
-The same app changes your logos, updates the menu and removes it. Choose **Remove** there *before* you uninstall the app.
+The app is only the installer: the menu works without it.
+
+- **With Glasshouse** you can uninstall the app right away, so it takes no place on your home. Your logos are on Glasshouse's page.
+- **Without Glasshouse** keep it: that is where you change your logos.
+- To update the menu or take it off the TV, install the app again and choose **Update** or **Remove**. Uninstalling the app alone does not remove the menu.
 
 ### With SSH
 
