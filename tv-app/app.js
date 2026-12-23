@@ -42,7 +42,7 @@
   }
   function install(what) {
     return function () {
-      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts && !(/menu/.test(tv.parts) && /^off/.test(tv.menu)) ? W.done : W.failed + ': ' + (err || out).slice(-300); });
+      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts && !(/menu/.test(tv.parts) && /^off/.test(tv.menu)) ? W.done : failure(out, err); });
     };
   }
   // Runs one command, looks at the TV again, and says how it went.
@@ -54,6 +54,8 @@
       say(said);
     }); });
   }
+  // Why the menu was refused, or what the installer said last. Homebrew Channel's own words are only "Command failed" and the whole command.
+  function failure(out, err) { return W.failed + ': ' + ((/^menu: (?!on$).+/m.exec(out) || [])[0] || out.trim().split('\n').pop() || err).slice(0, 200); }
   function say(t) { $('state').textContent = t; }
 
   function options() {
@@ -69,7 +71,7 @@
       { name: W.update, text: W.updateText + '\n\n' + tv.version + ' → ' + tv.mine, off: tv.version === tv.mine, press: install(tv.parts) },
       { name: W.remove, text: W.removeText, press: function () {
         if (!sure) { sure = true; return say(W.sure); }
-        work('sh ' + HOME + ' remove', function (ok, out, err) { return tv.parts ? W.failed + ': ' + (err || out).slice(-300) : W.removed; });
+        work('sh ' + HOME + ' remove', function (ok, out, err) { return tv.parts ? failure(out, err) : W.removed; });
       } },
       report
     ];

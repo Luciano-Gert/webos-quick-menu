@@ -30,10 +30,10 @@ apply() {
 report() {
   ask() { luna-send -w 3000 -n 1 "luna://$1" "$2" 2>/dev/null | tr -d '\r\n'; }; pick() { sed -n "s/.*\"$1\" *: *\"\([^\"]*\)\".*/\1/p" | head -n 1; }
   I=$(ask com.webos.service.tv.systemproperty/getSystemInfo '{"keys":["modelName","firmwareVersion","sdkVersion"]}'); A=/media/developer/apps/usr/palm/applications/org.webosbrew.hbchannel/appinfo.json
-  echo "Quick Menu $(cat "$HERE/VERSION"), uid $(id -u), node $(node -v 2>&1 | head -n 1), Homebrew Channel $(pick version < $A 2>/dev/null)"
+  echo "Quick Menu $(cat "$HERE/VERSION"), uid $(id -u), node $(node -v 2>&1 | head -n 1), Homebrew Channel $(cat $A 2>/dev/null | pick version)"
   echo "TV $(echo "$I" | pick modelName | cut -d. -f1), webOS $(echo "$I" | pick sdkVersion), firmware $(echo "$I" | pick firmwareVersion)"
   echo "LG menu: $([ -d $LGMENU ] && echo app || echo "no app") $(ask com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.quicksettings"}' | pick type) $(ls -d /usr/lib/qt*/qml/QuickSettings 2>/dev/null), key filters $(ask com.webos.service.config/getConfigs '{"configNames":["com.webos.surfacemanager.keyFilters"]}' | grep -o '"handler"' | wc -l)"
-  echo "Glasshouse $([ -f $G/lib/home.js ] && echo yes || echo no), installed: $(tr '\n' ' ' < $ROOT/state/parts 2>/dev/null)$(cat $ROOT/VERSION 2>/dev/null), mounted $(cut -d' ' -f2 /proc/mounts | grep '^/usr/palm/applications' | grep -c 'quicksettings$\|_splash\|SimpleBanner')"
+  echo "Glasshouse $([ -f $G/lib/home.js ] && echo yes || echo no), installed: $(cat $ROOT/state/parts 2>/dev/null | tr '\n' ' ')$(cat $ROOT/VERSION 2>/dev/null), mounted $(cut -d' ' -f2 /proc/mounts | grep '^/usr/palm/applications' | grep -c 'quicksettings$\|_splash\|SimpleBanner')"
   echo "Last installation:"; cat $LAST 2>/dev/null || echo "none since the TV was turned on"
 }
 [ "$1" = report ] && { report; exit 0; }

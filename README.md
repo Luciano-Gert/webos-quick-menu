@@ -150,7 +150,7 @@ Glasshouse keeps working as before, and `remove` takes all of this out again. Th
 | | |
 |---|---|
 | **Tested** | LG C5 (OLED), webOS 11.2, rooted, with Homebrew Channel and Glasshouse 0.190 |
-| **Not possible yet** | TVs where LG's quick menu is part of the system instead of an app, such as the C3 with webOS 23. The installer tells you, and changes nothing |
+| **Not possible yet** | TVs where LG's quick menu is part of the system instead of an app, such as the C3 with webOS 23, and most likely older ones like the CX. The installer tells you, and changes nothing |
 | **Not tested** | everything else |
 
 That Glasshouse runs on your TV does **not** mean this will: it replaces one of LG's own apps and reads settings that differ between models and webOS versions. If you try it, please open a *TV report* issue, also when everything works. Rooting is required.
