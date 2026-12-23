@@ -2,6 +2,8 @@
 
 A fast, pure black replacement for the quick menu and the settings of rooted LG TVs. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
+**Works only on webOS 26 for now** (the TV shows it as 11.x). [Will it work on my TV?](#will-it-work-on-my-tv)
+
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
 One take on the real TV, at real speed. It was only retouched to hide personal details and LG's HDR notice on the home, to lighten the PlayStation's HDR picture, and to put back the logo between the inputs, which the TV's recorder sees as black.
@@ -149,9 +151,9 @@ Glasshouse keeps working as before, and `remove` takes all of this out again. Th
 
 | | |
 |---|---|
-| **Tested** | LG C5 (OLED), webOS 11.2, rooted, with Homebrew Channel and Glasshouse 0.190 |
-| **Not possible yet** | TVs where LG's quick menu is part of the system instead of an app, such as the C3 with webOS 23, and most likely older ones like the CX. The installer tells you, and changes nothing |
-| **Not tested** | everything else |
+| **Tested** | LG C5 (OLED), webOS 26 (11.2), rooted, with Homebrew Channel and Glasshouse 0.190 |
+| **Not supported yet** | webOS 25 (10.x) and older. LG's quick menu is part of the system there instead of an app, so there is nothing to replace. The installer tells you, and changes nothing |
+| **Not tested** | other TVs with webOS 26 |
 
 That Glasshouse runs on your TV does **not** mean this will: it replaces one of LG's own apps and reads settings that differ between models and webOS versions. If you try it, please open a *TV report* issue, also when everything works. Rooting is required.
 
