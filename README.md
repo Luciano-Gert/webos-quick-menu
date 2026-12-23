@@ -78,7 +78,6 @@ From the moment the TV passes on your button press until the menu is on screen, 
 |---|---|---|---|
 | Apple TV, 4K 60 Hz | 76 ms | 108 ms | 7 |
 | PlayStation 5, 1080p 120 Hz, HDR and VRR | 59 ms | 78 ms | 7 |
-| PlayStation 5, 4K 120 Hz, HDR and VRR (version 1.0) | 208 ms | 435 ms | 44 |
 
 | Inside the menu | |
 |---|---|
