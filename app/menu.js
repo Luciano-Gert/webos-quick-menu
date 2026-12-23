@@ -68,6 +68,7 @@
      meanwhile waits too: it would end up in the wrong picture mode. */
   var QUIET = 1500, LONGEST = 6000, unsure = false, since = 0, heardAt = 0, calmTimer = 0, waiting = [], heldLive = {};
   function byMode(c) { return c === 'picture' || c === 'other'; }
+  function guarded(c) { return unsure && !blind && byMode(c); }   // what is remembered is better than what may be wrong
   function calm() { return !unsure || Date.now() - heardAt > QUIET || Date.now() - since > LONGEST; }
   function doubt(anew) {
     heardAt = Date.now();
@@ -81,7 +82,7 @@
     if (!calm()) { calmTimer = setTimeout(decided, 100); return; }
     var mine = session;
     // The signal is a new one: listen to that, and give it a moment to answer, so that everything changes in one go.
-    startLive(true);
+    startLive();
     calmTimer = setTimeout(function () {
       if (!still(mine)) return;
       if (!calm()) return decided();
@@ -96,7 +97,7 @@
   }
   function arrived(mine) {
     if (!still(mine)) return;
-    ready = true; updateAll();
+    ready = true; blind = false; updateAll();
     var w = waiting; waiting = [];
     w.forEach(function (f) { f(); });
   }
@@ -108,7 +109,7 @@
   function keep(key, value) { try { localStorage[key] = JSON.stringify(value); } catch (e) {} }
   var filed = '', filedAt = 0;
   function file() {   // after closing: when a setting or an input is new, otherwise now and then
-    var what = JSON.stringify([own, Object.keys(seen.by)]);
+    var what = JSON.stringify([own, Object.keys(seen.by), seen.last]);
     if (what === filed && Date.now() - filedAt < 600000) return;
     filed = what; filedAt = Date.now();
     TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: own, quickMenuSeen: seen }) + ';\n').catch(function () {});
@@ -196,7 +197,8 @@
         if (html !== null && ctl.html !== html) { ctl.html = html; ctl.innerHTML = html; }
         return;
       }
-      if (!spec.k) return;
+      if (spec.quick && blind) { row.el.hidden = true; return; }
+      if (!spec.k) { row.el.hidden = false; return; }
       d = (desc[spec.c] || {})[real().k];
       // Levels the TV numbers but does not list
       if (d && d.max === undefined && !d.values.length && spec.k === 'wbPoint')
@@ -243,7 +245,7 @@
       if (r.at !== undefined) { whole = vals[spec.c][r.k].slice(); whole[r.at] = Number(v); }
       vals[spec.c][r.k] = whole;
       if (local[spec.c]) { local[spec.c](spec.k, v); return updateAll(); }
-      if (spec.k === 'pictureMode') ctx.pictureMode = v;
+      if (spec.k === 'pictureMode') setMode(v, true);
       TV.setSoon(spec.c, r.k, whole, spec.app);
       // LG's menus mark a picture mode once something in it was changed: "copy to all inputs" and their Reset look at it.
       var marked = vals.picture && vals.picture.pictureSettingModified, m = ctx.pictureMode;
@@ -366,9 +368,8 @@
   var live = { video: null, vrr: 'off', fps: 0, audio: '' }, stopLive = null;
   function vrr() { return live.video && live.vrr && !/^(off|fixed|none)$/i.test(live.vrr) ? live.vrr : ''; }
   function hz() { return live.video ? Math.round(live.video.frameRate || 0) : 0; }
-  function startLive(again) {
+  function startLive() {
     if (stopLive) stopLive();
-    if (!again) live.fps = 0;
     stopLive = TV.live(function (x) {
       if (x.video !== undefined) seenTv.video = x.video;
       if (unsure) {
@@ -413,8 +414,8 @@
   // Which of the views it is: with the readout or without, and the inputs large or, when room is needed, in one line.
   var drawn = '', ready = false;   // ready: open, arrived and up to date
   function drawView() {
-    var game = gaming(), read = !!(game && vrr()), extra = pinRows.filter(function (r) { return !r.el.hidden; }).length;
-    var compact = read || (game && extra > 0), view = [game, read, compact].join();
+    var game = gaming(), read = !!(game && vrr() && !blind), extra = pinRows.filter(function (r) { return !r.el.hidden; }).length;
+    var compact = read || (game && extra > 0), view = [game, read, compact, blind].join();
     // Another view while the menu is open comes up softly instead of jumping. Only opacity moves: one layer, no redrawing.
     if (view !== drawn && drawn && ready) main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     drawn = view;
@@ -722,7 +723,7 @@
     var groups = {}, mine = session;
     rows.forEach(function (r) {
       var s = r.spec;
-      if (!s.k || local[s.c] || (unsure && byMode(s.c))) return;   // read once it is certain: see decided
+      if (!s.k || local[s.c] || guarded(s.c)) return;   // read once it is certain: see decided
       var id = s.c + (s.app ? '@' : '');
       groups[id] = groups[id] || { c: s.c, app: s.app ? ctx.app : null, keys: [] };
       (s.needs || [s.k]).forEach(function (k) { if (groups[id].keys.indexOf(k) < 0) groups[id].keys.push(k); });
@@ -731,7 +732,7 @@
       var g = groups[id];
       if (id.slice(-1) === '@' && !g.app) return;
       return Promise.all([TV.get(g.c, g.keys, g.app), TV.describe(g.c, g.keys, g.app)]).then(function (r) {
-        if (unsure && byMode(g.c)) return;   // the input changed in the meantime
+        if (guarded(g.c)) return;   // the input changed in the meantime
         var v = r[0].values, dim = r[0].dimension;
         Object.keys(v).forEach(function (k) { if (TV.busy(g.c, k)) delete v[k]; });
         put(vals, g.c, v); put(desc, g.c, r[1]);
@@ -773,6 +774,10 @@
   // asked once the panel has stopped, one group per turn, what decides the view first.
   function of(c) { return read((mode === 'full' ? everyRow() : quickRows).filter(function (r) { return r.spec.k && r.spec.c === c; })); }
   function decide() { return [readInput, function () { return of('picture'); }, function () { return of('other'); }]; }
+  // Nothing is remembered of this view: all of it is read, and shown in one go.
+  function learn(mine) {
+    return Promise.all(['picture', 'other', 'sound', 'time'].map(of)).then(function () { if (still(mine) && blind) { blind = false; updateAll(); } });
+  }
   function refresh(mine) {
     // What decides the view is put on screen in one go, not piece by piece. Not certain yet: it comes by itself.
     var first = unsure ? [] : decide(), heard = [];
@@ -963,7 +968,8 @@
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
   var seen = recollect('quickMenuSeen');
-  seen.by = seen.by || {};
+  seen.by = seen.by || {}; seen.last = seen.last || {};
+  function slot(app) { return app + (gaming() ? ' game' : ''); }
   function remember() {
     var v = {}, d = {};
     quickRows.forEach(function (r) {
@@ -971,7 +977,7 @@
       if (!k || local[c] || (vals[c] || {})[k] === undefined || !(desc[c] || {})[k]) return;
       (v[c] = v[c] || {})[k] = vals[c][k]; (d[c] = d[c] || {})[k] = desc[c][k];
     });
-    if (ctx.app && !unsure) seen.by[ctx.app] = { vals: v, desc: d, ctx: Object.assign({}, ctx), video: live.video, vrr: live.vrr, audio: live.audio };
+    if (ctx.app && !unsure && !blind) seen.by[seen.last[ctx.app] = slot(ctx.app)] = { vals: v, desc: d, ctx: Object.assign({}, ctx), video: live.video, vrr: live.vrr, audio: live.audio, fps: live.fps };
     seen.app = ctx.app; seen.inputs = inputs; seen.region = region; seen.net = Net.state();
   }
   // The input chosen here is where the next opening will be: have it drawn by then.
@@ -980,21 +986,31 @@
     if (going) goTo(going);
     going = '';
   }
-  var blind = false;   // an input never seen before: the first thing the TV says about it is better than nothing
+  // Never seen before, this input or this view of it: its options stay away until all of them are known, and come together.
+  var blind = true;
   function goTo(app) {
     var moved = !!ctx.app;   // the very first answer is not a change: there is nothing to hold on to
-    ctx.app = app; blind = !seen.by[app];
-    if (!blind) recall(app);
-    else { ctx.pictureMode = ctx.range = ''; live.video = null; live.vrr = 'off'; live.audio = ''; live.fps = 0; if (said && here(said)) takeMode(said); }
+    recall(app);
+    if (blind) { ctx = { app: app, input: '', signal: '', pictureMode: '', range: '' }; live.video = null; live.vrr = 'off'; live.audio = ''; live.fps = 0; }
     if (moved) doubt(true);
     document.body.classList.toggle('on-home', app === HOME);
     drawInputs(); updateAll();
+    if (blind && document.body.classList.contains('open')) learn(session);
   }
   function here(x) { return String(x.dimension.input).split('_')[0] === String(ctx.app).split('.').pop(); }
   function setRange(r) { ctx.range = r; ctx.signal = Labels.signal(r.replace(/ALLM$/, '')); }
   function takeMode(x) {
-    ctx.pictureMode = x.mode; ctx.input = x.dimension.input || ctx.input; setRange(x.dimension.dynamicRange || '');
+    setMode(x.mode); ctx.input = x.dimension.input || ctx.input; setRange(x.dimension.dynamicRange || '');
     if (vals.picture) vals.picture.pictureMode = x.mode;
+  }
+  // Into or out of a game mode other options apply: the ones last seen there, or none until they are read.
+  function setMode(v, chosen) {
+    var was = slot(ctx.app);
+    ctx.pictureMode = v;
+    var now = slot(ctx.app);
+    if (now === was) return;
+    if (seen.by[now]) { fill(seen.by[now]); vals.picture.pictureMode = v; blind = false; }
+    else if (!chosen) blind = true;   // chosen in the menu: the options stay where they are until the new ones are read
   }
   // The TV changes inputs and picture modes by itself as well: a console is turned off, a game starts.
   var said = null;
@@ -1003,15 +1019,17 @@
       if (x.app) { if (x.app !== ctx.app && !going) { if (ready) remember(); goTo(x.app); if (!opened || !moved) setFocus(start()); } return; }
       said = x;
       if (!here(x)) return;
-      if (blind) { blind = false; takeMode(x); updateAll(); }
+      if (blind) { takeMode(x); updateAll(); }   // the first thing the TV says about it is not a change
       if (unsure || (x.mode !== ctx.pictureMode && !TV.busy('picture', 'pictureMode'))) doubt();
     });
   }
+  function fill(m) { Object.keys(m.vals).forEach(function (c) { put(vals, c, m.vals[c]); put(desc, c, m.desc[c]); }); }
   function recall(app) {
-    var m = seen.by[app];
+    var m = seen.by[seen.last[app]];
+    blind = !m;
     if (!m) return;
-    Object.keys(m.vals).forEach(function (c) { put(vals, c, m.vals[c]); put(desc, c, m.desc[c]); });
-    ctx = Object.assign({}, m.ctx); live.video = m.video; live.vrr = m.vrr; live.audio = m.audio; live.fps = 0;
+    fill(m);
+    ctx = Object.assign({}, m.ctx); live.video = m.video; live.vrr = m.vrr; live.audio = m.audio; live.fps = m.fps;
   }
   // Back to how it opens. Done on the way out, so that opening has nothing left to do but to come in.
   var tidy = false;
@@ -1038,8 +1056,10 @@
     if (direct) { opener = gear; openFull(undefined, true); }   // read once the panel stands still
     drawClock();
     clearInterval(ticking); ticking = setInterval(tick, 4000);
-    // Nothing is waited for: the panel is already drawn off-screen, with what this input looked like last.
-    if (loaded) come(); else Promise.race([logosReady(), wait(200)]).then(function () { loaded = true; requestAnimationFrame(come); });
+    // Nothing is waited for: the panel is laid out already, with what this input looked like last.
+    if (loaded && !blind) come();
+    else Promise.all([Promise.race([logosReady(), wait(200)]), blind && Promise.race([readInput().then(function () { return learn(mine); }), wait(400)])])
+      .then(function () { loaded = true; requestAnimationFrame(come); });
     function come() {
       if (!still(mine)) return;
       document.body.classList.add('open');
@@ -1055,10 +1075,10 @@
     var stage = $('#stage'), done = false, t = setTimeout(end, 600);
     function end(e) {
       if (done || (e && e.target !== stage)) return;
-      done = true; clearTimeout(t); stage.removeEventListener('transitionend', end);
+      done = true; clearTimeout(t); stage.removeEventListener('animationend', end);
       requestAnimationFrame(function () { requestAnimationFrame(then); });
     }
-    stage.addEventListener('transitionend', end);
+    stage.addEventListener('animationend', end);
   }
   var loaded = false;
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
