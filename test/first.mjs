@@ -1,10 +1,11 @@
 // The menu always comes up complete: one picture on an input it knows, all options together on a new one.
-import {chromium} from 'playwright'; const b=await chromium.launch(); let bad=0; const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x))};
-const url='file://'+new URL('../app/index.html',import.meta.url).pathname, open=p=>p.evaluate(()=>Menu.isOpen()), err=p=>p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,300))});
+import {url, ok, browser, tv, done} from './setup.mjs';
+const b=await browser();
+const open=p=>p.evaluate(()=>Menu.isOpen());
 { // no cascade: complete from its first frame on an input seen before, whatever the other one shows; and a new one comes in one go, however slow the TV is
-  const p=await b.newPage({viewport:{width:1920,height:1080}}); err(p); await p.addInitScript(()=>{localStorage.quickMenu=JSON.stringify({language:'en'});let f;Object.defineProperty(window,'demoCall',{get:()=>f,set:v=>{f=(u,q)=>new Promise(r=>setTimeout(r,window.lag||0)).then(()=>v(u,q))}})}); await p.goto(url); await p.waitForTimeout(700);
+  const p=await tv(b); await p.addInitScript(()=>{localStorage.quickMenu=JSON.stringify({language:'en'});let f;Object.defineProperty(window,'demoCall',{get:()=>f,set:v=>{f=(u,q)=>new Promise(r=>setTimeout(r,window.lag||0)).then(()=>v(u,q))}})}); await p.goto(url); await p.waitForTimeout(700);
   const to=(fg,mode,range,vrr,lag,ms)=>p.evaluate(async([fg,mode,range,vrr,lag,ms])=>{Menu.close();await new Promise(r=>setTimeout(r,300));DEMO.fg='com.webos.app.hdmi'+fg;DEMO.settings.picture.pictureMode.v=mode;DEMO.range=range;DEMO.vrr=vrr;DEMO.every=50;window.lag=lag;DEMO.told.forEach(f=>f());Menu.open();
     const o=[],t=performance.now();return new Promise(r=>{(function f(){if(document.body.classList.contains('open')){const s=document.querySelector('#main').className.trim()+'|'+[...document.querySelectorAll('#main .row:not([hidden]) .name')].map(e=>e.textContent).join();if(o.slice(-1)[0]!==s)o.push(s)}performance.now()-t<ms?requestAnimationFrame(f):r(o)})()})},[fg,mode,range,vrr,lag,ms]);
   let o=await to(2,'hdrGame','hdrALLM','vrr',250,4200); ok('new: its options come together',o.filter(x=>!/\|$/.test(x)).map(x=>x.split('|')[1]).every((x,i,a)=>x===a[0])&&/Tone/.test(o.slice(-1)[0]),o);
   o=await to(1,'expert1','sdr','off',250,3500); ok('normal: one picture',o.length===1&&/^view\|OLED/.test(o[0]),o); o=await to(2,'hdrGame','hdrALLM','vrr',250,3500); ok('game: one picture',o.length===1&&/^view game compact\|Tone/.test(o[0]),o); await p.close(); }
-console.log(bad?bad+' PROBLEMS':'FIRST OK'); await b.close(); process.exit(bad?1:0);
+await b.close(); done('FIRST');

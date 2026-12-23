@@ -47,6 +47,7 @@ document.documentElement.lang = PT ? 'pt-BR' : DE ? 'de' : 'en';
 [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = W[e.dataset.t]; });
 W.tips.forEach(function (t) { document.getElementById('tips').append(el('dt', { textContent: t[0] }), el('dd', { textContent: t[1] })); });
 function el(tag, props, kids) { var e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach(function (k) { e.append(k); }); return e; }
+function canvas(w, h) { return el('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) }); }
 
 function card(id, had, tv) {
   var s = state[id] = { name: had.name || '', preset: had.preset || (had.logo ? '' : MENU_CONFIG.recognise(tv) || 'plain'), src: had.logo ? '/quick-menu/' + had.logo : '', h: had.h || 0, hidden: !!had.hidden, image: null, set: !!Object.keys(had).length };
@@ -80,13 +81,13 @@ function shrink(f) {
     img.onerror = no;
     img.onload = function () {
       var w = img.naturalWidth || 512, h = img.naturalHeight || 512, k = Math.min(1, 1024 / Math.max(w, h)); if (/svg/.test(f.type)) k = 1024 / Math.max(w, h);
-      var c = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), g = c.getContext('2d', { willReadFrequently: true });
+      var c = canvas(w * k, h * k), g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
       var d = g.getImageData(0, 0, c.width, c.height).data, a = c.width, b = c.height, x2 = -1, y2 = -1;
       for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < a) a = x; if (x > x2) x2 = x; if (y < b) b = y; if (y > y2) y2 = y; }
       if (x2 < 0) return no();
       w = x2 - a + 1; h = y2 - b + 1; k = Math.min(1, 400 / w, 120 / h);
-      var o = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), q = o.getContext('2d'); q.imageSmoothingQuality = 'high';
+      var o = canvas(w * k, h * k), q = o.getContext('2d'); q.imageSmoothingQuality = 'high';
       q.drawImage(c, a, b, w, h, 0, 0, o.width, o.height); ok(o.toDataURL('image/png'));
     };
     img.src = url;
