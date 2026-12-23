@@ -159,20 +159,25 @@ That Glasshouse runs on your TV does **not** mean this will: it replaces one of 
 
 ### Older TVs
 
-On TVs before webOS 26 LG's quick menu is part of the system, not an app, so it cannot be replaced. This menu is added next to it as an app of its own, and the Settings button of the remote is made to open it (through [lginputhook](https://github.com/webosbrew/lginputhook), which Homebrew Channel can install). `install.sh` notices the TV and does this by itself, over SSH:
+On TVs before webOS 26 LG's quick menu is part of the system, not an app, so it cannot be replaced. This menu is added next to it as an app of its own, and the Settings button of the remote opens it.
+
+1. In **Homebrew Channel**, install [lginputhook](https://github.com/webosbrew/lginputhook). It is what gives the Settings button its new job.
+2. Install the menu over SSH, as root. The installer app is only for webOS 26.
 
 ```sh
 cd /tmp && curl -L https://github.com/Luciano-Gert/webos-quick-menu/archive/refs/heads/main.tar.gz | tar xz
-cd webos-quick-menu-main && sh install.sh        # and: sh install.sh remove
+cd webos-quick-menu-main && sh install.sh
 ```
 
-It was made on an LG B9 from 2019. If you try it on another TV, please send a report, also when everything works: `sh install.sh report`.
+To update, run the same again. `sh /var/lib/webos-quick-menu/install.sh remove` takes the menu out, and `status` instead of `remove` shows how it is doing.
+
+[theobch](https://github.com/theobch) made this version, on an LG B9 from 2019. If you try it on another TV, please send a report, also when everything works: `sh install.sh report`, from the unpacked project.
 
 What is different there:
 
 - LG refuses its settings to an app that is not part of the system. A small service of this project, started at every boot, passes the menu's calls to LG's services, over `127.0.0.1` and only for the services the menu uses (`webos5/bridge.js`).
 - Only the menu is installed: no black screens between inputs, no banner change, no Glasshouse Home.
-- The game view has no frame rate, Hz or VRR: this TV does not give them. Its gaming page has the per-HDMI settings that exist there.
+- The game view has no frame rate, Hz or VRR: those TVs do not give them. The gaming page has the settings of each HDMI input instead.
 
 ### Is it safe?
 
@@ -180,7 +185,7 @@ None of LG's files are changed. Everything is laid over LG's files while the TV 
 
 ## Install
 
-You need a rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). There are two ways.
+You need a rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). There are two ways on webOS 26. For a TV before that, see [Older TVs](#older-tvs).
 
 ### With the remote, no SSH
 
