@@ -2,7 +2,7 @@
 
 A fast, pure black replacement for the quick menu and the settings of rooted LG TVs. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
-**Works on webOS 26** (the TV shows it as 11.x) and, in a reduced form, on [older TVs](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv)
+**Works on webOS 26** (the TV shows it as 11.x) and, with [fewer features](#older-tvs), on older TVs. [Will it work on my TV?](#will-it-work-on-my-tv)
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -173,11 +173,22 @@ To update, run the same again. `sh /var/lib/webos-quick-menu/install.sh remove` 
 
 [theobch](https://github.com/theobch) made this version, on an LG B9 from 2019. If you try it on another TV, please send a report, also when everything works: `sh install.sh report`, from the unpacked project.
 
-What is different there:
+#### What you get on each
 
-- LG refuses its settings to an app that is not part of the system. A small service of this project, started at every boot, passes the menu's calls to LG's services, over `127.0.0.1` and only for the services the menu uses (`webos5/bridge.js`).
-- Only the menu is installed: no black screens between inputs, no banner change, no Glasshouse Home.
-- The game view has no frame rate, Hz or VRR: those TVs do not give them. The gaming page has the settings of each HDMI input instead.
+| | webOS 26 | Older TVs |
+|---|---|---|
+| **Settings button** | opens this menu, in the place of LG's | opens this menu, installed next to LG's |
+| **Quick menu** | inputs, brightness, picture, sound, screen off, sleep timer | the same |
+| **Full panel** | all the pages | all the pages, with the settings your TV has |
+| **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization and HDMI Deep Color, for each HDMI input |
+| **Real FPS and Hz in games** | yes | no, the TV does not give them |
+| **Resolution, HDR and VRR at the bottom** | yes | no |
+| **Opening** | stays loaded, see [Speed](#speed) | loads each time, so it takes longer |
+| **Your own logos** | yes | no, only the ones that come with the menu |
+| **[Extras](#extras):** black screens, no banner, Glasshouse Home | yes | no |
+| **Install** | with the remote or SSH | SSH |
+
+LG refuses its settings to an app that is not part of the system. So on older TVs a small service of this project, started at every boot, passes the menu's calls to LG's services: only from the TV itself, and only to the services the menu uses (`webos5/bridge.js`).
 
 ### Is it safe?
 
