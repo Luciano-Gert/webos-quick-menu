@@ -51,7 +51,7 @@ After a longer time closed, the first opening takes a little longer: the TV clea
 
 ## What it does
 
-- **Quick menu:** inputs with their logos, OLED brightness, picture mode, sound, screen off, sleep timer. Hold OK on any setting of the full panel to pin it here (up to three).
+- **Quick menu:** inputs with their logos, OLED brightness, picture mode, sound, screen off, sleep timer.
 - **Gaming view:** appears by itself when the TV is in a game mode. Real FPS and Hz with VRR, tone mapping, dark areas, brightness, game genre, input delay, FPS counter.
 - **Full panel:** picture, sound, network, gaming, tone and color, motion, calibration, TV and info.
 
@@ -68,6 +68,21 @@ LG's network settings are a separate app: it covers the whole screen, and what y
 - The Wi-Fi icon at the top of the quick menu shows the signal, and opens this page.
 
 Tested on the TV: turning Wi-Fi off and on, and reconnecting to a saved network. Joining a new network has only been tested with a simulated TV so far.
+
+### Make it yours
+
+The menu has a page for itself. Too much white in a dark room? Turn it down: the text, the icons and the selection border all dim together, and the picture is not touched.
+
+![The menu's own page, with the white at 100 and at 50](docs/menu-options.png)
+
+| Option | What it does |
+|---|---|
+| **Menu brightness** | how bright the white of the menu is, from 30 to 100 |
+| **Shrink while adjusting** | leaves only the row you are changing on the screen, so you can see the picture |
+| **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
+| **Language** | the TV's language, English or Portuguese |
+
+You also choose what is in the quick menu: hold OK on a setting of the full panel to add it, up to three, and hold OK again to take it out.
 
 ### And also
 
