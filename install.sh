@@ -27,6 +27,22 @@ apply() {
   want banner && { say "banner: $(sh $ROOT/tweaks/banner.sh 2>&1)"; (setsid sh $ROOT/tweaks/banner.sh refresh </dev/null >/dev/null 2>&1 &); }
   glasshouse
 }
+tidy() { rm -rf "${ROOT:?}/new"; rm -rf "${ROOT:?}/old"; }
+# An update keeps the version in use in "old" until it is done, and "new" goes away first. Both there: it was cut off,
+# by a power failure for example. Then that version comes back, with your logos.
+back() {
+  [ -d $ROOT/old ] && [ -d $ROOT/new ] && {
+    for d in app glasshouse logo-page tools tweaks; do [ -d $ROOT/old/$d ] && rm -rf "${ROOT:?}/$d" && mv $ROOT/old/$d $ROOT/; done
+    [ -d $ROOT/old/presets ] && rm -rf $ROOT/splash/presets && mv $ROOT/old/presets $ROOT/splash/
+    say "the last update was not finished: the version before it is back"
+  }
+  tidy
+}
+# The whole installation goes into a log as well, also when it ends early: "report" shows it.
+logged() {
+  N=$1; shift; rm -f $LAST; { date '+%F %T'; echo "$N"; } > $LAST; "$@" > $LAST.new 2>&1; R=$?
+  cat $LAST.new; cat $LAST.new >> $LAST; rm -f $LAST.new; echo "ended with $R" >> $LAST; exit $R
+}
 # No addresses, serial numbers or names of the network in here: people post this in public.
 report() {
   ask() { luna-send -w 3000 -n 1 "luna://$1" "$2" 2>/dev/null | tr -d '\r\n'; }; pick() { sed -n "s/.*\"$1\" *: *\"\([^\"]*\)\".*/\1/p" | head -n 1; }
@@ -44,13 +60,13 @@ if [ ! -d $LGMENU ] && [ -d /usr/lib/qt5/qml/QuickSettings ] && [ -f "$HERE/webo
   case "$1" in
     page) ;;   # the logo page is the same, further down
     ''|on|menu|all|no-glasshouse)
-      { date '+%F %T'; echo "webos5/install.sh $*"; } > $LAST; sh "$HERE/webos5/install.sh" "$@" > $LAST.new 2>&1; R=$?   # "report" shows it
-      cat $LAST.new; cat $LAST.new >> $LAST; rm -f $LAST.new; echo "ended with $R" >> $LAST; exit $R ;;
+      logged "webos5/install.sh $*" sh "$HERE/webos5/install.sh" "$@" ;;
     *) exec sh "$HERE/webos5/install.sh" "$@" ;;
   esac
 fi
 case "$1" in
   boot)   # from the start-up hook, in the background. First what an input needs before it starts
+    back
     want splash && sh $ROOT/tweaks/splash.sh on >/dev/null 2>&1; want banner && sh $ROOT/tweaks/banner.sh >/dev/null 2>&1
     want splash && node $ROOT/tools/inputs.js boot >/dev/null 2>&1 &   # devices the menu has recognised since
     for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
@@ -79,8 +95,7 @@ case "$1" in
     rm -f $HOOK $ROOT/state/parts
     echo "Removed. $ROOT is no longer used, it still has your logos. Restart the TV before deleting it." ;;
   *)
-    # The whole installation goes into a log as well, also when it ends early: "report" shows it.
-    [ -n "$LOGGED" ] || { rm -f $LAST; { date '+%F %T'; echo "install.sh $*"; } > $LAST; LOGGED=1 sh "$0" "$@" > $LAST.new 2>&1; R=$?; cat $LAST.new; cat $LAST.new >> $LAST; rm -f $LAST.new; echo "ended with $R" >> $LAST; exit $R; }
+    [ -n "$LOGGED" ] || { export LOGGED=1; logged "install.sh $*" sh "$0" "$@"; }
     PARTS=; for a in "$@"; do case $a in
         all|no-glasshouse) PARTS="menu splash banner"; if [ $a = all ] && [ -f $G/lib/home.js ]; then PARTS="$PARTS home"; else PARTS="$PARTS alone"; fi ;;
         menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
@@ -88,15 +103,15 @@ case "$1" in
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
     case "$PARTS" in *home*) [ -f $G/lib/home.js ] || { echo "home needs Glasshouse, which is not installed"; exit 1; } ;; esac
     [ -d $LGMENU ] || { echo "not possible on this TV yet: LG's quick menu is not an app here, so there is nothing to replace"; exit 1; }
-    mkdir -p $ROOT/state $ROOT/splash
+    mkdir -p $ROOT/state $ROOT/splash; back
     if [ "$HERE" != $ROOT ]; then
       # Everything is copied before anything in use is touched. Your logos (app/mine) stay.
-      rm -rf "${ROOT:?}/new"; mkdir $ROOT/new && cp -R "$HERE/app" "$HERE/glasshouse" "$HERE/logo-page" "$HERE/tools" "$HERE/tweaks" "$HERE/splash/presets" $ROOT/new/ || { rm -rf "${ROOT:?}/new"; echo "copy failed, is the TV's storage full?"; exit 1; }
-      [ -d $ROOT/app/mine ] && { mkdir -p $ROOT/new/app/mine; cp -R $ROOT/app/mine/. $ROOT/new/app/mine/; }
+      mkdir -p $ROOT/new $ROOT/app/mine && cp -R "$HERE/app" "$HERE/glasshouse" "$HERE/logo-page" "$HERE/tools" "$HERE/tweaks" "$HERE/splash/presets" "$HERE/quick-menu.sh" "$HERE/install.sh" "$HERE/LICENSE" $ROOT/new/ &&
+        mkdir -p $ROOT/new/app/mine && cp -R $ROOT/app/mine/. $ROOT/new/app/mine/ && sync || { back; echo "copy failed, is the TV's storage full?"; exit 1; }
       grep -q " $LGMENU " /proc/mounts && sh "$HERE/quick-menu.sh" off >/dev/null
-      rm -rf "${ROOT:?}/old"; mkdir $ROOT/old; mv $ROOT/app $ROOT/glasshouse $ROOT/logo-page $ROOT/tools $ROOT/tweaks $ROOT/splash/presets $ROOT/old/ 2>/dev/null
-      mv $ROOT/new/presets $ROOT/splash/presets && mv $ROOT/new/* $ROOT/ && rm -rf "${ROOT:?}/new" "${ROOT:?}/old"
-      cp "$HERE/quick-menu.sh" "$HERE/install.sh" "$HERE/LICENSE" "$HERE/VERSION" $ROOT/
+      mkdir $ROOT/old; mv $ROOT/app $ROOT/glasshouse $ROOT/logo-page $ROOT/tools $ROOT/tweaks $ROOT/splash/presets $ROOT/old/ 2>/dev/null
+      mv $ROOT/new/presets $ROOT/splash/ && mv $ROOT/new/* $ROOT/ && sync || { back; [ -f $ROOT/state/parts ] && apply; echo "the new version could not be put in place"; exit 1; }
+      tidy; cp "$HERE/VERSION" $ROOT/
     fi
     mkdir -p $ROOT/app/mine; chmod -R a+rX $ROOT/app $ROOT/splash
     echo $PARTS | tr ' ' '\n' > $ROOT/state/parts

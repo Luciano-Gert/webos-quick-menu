@@ -5,7 +5,9 @@
 F=/usr/palm/applications/com.webos.app.inputcommon/qml/UserInterfaceLayer/Containers/MainViewLayer/InputBanner/SimpleBanner.qml
 D=$(cd "$(dirname "$0")/.." && pwd)/state; KNOWN=d8856e02ed6452f390f7009d9ea64af1
 mounted() { grep -q " $F " /proc/mounts; }
-if [ "$1" = off ]; then while mounted; do umount "$F" || break; done; echo "banner back"; exit 0; fi
+# Only one refresh runs: those that an earlier installation started are ended.
+others() { for c in $(grep -l 'banner\.sh' /proc/[0-9]*/cmdline 2>/dev/null); do p=${c#/proc/}; p=${p%/*}; [ "$p" != $$ ] && grep -q refresh "$c" 2>/dev/null && kill "$p" 2>/dev/null; done; }
+if [ "$1" = off ]; then others; while mounted; do umount "$F" || break; done; echo "banner back"; exit 0; fi
 # Inputs that were started before this still run LG's version. Each is closed once, as soon as it is not on screen;
 # it starts again by itself when it is chosen.
 ask() { luna-send -w 3000 -n 1 "luna://com.webos.applicationManager/$1" "$2" 2>/dev/null; }
@@ -31,7 +33,7 @@ refresh() {
   done
 }
 [ "$1" = stale ] && { stale; exit 0; }
-[ "$1" = refresh ] && { refresh; exit 0; }
+[ "$1" = refresh ] && { others; refresh; exit 0; }
 mounted && { echo "already applied"; exit 0; }
 [ "$(md5sum < "$F" | cut -d' ' -f1)" = "$KNOWN" ] || { echo "other version of the file: not applied"; exit 1; }
 mkdir -p $D

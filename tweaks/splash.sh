@@ -8,6 +8,7 @@ off() { while mounted; do umount "$dst" || break; done; }
 on() {
   [ -f "$src" ] && [ -f "$dst" ] && ! mounted || return
   [ $x = png ] || [ "$(head -c 16 "$src" | md5sum)" = "$(head -c 16 "$dst" | md5sum)" ] || { echo "HDMI $i: other format, left alone"; return; }
-  mount --bind "$src" "$dst"
+  mount --bind "$src" "$dst" || echo "HDMI $i: $x not mounted"
 }
-case "$1" in off) each off; echo "splash off" ;; on) each on; echo "splash on" ;; *) echo "usage: $0 on|off"; exit 1 ;; esac
+count() { mounted && n=$((n+1)); }
+case "$1" in off) each off; echo "splash off" ;; on) each on; n=0; each count; [ $n -gt 0 ] || { echo "splash off: none of the pictures could be mounted"; exit 1; }; echo "splash on" ;; *) echo "usage: $0 on|off"; exit 1 ;; esac

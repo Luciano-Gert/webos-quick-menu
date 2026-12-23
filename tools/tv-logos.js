@@ -70,7 +70,7 @@ function badge(g) {
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1510 760"><defs><mask id="m"><rect width="1510" height="760" fill="#fff"/><path transform="translate(-7 736) scale(1 -1)" d="' + g.d + '" fill="#000" stroke="#000" stroke-width="6"/></mask></defs>' +
     '<rect x="40" y="40" width="1430" height="680" rx="96" fill="' + WHITE + '" mask="url(#m)"/><rect x="24" y="24" width="1462" height="712" rx="112" fill="none" stroke="' + WHITE + '" stroke-width="44"/></svg>';
 }
-var out = { tagLogos: {}, modeLogos: {} }, done = [];
+var out = { tagLogos: {}, modeLogos: {} }, done = [], why = '';
 try {
   var get = reader(fs.readFileSync(FONT));
   // Only shapes with the proportions these logos have: another font version may keep something else there.
@@ -80,6 +80,6 @@ try {
   });
   var isf = get(0xa54b);
   if (isf && Math.abs(isf.w - 1560) < 140 && isf.h > 600 && isf.h < 800) { fs.writeFileSync(path.join(MINE, 'tv-isf.svg'), badge(isf)); out.modeLogos = { expert1: 'mine/tv-isf.svg', expert2: 'mine/tv-isf.svg' }; done.push('isf'); }
-} catch (e) { console.log('logos from the TV: ' + e.message); }
+} catch (e) { why = e.code === 'ENOENT' ? 'this TV does not have the font they are in' : e.message; }
 fs.writeFileSync(path.join(MINE, 'tv.js'), 'window.MENU_TV = ' + JSON.stringify(out) + ';\n');
-console.log('logos from the TV: ' + (done.join(', ') || 'none, words are shown instead'));
+console.log('logos from the TV: ' + (done.join(', ') || 'none, words are shown instead') + (why && ' (' + why + ')'));

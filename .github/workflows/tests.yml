@@ -1,0 +1,23 @@
+# Every test, for every change and every pull request. They use a pretend TV.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [app, bridge, first, form, idle, install, older, pins, safe, wifi, browser en, browser pt, browser de, views en, views pt, views de]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: set -- ${{ matrix.test }}; node "test/$1.mjs" $2

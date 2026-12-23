@@ -1,6 +1,7 @@
 /* How long the quick menu takes from the press of the button until it is on the screen. It knows nothing about the menu, so
    LG's own and this one are measured alike: it presses Settings and photographs the interface about 50 times a second.
    On the TV, as root, with nothing else on the screen: node speed.js [openings] [button ...]
+   Not during a game: the frame rate in this menu keeps changing, and would count as not complete.
    With buttons, it times the full settings instead: from the last of these buttons, pressed in the open quick menu.
    For this menu: node speed.js 10 up ok      Old TVs too: no modern syntax. */
 'use strict';

@@ -8,14 +8,15 @@
   // Game Optimizer has its own contrast, black level, colour and sharpness; the usual ones do nothing there.
   function game(ctx) { return /game/i.test(ctx.pictureMode || ''); }
   function film(ctx) { return !game(ctx); }
+  function onPort(n) { return function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); }; }   // "hdmi2_pc" when the TV sees a computer or console
   function audio(n) {
-    return s('sound', 'inputAudioFormatHDMI' + n, { name: 'inputAudioFormat', when: function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); } });   // "hdmi2_pc" when the TV sees a computer or console
+    return s('sound', 'inputAudioFormatHDMI' + n, { name: 'inputAudioFormat', when: onPort(n) });
   }
 
   // The LG B9 (webOS 4.10) has no Game Optimizer: its game settings are one key per HDMI port. Other TVs do not have them, so they stay hidden.
   function port(key, name) {
     return [1, 2, 3, 4].map(function (n) {
-      return s('other', key + 'HDMI' + n, { name: name, when: function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); } });
+      return s('other', key + 'HDMI' + n, { name: name, when: onPort(n) });
     });
   }
 
@@ -68,7 +69,7 @@
       p('superResolution'), p('noiseReduction'), p('mpegNoiseReduction'), p('smoothGradation'), s('aspectRatio', 'justScan', { app: true })] },
     { id: 'calibration', perInput: true, rows: [
       p('whiteBalanceColorTemperature'), p('whiteBalanceMethod'),
-      p('wbPoint', { needs: WB, map: function (v) { return { k: pointKey(v) }; } }),
+      p('wbPoint', { needs: WB, map: function (v) { return { k: pointKey(v), name: code(v) ? 'wbStep' : 'wbPoint' }; } }),
       wb('wbRed', 'whiteBalanceRed', 'Red'), wb('wbGreen', 'whiteBalanceGreen', 'Green'), wb('wbBlue', 'whiteBalanceBlue', 'Blue'), wb('wbLuminance', 'adjustingLuminance'),
       p('colorManagementColorSystem', { gap: true }), cms('Saturation'), cms('Hue'), cms('Luminance'),
       { act: 'copyAll', gap: true }, { act: 'resetPicture' }] },

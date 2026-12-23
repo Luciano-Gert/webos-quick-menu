@@ -76,7 +76,7 @@ HOOKEOF
     mkdir -p "$(dirname $KEYS)"; [ -s $KEYS ] || echo '{}' > $KEYS; button $ID
     echo panel > $DATA/state/parts
     echo "Your logos: sh $DATA/install.sh page"
-    [ -d $APPS/org.webosbrew.inputhook ] || echo "The Settings button needs LG Input Hook: install it from Homebrew Channel"
+    [ -d $APPS/org.webosbrew.inputhook ] || echo "The Settings button needs LG Input Hook: install it from Homebrew Channel, and open it once"
     echo "on" ;;
   status)
     [ -f $DATA/state/parts ] || { echo "not installed"; exit 0; }

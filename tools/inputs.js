@@ -11,10 +11,14 @@ exports.config = box.window.MENU_CONFIG;
 exports.saved = function () {
   try { return JSON.parse(fs.readFileSync(FILE, 'utf8').replace(START, '').replace(/;\s*$/, '')); } catch (e) { return {}; }
 };
-exports.save = function (inputs) {
-  fs.writeFileSync(FILE + '.new', START + JSON.stringify(inputs).replace(/</g, '\\u003c') + ';\n');
-  fs.renameSync(FILE + '.new', FILE);
+// The old file or the new one, whole, even if the power goes out in between.
+exports.write = function (file, data, mode) {
+  fs.writeFileSync(file + '.new', data);
+  if (mode) fs.chmodSync(file + '.new', mode);
+  var fd = fs.openSync(file + '.new', 'r+'); fs.fsyncSync(fd); fs.closeSync(fd);
+  fs.renameSync(file + '.new', file);
 };
+exports.save = function (inputs) { exports.write(FILE, START + JSON.stringify(inputs).replace(/</g, '\\u003c') + ';\n'); };
 exports.tvNames = function (cb) {
   require('child_process').execFile('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.eim/getAllInputStatus', '{}'], { timeout: 5000 }, function (e, out) {
     var names = {};

@@ -41,7 +41,8 @@ http.createServer(function (req, res) {
     if (!allowed(uri)) return reply(res, 200, '{"returnValue":false,"errorText":"service not allowed"}');
     var payload = JSON.stringify(m.payload || {});
     // -n 1: one answer then exit. A subscription keeps answering until the page hangs up (-i is interactive: no limit).
-    var args = m.subscribe ? ['-i', uri, payload] : ['-w', '5000', '-n', '1', uri, payload];
+    // Connecting to a network takes the TV longer than its other answers, so the page can ask for up to a minute.
+    var args = m.subscribe ? ['-i', uri, payload] : ['-w', String(Math.min(60000, Math.max(5000, +m.wait || 0))), '-n', '1', uri, payload];
     var p = spawn('luna-send', args, { stdio: ['ignore', 'pipe', 'ignore'] });
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
     p.stdout.pipe(res);

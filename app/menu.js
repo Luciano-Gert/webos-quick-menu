@@ -58,11 +58,11 @@
   var known = {}, session = 0;
   function still(mine) { return mine === session && opened; }
   function whenKnown(row, action) {
-    var s = row.spec, keys = s.k && !local[s.c] ? s.needs || [s.k] : [];
+    var s = row.spec, mine = session, keys = s.k && !local[s.c] ? s.needs || [s.k] : [];
     if (unsure && byMode(s.c)) return waiting.push(function () { whenKnown(row, action); });
     function all() { return keys.every(function (k) { return known[s.c + '.' + k] === session; }); }
     if (all()) return action();
-    read([row]).then(function () { if (opened && all()) { updateAll(); if (row.usable()) action(); } });
+    read([row]).then(function () { if (still(mine) && all()) { updateAll(); if (row.usable()) action(); } });
   }
   /* After an input change the TV takes some seconds to make up its mind: a PS5 is reported as game, not a game, and game
      again. Until it has been quiet for a moment the menu keeps what it last knew of this input, and what is changed
@@ -163,7 +163,7 @@
   function specId(s) { return s.c + '.' + s.k; }
   function makeRow(spec, iconName) {
     var info = spec.act && ACTS[spec.act];
-    var row = { spec: spec, el: el('item row' + (spec.big ? ' big' : '') + (spec.gap ? ' gap' : '') + (spec.act ? ' act' : ''), (iconName ? ICON[iconName] : '') + '<span class="name"></span><div class="ctl"></div>') };
+    var row = { spec: spec, el: el('item row' + (spec.big ? ' big' : '') + (spec.gap ? ' gap' : '') + (spec.act ? ' act act-' + spec.act : ''), (iconName ? ICON[iconName] : '') + '<span class="name"></span><div class="ctl"></div>') };
     var name = row.el.querySelector('.name'), ctl = row.el.querySelector('.ctl'), kind = null, d, parts = {};
     var label = spec.name || spec.k || spec.act;
     row.el.row = row;
@@ -172,6 +172,7 @@
     row.label = function () { return info && info.title ? info.title(spec) : spec.pinned ? Labels.short(label) : Labels.name(label); };
     row.help = function () { return Labels.help(label); };
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.at === undefined ? v : (v || [])[r.at]; };
+    row.word = function (v) { return valueName(real().name || spec.k, v); };
     row.values = function () {
       var v = d.values.slice();
       if (spec.only) v = v.filter(function (x) { return spec.only.indexOf(x) >= 0 || x === row.value(); });
@@ -220,7 +221,7 @@
         parts.switch.classList.toggle('on', isOn(v)); ends(!isOn(v), isOn(v));
       } else {
         var list = row.values(), i = list.indexOf(v);
-        var word = v === null || v === '' ? '' : valueName(spec.k, v), sign = mark(spec.k, v);
+        var word = v === null || v === '' ? '' : row.word(v), sign = mark(spec.k, v);
         if (parts.sign !== sign || parts.value.lastChild.textContent !== word) {
           parts.sign = sign; parts.value.innerHTML = sign + '<span></span>'; parts.value.lastChild.textContent = word;
         }
@@ -704,7 +705,7 @@
     row.values().forEach(function (x) {
       var e = el('item option', '<span class="name"></span>' + ICON.check);
       e.val = x;
-      text(e.firstChild, valueName(row.spec.k, x));
+      text(e.firstChild, row.word(x));
       if (mark(row.spec.k, x)) e.insertAdjacentHTML('afterbegin', mark(row.spec.k, x));
       if (x === row.value()) on = e;
       // The list stays open, so modes can be compared against the picture behind it.
@@ -813,17 +814,28 @@
 
   /* ---- network: everything on one page, and nothing covers the picture ---- */
   var DNS = { cloudflare: ['1.1.1.1', '1.0.0.1'], quad9: ['9.9.9.9', '149.112.112.112'], adguard: ['94.140.14.14', '94.140.15.15'], google: ['8.8.8.8', '8.8.4.4'] };
+  // Four numbers up to 255; the first one also not 0, not 127 (the TV itself), and not above 223 (no single device)
+  var ADDRESS = /^(?!0|127\.|22[4-9]|2[3-5]\d)((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(?!$)|$)){4}$/;
   var Net = (function () {
-    var st = {}, nets = [], mac = '', joining = '', failed = '', timer = 0, settling = 0;
+    var st = {}, nets = [], macs = {}, joining = '', failed = '', timer = 0, searching = 0, settling = 0;
     vals.net = {}; desc.net = {};
     function link() { return st.wired && st.wired.state === 'connected' ? st.wired : st.wifi && st.wifi.state === 'connected' ? st.wifi : null; }
+    function mac() { return macs[link() === st.wired ? 'wired' : 'wifi'] || ''; }
     function ssid() { var l = link(); return l && l.ssid; }
+    function id(n) { return n.ssid + (n.band || ''); }
+    function here(n) { return n.ssid === ssid() && !!link().ipAddress && (!n.band || n.band === TV.net.band(link().connectedFrequency)); }
+    function title(n) { return n.name + (n.band ? ' · ' + n.band : ''); }
     function same(d) { var l = link() || {}; return d[0] === l.dns1; }
     function take(r) {
       st = r;
       var l = link(), dns = 'auto';
       Object.keys(DNS).forEach(function (k) { if (same(DNS[k])) dns = k; });
-      if (l && dns === 'auto' && l.dns1 && l.dns1 !== l.gateway) dns = l.dns1;
+      if (l && dns === 'auto' && l.dns1 && l.dns1 !== l.gateway) {
+        dns = l.dns1;
+        // An address of one's own stays among the choices when another is picked
+        var mine = [l.dns1, l.dns2].filter(Boolean);
+        if (String(own.dns) !== String(mine)) { own.dns = mine; keep('quickMenu', own); }
+      }
       // The TV may only say "not connected" after it was switched off here: then off is what it is, until it connects
       // or is switched on again. Just after switching it on, the TV can still answer with the old state.
       if (st.wifi && st.wifi.state === 'connected' && Date.now() > settling) own.wifiOff = false;
@@ -832,40 +844,58 @@
       if (l) {
         vals.net.fixed = l.method === 'manual' ? 'on' : 'off'; vals.net.dns = dns;
         desc.net.fixed = choice(['on', 'off']);
-        desc.net.dns = choice(['auto'].concat(Object.keys(DNS), DNS[dns] || dns === 'auto' ? [] : [dns]));
+        desc.net.dns = choice(['auto'].concat(Object.keys(DNS), own.dns && own.dns[0] !== l.gateway ? own.dns[0] : []));
       }
       drawWifi(); updateAll();
     }
     function status() { return TV.net.status().then(take).catch(function () {}); }
     function read() {
       status();
-      if (!mac) TV.net.mac().then(function (r) { mac = (((link() === st.wired ? r.wiredInfo : r.wifiInfo) || {}).macAddress || '').toUpperCase(); updateAll(); }).catch(function () {});
+      if (!mac()) TV.net.mac().then(function (r) {
+        ['wired', 'wifi'].forEach(function (k) { macs[k] = ((r[k + 'Info'] || {}).macAddress || '').toUpperCase(); });
+        updateAll();
+      }).catch(function () {});
+      look(5);
+    }
+    // The TV answers at once with what it remembers, often only the network in use, and starts to search. That takes it
+    // almost five seconds, so it is asked a few times, as long as this page is there.
+    function look(more) {
+      clearTimeout(searching);
+      if (more) searching = setTimeout(function () { if (opened && mode === 'full' && PAGES[current].id === 'network') look(more - 1); }, 1500);
       TV.net.scan().then(function (n) {
         // While one of them is selected the order stays, so OK never lands on another network.
-        var was = focus && focus.row && focus.row.spec.act === 'net' ? nets.map(function (x) { return x.ssid; }) : [];
-        function place(x) { var i = was.indexOf(x.ssid); return i < 0 ? 99 : i; }
-        nets = n.sort(function (a, b) { return place(a) - place(b) || (b.ssid === ssid()) - (a.ssid === ssid()) || (b.profile !== undefined) - (a.profile !== undefined) || b.bars - a.bars; });
+        var was = focus && focus.row && focus.row.spec.act === 'net' ? nets.map(id) : [];
+        function place(x) { var i = was.indexOf(id(x)); return i < 0 ? 99 : i; }
+        // The one in use, then the saved ones, then the strongest. The bands of one network stay together.
+        var of = {};
+        n.forEach(function (x) { var o = of[x.ssid] = of[x.ssid] || { saved: 0, bars: 0 }; if (x.profile !== undefined) o.saved = 1; o.bars = Math.max(o.bars, x.bars); });
+        nets = n.sort(function (a, b) {
+          var p = of[a.ssid], q = of[b.ssid];
+          return place(a) - place(b) || (b.ssid === ssid()) - (a.ssid === ssid()) || q.saved - p.saved || q.bars - p.bars || (a.ssid < b.ssid ? -1 : a.ssid > b.ssid ? 1 : 0) ||
+            here(b) - here(a) || (b.profile !== undefined) - (a.profile !== undefined) || b.bars - a.bars;
+        });
         updateAll();
       }).catch(function () {});
     }
+    function lost(n) { joining = ''; failed = id(n); updateAll(); status(); }
     // Joining takes a few seconds: look until it is there, or say that it failed.
-    function watch(name, left) {
+    function watch(n, left) {
       clearTimeout(timer);
       timer = setTimeout(function () {
         status().then(function () {
-          if (ssid() === name) { joining = failed = ''; read(); }
-          else if (left) watch(name, left - 1); else { joining = ''; failed = name; updateAll(); }
+          if (here(n)) { joining = failed = ''; read(); }
+          else if (left) watch(n, left - 1); else lost(n);
         });
       }, 1000);
     }
     function join(n, key) {
-      joining = n.ssid; failed = '';
+      joining = id(n); failed = '';
       if (list) closeList();
       updateAll();
-      TV.net.join(n, key).then(function () { watch(n.ssid, 20); }, function () { joining = ''; failed = n.ssid; updateAll(); });
+      TV.net.join(n, key).then(function () { watch(n, 20); }, function () { lost(n); });
     }
     function password(row, n) {
-      openView(row, n.name || Labels.name('otherNet'));
+      openView(row, n.name ? title(n) : Labels.name('otherNet'));
       list.note = Labels.help('password');
       var name = n.hidden && field(Labels.name('ssid'), '', function () { setFocus(key); });
       var key = field(Labels.name('password'), '', go);
@@ -895,20 +925,20 @@
       summary: function () {
         var l = link();
         if (!l) return Labels.name('offline');
-        return Labels.name(l.onInternet === 'yes' ? 'online' : 'noInternet') + ' · ' + (l === st.wired ? Labels.name('cable') : l.connectedFrequency > 4000 ? '5 GHz' : '2.4 GHz');
+        return Labels.name(l.onInternet === 'yes' ? 'online' : 'noInternet') + ' · ' + (l === st.wired ? Labels.name('cable') : TV.net.band(l.connectedFrequency));
       },
       state: function () { return { wifi: st.wifi && { state: st.wifi.state }, wired: st.wired && { state: st.wired.state }, bars: st.bars, wifiOff: st.wifiOff }; },
       net: function (i) { return vals.net.wifi === 'on' ? nets[i] : null; },
       show: function (n) {
-        var word = joining === n.ssid ? 'joining' : failed === n.ssid ? 'failed' : n.ssid === ssid() ? 'connected' : n.profile !== undefined ? 'saved' : '';
-        return (word ? plain(Labels.name(word)) : n.security ? ICON.lock : '') + bars(n.bars);
+        var word = joining === id(n) ? 'joining' : here(n) ? 'connected' : failed === id(n) ? 'failed' : n.profile !== undefined ? 'saved' : '';
+        return (n.band ? '<span class="band">' + n.band + '</span>' : '') + (word ? plain(Labels.name(word)) : n.security ? ICON.lock : '') + bars(n.bars);
       },
       press: function (n, row) {
-        if (n.ssid === ssid() || (n.profile !== undefined && failed === n.ssid)) {
-          ask(row, n.name, Labels.help('forget'), Labels.name('forget'), function () { closeList(); TV.net.forget(n.profile).catch(function () {}).then(read); });
+        if (here(n) || (n.profile !== undefined && failed === id(n))) {
+          ask(row, title(n), Labels.help('forget'), Labels.name('forget'), function () { closeList(); TV.net.forget(n.profile).catch(function () {}).then(read); });
         } else if (n.profile !== undefined || !n.security) join(n); else password(row, n);
       },
-      mac: function () { return mac; },
+      mac: mac,
       editIp: function (row) {
         var l = link(); if (!l || l.method !== 'manual') return;
         openView(row, Labels.name('ip')); list.note = Labels.help('ip');
@@ -916,8 +946,10 @@
         option(Labels.name('save'), go);
         function go() {
           var v = f.input.value.trim();
-          if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(v)) return setFocus(f);
-          closeList(); var p = address(l); p.address = v; send(p);
+          if (!ADDRESS.test(v)) return setFocus(f);
+          // The connection can be gone, or be another one, since this was opened
+          if (!link() || ssid() !== l.ssid) { list.note = Labels.name('offline'); return drawHelp(); }
+          closeList(); var p = address(link()); p.address = v; send(p);
         }
         setFocus(f);
       },
@@ -933,7 +965,7 @@
         }
         else if (!l) return;
         else if (k === 'fixed') send(v === 'on' ? address(l) : { method: 'dhcp', ssid: l.ssid });
-        else if (k === 'dns') TV.net.dns(DNS[v] || (v === 'auto' ? [l.gateway] : [v]), l.ssid).catch(function () {}).then(function () { setTimeout(status, 1000); });
+        else if (k === 'dns') TV.net.dns(DNS[v] || (v === 'auto' ? [l.gateway] : own.dns), l.ssid).catch(function () {}).then(function () { setTimeout(status, 1000); });
       }
     };
   })();

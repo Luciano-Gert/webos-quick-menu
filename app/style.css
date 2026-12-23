@@ -58,6 +58,10 @@ svg{flex:none;display:block}
 .ctl{flex:none;display:flex;align-items:center;justify-content:flex-end;color:var(--dim);margin-left:14px}
 .focus .ctl{color:var(--fg)}
 .row.gap{margin-top:16px}
+/* A network's band follows its name; a long name is cut, never the band */
+.act-net .name{flex:0 1 auto}
+.act-net .ctl{flex:1 0 auto}
+.band{margin-right:auto;padding-right:16px;white-space:nowrap}
 .ctl .icon{width:24px;height:24px;margin:0}
 .mark{height:24px;margin-right:10px;vertical-align:-5px;opacity:.72}
 .focus .mark,.option.on .mark{opacity:1}

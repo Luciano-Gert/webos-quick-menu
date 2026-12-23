@@ -17,9 +17,10 @@ fs.writeFileSync(path.join(pkg, 'packageinfo.json'), JSON.stringify({ app: id, i
 fs.mkdirSync(path.join(T, 'control'));
 fs.writeFileSync(path.join(T, 'control/control'), `Package: ${id}\nVersion: ${version}\nSection: misc\nPriority: optional\nArchitecture: all\nInstalled-Size: 2000000\nMaintainer: N/A <nobody@example.com>\nDescription: ${info.title}\nwebOS-Package-Format-Version: 2\nwebOS-Packager-Version: x.y.x\n`);
 const tar = d => execFileSync('tar', ['--format', 'ustar', '--uid', '0', '--gid', '0', '--uname', 'root', '--gname', 'root', '-czf', '-', ...fs.readdirSync(path.join(T, d))], { cwd: path.join(T, d), maxBuffer: 1e8, env: { ...process.env, COPYFILE_DISABLE: '1' } });
-const part = (n, d) => Buffer.concat([Buffer.from(n.padEnd(16) + '0'.padEnd(12) + '0'.padEnd(6) + '0'.padEnd(6) + '100644'.padEnd(8) + String(d.length).padEnd(10) + '`\n'), d, Buffer.alloc(d.length % 2, '\n')]);
-const ipk = Buffer.concat([Buffer.from('!<arch>\n'), part('debian-binary', Buffer.from('2.0\n')), part('control.tar.gz', tar('control')), part('data.tar.gz', tar('data'))]);
-fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'dist', name), ipk); fs.rmSync(T, { recursive: true });
+fs.writeFileSync(path.join(T, 'debian-binary'), '2.0\n'); for (const d of ['control', 'data']) fs.writeFileSync(path.join(T, d + '.tar.gz'), tar(d));
+fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
+execFileSync(process.execPath, ['--no-deprecation', path.join(ROOT, 'webos5/ipk.js'), path.join(ROOT, 'dist', name), ...['debian-binary', 'control.tar.gz', 'data.tar.gz'].map(f => path.join(T, f))]);
+const ipk = fs.readFileSync(path.join(ROOT, 'dist', name)); fs.rmSync(T, { recursive: true });
 
 const iconUri = 'https://raw.githubusercontent.com/Luciano-Gert/webos-quick-menu/main/app/icon.png', text = 'A fast, black quick menu for the Settings button of your remote. Open the app after installing it.';
 fs.writeFileSync(path.join(ROOT, 'docs/tv.json'), JSON.stringify({ paging: { page: 1, count: 1, maxPage: 1, itemsTotal: 1 }, packages: [{ id, title: info.title, iconUri, shortDescription: text, manifest: {
