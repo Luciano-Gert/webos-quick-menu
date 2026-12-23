@@ -1,10 +1,10 @@
 {
   "id": "com.webos.app.quicksettings",
   "version": "1.0.0",
-  "vendor": "side-menu",
+  "vendor": "quick-menu",
   "type": "web",
   "main": "index.html",
-  "title": "Side Menu",
+  "title": "Quick Menu",
   "icon": "icon.png",
   "largeIcon": "icon.png",
   "visible": false,

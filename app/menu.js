@@ -105,7 +105,7 @@
 
   /* This menu's own settings live in the page's storage, and go through the same rows as the TV's. */
   var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', pins: [] };
-  try { Object.assign(own, JSON.parse(localStorage.sideMenu || '{}')); } catch (e) {}
+  try { Object.assign(own, JSON.parse(localStorage.quickMenu || '{}')); } catch (e) {}
   vals.menu = own;
   desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'en', 'pt']), shrink: choice(['on', 'off']) };
   function applyOwn() {
@@ -115,7 +115,7 @@
     root.setProperty('--line', grey(74, 71, 68)); root.setProperty('--logo', k);
     Labels.use(own.language);
   }
-  function saveOwn() { try { localStorage.sideMenu = JSON.stringify(own); } catch (e) {} applyOwn(); }
+  function saveOwn() { try { localStorage.quickMenu = JSON.stringify(own); } catch (e) {} applyOwn(); }
 
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
   function plain(s) { var e = el(''); e.textContent = s; return e.innerHTML ? '<span class="value">' + e.innerHTML + '</span>' : null; }
@@ -952,7 +952,7 @@
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
   var seen = { by: {} };
-  try { seen = JSON.parse(localStorage.sideMenuSeen); seen.by = seen.by || {}; } catch (e) {}
+  try { seen = JSON.parse(localStorage.quickMenuSeen); seen.by = seen.by || {}; } catch (e) {}
   function remember() {
     var v = {}, d = {};
     quickRows.forEach(function (r) {
@@ -996,7 +996,7 @@
       if (unsure || (x.mode !== ctx.pictureMode && !TV.busy('picture', 'pictureMode'))) doubt();
     });
   }
-  function store() { try { localStorage.sideMenuSeen = JSON.stringify(seen); } catch (e) {} }
+  function store() { try { localStorage.quickMenuSeen = JSON.stringify(seen); } catch (e) {} }
   function recall(app) {
     var m = seen.by[app];
     if (!m) return;

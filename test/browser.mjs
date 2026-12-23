@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 const b=await chromium.launch(); let bad=0; const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x))};
 for(const lang of [process.argv[2]]){
  const c=await b.newContext({viewport:{width:1920,height:1080}}), p=await c.newPage(); p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,300))});
- await p.addInitScript(l=>{ if(!localStorage.sideMenu) localStorage.sideMenu=JSON.stringify({language:l}) },lang);
+ await p.addInitScript(l=>{ if(!localStorage.quickMenu) localStorage.quickMenu=JSON.stringify({language:l}) },lang);
  await p.goto('file://'+new URL('../app/index.html',import.meta.url).pathname); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(450);
  const K=async(...k)=>{for(const x of k)await p.keyboard.press(x);await p.waitForTimeout(170)}, shot=n=>process.env.SHOTS&&p.screenshot({path:`${process.env.SHOTS}/${lang}-${n}.png`,clip:{x:0,y:0,width:752,height:1080}});
  const F=()=>p.evaluate(()=>(document.querySelector('.focus .name')||document.querySelector('.focus input')||document.querySelector('.focus'))?.textContent.trim()), V=()=>p.evaluate(()=>document.querySelector('.focus .ctl')?.textContent.trim());

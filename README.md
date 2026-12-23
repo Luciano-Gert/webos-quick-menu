@@ -1,4 +1,4 @@
-# webOS Side Menu
+# webOS Quick Menu
 
 A fast, pure black replacement for the quick menu and the settings of rooted LG TVs. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
@@ -6,7 +6,7 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 
 ## Why
 
-- **LG's quick menu is slow.** This one stays loaded. On an LG C5 it is on screen about 0.1 seconds after the TV passes on your button press, and about 0.2 seconds in a 4K 120 Hz game. After a while without opening it, or right after changing inputs, it can take a little longer.
+- **LG's quick menu is slow.** This one stays loaded. On an LG C5 it is on screen about 0.1 seconds after the TV passes on your button press, and usually about 0.2 seconds in a 4K 120 Hz game, sometimes 0.3. After a while without opening it, or right after changing inputs, it can take a little longer.
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer: change them right there, without going through submenus.
 - **You see everything.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are always at the bottom of the menu.
 - **Better design.** One consistent look, made to be read from the couch.
@@ -38,8 +38,8 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 You need a rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) and SSH. On the TV, as root:
 
 ```sh
-cd /tmp && curl -L https://github.com/Luciano-Gert/webos-side-menu/archive/refs/heads/main.tar.gz | tar xz
-cd webos-side-menu-main && sh install.sh
+cd /tmp && curl -L https://github.com/Luciano-Gert/webos-quick-menu/archive/refs/heads/main.tar.gz | tar xz
+cd webos-quick-menu-main && sh install.sh
 ```
 
 That installs the menu. For the extras, name them, or take everything:
@@ -56,7 +56,7 @@ sh install.sh all              # menu, home, splash and banner
 | `splash` | black screen with a logo when changing inputs | |
 | `banner` | hides LG's input banner | the same version of LG's file as the tested TV, otherwise it is skipped |
 
-Your TV's settings are read, never reset, and devices are recognised by the name the TV gives them. To update, run it again: your logos stay. `sh /var/lib/webos-side-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
+Your TV's settings are read, never reset, and devices are recognised by the name the TV gives them. To update, run it again: your logos stay. `sh /var/lib/webos-quick-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
 
 ## Will it work on my TV?
 
@@ -80,7 +80,7 @@ None of LG's files are changed. Everything is laid over LG's files while the TV 
 
 ## Your own logos
 
-With Glasshouse installed, open its address on your phone or computer with `/side-menu` at the end, for example `http://192.168.1.50:8080/side-menu`. Pick a logo or upload one, set the name and the size, and save. The menu changes right away, and the home gets the new logo after a few seconds (its names are the ones set in Glasshouse).
+With Glasshouse installed, open its address on your phone or computer with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. Pick a logo or upload one, set the name and the size, and save. The menu changes right away, and the home gets the new logo after a few seconds (its names are the ones set in Glasshouse).
 
 ![The page to change names and logos](docs/logo-page.png)
 

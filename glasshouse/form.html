@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Side menu logos</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick menu logos</title>
 <style>
-@font-face{font-family:Outfit;src:url(/side-menu/fonts/Outfit-Regular.ttf)}
-@font-face{font-family:Manrope;src:url(/side-menu/fonts/Manrope-Regular.ttf)}
+@font-face{font-family:Outfit;src:url(/quick-menu/fonts/Outfit-Regular.ttf)}
+@font-face{font-family:Manrope;src:url(/quick-menu/fonts/Manrope-Regular.ttf)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#000;color:#ece7df;font:16px/1.45 Manrope,system-ui,sans-serif;padding:32px 20px 120px}
 main{max-width:920px;margin:auto}h1{font:400 32px/1.2 Outfit,sans-serif;margin:0 0 6px}p{margin:0 0 28px;color:#a8a49e;max-width:60ch}
@@ -23,7 +23,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px sol
 #save{background:#ece7df;color:#000;border-color:#ece7df;padding:12px 28px}#save:disabled{opacity:.4;cursor:default}#said{color:#a8a49e;min-width:0}
 </style></head><body><main><h1 data-t="title"></h1><p data-t="intro"></p><dl id="tips"></dl><div id="list"></div></main>
 <footer><button id="save" disabled data-t="save"></button><span id="said" role="status"></span></footer>
-<script src="/side-menu/config.js"></script>
+<script src="/quick-menu/config.js"></script>
 <script>
 var PT = /^pt/i.test(navigator.language), W = PT ? {
   title: 'Logos das entradas', intro: 'Escolha o nome e o logo de cada entrada. Para usar uma imagem sua:',
@@ -44,19 +44,19 @@ W.tips.forEach(function (t) { document.getElementById('tips').append(el('dt', { 
 function el(tag, props, kids) { var e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach(function (k) { e.append(k); }); return e; }
 
 function card(id, had, tv) {
-  var s = state[id] = { name: had.name || '', preset: had.preset || (had.logo ? '' : MENU_CONFIG.recognise(tv) || 'plain'), src: had.logo ? '/side-menu/' + had.logo : '', h: had.h || 0, hidden: !!had.hidden, image: null, set: !!Object.keys(had).length };
+  var s = state[id] = { name: had.name || '', preset: had.preset || (had.logo ? '' : MENU_CONFIG.recognise(tv) || 'plain'), src: had.logo ? '/quick-menu/' + had.logo : '', h: had.h || 0, hidden: !!had.hidden, image: null, set: !!Object.keys(had).length };
   var tile = el('div', { className: 'tile' }), picks = el('div', { className: 'picks' }), size = el('input', { type: 'range', min: 24, max: 60, id: id + 's' }), fallback = function () { return known().name || tv || id.replace('_', ' '); };
   var name = el('input', { type: 'text', maxLength: 40, value: s.name, id: id + 'n' }), pick = el('input', { type: 'file', accept: 'image/*', hidden: true }), own = el('button', { type: 'button', className: 'own', textContent: W.own }), show = el('input', { type: 'checkbox', checked: !s.hidden });
   function known() { return KNOWN[s.preset] || {}; }
   function draw() {
-    var h = s.h || known().h || 46, src = s.preset ? known().logo && '/side-menu/' + known().logo : s.src;
+    var h = s.h || known().h || 46, src = s.preset ? known().logo && '/quick-menu/' + known().logo : s.src;
     tile.replaceChildren(src ? el('img', { src: src, alt: '', height: h }) : el('span', { className: 'plug', textContent: 'HDMI' }), el('span', { textContent: s.name || fallback() }));
     tile.classList.toggle('off', s.hidden); name.placeholder = fallback(); size.value = h;
     [].forEach.call(picks.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b === own ? !s.preset : b.key === s.preset)); });
   }
   function changed() { s.set = true; draw(); saveButton.disabled = false; said.textContent = ''; }
   Object.keys(KNOWN).concat('plain').forEach(function (k) {
-    var b = el('button', { type: 'button', key: k, title: KNOWN[k] ? KNOWN[k].name : W.plain, onclick: function () { s.preset = k; s.h = 0; changed(); } }, [KNOWN[k] ? el('img', { src: '/side-menu/' + KNOWN[k].logo, alt: KNOWN[k].name }) : '–']);
+    var b = el('button', { type: 'button', key: k, title: KNOWN[k] ? KNOWN[k].name : W.plain, onclick: function () { s.preset = k; s.h = 0; changed(); } }, [KNOWN[k] ? el('img', { src: '/quick-menu/' + KNOWN[k].logo, alt: KNOWN[k].name }) : '–']);
     if (!KNOWN[k]) b.setAttribute('aria-label', W.plain);
     picks.append(b);
   });
@@ -87,7 +87,7 @@ function shrink(f) {
     img.src = url;
   });
 }
-var key = /[?&]k=([^&]+)/.exec(location.search), api = '/api/side-menu/inputs' + (key ? '?k=' + key[1] : '');
+var key = /[?&]k=([^&]+)/.exec(location.search), api = '/api/quick-menu/inputs' + (key ? '?k=' + key[1] : '');
 fetch(api).then(function (r) { if (r.status === 401) throw W.password; return r.json(); }).then(function (r) {
   ['HDMI_1', 'HDMI_2', 'HDMI_3', 'HDMI_4'].forEach(function (id) { card(id, r.inputs[id] || {}, r.tv[id]); });
 }).catch(function (e) { said.textContent = typeof e === 'string' ? e : W.gone; });

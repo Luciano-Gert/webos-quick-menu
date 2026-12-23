@@ -6,7 +6,7 @@
 #   sh install.sh remove       takes everything out again      sh install.sh status
 #     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
 #     banner  hides LG's "HDMI 1" banner when changing inputs
-HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-side-menu; HOOK=/var/lib/webosbrew/init.d/94-side-menu
+HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/94-quick-menu
 G=/var/lib/tvweb; LOG=$ROOT/state/log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
 say() { echo "$*"; [ -d $ROOT/state ] && echo "$(date '+%F %T') $*" >> $LOG; }
 want() { grep -qx "$1" $ROOT/state/parts 2>/dev/null; }
@@ -18,7 +18,7 @@ glasshouse() {   # brings Glasshouse in line with the chosen parts
   md5sum < $G/lib/routes.js > $ROOT/state/seen
 }
 apply() {
-  want menu && say "menu: $(sh $ROOT/side-menu.sh on 2>&1)"
+  want menu && say "menu: $(sh $ROOT/quick-menu.sh on 2>&1)"
   want splash && say "$(sh $ROOT/tweaks/splash.sh on 2>&1)"
   want banner && { say "banner: $(sh $ROOT/tweaks/banner.sh 2>&1)"; (setsid sh $ROOT/tweaks/banner.sh refresh </dev/null >/dev/null 2>&1 &); }
   glasshouse
@@ -38,16 +38,16 @@ case "$1" in
   refresh) want home && glasshouse ;;   # after new logos
   status)
     [ -f $ROOT/state/parts ] || { echo "not installed"; exit 0; }
-    echo "parts: $(tr '\n' ' ' < $ROOT/state/parts)"; echo "menu: $(sh $ROOT/side-menu.sh status)"; tail -n 5 $LOG ;;
+    echo "parts: $(tr '\n' ' ' < $ROOT/state/parts)"; echo "menu: $(sh $ROOT/quick-menu.sh status)"; tail -n 5 $LOG ;;
   remove)
     [ -d $ROOT ] || { echo "not installed"; exit 0; }
-    glasshouse off; sh $ROOT/tweaks/splash.sh off; sh $ROOT/tweaks/banner.sh off; echo "menu: $(sh $ROOT/side-menu.sh off)"
+    glasshouse off; sh $ROOT/tweaks/splash.sh off; sh $ROOT/tweaks/banner.sh off; echo "menu: $(sh $ROOT/quick-menu.sh off)"
     rm -f $HOOK $ROOT/state/parts
     echo "Removed. $ROOT is no longer used, it still has your logos. Restart the TV before deleting it." ;;
   *)
     PARTS=; for a in "$@"; do case $a in all) PARTS="menu home splash banner" ;; menu|home|splash|banner) PARTS="$PARTS $a" ;; *) sed -n '2,9s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
     [ -n "$PARTS" ] || PARTS=menu
-    [ -s "$HERE/app/index.html" ] && [ -s "$HERE/side-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
+    [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
     case "$PARTS" in *home*) [ -f $G/lib/home.js ] || { echo "home needs Glasshouse, which is not installed"; exit 1; } ;; esac
     [ -d $LGMENU ] || { echo "this TV has no quick settings app this menu could replace"; exit 1; }
     mkdir -p $ROOT/state $ROOT/splash
@@ -55,17 +55,17 @@ case "$1" in
       # Everything is copied before anything in use is touched. Your logos (app/mine) stay.
       rm -rf "${ROOT:?}/new"; mkdir $ROOT/new && cp -R "$HERE/app" "$HERE/glasshouse" "$HERE/tools" "$HERE/tweaks" "$HERE/splash/presets" $ROOT/new/ || { rm -rf "${ROOT:?}/new"; echo "copy failed, is the TV's storage full?"; exit 1; }
       [ -d $ROOT/app/mine ] && { mkdir -p $ROOT/new/app/mine; cp -R $ROOT/app/mine/. $ROOT/new/app/mine/; }
-      grep -q " $LGMENU " /proc/mounts && sh "$HERE/side-menu.sh" off >/dev/null
+      grep -q " $LGMENU " /proc/mounts && sh "$HERE/quick-menu.sh" off >/dev/null
       rm -rf "${ROOT:?}/old"; mkdir $ROOT/old; mv $ROOT/app $ROOT/glasshouse $ROOT/tools $ROOT/tweaks $ROOT/splash/presets $ROOT/old/ 2>/dev/null
       mv $ROOT/new/presets $ROOT/splash/presets && mv $ROOT/new/* $ROOT/ && rm -rf "${ROOT:?}/new" "${ROOT:?}/old"
-      cp "$HERE/side-menu.sh" "$HERE/install.sh" "$HERE/LICENSE" $ROOT/
+      cp "$HERE/quick-menu.sh" "$HERE/install.sh" "$HERE/LICENSE" $ROOT/
     fi
     mkdir -p $ROOT/app/mine; chmod -R a+rX $ROOT/app $ROOT/splash
     echo $PARTS | tr ' ' '\n' > $ROOT/state/parts
     if which node >/dev/null 2>&1; then node $ROOT/tools/tv-logos.js; node $ROOT/tools/inputs.js; else echo "no node on this TV: words instead of logos"; fi
     want splash || sh $ROOT/tweaks/splash.sh off >/dev/null; want banner || sh $ROOT/tweaks/banner.sh off >/dev/null
-    want menu || sh $ROOT/side-menu.sh off >/dev/null
-    printf '#!/bin/sh\n# webOS Side Menu. Undo: sh %s/install.sh remove\n(setsid sh %s/install.sh boot </dev/null >/dev/null 2>&1 &)\n' $ROOT $ROOT > $HOOK; chmod 755 $HOOK
+    want menu || sh $ROOT/quick-menu.sh off >/dev/null
+    printf '#!/bin/sh\n# webOS Quick Menu. Undo: sh %s/install.sh remove\n(setsid sh %s/install.sh boot </dev/null >/dev/null 2>&1 &)\n' $ROOT $ROOT > $HOOK; chmod 755 $HOOK
     NEW=1; apply
-    if [ -f $G/lib/routes.js ]; then echo "Your logos: open Glasshouse's address with /side-menu at the end"; fi ;;
+    if [ -f $G/lib/routes.js ]; then echo "Your logos: open Glasshouse's address with /quick-menu at the end"; fi ;;
 esac

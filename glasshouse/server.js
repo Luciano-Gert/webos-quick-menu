@@ -38,7 +38,7 @@ function save(body, cb) {
     });
     inputs.save(next);
   } catch (e) { return cb({ ok: false, error: e.message }); }
-  child.execFile('sh', [path.join(ROOT, 'side-menu.sh'), 'reload'], { timeout: 15000 }, function (e) {
+  child.execFile('sh', [path.join(ROOT, 'quick-menu.sh'), 'reload'], { timeout: 15000 }, function (e) {
     cb({ ok: true, reloaded: !e });
     // The home has the logos inside its page: Glasshouse restarts for them, after this answer is out.
     setTimeout(function () { child.spawn('sh', [path.join(ROOT, 'install.sh'), 'refresh'], { detached: true, stdio: 'ignore' }).on('error', function () {}).unref(); }, 500);
@@ -48,11 +48,11 @@ function save(body, cb) {
 // ctx: what Glasshouse lends: allowed (may this visitor in?), body (reads a JSON body, refusing other websites)
 exports.handle = function (req, res, p, ctx) {
   var m;
-  if (p === '/side-menu' || p === '/side-menu/') return file(res, path.join(__dirname, 'form.html'));
-  if ((m = /^\/side-menu\/(config\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
+  if (p === '/quick-menu' || p === '/quick-menu/') return file(res, path.join(__dirname, 'form.html'));
+  if ((m = /^\/quick-menu\/(config\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
   if (!ctx.allowed) return answer(res, 401, { ok: false, error: 'password' });
-  if ((m = /^\/side-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
-  if (p === '/api/side-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names }); });
-  if (p === '/api/side-menu/inputs' && req.method === 'POST') return ctx.body(req, res, function (b) { save(b, function (r) { answer(res, r.ok ? 200 : 400, r); }); }, 2500000);
+  if ((m = /^\/quick-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
+  if (p === '/api/quick-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names }); });
+  if (p === '/api/quick-menu/inputs' && req.method === 'POST') return ctx.body(req, res, function (b) { save(b, function (r) { answer(res, r.ok ? 200 : 400, r); }); }, 2500000);
   answer(res, 404, { ok: false, error: 'not found' });
 };
