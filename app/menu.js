@@ -547,10 +547,9 @@
     showPage(current);
     setFocus(tabs[current]); zone = 'rail';
     if (!quiet) readFull();
-    moved = false;
-    if (pages[current].rows.some(function (r) { return r.usable(); })) enterPage();
+    moved = false;   // the focus stays on the tabs: Right goes into the page
   }
-  function readFull() { readAll().then(function () { if (mode === 'full' && zone === 'rail' && focus === tabs[current] && !moved) enterPage(); }); }
+  function readFull() { readAll(); }
   function closeFull() {
     if (mode !== 'full') return;
     grow();
