@@ -40,6 +40,13 @@ From the moment the TV passes on your button press until the menu is on screen, 
 | Changing pages in the panel | 14 ms |
 | Memory used by the page's code | 9.5 MB |
 
+| Size on the TV | This menu | LG's quick settings |
+|---|---|---|
+| App | **0.4 MB** | 32.2 MB |
+| Files | 26 | 443 |
+
+That is about 80 times smaller. LG's number is its quick settings app on the tested TV, without the separate apps it opens for the full settings and the network. The whole project, with the black screens and the tools, takes 5 MB.
+
 After a longer time closed, the first opening takes a little longer: the TV clears the picture of the menu meanwhile. While closed, the menu asks the TV for nothing.
 
 ## What it does
@@ -50,14 +57,43 @@ After a longer time closed, the first opening takes a little longer: the TV clea
 
 ![The full panel: picture, gaming and calibration](docs/full-panel.png)
 
+### Network, without leaving the picture
+
+LG's network settings are a separate app: it covers the whole screen, and what you were watching is gone. Here the network is one more page of the menu, beside the picture.
+
+<img src="docs/network.png" width="364" alt="The network page, with example networks">
+
+- Turn Wi-Fi on and off, see the networks around you with their signal, and connect, with the password typed right there. Hidden networks too.
+- Keep the same IP address, change the address, choose the DNS, and let your phone or computer wake the TV.
+- The Wi-Fi icon at the top of the quick menu shows the signal, and opens this page.
+
+Tested on the TV: turning Wi-Fi off and on, and reconnecting to a saved network. Joining a new network has only been tested with a simulated TV so far.
+
+### And also
+
 - **Remembers each input** and opens with the right view at once.
 - English and Brazilian Portuguese. LG's own settings are still one click away, under Info.
 
 ## Also in the bundle, all optional
 
-- A design for Glasshouse Home: brand logos on the inputs, cleaner tiles, signal info in two lines, and a Settings tile that opens this menu.
+- A cleaner design for Glasshouse Home, [see below](#glasshouse-home-what-changes).
 - A black screen with the device's logo when you change inputs, instead of LG's grey one.
 - LG's input banner ("HDMI 1") hidden when you change inputs. After a full restart, the input the TV starts on can still show it until about 30 seconds after you first leave that input.
+
+## Glasshouse Home: what changes
+
+![Glasshouse Home with this design](docs/home.png)
+
+| | |
+|---|---|
+| **Inputs** | the logo and name of each device, the same ones as in the menu, lined up in one column. No more "Connected" line |
+| **Selection** | only the border moves. No grey boxes |
+| **Preview** | the live picture inside an input fades in once it plays, instead of showing a black box first |
+| **Apps** | full names instead of "...", closer to their icons |
+| **Settings tile** | new, and it opens this menu's full panel instead of LG's settings |
+| **Signal and picture mode** | in two lines, so nothing runs under the weather. The "Last watched" block and the weather credit are hidden |
+
+Glasshouse keeps working as before, and `remove` takes all of this out again. The white app icons in the picture are not part of it: you can upload your own in Glasshouse. Leave Glasshouse's *Last watched* option on, because the signal info needs it.
 
 ## Install
 
