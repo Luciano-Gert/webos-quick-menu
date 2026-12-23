@@ -31,7 +31,7 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 
 - A design for Glasshouse Home: brand logos on the inputs, cleaner tiles, signal info in two lines, and a Settings tile that opens this menu.
 - A black screen with the device's logo when you change inputs, instead of LG's grey one.
-- LG's input banner ("HDMI 1") hidden when you change inputs.
+- LG's input banner ("HDMI 1") hidden when you change inputs. After a full restart, the input the TV starts on can still show it until about 30 seconds after you first leave that input.
 
 ## Install
 
