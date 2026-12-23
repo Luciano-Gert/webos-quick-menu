@@ -25,11 +25,16 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px sol
 <footer><button id="save" disabled data-t="save"></button><span id="said" role="status"></span></footer>
 <script src="/quick-menu/config.js"></script>
 <script>
-var PT = /^pt/i.test(navigator.language), W = PT ? {
+var PT = /^pt/i.test(navigator.language), DE = /^de/i.test(navigator.language), W = PT ? {
   title: 'Logos das entradas', intro: 'Escolha o nome e o logo de cada entrada. Para usar uma imagem sua:',
   save: 'Salvar na TV', name: 'Nome', logo: 'Logo', size: 'Tamanho', own: 'Enviar imagem', show: 'Mostrar no menu', plain: 'Sem logo', saving: 'Salvando…', saved: 'Salvo. O menu já está com os novos logos.',
   bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', password: 'Abra o Glasshouse primeiro e entre com a sua senha. Depois volte aqui.', code: 'Abra o endereço exatamente como a TV mostra, com o número no final.',
   tips: [['Formato', 'SVG ou PNG com fundo transparente. JPG e WebP funcionam, mas o fundo aparece como uma caixa.'], ['Tamanho', 'Pelo menos 400 × 120 pixels. SVG fica nítido em qualquer tamanho. Imagens maiores são reduzidas aqui, sem limite de arquivo.'], ['Proporção', 'Quadrada até 3 vezes mais larga que alta. Logos muito largos ficam pequenos no menu de jogos.'], ['Cores', 'O menu é preto: use a versão branca ou colorida do logo, não a preta.'], ['Bordas', 'Espaços vazios em volta são cortados sozinhos. Ajuste o resto em Tamanho.'], ['Tela preta', 'Ao trocar de entrada, imagens suas mostram uma tela preta sem logo.']]
+} : DE ? {
+  title: 'Logos der Eingänge', intro: 'Wähle Name und Logo für jeden Eingang. So klappt es mit einem eigenen Bild:',
+  save: 'Auf dem TV speichern', name: 'Name', logo: 'Logo', size: 'Größe', own: 'Bild hochladen', show: 'Im Menü anzeigen', plain: 'Kein Logo', saving: 'Wird gespeichert…', saved: 'Gespeichert. Das Menü zeigt jetzt die neuen Logos.',
+  bad: 'Dieses Bild konnte nicht geöffnet werden.', fail: 'Nicht gespeichert: ', gone: 'Der TV hat nicht geantwortet. Ist er eingeschaltet?', password: 'Öffne zuerst Glasshouse und melde dich mit deinem Passwort an. Komm dann hierher zurück.', code: 'Öffne die Adresse genau so, wie der TV sie anzeigt, mit der Nummer am Ende.',
+  tips: [['Format', 'SVG oder PNG mit transparentem Hintergrund. JPG und WebP gehen auch, aber ihr Hintergrund ist als Kasten zu sehen.'], ['Größe', 'Mindestens 400 × 120 Pixel. SVG ist in jeder Größe scharf. Größere Bilder werden hier verkleinert, es gibt also keine Obergrenze.'], ['Form', 'Quadratisch bis dreimal so breit wie hoch. Sehr breite Logos werden in der Gaming-Ansicht klein.'], ['Farben', 'Das Menü ist schwarz: Nimm die weiße oder farbige Version eines Logos, nicht die schwarze.'], ['Ränder', 'Leerer Rand wird automatisch abgeschnitten. Den Rest stellst du mit „Größe“ ein.'], ['Schwarzer Bildschirm', 'Bei eigenen Bildern bleibt der Bildschirm beim Wechsel des Eingangs schwarz, ohne Logo.']]
 } : {
   title: 'Input logos', intro: 'Choose the name and the logo of each input. To use a picture of your own:',
   save: 'Save to the TV', name: 'Name', logo: 'Logo', size: 'Size', own: 'Upload picture', show: 'Show in the menu', plain: 'No logo', saving: 'Saving…', saved: 'Saved. The menu has the new logos now.',
@@ -38,10 +43,11 @@ var PT = /^pt/i.test(navigator.language), W = PT ? {
 };
 var KNOWN = MENU_CONFIG.presets;
 var state = {}, said = document.getElementById('said'), saveButton = document.getElementById('save');
-document.documentElement.lang = PT ? 'pt-BR' : 'en';
+document.documentElement.lang = PT ? 'pt-BR' : DE ? 'de' : 'en';
 [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = W[e.dataset.t]; });
 W.tips.forEach(function (t) { document.getElementById('tips').append(el('dt', { textContent: t[0] }), el('dd', { textContent: t[1] })); });
 function el(tag, props, kids) { var e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach(function (k) { e.append(k); }); return e; }
+function canvas(w, h) { return el('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) }); }
 
 function card(id, had, tv) {
   var s = state[id] = { name: had.name || '', preset: had.preset || (had.logo ? '' : MENU_CONFIG.recognise(tv) || 'plain'), src: had.logo ? '/quick-menu/' + had.logo : '', h: had.h || 0, hidden: !!had.hidden, image: null, set: !!Object.keys(had).length };
@@ -75,13 +81,13 @@ function shrink(f) {
     img.onerror = no;
     img.onload = function () {
       var w = img.naturalWidth || 512, h = img.naturalHeight || 512, k = Math.min(1, 1024 / Math.max(w, h)); if (/svg/.test(f.type)) k = 1024 / Math.max(w, h);
-      var c = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), g = c.getContext('2d', { willReadFrequently: true });
+      var c = canvas(w * k, h * k), g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
       var d = g.getImageData(0, 0, c.width, c.height).data, a = c.width, b = c.height, x2 = -1, y2 = -1;
       for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < a) a = x; if (x > x2) x2 = x; if (y < b) b = y; if (y > y2) y2 = y; }
       if (x2 < 0) return no();
       w = x2 - a + 1; h = y2 - b + 1; k = Math.min(1, 400 / w, 120 / h);
-      var o = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), q = o.getContext('2d'); q.imageSmoothingQuality = 'high';
+      var o = canvas(w * k, h * k), q = o.getContext('2d'); q.imageSmoothingQuality = 'high';
       q.drawImage(c, a, b, w, h, 0, 0, o.width, o.height); ok(o.toDataURL('image/png'));
     };
     img.src = url;

@@ -96,7 +96,7 @@ The panel has a page for the menu itself. Too much white in a dark room? Turn it
 | **Menu brightness** | how bright the white of the menu is, from 30 to 100 |
 | **Shrink while adjusting** | leaves only the row you are changing on the screen, so you can see the picture |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
-| **Language** | the TV's own by default, or English or Brazilian Portuguese |
+| **Language** | the TV's own by default, or English, German or Brazilian Portuguese |
 
 ## Speed
 

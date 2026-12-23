@@ -82,7 +82,7 @@
       whiteBalanceMethod: { 2: '2 points', 10: '10 points', 20: '20 points', 22: '22 points', 24: '24 points', '10code': '10 points', '22code': '22 points', '24code': '24 points' },
       wbPoint: { low: 'Dark tones', high: 'Bright tones' }, dns: { auto: 'Router', cloudflare: 'Cloudflare', quad9: 'Quad9', adguard: 'AdGuard', google: 'Google' },
       colorManagementColorSystem: { red: 'Red', green: 'Green', blue: 'Blue', cyan: 'Cyan', magenta: 'Magenta', yellow: 'Yellow' },
-      language: { auto: 'Automatic', en: 'English', pt: 'Português' }
+      language: { auto: 'Automatic', de: 'Deutsch', en: 'English', pt: 'Português' }
     },
     signal: { sdr: 'SDR', hdr: 'HDR', dolbyHdr: 'Dolby Vision', technicolorHdr: 'HDR' }, home: 'Home', min: ' min'
   };
@@ -151,7 +151,74 @@
     },
     signal: {}, home: 'Início'
   };
-  var T = EN;
+  // The words of LG's own German menus where they are good German, so that people find what they know.
+  var DE = {
+    names: {
+      picture: 'Bild', tone: 'Kontrast und Farbe', motion: 'Bewegung', gaming: 'Gaming', sound: 'Ton', tv: 'TV', menu: 'Dieses Menü',
+      calibration: 'Kalibrierung', network: 'Netzwerk', info: 'Info', openLg: 'LG-Einstellungen öffnen', shrink: 'Beim Anpassen verkleinern',
+      whiteBalanceColorTemperature: 'Weißpunkt', whiteBalanceMethod: 'Weißabgleich', wbPoint: 'Stufe', wbRed: 'Rot', wbGreen: 'Grün', wbBlue: 'Blau', wbLuminance: 'Leuchtdichte',
+      colorManagementColorSystem: 'Farbe', cmsSaturation: 'Sättigung', cmsHue: 'Farbton', cmsLuminance: 'Leuchtdichte',
+      copyAll: 'Auf alle Eingänge anwenden', copyNow: 'Anwenden', resetPicture: 'Modus zurücksetzen', resetNow: 'Zurücksetzen', cancel: 'Abbrechen', save: 'Speichern',
+      none: 'Kein Gerät', searching: 'Suche läuft…', connected: 'Verbunden', saved: 'Gespeichert', joining: 'Wird verbunden…', failed: 'Fehlgeschlagen',
+      wifi: 'WLAN', otherNet: 'Anderes Netzwerk', ssid: 'Netzwerkname', password: 'Passwort', join: 'Verbinden', forget: 'Netzwerk entfernen',
+      online: 'Online', offline: 'Nicht verbunden', noInternet: 'Kein Internet', cable: 'LAN', fixed: 'Feste IP-Adresse', ip: 'IP-Adresse', mac: 'MAC-Adresse', wolwowlOnOff: 'Per Handy oder PC wecken',
+      resolution: 'Signal', format: 'Farbformat', range: 'Dynamikumfang', variable: 'Variable Bildrate', usage: 'Betriebsstunden', model: 'Modell', software: 'Software',
+      cleanPixels: 'Pixel-Reinigung', cleanNow: 'Kurz, einige Minuten', cleanFull: 'Vollständig, etwa eine Stunde', restart: 'TV neu starten', restartNow: 'Neu starten',
+      screenOff: 'Bildschirm aus',
+      pictureMode: 'Bildmodus', backlight: 'OLED-Helligkeit', contrast: 'Kontrast', brightness: 'Schwarzwert', color: 'Farbtiefe', sharpness: 'Schärfe',
+      colorTemperature: 'Farbtemperatur', hdrDynamicToneMapping: 'Tone Mapping', energySaving: 'Energiesparen', eyeComfortMode: 'Weniger Blaulicht',
+      filmMakerMode: 'Filmmaker-Autostart', peakBrightness: 'Spitzenhelligkeit', dynamicContrast: 'Dynamischer Kontrast', expressionEnhancer: 'Ausdrucksverstärkung',
+      gamma: 'Gamma', gammaLevel: 'Gamma-Anpassung', nearBlackDetail: 'Schwarzdetails', colorGamut: 'Farbumfang', tint: 'Farbton', dynamicColor: 'Dynamische Farben',
+      skinColor: 'Hauttöne', grassColor: 'Gras', skyColor: 'Himmel', truMotionJudder: 'Ruckeln mindern', truMotionBlur: 'Unschärfe mindern',
+      superResolution: 'Super Resolution', noiseReduction: 'Rauschunterdrückung', mpegNoiseReduction: 'MPEG-Rauschunterdrückung', smoothGradation: 'Weiche Farbverläufe', arcPerApp: 'Bildformat',
+      soundMode: 'Tonmodus', soundOutput: 'Audioausgabe', audioBalance: 'Balance', autoVolume: 'Automatische Lautstärke', tvSetupConfiguration: 'TV-Aufstellung', volumeControl: 'Lautstärkeschritte',
+      soundOutputDigital: 'Digitale Ausgabe', inputAudioFormat: 'HDMI-Audioformat', avSync: 'Lippensynchronität', avSyncSpeaker: 'Tonverzögerung', tvPowerSound: 'Einschaltton',
+      gameOptimization: 'VRR und G-Sync', inputOptimization: 'Eingabeverzögerung', enableALLM: 'Auto Low Latency (ALLM)', qmsVrr: 'Schneller Medienwechsel', enableQFT: 'Quick Frame Transport', gameGenre: 'Spielgenre',
+      blackStabilizer: 'Schwarzstabilisator', whiteStabilizer: 'Weißstabilisator', darkMode: 'Dunkelraum-Modus', fpsCounter: 'FPS-Zähler',
+      screenShift: 'Bildverschiebung', logoLuminanceAdjust: 'Statische Logos abdunkeln', screenSaverTimer: 'Bildschirmschoner nach', simplinkAutoPowerOn: 'Gemeinsam einschalten', sleepTimer: 'Sleep-Timer',
+      quickStartMode: 'Schnellstart+', autoOff15Min: 'Ohne Signal ausschalten', standByLight: 'Standby-Licht', lgLogoDisplay: 'LG-Logo beim Start', pointerSpeed: 'Zeigergeschwindigkeit', pointerSize: 'Zeigergröße',
+      menuBrightness: 'Menühelligkeit', brightnessStep: 'Helligkeitsschritte', language: 'Sprache',
+      darkAreas: 'Schatten', light: 'Helligkeit', delay: 'Input-Lag', fpsShown: 'FPS-Zähler', tones: 'Tone Mapping', lowLatency: 'Low Latency'
+    },
+    help: {
+      pictureMode: 'Die Grundlage für alles Weitere.', brightness: 'Zu hoch macht Schwarz grau, zu niedrig schluckt Details.', colorTemperature: 'Negativ ist wärmer, positiv ist kühler.',
+      hdrDynamicToneMapping: 'HGIG: Die Konsole regelt es. Ein: Jede Szene wird angepasst.', energySaving: 'Dunkelt das Bild ab, um Strom zu sparen.', filmMakerMode: 'Schaltet sich ein, wenn ein Film es vorgibt.',
+      peakBrightness: 'Lässt kleine Lichter heller strahlen als den Rest.', dynamicContrast: 'Passt den Kontrast Szene für Szene an.', gamma: 'Höhere Werte dunkeln die Mitteltöne ab.', colorGamut: 'Auto richtet sich nach dem Signal des Geräts.',
+      truMotionMode: 'Glättet Bewegungen. Aus bewahrt den Kinolook.', truMotionJudder: 'Glättet langsame Kameraschwenks.', truMotionBlur: 'Zeigt schnelle Bewegungen schärfer.',
+      motionProOLED: 'Schärfere Bewegungen, aber dunkler. Kann flimmern.', realCinema: 'Spielt Filme mit 24 Bildern/s gleichmäßig ab.', smoothGradation: 'Mindert Streifen in Himmel und Farbverläufen.', justScan: 'Zeigt jedes Pixel, ohne die Ränder abzuschneiden.',
+      supportATMOS: 'Für die TV-Lautsprecher.', autoVolume: 'Gleicht laute und leise Inhalte aus.', soundOutputDigital: 'Was an Soundbar oder Receiver gesendet wird.',
+      inputAudioFormat: 'Bitstream lässt Dolby und Atmos unverändert.', avSync: 'Nötig für die Tonverzögerung darunter.', gameOptimization: 'Folgt der Bildrate von Konsole oder PC, ohne Tearing.', inputOptimization: 'Boost verkürzt die Verzögerung bei 60 Hz weiter.',
+      enableALLM: 'Wechselt in den Spielmodus, sobald ein Spiel startet.', qmsVrr: 'Kein schwarzes Bild, wenn die Bildrate wechselt.', enableQFT: 'Überträgt jedes Bild früher, für weniger Verzögerung.', freesync: 'Für Geräte mit AMD-Grafik.',
+      gameGenre: 'Jedes Genre merkt sich eigene Stabilisator-Werte.', blackStabilizer: 'Hellt dunkle Bereiche auf, um Details zu zeigen.', whiteStabilizer: 'Dämpft helle Bereiche, um Details zu zeigen.', darkMode: 'Weniger Helligkeit zum Spielen im Dunkeln.',
+      screenShift: 'Verschiebt das Bild minimal, um das Panel zu schonen.', logoLuminanceAdjust: 'Schützt das Panel vor Logos, die sich nie bewegen.', simplinkEnable: 'TV und Geräte steuern sich gegenseitig über HDMI.', simplinkAutoPowerOn: 'TV und Geräte schalten sich zusammen ein.',
+      uhdDeepColor: 'Nötig für 4K-HDR und 120 Hz. Das Bild ist kurz weg.', quickStartMode: 'Startet sofort und hält dieses Menü bereit.', autoOff15Min: 'Schaltet sich nach 15 Minuten ohne Signal aus.',
+      whiteBalanceColorTemperature: 'Warm 2 entspricht am ehesten dem Kinostandard.', whiteBalanceMethod: 'So viele Stufen von Schwarz bis Weiß sind korrigierbar.', wbPoint: 'Die Zeilen darunter ändern diese Stufe.',
+      colorManagementColorSystem: 'Die Zeilen darunter ändern diese Farbe.', copyAll: 'Ersetzt die Bildeinstellungen der anderen Eingänge.', resetPicture: 'Gilt nur für diesen Bildmodus an diesem Eingang.',
+      bluetooth: 'Lautsprecher und Kopfhörer.', btSearch: 'Das Gerät muss im Kopplungsmodus sein.', password: 'Mindestens 8 Zeichen.', forget: 'Der TV trennt die Verbindung und löscht das Passwort.',
+      fixed: 'Der Router kann dem TV keine andere Adresse geben.', ip: 'Änderbar, solange die feste IP-Adresse aktiv ist.', dns: 'AdGuard blockiert auch Werbung und Tracker.', wolwowlOnOff: 'Andere Geräte können den TV einschalten.',
+      cleanPixels: 'Läuft bei ausgeschaltetem TV. Einschalten bricht sie ab.', restart: 'Dauert etwa eine Minute.', shrink: 'Nur die geänderte Zeile bleibt, um das Bild zu sehen.',
+      openLg: 'Updates, Konten und Sender.', menuBrightness: 'Wie hell das Weiß in diesem Menü ist.', brightnessStep: 'Wie weit jeder Druck die OLED-Helligkeit ändert.'
+    },
+    short: { colorTemperature: 'Farbtemp.', wolwowlOnOff: 'Per Handy wecken', eyeComfortMode: 'Weniger Blau', filmMakerMode: 'Filmmaker-Auto', dynamicContrast: 'Dyn. Kontrast', expressionEnhancer: 'Ausdruck', gammaLevel: 'Gamma-Anp.', dynamicColor: 'Dyn. Farben', truMotionJudder: 'Ruckeln', truMotionBlur: 'Unschärfe', superResolution: 'Super Res.', noiseReduction: 'Entrauschen', mpegNoiseReduction: 'MPEG-Filter', smoothGradation: 'Farbverläufe', soundOutput: 'Ausgabe', autoVolume: 'Auto-Lautstärke', tvSetupConfiguration: 'Aufstellung', volumeControl: 'Lautst.-Schritte', soundOutputDigital: 'Digital', inputAudioFormat: 'HDMI-Audio', avSync: 'Lippensync', avSyncSpeaker: 'Verzögerung', inputOptimization: 'Input-Lag', enableALLM: 'ALLM', qmsVrr: 'Medienwechsel', enableQFT: 'Schnelle Frames', freesync: 'FreeSync', blackStabilizer: 'Schwarz-Stab.', whiteStabilizer: 'Weiß-Stab.', darkMode: 'Dunkelraum', logoLuminanceAdjust: 'Logos dimmen', screenSaverTimer: 'Schoner nach', simplinkAutoPowerOn: 'Gemeinsam ein', autoOff15Min: 'Aus ohne Signal', lgLogoDisplay: 'LG-Logo', pointerSpeed: 'Zeiger' },
+    hold: 'OK halten: zum Schnellmenü hinzufügen', unhold: 'OK halten: aus dem Schnellmenü entfernen',
+    values: {
+      off: 'Aus', on: 'Ein', low: 'Niedrig', medium: 'Mittel', high: 'Hoch', min: 'Minimal', med: 'Mittel', max: 'Maximal', user: 'Benutzer', light: 'Leicht', strong: 'Stark',
+      slow: 'Langsam', fast: 'Schnell', 'very slow': 'Sehr langsam', small: 'Klein', large: 'Groß', level1: 'Stufe 1', level2: 'Stufe 2', native: 'Nativ', dynamic: 'Dynamisch', detail: 'Details', highlight: 'Helligkeit',
+      passThrough: 'Passthrough', topLeft: 'Oben links', topRight: 'Oben rechts', bottomLeft: 'Unten links', bottomRight: 'Unten rechts', stand: 'Standfuß', wall_mount: 'Wand',
+      tv_speaker: 'TV-Lautsprecher', external_optical: 'Optisch', headphone: 'Kopfhörer', tv_speaker_headphone: 'TV + Kopfhörer'
+    },
+    by: {
+      pictureMode: { personalized: 'Personalisiert', vivid: 'Lebhaft', eco: 'Sparmodus', cinema: 'Kino', cinemaBright: 'Kino-Home', cinemaHome: 'Kino-Home', sports: 'Sport', game: 'Spiele-Optimierer', photo: 'Foto', expert1: 'ISF Hell', expert2: 'ISF Dunkel' },
+      soundMode: { personalized: 'Personalisiert', aiSoundPlus: 'AI-Ton Pro+', aiSound: 'AI-Ton', aiSound_soundbar: 'AI-Ton', movie: 'Kino', news: 'Klare Stimme Pro', newsHigh: 'Klare Stimme Pro+', sports: 'Sport', music: 'Musik', game: 'Spiele-Optimierer', custom: 'Benutzerdefiniert', customEq: 'Eigener EQ' },
+      truMotionMode: { cinemaClear: 'Filmisch', natural: 'Natürlich', smooth: 'Flüssig', clear: 'Klar' }, volumeControl: { low: 'Klein', high: 'Groß' },
+      gameGenre: { RPG: 'Rollenspiel', RTS: 'Strategie', Sports: 'Sport', USER: 'Benutzer' }, language: { auto: 'Automatisch' }, wbPoint: { low: 'Dunkle Bereiche', high: 'Helle Bereiche' },
+      whiteBalanceColorTemperature: { cool: 'Kühl', medium: 'Mittel' },
+      whiteBalanceMethod: { 2: '2 Punkte', 10: '10 Punkte', 20: '20 Punkte', 22: '22 Punkte', 24: '24 Punkte', '10code': '10 Punkte', '22code': '22 Punkte', '24code': '24 Punkte' },
+      colorManagementColorSystem: { red: 'Rot', green: 'Grün', blue: 'Blau', yellow: 'Gelb' }
+    },
+    signal: {}, home: 'Startseite'
+  };
+  var ALL = { en: EN, pt: PT, de: DE }, T = EN;
   function pick(group, id) { return (T[group] || {})[id] || EN[group][id]; }
   function spell(id) {
     return String(id).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
@@ -159,7 +226,7 @@
   root.Labels = {
     use: function (lang) {
       if (!lang || lang === 'auto') lang = (root.webOSSystem || root.PalmSystem || {}).locale || navigator.language || 'en';   // the TV's own language
-      T = String(lang).slice(0, 2).toLowerCase() === 'pt' ? PT : EN;
+      T = ALL[String(lang).slice(0, 2).toLowerCase()] || EN;
     },
     name: function (id) { return pick('names', id) || spell(id); },
     short: function (id) { return (T.short || {})[id] || root.Labels.name(id); },

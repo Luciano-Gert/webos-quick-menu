@@ -130,7 +130,8 @@ svg{flex:none;display:block}
 .body{flex:1;min-width:0;height:100%;padding:23px 23px 23px 12px;display:flex;flex-direction:column}
 .body .area{flex:1;min-height:0}
 .head{flex:none;display:flex;align-items:center;height:72px;padding:0 24px;font-family:Outfit,sans-serif;font-size:32px}
-.head .where{margin-left:auto;font-family:Manrope,sans-serif;font-size:20px;color:var(--dim)}
+.head span{flex:none;white-space:nowrap}   /* one line: a long name of an input is cut, not the page's */
+.head .where{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:auto;padding-left:20px;font-family:Manrope,sans-serif;font-size:20px;color:var(--dim)}
 .head svg{width:30px;height:30px;margin-right:16px}
 .clip{flex:1;min-height:0;overflow:hidden}
 .scroll{will-change:transform;transition:transform .12s ease-out}

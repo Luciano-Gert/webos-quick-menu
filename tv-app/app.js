@@ -2,7 +2,7 @@
    which Homebrew Channel runs. */
 (function () {
   'use strict';
-  var PT = /^pt/i.test(navigator.language), W = PT ? {
+  var PT = /^pt/i.test(navigator.language), DE = /^de/i.test(navigator.language), W = PT ? {
     checking: 'Verificando…', working: 'Só um momento…', none: 'Ainda não está instalado', on: 'Instalado', version: 'versão ', root: 'O Homebrew Channel não tem acesso root nesta TV. Abra o Homebrew Channel, confira nas configurações dele se "Root status" está ok e reinicie a TV.', failed: 'Não funcionou',
     full: 'Instalar com Glasshouse', fullText: 'O menu rápido e o painel completo, o visual da tela inicial do Glasshouse, telas pretas com o logo ao trocar de entrada, e sem o aviso de entrada da LG.', needs: 'O Glasshouse não está instalado nesta TV. Escolha a opção sem ele.',
     alone: 'Instalar sem Glasshouse', aloneText: 'O menu rápido e o painel completo, telas pretas com o logo ao trocar de entrada, e sem o aviso de entrada da LG.\n\nNão precisa do Glasshouse. Se ele estiver instalado, não é alterado.',
@@ -12,6 +12,16 @@
     remove: 'Remover', removeText: 'Traz de volta o menu da LG e desfaz todo o resto. Faça isto antes de desinstalar este aplicativo.', sure: 'Aperte OK de novo para remover', removed: 'Removido. O menu da LG está de volta.',
     report: 'Relatar um problema', reportText: 'Mostra um código para o seu celular com o que precisamos saber para corrigir: modelo da TV, versões e o registro da última instalação.', send: 'Aponte a câmera do celular para o código. Ele abre um relato no GitHub já preenchido, e você confere tudo antes de enviar. Sem GitHub? Mande uma foto desta tela.',
     unfit: 'Ainda não funciona nesta TV', unfitText: 'Nesta TV o menu rápido da LG faz parte do sistema e não é um aplicativo, então ainda não há o que substituir. Nada foi alterado.\n\nEnvie o relatório: ele ajuda a trazer o menu para o seu modelo.'
+  } : DE ? {
+    checking: 'Wird geprüft…', working: 'Einen Moment…', none: 'Noch nicht installiert', on: 'Installiert', version: 'Version ', root: 'Der Homebrew Channel hat auf diesem TV keinen Root-Zugriff. Öffne den Homebrew Channel, prüfe in seinen Einstellungen, ob „Root status“ auf ok steht, und starte den TV neu.', failed: 'Das hat nicht geklappt',
+    full: 'Mit Glasshouse installieren', fullText: 'Das Schnellmenü und die komplette Einstellungsansicht, das neue Design für die Glasshouse-Startseite, ein schwarzer Bildschirm mit Logo beim Wechsel des Eingangs und keine Eingangsanzeige von LG mehr.', needs: 'Glasshouse ist auf diesem TV nicht installiert. Wähle die Option ohne Glasshouse.',
+    alone: 'Ohne Glasshouse installieren', aloneText: 'Das Schnellmenü und die komplette Einstellungsansicht, ein schwarzer Bildschirm mit Logo beim Wechsel des Eingangs und keine Eingangsanzeige von LG mehr.\n\nGlasshouse wird nicht benötigt. Falls es installiert ist, bleibt es unverändert.',
+    safe: '\n\nDeine TV-Einstellungen bleiben, wie sie sind, und nichts von LG wird gelöscht. Drücke danach die Einstellungstaste der Fernbedienung.', done: 'Fertig. Drücke die Einstellungstaste der Fernbedienung.',
+    update: 'Aktualisieren', updateText: 'Installiert die Version aus dieser App. Deine Logos und die Einstellungen des Menüs bleiben erhalten.',
+    logos: 'Deine Logos', logosText: 'Ändere Name und Logo jedes Eingangs mit dem Handy oder Computer. Drücke OK, um die Seite zu öffnen.', scan: 'Richte die Handykamera auf den Code oder öffne diese Adresse im selben Netzwerk. Die Seite funktioniert, solange diese Ansicht geöffnet ist.',
+    remove: 'Entfernen', removeText: 'Holt das Menü von LG zurück und macht auch alles andere rückgängig. Tu das, bevor du diese App deinstallierst.', sure: 'Zum Entfernen noch einmal OK drücken', removed: 'Entfernt. Das Menü von LG ist zurück.',
+    report: 'Problem melden', reportText: 'Zeigt einen Code für dein Handy mit allem, was wir zur Behebung brauchen: TV-Modell, Versionen und das Protokoll der letzten Installation.', send: 'Richte die Handykamera auf den Code. Er öffnet eine ausgefüllte Meldung auf GitHub, die du vor dem Absenden prüfen kannst. Kein GitHub? Schick ein Foto von diesem Bildschirm.',
+    unfit: 'Läuft auf diesem TV noch nicht', unfitText: 'Auf diesem TV ist das Schnellmenü von LG Teil des Systems und keine App. Deshalb gibt es noch nichts, was ersetzt werden kann. Es wurde nichts geändert.\n\nBitte schick die Meldung ab: Sie hilft, das Menü auf dein Modell zu bringen.'
   } : {
     checking: 'Checking…', working: 'One moment…', none: 'Not installed yet', on: 'Installed', version: 'version ', root: 'Homebrew Channel has no root access on this TV. Open Homebrew Channel, check in its settings that "Root status" is ok, and restart the TV.', failed: 'That did not work',
     full: 'Install with Glasshouse', fullText: 'The quick menu and the full panel, the Glasshouse Home design, black screens with a logo when you change inputs, and no more input banner from LG.', needs: 'Glasshouse is not installed on this TV. Choose the option without it.',
@@ -137,6 +147,6 @@
     else if (e.keyCode === 461 || e.keyCode === 27) { e.preventDefault(); closePage(); setTimeout(function () { window.close(); }, 150); }
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { closePage(); var f = document.activeElement; if (f && f.onfocus) f.onfocus(); } });
-  document.documentElement.lang = PT ? 'pt-BR' : 'en';
+  document.documentElement.lang = PT ? 'pt-BR' : DE ? 'de' : 'en';
   say(W.checking); check(draw);
 })();
