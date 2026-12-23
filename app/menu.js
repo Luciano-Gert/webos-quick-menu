@@ -6,11 +6,12 @@
   function icon(paths) {
     return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
   }
+  var SCREEN = '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M9 20.5h6';
   var ICON = {
     backlight: icon('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>'),
     picture: icon('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 16.5l4.7-4.4 3.6 3.3 3.4-3 5.3 4.6"/><circle cx="15.5" cy="9" r="1.2"/>'),
     sound: icon('<path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5zM15.5 9.2a4 4 0 010 5.6M18 6.7a7.5 7.5 0 010 10.6"/>'),
-    screenOff: icon('<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M9 20.5h6M9.8 8.5l4.4 4.5M14.2 8.5L9.8 13"/>'),
+    screenOff: icon(SCREEN + 'M9.8 8.5l4.4 4.5M14.2 8.5L9.8 13"/>'),
     sleepTimer: icon('<path d="M19.5 14.2A8 8 0 119.8 4.5a6.4 6.4 0 009.7 9.7z"/>'),
     gear: icon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.8 1.17V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-2.9-1.08l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 002.8 1.17l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>'),
     back: icon('<path d="M14.5 5.5L8 12l6.5 6.5"/>'),
@@ -19,7 +20,7 @@
     tone: icon('<path d="M12 3.5s6.5 6.3 6.5 10.8a6.5 6.5 0 01-13 0C5.5 9.8 12 3.5 12 3.5z"/><path d="M12 17.5a3.2 3.2 0 003.2-3.2"/>'),
     motion: icon('<circle cx="15" cy="12" r="5.5"/><path d="M3 8h4M2.5 12h4M3 16h4"/>'),
     gaming: icon('<path d="M7.5 7h9a5 5 0 015 5.5l-.4 3.3a2.3 2.3 0 01-4.2 1L15.5 15h-7l-1.4 1.8a2.3 2.3 0 01-4.2-1l-.4-3.3A5 5 0 017.5 7z"/><path d="M8.5 9.7v2.6M7.2 11h2.6M15.5 11h.01"/>'),
-    tv: icon('<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M9 20.5h6"/>'),
+    tv: icon(SCREEN + '"/>'),
     menu: icon('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
     calibration: icon('<path d="M13.5 6.5l4 4M4 20l1-4L16.2 4.8a1.9 1.9 0 012.7 0l.3.3a1.9 1.9 0 010 2.7L8 19z"/>'),
     network: icon('<path d="M3.5 9.5a12.5 12.5 0 0117 0M6.5 13a8 8 0 0111 0M9.5 16.3a3.7 3.7 0 015 0"/><path d="M12 19.3h.01"/>'),
@@ -134,10 +135,10 @@
   function video(f) { return function () { var v = seenTv && seenTv.video, i = v && (v.videoInfo || {}); return v ? plain(f(v, i)) : null; }; }
   var ACTS = {
     copyAll: { show: function () { return ''; }, press: function (s, row) {
-      ask(row, row.label(), Labels.help('copyAll'), Labels.name('copyNow'), function () { closeList(); TV.set('picture', 'applyToAllInput', 'picture').catch(function () {}); });
+      sure(row, 'copyAll', 'copyNow', function () { closeList(); TV.set('picture', 'applyToAllInput', 'picture').catch(function () {}); });
     } },
     resetPicture: { show: function () { return (plain(valueName('pictureMode', ctx.pictureMode)) || '').replace('>', '>' + mark('pictureMode', ctx.pictureMode)); }, press: function (s, row) {
-      ask(row, row.label(), Labels.help('resetPicture'), Labels.name('resetNow'), function () { closeList(); TV.resetPicture().catch(function () {}).then(function () { allRead = -1; readAll(); }); });
+      sure(row, 'resetPicture', 'resetNow', function () { closeList(); TV.resetPicture().catch(function () {}).then(function () { allRead = -1; readAll(); }); });
     } },
     bluetooth: { show: function () { var c = paired && paired.filter(function (d) { return d.state === 'connected'; })[0]; return plain(c ? c.name : Labels.name('none')); }, press: function (s, row) { openBluetooth(row); } },
     net: { title: function (s) { var n = Net && Net.net(s.slot); return n ? n.name : ''; }, show: function (s) { var n = Net && Net.net(s.slot); return n ? Net.show(n) : null; },
@@ -152,9 +153,9 @@
     usage: { show: function () { var u = seenTv && seenTv.usage; return u > 0 ? plain(Math.floor(u / 6).toLocaleString() + ' h') : null; } },
     model: { show: function () { return seenTv ? plain((seenTv.system.modelName || '').split('.')[0]) : null; } },
     software: { show: function () { return seenTv ? plain([seenTv.system.firmwareVersion, seenTv.system.sdkVersion && 'webOS ' + seenTv.system.sdkVersion.replace(/\.0$/, '')].filter(Boolean).join(' · ')) : null; } },
-    cleanPixels: { show: function () { return ''; }, press: function (s, row) { ask(row, row.label(), Labels.help('cleanPixels'), Labels.name('cleanNow'), function () { closeList(); TV.cleanPixels(false).catch(function () {}); });
+    cleanPixels: { show: function () { return ''; }, press: function (s, row) { sure(row, 'cleanPixels', 'cleanNow', function () { closeList(); TV.cleanPixels(false).catch(function () {}); });
       option(Labels.name('cleanFull'), function () { closeList(); TV.cleanPixels(true).catch(function () {}); }); } },
-    restart: { show: function () { return ''; }, press: function (s, row) { ask(row, row.label(), Labels.help('restart'), Labels.name('restartNow'), function () { close(TV.restart); }); } }
+    restart: { show: function () { return ''; }, press: function (s, row) { sure(row, 'restart', 'restartNow', function () { close(TV.restart); }); } }
   };
 
   /* ---- a row: one setting, drawn from what the TV says about it ---- */
@@ -689,6 +690,7 @@
     option(label, action);
     setFocus(no); drawHelp();
   }
+  function sure(row, help, label, action) { ask(row, row.label(), Labels.help(help), Labels.name(label), action); }
   function field(place, value, done) {
     var e = el('item field', '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false">');
     e.input = e.firstChild; e.input.placeholder = place; e.input.value = value || '';

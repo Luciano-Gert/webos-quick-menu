@@ -1,10 +1,10 @@
-// node test/browser.mjs en|pt   (needs playwright; SHOTS=folder saves pictures)
-import {chromium} from 'playwright'; 
-const b=await chromium.launch(); let bad=0; const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x))};
+// node test/browser.mjs en|pt|de   (needs playwright; SHOTS=folder saves pictures)
+import {url, ok, fail, watch, browser, done} from './setup.mjs';
+const b=await browser();
 for(const lang of [process.argv[2]]){
- const c=await b.newContext({viewport:{width:1920,height:1080}}), p=await c.newPage(); p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,300))});
+ const c=await b.newContext({viewport:{width:1920,height:1080}}), p=watch(await c.newPage());
  await p.addInitScript(l=>{ if(!localStorage.quickMenu) localStorage.quickMenu=JSON.stringify({language:l}) },lang);
- await p.goto('file://'+new URL('../app/index.html',import.meta.url).pathname); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(450);
+ await p.goto(url); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(450);
  const K=async(...k)=>{for(const x of k)await p.keyboard.press(x);await p.waitForTimeout(170)}, shot=n=>process.env.SHOTS&&p.screenshot({path:`${process.env.SHOTS}/${lang}-${n}.png`,clip:{x:0,y:0,width:752,height:1080}});
  const F=()=>p.evaluate(()=>(document.querySelector('.focus .name')||document.querySelector('.focus input')||document.querySelector('.focus'))?.textContent.trim()), V=()=>p.evaluate(()=>document.querySelector('.focus .ctl')?.textContent.trim());
  const C=m=>p.evaluate(m=>DEMO.calls.filter(x=>x[0].includes(m)).map(x=>x[1]).slice(-1)[0],m);
@@ -15,8 +15,9 @@ for(const lang of [process.argv[2]]){
  const ids=await p.evaluate(()=>PAGES.map(x=>x.id));
  for(const id of ids){ await p.waitForTimeout(120); await K('ArrowRight'); await shot(id); const o=await over(); ok(lang+' '+id+' fits',!o.length,o);
    // every row: overflow of help text too
-   const n=await p.evaluate(()=>document.querySelectorAll('.view:not([hidden]) .row:not([hidden])').length); for(let i=0;i<n;i++){await p.keyboard.press('ArrowDown');const h=await over();if(h.length){bad++;console.log('FAIL help',lang,id,h);}}
+   const n=await p.evaluate(()=>document.querySelectorAll('.view:not([hidden]) .row:not([hidden])').length); for(let i=0;i<n;i++){await p.keyboard.press('ArrowDown');const h=await over();if(h.length){fail('FAIL help',lang,id,h);}}
    const inRail=await p.evaluate(()=>document.querySelector('.focus').classList.contains('tab')); if(!inRail)await K('Escape'); await K('ArrowDown'); }
+ const heads=await p.evaluate(()=>{const out=[];document.querySelectorAll('#full .view').forEach(v=>{const was=v.hidden;v.hidden=false;const h=v.querySelector('.head'),t=h.lastChild.textContent;h.lastChild.textContent='PlayStation 5 · Dolby Vision';if(h.firstChild.offsetHeight>50||h.firstChild.scrollWidth>h.firstChild.clientWidth||h.lastChild.offsetHeight>35)out.push(h.firstChild.textContent);h.lastChild.textContent=t;v.hidden=was});return out}); ok(lang+' titles on one line',!heads.length,heads);
  if(lang==='en'){
   const go=async(id,row)=>{ for(let i=0;i<4&&!(await p.evaluate(()=>document.querySelector('.focus').classList.contains('tab')));i++)await K('Escape'); for(let i=0;i<12&&(await p.evaluate(()=>PAGES[document.querySelector('.focus').index].id))!==id;i++)await K('ArrowDown'); await K('ArrowRight'); for(let i=0;i<20&&row&&(await F())!==row;i++)await K('ArrowDown'); };
   await go('calibration','Red'); await K('ArrowRight','ArrowRight'); ok('2 point gain',(await C('setSystemSettings')).settings.whiteBalanceRedGain==='2',await C('setSystemSettings'));
@@ -24,7 +25,7 @@ for(const lang of [process.argv[2]]){
   let w=(await C('setSystemSettings')).settings.whiteBalanceRed; ok('22 point writes one place',w&&w.length===22&&w[20]===-1&&w.filter(Boolean).length===1,w); await shot('cal22');
   await go('calibration','Color'); await K('ArrowRight'); await K('ArrowDown'); await K('ArrowRight'); await p.waitForTimeout(100); ok('green saturation',(await C('setSystemSettings')).settings.colorManagementSaturationGreen==='1',await C('setSystemSettings'));
   await go('calibration','Copy to all inputs'); await K('Enter'); ok('asks, Cancel first',(await F())==='Cancel',await F()); await shot('ask'); await K('Enter'); ok('cancel copies nothing',!(await p.evaluate(()=>DEMO.calls.some(x=>x[1]&&x[1].settings&&'applyToAllInput' in x[1].settings))));
-  await K('Enter','ArrowDown','Enter'); ok('copy',(await C('setSystemSettings')).settings.applyToAllInput==='picture'); 
+  await K('Enter','ArrowDown','Enter'); ok('copy',(await C('setSystemSettings')).settings.applyToAllInput==='picture');
   await go('calibration','Reset this mode'); await K('Enter','ArrowDown','Enter'); await p.waitForTimeout(200); ok('reset only this mode',JSON.stringify((await C('resetSystemSettings'))?.dimension)==='{"input":"hdmi1","pictureMode":"expert1"}',await C('resetSystemSettings'));
   await go('network','Wi-Fi'); await K('ArrowRight'); await K('ArrowLeft'); ok('left on Wi-Fi goes to the icons',await p.evaluate(()=>document.querySelector('.focus').classList.contains('tab'))); ok('Wi-Fi untouched',!(await C('setstate')));
   ok('each network once',(await p.evaluate(()=>[...document.querySelectorAll('.view:not([hidden]) .row:not([hidden]) .name')].filter(e=>e.textContent==='Living room').length))===1);
@@ -47,4 +48,4 @@ for(const lang of [process.argv[2]]){
   await go('info','Restart the TV'); await K('Enter'); ok('restart asks',(await F())==='Cancel'); await K('Enter');
  }
  await c.close(); }
-console.log(bad?bad+' PROBLEMS':'ALL OK'); await b.close();
+await b.close(); done('ALL');
