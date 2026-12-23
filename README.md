@@ -6,7 +6,7 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 
 One take on the real TV, at real speed. It was only retouched to hide personal details and LG's HDR notice on the home, to lighten the PlayStation's HDR picture, and to put back the logo between the inputs, which the TV's recorder sees as black.
 
-**[Why](#why) · [What it does](#what-it-does) · [Speed](#speed) · [Extras](#extras) · [Will it work on my TV?](#will-it-work-on-my-tv) · [Install](#install) · [After installing](#after-installing) · [Update or remove](#update-or-remove)**
+**[Why](#why) · [What it does](#what-it-does) · [Using it](#using-it) · [Speed](#speed) · [Extras](#extras) · [Will it work on my TV?](#will-it-work-on-my-tv) · [Install](#install) · [After installing](#after-installing) · [Update or remove](#update-or-remove)**
 
 ## Why
 
@@ -29,7 +29,7 @@ One take on the real TV, at real speed. It was only retouched to hide personal d
 
 ### Quick menu
 
-Inputs with their logos, OLED brightness, picture mode, sound, screen off and sleep timer. It remembers each input and opens with the right view at once.
+Inputs with their logos, OLED brightness, picture mode, sound, screen off and sleep timer, plus up to three settings [you choose](#add-your-own-settings). It remembers each input and opens with the right view at once. A dot on an input means that its device is on and sending a picture.
 
 ![The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2](docs/quick-menu.png)
 
@@ -39,9 +39,12 @@ It appears by itself when the TV is in a game mode: real FPS and Hz with VRR, to
 
 ### Full panel
 
-One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, TV and info. LG's own settings are still there, under Info.
+One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, TV, the menu itself and info. Most settings have a line below that says what they do. LG's own settings are still there for updates, accounts and channels, under *Info > Open LG settings*.
 
 ![The full panel: picture, gaming and calibration](docs/full-panel.png)
+
+- **Picture settings belong to the input you are watching.** Its name and format are at the top right. *Calibration > Copy to all inputs* gives the others the same ones.
+- **A greyed out setting** does not apply right now, for example tone mapping without HDR.
 
 ### Network, without leaving the picture
 
@@ -53,7 +56,32 @@ LG's network settings are a separate app: it covers the whole screen, and what y
 - Keep the same IP address, change the address, choose the DNS, and let your phone or computer wake the TV.
 - The Wi-Fi icon at the top of the quick menu shows the signal, and opens this page.
 
-Tested on the real TV: it turns Wi-Fi off and on, and connects again.
+## Using it
+
+### The remote
+
+| Button | What it does |
+|---|---|
+| **Settings** | opens the menu, and closes it from anywhere |
+| **Up, down** | move between the rows, and from the last one on to the first. The gear is one press up from the top inputs |
+| **Left, right** | change the selected setting. Hold to go through long sliders faster |
+| **OK** | turns a switch on or off, or opens the list of all the choices |
+| **Hold OK** | adds a setting to the quick menu, or takes it out |
+| **Back** | one step back, then closes |
+
+The Magic Remote's pointer works too: click the arrows or any point of a slider, and click outside the menu to close it. Left alone, the menu closes by itself after about two minutes.
+
+### Add your own settings
+
+Put the settings you change most in the quick menu, one press away:
+
+1. Open the full panel with the gear and go to a setting.
+2. Hold OK until a dot shows next to its name. It is now in the quick menu.
+3. To take it out, hold OK on it again, in the panel or in the quick menu.
+
+There is room for three. A fourth one takes the place of the oldest.
+
+![Contrast with its dot in the full panel, and in the quick menu below two other added settings](docs/add-settings.png)
 
 ### Menu options
 
@@ -67,8 +95,6 @@ The panel has a page for the menu itself. Too much white in a dark room? Turn it
 | **Shrink while adjusting** | leaves only the row you are changing on the screen, so you can see the picture |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
 | **Language** | the TV's own by default, or English or Brazilian Portuguese |
-
-You also choose what is in the quick menu: hold OK on a setting of the full panel to add it, up to three, and hold OK again to take it out.
 
 ## Speed
 
