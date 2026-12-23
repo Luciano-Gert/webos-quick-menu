@@ -98,12 +98,7 @@ The panel has a page for the menu itself. Too much white in a dark room? Turn it
 
 ## Speed
 
-From the moment the TV passes on your button press until the menu is on screen, on an LG C5:
-
-| What is playing | Typical | Slowest | Openings measured |
-|---|---|---|---|
-| Apple TV, 4K 60 Hz | 76 ms | 108 ms | 7 |
-| PlayStation 5, 1080p 120 Hz, HDR and VRR | 59 ms | 78 ms | 7 |
+The menu is on screen **76 ms** after the TV passes on your button press, and 108 ms at the slowest. Measured on an LG C5 with an Apple TV at 4K 60 Hz.
 
 | Inside the menu | |
 |---|---|
