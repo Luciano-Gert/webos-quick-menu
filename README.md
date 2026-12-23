@@ -56,7 +56,7 @@ sh install.sh all              # menu, home, splash and banner
 | `splash` | black screen with a logo when changing inputs | |
 | `banner` | hides LG's input banner | the same version of LG's file as the tested TV, otherwise it is skipped |
 
-Your TV's settings are read, never reset, and devices are recognised by the name the TV gives them. To update, run it again: your logos stay. `sh /var/lib/webos-quick-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
+Your TV's settings are read, never reset, and devices are recognised by the name the TV gives them. To update, run it again: your logos and the menu's settings stay. `sh /var/lib/webos-quick-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
 
 ## Will it work on my TV?
 

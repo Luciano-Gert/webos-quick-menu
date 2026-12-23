@@ -103,9 +103,20 @@
   function choice(values) { return { visible: true, active: true, values: values }; }
   function put(into, category, from) { into[category] = Object.assign(into[category] || {}, from); }
 
-  /* This menu's own settings live in the page's storage, and go through the same rows as the TV's. */
+  /* What the menu remembers. The page's storage is the quick copy; the TV empties it at every restart, so a file has it too. */
+  function recollect(key) { try { return JSON.parse(localStorage[key]); } catch (e) { return (window.MENU_MEMORY || {})[key] || {}; } }
+  function keep(key, value) { try { localStorage[key] = JSON.stringify(value); } catch (e) {} }
+  var filed = '', filedAt = 0;
+  function file() {   // after closing: when a setting or an input is new, otherwise now and then
+    var what = JSON.stringify([own, Object.keys(seen.by)]);
+    if (what === filed && Date.now() - filedAt < 600000) return;
+    filed = what; filedAt = Date.now();
+    TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: own, quickMenuSeen: seen }) + ';\n').catch(function () {});
+  }
+
+  /* This menu's own settings go through the same rows as the TV's. */
   var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', pins: [] };
-  try { Object.assign(own, JSON.parse(localStorage.quickMenu || '{}')); } catch (e) {}
+  Object.assign(own, recollect('quickMenu'));
   vals.menu = own;
   desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'en', 'pt']), shrink: choice(['on', 'off']) };
   function applyOwn() {
@@ -115,7 +126,7 @@
     root.setProperty('--line', grey(74, 71, 68)); root.setProperty('--logo', k);
     Labels.use(own.language);
   }
-  function saveOwn() { try { localStorage.quickMenu = JSON.stringify(own); } catch (e) {} applyOwn(); }
+  function saveOwn() { keep('quickMenu', own); applyOwn(); }
 
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
   function plain(s) { var e = el(''); e.textContent = s; return e.innerHTML ? '<span class="value">' + e.innerHTML + '</span>' : null; }
@@ -951,8 +962,8 @@
   ['keydown', 'mousemove', 'mousedown', 'wheel', 'input'].forEach(function (n) { document.addEventListener(n, function () { active = Date.now(); }, true); });
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
-  var seen = { by: {} };
-  try { seen = JSON.parse(localStorage.quickMenuSeen); seen.by = seen.by || {}; } catch (e) {}
+  var seen = recollect('quickMenuSeen');
+  seen.by = seen.by || {};
   function remember() {
     var v = {}, d = {};
     quickRows.forEach(function (r) {
@@ -996,7 +1007,6 @@
       if (unsure || (x.mode !== ctx.pictureMode && !TV.busy('picture', 'pictureMode'))) doubt();
     });
   }
-  function store() { try { localStorage.quickMenuSeen = JSON.stringify(seen); } catch (e) {} }
   function recall(app) {
     var m = seen.by[app];
     if (!m) return;
@@ -1067,7 +1077,7 @@
       // input comes, and the next opening would have to load it from nothing.
       if (cfg.residency !== 'close') TV.hide();
       if (action) action().catch(function () {});
-      arrive(); rest(); store();
+      arrive(); rest(); keep('quickMenuSeen', seen); file();
       if (cfg.residency === 'close') TV.close();
     }, delay || SLIDE_OUT + 20);
   }

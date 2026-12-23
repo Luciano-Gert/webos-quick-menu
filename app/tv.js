@@ -203,6 +203,11 @@
     },
     foreground: function () { return call(APPS + 'getForegroundAppInfo').then(function (r) { return r.appId || ''; }); },
     launch: function (id) { return call(APPS + 'launch', { id: id }); },
+    // Writes mine/memory.js, next to this page. Homebrew Channel does it: a page cannot write files.
+    remember: function (text) {
+      var dir = decodeURI(location.pathname).replace(/[^\/]*$/, 'mine');
+      return call('org.webosbrew.hbchannel.service/exec', { command: "cd '" + dir + "' && echo " + btoa(unescape(encodeURIComponent(text))) + ' | base64 -d > memory.new && mv memory.new memory.js' });
+    },
     screenOff: function () { return call('com.webos.service.tvpower/power/turnOffScreen'); },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },
