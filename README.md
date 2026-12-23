@@ -12,7 +12,7 @@ One take on the real TV, at real speed. It was only retouched to hide personal d
 
 ## Why
 
-- **LG's quick menu is slow.** This one stays loaded and is usually on screen in less than 0.2 seconds. See [Speed](#speed).
+- **LG's quick menu is slow.** It takes about 1.6 seconds. This one stays loaded and is there in about 0.3. See [Speed](#speed).
 - **It opens complete.** Nothing loads piece by piece, also right after changing inputs.
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer: change them right there, without going through submenus.
 - **You see everything.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are always at the bottom of the menu.
@@ -100,7 +100,33 @@ The panel has a page for the menu itself. Too much white in a dark room? Turn it
 
 ## Speed
 
-From the moment the TV passes on your button press until the menu is on screen, on an LG C5:
+### Compared with LG's menu
+
+From the press of the button until everything is on the screen, on an LG C5 with an Apple TV in 4K 60 Hz:
+
+| | This menu | LG's menu |
+|---|---|---|
+| **Quick menu**, typical | **0.31 s** | 1.64 s |
+| Slowest | 0.37 s | 1.74 s |
+| **From the quick menu to the full settings**, typical | **0.05 s** | 1.71 s |
+| Slowest | 0.12 s | 1.80 s |
+
+Both were measured the same way, with `tools/speed.js`: it presses the button and photographs the screen about 50 times a second until the menu is complete. The quick menus were opened 18 times each, the full settings 14 times here and 11 times on LG's.
+
+To measure your own TV, close everything on the screen and run this as root, from the unpacked project:
+
+```sh
+node tools/speed.js 10          # the quick menu, 10 times
+node tools/speed.js 10 up ok    # this menu's full panel
+sh /var/lib/webos-quick-menu/quick-menu.sh off    # LG's menu is back
+node tools/speed.js 10          # LG's quick menu
+node tools/speed.js 10 ok       # LG's full settings
+sh /var/lib/webos-quick-menu/quick-menu.sh on     # this menu again
+```
+
+### By device
+
+This is only the menu's own part: from the moment the TV passes on your button press until the menu starts to show.
 
 | What is playing | Typical | Slowest | Openings measured |
 |---|---|---|---|

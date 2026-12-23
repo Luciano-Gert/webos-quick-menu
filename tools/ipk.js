@@ -11,7 +11,7 @@ fs.copyFileSync(path.join(ROOT, 'app/icon.png'), path.join(app, 'icon.png'));
 fs.writeFileSync(path.join(app, 'appinfo.json'), JSON.stringify(info, null, 2));
 // Only what the project itself has in git, without what the TV does not need
 for (const f of execFileSync('git', ['ls-files', 'app', 'glasshouse', 'logo-page', 'tools', 'tweaks', 'splash/presets', 'install.sh', 'quick-menu.sh', 'LICENSE', 'VERSION'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n'))
-  if (f !== 'tools/ipk.js') { const to = path.join(app, 'project', f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to); }
+  if (!/^tools\/(ipk|speed)\.js$/.test(f)) { const to = path.join(app, 'project', f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to); }
 fs.mkdirSync(pkg, { recursive: true });
 fs.writeFileSync(path.join(pkg, 'packageinfo.json'), JSON.stringify({ app: id, id, loc_name: info.title, package_format_version: 2, vendor: info.vendor, version }));
 fs.mkdirSync(path.join(T, 'control'));
