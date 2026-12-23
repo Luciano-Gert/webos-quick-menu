@@ -11,6 +11,8 @@
 #     banner  hides LG's "HDMI 1" banner when changing inputs
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/94-quick-menu
 G=/var/lib/tvweb; LOG=$ROOT/state/log; LAST=/tmp/webos-quick-menu.log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
+# webOS 5 (2020 TVs): LG's menu is not an app there, so it is not replaced. The menu is added next to it: see webos5/.
+[ -d $LGMENU ] || [ ! -d /usr/lib/qt5/qml/QuickSettings ] || exec sh "$HERE/webos5/install.sh" "$@"
 say() { echo "$*"; [ -d $ROOT/state ] && echo "$(date '+%F %T') $*" >> $LOG; }
 want() { grep -qx "$1" $ROOT/state/parts 2>/dev/null; }
 glasshouse() {   # brings Glasshouse in line with the chosen parts

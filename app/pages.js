@@ -12,6 +12,13 @@
     return s('sound', 'inputAudioFormatHDMI' + n, { name: 'inputAudioFormat', when: function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); } });   // "hdmi2_pc" when the TV sees a computer or console
   }
 
+  // webOS 5 has no Game Optimizer: its game settings are one key per HDMI port. Other TVs do not have them, so they stay hidden.
+  function port(key, name) {
+    return [1, 2, 3, 4].map(function (n) {
+      return s('other', key + 'HDMI' + n, { name: name, when: function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); } });
+    });
+  }
+
   // White balance and colour keep many values under many keys. Here the row above picks the point or the colour,
   // and the same few rows always change that one: no screen to enter and leave for each.
   function code(v) { return /code$/.test(v.whiteBalanceMethod); }
@@ -50,9 +57,9 @@
     { id: 'network', rows: [
       s('net', 'wifi')].concat([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return { act: 'net', slot: i }; }), [{ act: 'otherNet' },
       s('net', 'fixed', { gap: true }), { act: 'ip' }, s('net', 'dns'), s('network', 'wolwowlOnOff'), { act: 'mac' }]) },
-    { id: 'gaming', perInput: true, rows: [
+    { id: 'gaming', perInput: true, rows: [].concat(port('gameOptimization', 'gameOptimizationPort'), port('uhdDeepColor', 'uhdDeepColor'), [
       o('gameOptimization'), o('inputOptimization'), o('enableALLM'), o('gameGenre'), o('blackStabilizer'), o('whiteStabilizer'),
-      o('darkMode'), o('fpsCounter'), o('qmsVrr'), o('enableQFT'), o('freesync')] },
+      o('darkMode'), o('fpsCounter'), o('qmsVrr'), o('enableQFT'), o('freesync')]) },
     { id: 'tone', perInput: true, rows: [
       p('peakBrightness'), p('dynamicContrast'), p('expressionEnhancer'), p('gamma'), p('gammaLevel'), p('nearBlackDetail'),
       p('colorGamut'), p('tint'), p('dynamicColor'), p('skinColor'), p('grassColor'), p('skyColor')] },

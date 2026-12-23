@@ -2,7 +2,7 @@
 
 A fast, pure black replacement for the quick menu and the settings of rooted LG TVs. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
-**Works only on webOS 26 for now** (the TV shows it as 11.x). [Will it work on my TV?](#will-it-work-on-my-tv)
+**Works on webOS 26** (the TV shows it as 11.x) and, in a reduced form, on **webOS 5** (2020 TVs, see [webOS 5](#webos-5-2020-tvs)). [Will it work on my TV?](#will-it-work-on-my-tv)
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -152,10 +152,28 @@ Glasshouse keeps working as before, and `remove` takes all of this out again. Th
 | | |
 |---|---|
 | **Tested** | LG C5 (OLED), webOS 26 (11.2), rooted, with Homebrew Channel and Glasshouse 0.190 |
-| **Not supported yet** | webOS 25 (10.x) and older. LG's quick menu is part of the system there instead of an app, so there is nothing to replace. The installer tells you, and changes nothing |
+| **webOS 5 (reduced)** | LG B9 OLED (OLED55B9SLA, firmware 05.50.00), rooted, with Homebrew Channel and lginputhook. See [webOS 5](#webos-5-2020-tvs) |
+| **Not supported yet** | webOS 25 (10.x) and the versions between webOS 5 and 26. LG's quick menu is part of the system there instead of an app, so there is nothing to replace. The installer tells you, and changes nothing |
 | **Not tested** | other TVs with webOS 26 |
 
 That Glasshouse runs on your TV does **not** mean this will: it replaces one of LG's own apps and reads settings that differ between models and webOS versions. If you try it, please open a *TV report* issue, also when everything works. Rooting is required.
+
+### webOS 5 (2020 TVs)
+
+On webOS 5 LG's quick menu is part of the system, not an app, so it cannot be replaced. This menu is added next to it as an app of its own, and the Settings button of the remote is made to open it (through [lginputhook](https://github.com/webosbrew/lginputhook), which Homebrew Channel can install). `install.sh` notices the TV and does this by itself, over SSH:
+
+```sh
+cd /tmp && curl -L https://github.com/Luciano-Gert/webos-quick-menu/archive/refs/heads/main.tar.gz | tar xz
+cd webos-quick-menu-main && sh install.sh        # and: sh install.sh remove
+```
+
+What is different there:
+
+- LG refuses its settings to an app that is not part of the system. A small service of this project, started at every boot, passes the menu's calls to LG's services, over `127.0.0.1` and only for the services the menu uses (`webos5/bridge.js`).
+- The browser is Chrome 53. The menu is written for it, so nothing else changes in the design.
+- Only the menu is installed: no black screens between inputs, no banner change, no Glasshouse Home.
+- The game view has no frame rate, Hz or VRR: this TV does not give them. Its gaming page has the per-HDMI settings that exist there.
+- The full panel opens on its tabs, and Right goes into the page.
 
 ### Is it safe?
 

@@ -5,12 +5,37 @@
   var pending = new Set();   // a bridge without a reference is collected before it answers
   var SETTINGS = 'com.webos.settingsservice/', APPS = 'com.webos.applicationManager/';
   if (!Bridge) document.write('<script src="demo.js"><\/script>');
+  // webOS 5: LG's settings service refuses a page that is not part of the system, so mine/bridge.js names a root
+  // service on loopback (webos5/bridge.js) that makes the call instead.
+  var Via = root.QM_BRIDGE;
+  // One JSON answer at a time out of a stream: LG prints some answers over several lines.
+  function objects(each) {
+    var seen = 0, depth = 0, from = 0, str = false, esc = false;
+    return function (text) {
+      for (; seen < text.length; seen++) {
+        var c = text.charAt(seen);
+        if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; }
+        if (c === '"') str = true;
+        else if (c === '{') { if (depth++ === 0) from = seen; }
+        else if (c === '}' && --depth === 0) each(text.slice(from, seen + 1));
+      }
+    };
+  }
+  // Returns the way to hang up.
+  function viaBridge(uri, params, subscribe, each) {
+    var x = new XMLHttpRequest(), feed = objects(each);
+    x.open('POST', 'http://127.0.0.1:' + Via.port + '/luna?t=' + Via.token);
+    x.onprogress = x.onload = function () { feed(x.responseText); };
+    x.onerror = function () { each('{"returnValue":false,"errorText":"bridge is down"}'); };
+    x.send(JSON.stringify({ uri: uri, payload: params || {}, subscribe: subscribe }));
+    return function () { x.abort(); };
+  }
 
   // One question, one answer. partial: the field that makes an answer useful even when the TV marks it as failed.
   function call(uri, params, partial) {
     if (!Bridge) return root.demoCall(uri, params);
-    var line = new Bridge(), answer = new Promise(function (ok) {
-      line.onservicecallback = function (text) { ok(text); };
+    var line = Via ? {} : new Bridge(), answer = new Promise(function (ok) {
+      if (Via) viaBridge(uri, params, false, ok); else line.onservicecallback = function (text) { ok(text); };
       setTimeout(ok, 5000);
     }).then(function (text) {
       pending.delete(line);
@@ -20,7 +45,7 @@
       return r;
     });
     pending.add(line);
-    line.call('luna://' + uri, JSON.stringify(params || {}));
+    if (!Via) line.call('luna://' + uri, JSON.stringify(params || {}));
     return answer;
   }
 
@@ -74,6 +99,7 @@
   // Calls that keep answering, such as a Bluetooth search. Returns the way to stop.
   function listen(uri, params, each) {
     if (!Bridge) return root.demoListen(uri, params, each);
+    if (Via) return viaBridge(uri, params, true, function (m) { try { each(JSON.parse(m)); } catch (e) {} });
     var b = new Bridge();
     pending.add(b);
     b.onservicecallback = function (m) { try { each(JSON.parse(m)); } catch (e) {} };
