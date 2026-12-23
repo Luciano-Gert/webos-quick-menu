@@ -1,4 +1,4 @@
-// node test/browser.mjs en|pt   (needs playwright; SHOTS=folder saves pictures)
+// node test/browser.mjs en|pt|de   (needs playwright; SHOTS=folder saves pictures)
 import {chromium} from 'playwright'; 
 const b=await chromium.launch(); let bad=0; const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x))};
 for(const lang of [process.argv[2]]){
