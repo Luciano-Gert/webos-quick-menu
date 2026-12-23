@@ -216,7 +216,8 @@
   root.TV = {
     net: net, bt: bt, about: about, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },
-    restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }); },
+    // webOS 5 only has power/reboot
+    restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
     real: !!Bridge,
     get: get, describe: describe, set: set, setSoon: setSoon,
     busy: function (category, key) { var q = queue[category + '.' + key]; return !!q && q.busy; },

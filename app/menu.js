@@ -154,7 +154,7 @@
     software: { show: function () { return seenTv ? plain([seenTv.system.firmwareVersion, seenTv.system.sdkVersion && 'webOS ' + seenTv.system.sdkVersion.replace(/\.0$/, '')].filter(Boolean).join(' · ')) : null; } },
     cleanPixels: { show: function () { return ''; }, press: function (s, row) { ask(row, row.label(), Labels.help('cleanPixels'), Labels.name('cleanNow'), function () { closeList(); TV.cleanPixels(false).catch(function () {}); });
       option(Labels.name('cleanFull'), function () { closeList(); TV.cleanPixels(true).catch(function () {}); }); } },
-    restart: { show: function () { return ''; }, press: function (s, row) { ask(row, row.label(), Labels.help('restart'), Labels.name('restartNow'), function () { close(TV.restart); }); } }
+    restart: { show: function () { return ''; }, press: function (s, row) { ask(row, row.label(), Labels.help('restart'), Labels.name('restartNow'), function () { TV.restart().catch(function () {}); close(); }); } }   // asked before the page is hidden: a hidden page does not send
   };
 
   /* ---- a row: one setting, drawn from what the TV says about it ---- */
