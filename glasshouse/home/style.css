@@ -10,7 +10,6 @@
    each logo is centred in it and sized by eye */
 .dev .dico{width:84px!important;height:60px!important;margin-right:22px!important;display:-webkit-flex!important;display:flex!important;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
 .dev .dico svg{width:52px!important;height:52px!important}
-.dico.brand img{max-width:100%;max-height:60px;object-fit:contain}
 /* Apps row: label sits close to its icon, a touch lighter */
 .app{padding:12px 10px 14px!important}
 .app .nm{margin-top:6px!important;font-weight:500!important;font-size:20px!important}

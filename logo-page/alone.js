@@ -28,8 +28,8 @@ function body(req, res, cb, max) {
 }
 http.createServer(function (req, res) {
   var u = req.url.split('?'), k = (/(?:^|&)k=(\d+)/.exec(u[1] || '') || [])[1];
-  stay();
-  if (k && k !== code && ++wrong > 20) process.exit();   // somebody is guessing
+  if (k === code) stay();   // nobody else keeps this open
+  else if (k && ++wrong > 20) process.exit();   // somebody is guessing
   page.handle(req, res, u[0] === '/' ? '/quick-menu' : u[0], { allowed: k === code, refused: 'code', body: body });
 }).on('error', function (e) { console.log('error ' + e.code); process.exit(1); })
   .listen(PORT, function () { var ip = address(); stay(); console.log(ip ? 'http://' + ip + ':' + PORT + '/?k=' + code + ' ' + process.pid : 'error network'); if (!ip) process.exit(1); });

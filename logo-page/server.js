@@ -33,7 +33,7 @@ function save(body, cb) {
     if (inputs.IDS.every(function (id) { return next[id] && next[id].hidden; })) throw new Error('At least one input has to stay visible.');
     Object.keys(next).forEach(function (id) {
       var o = next[id];
-      if (o.png) { fs.writeFileSync(path.join(MINE, id + '.png'), o.png); delete o.png; }
+      if (o.png) { inputs.write(path.join(MINE, id + '.png'), o.png); delete o.png; }
       if (o.preset || o.logo) inputs.splash(id, o.preset);
     });
     inputs.save(next);

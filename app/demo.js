@@ -8,7 +8,7 @@
     return { networkInfo: { ssid: n[0], displayName: n[0], signalBars: n[1], profileId: n[2] || undefined, availableSecurityTypes: n[3] ? ['none'] : ['psk'] } };
   });
   var speakers = [{ name: 'Bookshelf speakers', address: '00:00:00:00:00:01', state: 'disconnected', type: 'bt_audio' }, { name: 'Car', address: '00:00:00:00:00:09', state: 'disconnected', display: false }];
-  var demo = root.DEMO = { wifi: wifi, speakers: speakers, settings: S, calls: [], fg: 'com.webos.app.hdmi1', range: 'sdr', refuse: false, bars: 3, vrr: 'off', fps: 60, audio: 'AUDIO_CODEC_PCM', every: 1000,
+  var demo = root.DEMO = { wifi: wifi, nets: nets, speakers: speakers, settings: S, calls: [], fg: 'com.webos.app.hdmi1', range: 'sdr', refuse: false, bars: 3, vrr: 'off', fps: 60, audio: 'AUDIO_CODEC_PCM', every: 1000,
     video: { sink: 'MAIN', connected: true, connectedSource: 'HDMI', width: 3840, height: 2160, frameRate: 60, videoInfo: { pixelEncoding: 'YCbCr444', hdrType: 'none', allmEnabled: 0 } } };
   root.demoCall = function (uri, p) {
     var method = uri.split('/').pop(), r = {}, c = p && S[p.category], fail = false;
@@ -38,12 +38,12 @@
       if (demo.wifiOff) wifi.state = 'disconnected'; else setTimeout(function () { wifi.state = 'connected'; }, 1200);
     }
     else if (/wifi\/connect$/.test(uri)) {
-      var n = nets.filter(function (x) { return p.profileId ? x.networkInfo.profileId === p.profileId : x.networkInfo.ssid === p.ssid; })[0];
-      if (n && !(p.security && /wrong/.test(p.security.simpleSecurity.passKey))) setTimeout(function () { n.networkInfo.profileId = n.networkInfo.profileId || 9; wifi.ssid = n.networkInfo.ssid; }, 500);
+      var n = nets.filter(function (x) { return p.profileId ? x.networkInfo.profileId === p.profileId : x.networkInfo.ssid === p.ssid && (!p.group || x.networkInfo.group === p.group); })[0];
+      if (n && !(p.security && /wrong/.test(p.security.simpleSecurity.passKey))) setTimeout(function () { n.networkInfo.profileId = n.networkInfo.profileId || 9; wifi.ssid = n.networkInfo.ssid; if (n.networkInfo.bssInfo) wifi.connectedFrequency = n.networkInfo.bssInfo[0].frequency; }, 500);
     }
     else if (method === 'deleteprofile') { nets.forEach(function (x) { if (x.networkInfo.profileId === p.profileId) delete x.networkInfo.profileId; }); wifi.state = 'disconnected'; wifi.ssid = ''; }
     else if (method === 'setipv4') { wifi.method = p.method; if (p.address) wifi.ipAddress = p.address; }
-    else if (method === 'setdns') wifi.dns1 = p.dns[0];
+    else if (method === 'setdns') { wifi.dns1 = p.dns[0]; wifi.dns2 = p.dns[1]; }
     else if (method === 'getPairedDevices') r.devices = speakers;
     else if (/btaudiosrc\/(dis)?connect$/.test(uri)) speakers.forEach(function (d) { if (d.address === p.address) d.state = method + 'ed'; });
     else if (/videooutput/.test(uri)) r.video = [demo.video];

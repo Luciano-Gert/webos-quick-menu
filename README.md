@@ -54,7 +54,7 @@ LG's network settings are a separate app: it covers the whole screen, and what y
 
 <img src="docs/network.png" width="364" alt="The network page, with example networks">
 
-- Turn Wi-Fi on and off, see the networks around you with their signal, and connect, with the password typed right there. Hidden networks too.
+- Turn Wi-Fi on and off, see the networks around you with their signal, and connect, with the password typed right there. Hidden networks too. A network with several bands has a row for each, so you can choose.
 - Keep the same IP address, change the address, choose the DNS, and let your phone or computer wake the TV.
 - The Wi-Fi icon at the top of the quick menu shows the signal, and opens this page.
 
@@ -268,7 +268,7 @@ Only what makes the menu look and feel right. Picture settings are up to you.
 - **Without Glasshouse:** open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code. With SSH, `sh /var/lib/webos-quick-menu/install.sh page` prints the address. The page only runs while you need it, and only opens with the number the TV shows.
 - **With Glasshouse:** open its address on your phone or computer with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. It uses Glasshouse's password if you have set one.
 
-Pick a logo or upload one, set the name and the size, and save. The menu changes right away, and the home gets the new logo after a few seconds (its names are the ones set in Glasshouse).
+Pick a logo or upload one, set the name and the size, and save. The menu changes right away, and the home gets the new logo after a few seconds (its names are the ones set in Glasshouse, and the size is only for the menu).
 
 ![The page to change names and logos](docs/logo-page.png)
 

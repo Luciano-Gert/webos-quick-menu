@@ -7,11 +7,13 @@
   if (!Bridge) document.write('<script src="demo.js"><\/script>');
 
   // One question, one answer. partial: the field that makes an answer useful even when the TV marks it as failed.
-  function call(uri, params, partial) {
-    if (!Bridge) return root.demoCall(uri, params);
+  // patience: how long to wait for it. The TV answers a request to connect only when it is connected, or gave up.
+  var CONNECTING = 60000;
+  function call(uri, params, partial, patience) {
+    if (!Bridge) return Promise.race([root.demoCall(uri, params), new Promise(function (ok, no) { setTimeout(function () { no(new Error(uri + ': no answer')); }, patience || 5000); })]);
     var line = new Bridge(), answer = new Promise(function (ok) {
       line.onservicecallback = function (text) { ok(text); };
-      setTimeout(ok, 5000);
+      setTimeout(ok, patience || 5000);
     }).then(function (text) {
       pending.delete(line);
       var r;
@@ -82,7 +84,9 @@
   }
 
   var CM = 'com.webos.service.connectionmanager/', WIFI = 'com.webos.service.wifi/', BT = 'com.webos.service.btaudiosrc/';
+  function band(f) { return f >= 5925 ? '6 GHz' : f > 4000 ? '5 GHz' : '2.4 GHz'; }
   var net = {
+    band: band,
     // Switched off and merely not connected look the same to the connection manager; the Wi-Fi service may tell them apart.
     status: function () {
       return Promise.all([call(CM + 'getStatus'), call(WIFI + 'getstatus').catch(function () { return {}; })]).then(function (r) {
@@ -94,28 +98,34 @@
     mac: function () { return call(CM + 'getinfo'); },
     scan: function () {
       return call(WIFI + 'findnetworks').then(function (r) {
-        var one = {};   // a network with several access points is one network, at its strongest
-        (r.foundNetworks || []).map(function (x) {
-          var n = x.networkInfo || {}, types = n.availableSecurityTypes || [];
+        // A network with several access points is one network, at its strongest. One with several bands is one for each band,
+        // if the TV can tell them apart: "group" is its name for one of them.
+        var one = {}, bands = {}, all = (r.foundNetworks || []).map(function (x) {
+          var n = x.networkInfo || {}, types = n.availableSecurityTypes || [], on = (n.bssInfo || []).map(function (b) { return band(b.frequency); });
+          on = n.group && on.every(function (b) { return b === on[0]; }) && on[0] || '';
+          (bands[n.ssid] = bands[n.ssid] || {})[on] = true;
           return { ssid: n.ssid, name: n.displayName || n.ssid, bars: n.signalBars || 0, profile: n.profileId, state: n.connectState || '',
-            security: types.filter(function (t) { return t !== 'wps' && t !== 'none'; })[0] || '' };
-        }).forEach(function (n) {
-          var o = one[n.ssid];
+            security: types.filter(function (t) { return t !== 'wps' && t !== 'none'; })[0] || '', band: on, group: n.group };
+        });
+        all.forEach(function (n) {
           if (!n.ssid) return;
-          if (!o) { one[n.ssid] = n; return; }
+          if (bands[n.ssid][''] || Object.keys(bands[n.ssid]).length < 2) n.band = n.group = '';
+          var k = n.ssid + n.band, o = one[k];
+          if (!o) { one[k] = n; return; }
           if (o.profile === undefined) o.profile = n.profile;
-          o.bars = Math.max(o.bars, n.bars);
+          if (n.bars > o.bars) { o.bars = n.bars; o.group = n.group; }
         });
         return Object.keys(one).map(function (k) { return one[k]; });
       });
     },
     power: function (on) { return call(WIFI + 'setstate', { state: on ? 'enabled' : 'disabled' }); },
     join: function (n, key) {
-      if (n.profile !== undefined && !key) return call(WIFI + 'connect', { profileId: n.profile });
+      if (n.profile !== undefined && !key) return call(WIFI + 'connect', { profileId: n.profile }, '', CONNECTING);
       var p = { ssid: n.ssid };
+      if (n.group) p.group = n.group;
       if (n.hidden) p.wasCreatedWithJoinOther = true;
       if (key) p.security = { securityType: n.security || 'psk', simpleSecurity: { passKey: key } };
-      return call(WIFI + 'connect', p);
+      return call(WIFI + 'connect', p, '', CONNECTING);
     },
     forget: function (profile) { return call(WIFI + 'deleteprofile', { profileId: profile }); },
     ip: function (p) { return call(CM + 'setipv4', p); },
@@ -124,7 +134,7 @@
   var bt = {
     paired: function () { return call(BT + 'getPairedDevices').then(function (r) { return (r.devices || []).filter(function (d) { return d.display !== false; }); }); },
     search: function (each) { return listen(BT + 'startDiscovery', { subscribe: true }, function (r) { if (r.device && r.device.type === 'bt_audio') each(r.device); }); },
-    connect: function (a) { return call(BT + 'connect', { address: a }); },
+    connect: function (a) { return call(BT + 'connect', { address: a }, '', CONNECTING); },
     disconnect: function (a) { return call(BT + 'disconnect', { address: a }); }
   };
   function onScreen(r) { return (r.video || []).filter(function (v) { return v.sink === 'MAIN' && v.connected; })[0] || null; }
