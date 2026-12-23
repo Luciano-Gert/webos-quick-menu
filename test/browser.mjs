@@ -17,6 +17,7 @@ for(const lang of [process.argv[2]]){
    // every row: overflow of help text too
    const n=await p.evaluate(()=>document.querySelectorAll('.view:not([hidden]) .row:not([hidden])').length); for(let i=0;i<n;i++){await p.keyboard.press('ArrowDown');const h=await over();if(h.length){bad++;console.log('FAIL help',lang,id,h);}}
    const inRail=await p.evaluate(()=>document.querySelector('.focus').classList.contains('tab')); if(!inRail)await K('Escape'); await K('ArrowDown'); }
+ const heads=await p.evaluate(()=>{const out=[];document.querySelectorAll('#full .view').forEach(v=>{const was=v.hidden;v.hidden=false;const h=v.querySelector('.head'),t=h.lastChild.textContent;h.lastChild.textContent='PlayStation 5 · Dolby Vision';if(h.firstChild.offsetHeight>50||h.firstChild.scrollWidth>h.firstChild.clientWidth||h.lastChild.offsetHeight>35)out.push(h.firstChild.textContent);h.lastChild.textContent=t;v.hidden=was});return out}); ok(lang+' titles on one line',!heads.length,heads);
  if(lang==='en'){
   const go=async(id,row)=>{ for(let i=0;i<4&&!(await p.evaluate(()=>document.querySelector('.focus').classList.contains('tab')));i++)await K('Escape'); for(let i=0;i<12&&(await p.evaluate(()=>PAGES[document.querySelector('.focus').index].id))!==id;i++)await K('ArrowDown'); await K('ArrowRight'); for(let i=0;i<20&&row&&(await F())!==row;i++)await K('ArrowDown'); };
   await go('calibration','Red'); await K('ArrowRight','ArrowRight'); ok('2 point gain',(await C('setSystemSettings')).settings.whiteBalanceRedGain==='2',await C('setSystemSettings'));

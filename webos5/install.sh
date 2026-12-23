@@ -4,6 +4,7 @@
 # a loopback bridge (see bridge.js) is started at every boot because LG refuses its settings to apps that are not part of the
 # system, and the Settings button of the remote opens the app.
 # usage: sh install.sh [on | off | remove | status]
+exec </dev/null   # luna-send says nothing when its input is a closed pipe, as with "ssh tv sh install.sh"
 ID=io.github.lucianogert.quickmenu.panel   # not the installer app's id: that one stays installed next to it
 APPS=/media/developer/apps/usr/palm/applications
 DATA=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/50-quick-menu
@@ -26,9 +27,12 @@ pack() {
 install_app() {
   IPK=$(pack) || { echo "could not pack the app"; return 1; }
   luna com.webos.appInstallService/dev/remove "{\"id\":\"$ID\"}" >/dev/null; sleep 2
-  luna-send -w 25000 -n 12 luna://com.webos.appInstallService/dev/install "{\"id\":\"$ID\",\"ipkUrl\":\"$IPK\",\"subscribe\":true}" 2>&1 | grep -q '"state": *"installing"' || { echo "installation failed"; return 1; }
-  for i in 1 2 3 4 5 6 7 8 9 10; do luna com.webos.applicationManager/dev/listApps '{}' | grep -q "\"id\":\"$ID\"" && break; sleep 1; done
-  rm -rf "$(dirname "$IPK")"
+  # Whether it worked is seen from the list of apps, not from the progress it prints.
+  luna-send -w 25000 -n 12 luna://com.webos.appInstallService/dev/install "{\"id\":\"$ID\",\"ipkUrl\":\"$IPK\",\"subscribe\":true}" >/dev/null 2>&1
+  DONE=; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    [ -s "$APPS/$ID/index.html" ] && luna com.webos.applicationManager/dev/listApps '{}' | grep -q "\"id\": *\"$ID\"" && { DONE=1; break; }; sleep 1
+  done
+  rm -rf "$(dirname "$IPK")"; [ -n "$DONE" ] || { echo "installation failed"; return 1; }
 }
 
 case "${1:-on}" in

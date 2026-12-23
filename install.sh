@@ -9,6 +9,7 @@
 #   sh install.sh report           what a bug report needs: the TV, its software, and the log of the last installation
 #     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
 #     banner  hides LG's "HDMI 1" banner when changing inputs
+exec </dev/null   # luna-send says nothing when its input is a closed pipe, as with "ssh tv sh install.sh"
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/94-quick-menu
 G=/var/lib/tvweb; LOG=$ROOT/state/log; LAST=/tmp/webos-quick-menu.log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
 say() { echo "$*"; [ -d $ROOT/state ] && echo "$(date '+%F %T') $*" >> $LOG; }

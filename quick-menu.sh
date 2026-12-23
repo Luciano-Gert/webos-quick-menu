@@ -2,6 +2,7 @@
 # Replaces LG's Quick Settings with the app next to this script. Nothing of LG's is modified:
 # the folder is bind-mounted over the original, so "off" or a reboot without the boot hook undoes it.
 # usage: quick-menu.sh on | off | reload | status
+exec </dev/null   # luna-send says nothing when its input is a closed pipe, as with "ssh tv sh quick-menu.sh"
 ID=com.webos.app.quicksettings
 TARGET=/usr/palm/applications/$ID
 APP=$(cd "$(dirname "$0")" && pwd)/app

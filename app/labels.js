@@ -154,7 +154,7 @@
   // The words of LG's own German menus where they are good German, so that people find what they know.
   var DE = {
     names: {
-      picture: 'Bild', tone: 'Kontrast und Farbe', motion: 'Bewegung und Rauschen', gaming: 'Gaming', sound: 'Ton', tv: 'TV', menu: 'Dieses Menü',
+      picture: 'Bild', tone: 'Kontrast und Farbe', motion: 'Bewegung', gaming: 'Gaming', sound: 'Ton', tv: 'TV', menu: 'Dieses Menü',
       calibration: 'Kalibrierung', network: 'Netzwerk', info: 'Info', openLg: 'LG-Einstellungen öffnen', shrink: 'Beim Anpassen verkleinern',
       whiteBalanceColorTemperature: 'Weißpunkt', whiteBalanceMethod: 'Weißabgleich', wbPoint: 'Stufe', wbRed: 'Rot', wbGreen: 'Grün', wbBlue: 'Blau', wbLuminance: 'Leuchtdichte',
       colorManagementColorSystem: 'Farbe', cmsSaturation: 'Sättigung', cmsHue: 'Farbton', cmsLuminance: 'Leuchtdichte',
