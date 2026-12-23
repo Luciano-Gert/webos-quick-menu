@@ -2,7 +2,11 @@
 
 A fast, pure black replacement for the quick menu and the settings of rooted LG TVs. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
-![The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2](docs/quick-menu.png)
+![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
+
+One take on the real TV, at real speed. It was only retouched to hide personal details and LG's HDR notice on the home, to lighten the PlayStation's HDR picture, and to put back the logo between the inputs, which the TV's recorder sees as black.
+
+**[Why](#why) · [What it does](#what-it-does) · [Speed](#speed) · [Extras](#extras) · [Will it work on my TV?](#will-it-work-on-my-tv) · [Install](#install) · [After installing](#after-installing) · [Update or remove](#update-or-remove)**
 
 ## Why
 
@@ -17,11 +21,54 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 
 [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. But its page is something you open on your phone or computer. This menu is for the moment you are on the couch, in a film or a game, with the remote in your hand: one button, change it, gone, and the picture never leaves the screen.
 
+## What it does
+
 | Quick menu | Gaming view | Full panel |
 |---|---|---|
 | ![Opening the quick menu](docs/menu.gif) | ![Opening the gaming view](docs/gaming.gif) | ![Going through the full panel](docs/panel.gif) |
 
-Filmed on the TV itself, which leaves out some of the frames.
+### Quick menu
+
+Inputs with their logos, OLED brightness, picture mode, sound, screen off and sleep timer. It remembers each input and opens with the right view at once.
+
+![The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2](docs/quick-menu.png)
+
+### Gaming view
+
+It appears by itself when the TV is in a game mode: real FPS and Hz with VRR, tone mapping, dark areas, brightness, game genre, input delay and FPS counter.
+
+### Full panel
+
+One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, TV and info. LG's own settings are still there, under Info.
+
+![The full panel: picture, gaming and calibration](docs/full-panel.png)
+
+### Network, without leaving the picture
+
+LG's network settings are a separate app: it covers the whole screen, and what you were watching is gone. Here the network is one more page of the menu, beside the picture.
+
+<img src="docs/network.png" width="364" alt="The network page, with example networks">
+
+- Turn Wi-Fi on and off, see the networks around you with their signal, and connect, with the password typed right there. Hidden networks too.
+- Keep the same IP address, change the address, choose the DNS, and let your phone or computer wake the TV.
+- The Wi-Fi icon at the top of the quick menu shows the signal, and opens this page.
+
+Tested on the TV: turning Wi-Fi off and on, and reconnecting to a saved network. Joining a new network has only been tested with a simulated TV so far.
+
+### Menu options
+
+The panel has a page for the menu itself. Too much white in a dark room? Turn it down: the text, the icons and the selection border all dim together, and the picture is not touched.
+
+![The menu's own page, with the white at 100 and at 50](docs/menu-options.png)
+
+| Option | What it does |
+|---|---|
+| **Menu brightness** | how bright the white of the menu is, from 30 to 100 |
+| **Shrink while adjusting** | leaves only the row you are changing on the screen, so you can see the picture |
+| **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
+| **Language** | the TV's own by default, or English or Brazilian Portuguese |
+
+You also choose what is in the quick menu: hold OK on a setting of the full panel to add it, up to three, and hold OK again to take it out.
 
 ## Speed
 
@@ -49,53 +96,15 @@ That is about 80 times smaller. LG's number is its quick settings app on the tes
 
 After a longer time closed, the first opening takes a little longer: the TV clears the picture of the menu meanwhile. While closed, the menu asks the TV for nothing.
 
-## What it does
+## Extras
 
-- **Quick menu:** inputs with their logos, OLED brightness, picture mode, sound, screen off, sleep timer.
-- **Gaming view:** appears by itself when the TV is in a game mode. Real FPS and Hz with VRR, tone mapping, dark areas, brightness, game genre, input delay, FPS counter.
-- **Full panel:** picture, sound, network, gaming, tone and color, motion, calibration, TV and info.
+These come with the menu, and all of them are optional.
 
-![The full panel: picture, gaming and calibration](docs/full-panel.png)
+- **Black screens between inputs**, with the device's logo, instead of LG's grey one.
+- **No input banner.** LG's "HDMI 1" banner is hidden when you change inputs. After a full restart, the input the TV starts on can still show it until about 30 seconds after you first leave that input.
+- **A cleaner Glasshouse Home**, if you use Glasshouse. All the changes are listed below.
 
-### Network, without leaving the picture
-
-LG's network settings are a separate app: it covers the whole screen, and what you were watching is gone. Here the network is one more page of the menu, beside the picture.
-
-<img src="docs/network.png" width="364" alt="The network page, with example networks">
-
-- Turn Wi-Fi on and off, see the networks around you with their signal, and connect, with the password typed right there. Hidden networks too.
-- Keep the same IP address, change the address, choose the DNS, and let your phone or computer wake the TV.
-- The Wi-Fi icon at the top of the quick menu shows the signal, and opens this page.
-
-Tested on the TV: turning Wi-Fi off and on, and reconnecting to a saved network. Joining a new network has only been tested with a simulated TV so far.
-
-### Make it yours
-
-The menu has a page for itself. Too much white in a dark room? Turn it down: the text, the icons and the selection border all dim together, and the picture is not touched.
-
-![The menu's own page, with the white at 100 and at 50](docs/menu-options.png)
-
-| Option | What it does |
-|---|---|
-| **Menu brightness** | how bright the white of the menu is, from 30 to 100 |
-| **Shrink while adjusting** | leaves only the row you are changing on the screen, so you can see the picture |
-| **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
-| **Language** | the TV's language, English or Portuguese |
-
-You also choose what is in the quick menu: hold OK on a setting of the full panel to add it, up to three, and hold OK again to take it out.
-
-### And also
-
-- **Remembers each input** and opens with the right view at once.
-- English and Brazilian Portuguese. LG's own settings are still one click away, under Info.
-
-## Also in the bundle, all optional
-
-- A cleaner design for Glasshouse Home, [see below](#glasshouse-home-what-changes).
-- A black screen with the device's logo when you change inputs, instead of LG's grey one.
-- LG's input banner ("HDMI 1") hidden when you change inputs. After a full restart, the input the TV starts on can still show it until about 30 seconds after you first leave that input.
-
-## Glasshouse Home: what changes
+### What changes in Glasshouse Home
 
 ![Glasshouse Home with this design](docs/home.png)
 
@@ -109,6 +118,19 @@ You also choose what is in the quick menu: hold OK on a setting of the full pane
 | **Signal and picture mode** | in two lines, so nothing runs under the weather. The "Last watched" block and the weather credit are hidden |
 
 Glasshouse keeps working as before, and `remove` takes all of this out again. The white app icons in the picture are not part of it: you can upload your own in Glasshouse. Leave Glasshouse's *Last watched* option on, because the signal info needs it.
+
+## Will it work on my TV?
+
+| | |
+|---|---|
+| **Tested** | LG C5 (OLED), webOS 11.2, rooted, with Homebrew Channel and Glasshouse 0.190 |
+| **Not tested** | everything else |
+
+That Glasshouse runs on your TV does **not** mean this will: it replaces one of LG's own apps and reads settings that differ between models and webOS versions. If you try it, please open a *TV report* issue, also when everything works. Rooting is required.
+
+### Is it safe?
+
+None of LG's files are changed. Everything is laid over LG's files while the TV runs, and `install.sh remove` brings LG's menu back. With the Glasshouse option, Glasshouse's files get a few marked lines, which `remove` takes out again; after a Glasshouse update they are put back by themselves. If something does not fit your TV when it starts, LG's menu is restored by itself. It is still a rooted TV and you do this at your own risk.
 
 ## Install
 
@@ -128,7 +150,6 @@ The app is only the installer: the menu works without it.
 
 - **With Glasshouse** you can uninstall the app right away, so it takes no place on your home. Your logos are on Glasshouse's page.
 - **Without Glasshouse** keep it: that is where you change your logos.
-- To update the menu or take it off the TV, install the app again and choose **Update** or **Remove**. Uninstalling the app alone does not remove the menu.
 
 ### With SSH
 
@@ -152,32 +173,19 @@ cd webos-quick-menu-main && sh install.sh all
 | `splash` | black screen with a logo when changing inputs | |
 | `banner` | hides LG's input banner | the same version of LG's file as the tested TV, otherwise it is skipped |
 
-To update, run it again. `sh /var/lib/webos-quick-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
+## After installing
 
-Either way, your TV's settings are read, never reset, your devices are recognised by the name the TV gives them, and an update keeps your logos and the menu's settings.
+Your TV's settings are read, never reset, your devices are recognised by the name the TV gives them, and an update keeps your logos and the menu's settings.
 
-## Will it work on my TV?
-
-| | |
-|---|---|
-| **Tested** | LG C5 (OLED), webOS 11.2, rooted, with Homebrew Channel and Glasshouse 0.190 |
-| **Not tested** | everything else |
-
-That Glasshouse runs on your TV does **not** mean this will: it replaces one of LG's own apps and reads settings that differ between models and webOS versions. If you try it, please open a *TV report* issue, also when everything works. Rooting is required.
-
-## Is it safe?
-
-None of LG's files are changed. Everything is laid over LG's files while the TV runs, and `install.sh remove` brings LG's menu back. With the Glasshouse option, Glasshouse's files get a few marked lines, which `remove` takes out again; after a Glasshouse update they are put back by themselves. If something does not fit your TV when it starts, LG's menu is restored by itself. It is still a rooted TV and you do this at your own risk.
-
-## Recommended setup
+### Recommended setup
 
 Only what makes the menu look and feel right. Picture settings are up to you.
 
-- **Hide the input banner.** LG's banner appears right where the menu opens.
+- **Leave the input banner hidden.** LG's banner appears right where the menu opens. It is hidden unless you install only the menu.
 - **Quick Start+ on**, so the menu is still loaded when you turn the TV on.
-- **Bright room or dark room:** *This menu > Menu brightness* sets how bright the white of the menu is.
+- **Set the white to your room**, under *This menu > Menu brightness*.
 
-## Your own logos
+### Your own logos
 
 - **Without Glasshouse:** open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code. With SSH, `sh /var/lib/webos-quick-menu/install.sh page` prints the address. The page only runs while you need it, and only opens with the number the TV shows.
 - **With Glasshouse:** open its address on your phone or computer with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. It uses Glasshouse's password if you have set one.
@@ -193,6 +201,11 @@ Pick a logo or upload one, set the name and the size, and save. The menu changes
 - Empty borders are cut off by themselves.
 
 When changing inputs, your own pictures show a black screen without a logo.
+
+## Update or remove
+
+- **With the remote:** install the **Quick Menu** app again if you took it off, open it, and choose **Update** or **Remove**. Uninstalling the app alone does not remove the menu.
+- **With SSH:** to update, run the install command again. `sh /var/lib/webos-quick-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
 
 ## Notes
 
