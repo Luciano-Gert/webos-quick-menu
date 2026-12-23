@@ -230,8 +230,9 @@
     },
     foreground: function () { return call(APPS + 'getForegroundAppInfo').then(function (r) { return r.appId || ''; }); },
     launch: function (id) { return call(APPS + 'launch', { id: id }); },
-    // Writes mine/memory.js, next to this page. Homebrew Channel does it: a page cannot write files.
+    // Writes mine/memory.js, next to this page. Homebrew Channel does it, or the bridge: a page cannot write files.
     remember: function (text) {
+      if (Via) return Promise.resolve(navigator.sendBeacon('http://127.0.0.1:' + Via.port + '/memory?t=' + Via.token, text));   // still sent when the page closes
       var dir = decodeURI(location.pathname).replace(/[^\/]*$/, 'mine');
       return call('org.webosbrew.hbchannel.service/exec', { command: "cd '" + dir + "' && echo " + btoa(unescape(encodeURIComponent(text))) + ' | base64 -d > memory.new && mv memory.new memory.js' });
     },

@@ -1,16 +1,16 @@
 #!/bin/sh
-# webOS Quick Menu on TVs before webOS 26. Run as root on the TV, from the unpacked project: sh install.sh  (also: sh ../install.sh)
+# webOS Quick Menu on TVs before webOS 26. ../install.sh comes here by itself on such a TV.
 # LG's menu is not an app here, so there is nothing to lay the menu over. Instead the menu is installed as an app of its own,
 # a loopback bridge (see bridge.js) is started at every boot because LG refuses its settings to apps that are not part of the
 # system, and the Settings button of the remote opens the app.
-# usage: sh install.sh [on | off | remove | status]
+# usage: sh install.sh [on | off | remove | status]   (page and report are in ../install.sh)
 exec </dev/null   # luna-send says nothing when its input is a closed pipe, as with "ssh tv sh install.sh"
 ID=io.github.lucianogert.quickmenu.panel   # not the installer app's id: that one stays installed next to it
 APPS=/media/developer/apps/usr/palm/applications
 DATA=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/50-quick-menu
 KEYS=/home/root/.config/lginputhook/keybinds.json
 KEY=139   # the Settings button, as lginputhook names it
-HERE=$(cd "$(dirname "$0")" && pwd)
+HERE=$(cd "$(dirname "$0")" && pwd); MINE=$APPS/$ID/mine
 luna() { luna-send -w 25000 -n 1 "luna://$1" "$2" 2>&1; }
 # Packs ../app as an IPK, as ares-package does: an ar of debian-binary, control.tar.gz and data.tar.gz.
 pack() {
@@ -23,10 +23,18 @@ pack() {
   (cd "$T/control" && tar czf ../control.tar.gz control) && (cd "$T/data" && tar czf ../data.tar.gz usr) &&
     (cd "$T" && node "$HERE/ipk.js" app.ipk debian-binary control.tar.gz data.tar.gz) && echo "$T/app.ipk"
 }
+# Your logos and what the menu remembers are inside the app, and go with it when it is removed: $DATA/mine is their copy.
+keep() { [ -d $MINE ] || return 0; rm -rf $DATA/mine.new; mkdir -p $DATA && cp -R $MINE $DATA/mine.new && rm -rf $DATA/mine && mv $DATA/mine.new $DATA/mine; }
+# The TV answers before the app is really gone, and what is half gone must not be copied or installed over.
+take_off() { luna com.webos.appInstallService/dev/remove "{\"id\":\"$1\"}" >/dev/null; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do [ -d $APPS/$1 ] || break; sleep 1; done; sleep 1; }
+stop_bridge() { [ -e /tmp/qm-bridge.pid ] && kill "$(cat /tmp/qm-bridge.pid)" 2>/dev/null; rm -f /tmp/qm-bridge.pid; }
+# What the Settings button of the remote opens, or nothing. Other buttons stay as they are.
+button() { node -e 'var f=process.argv[1],k=JSON.parse(require("fs").readFileSync(f,"utf8"));if(process.argv[3])k[process.argv[2]]={action:"launch",id:process.argv[3]};else delete k[process.argv[2]];require("fs").writeFileSync(f,JSON.stringify(k))' $KEYS $KEY $1; }
 # SAM keeps the manifest of the first installation, so an update is a removal and an installation.
 install_app() {
   IPK=$(pack) || { echo "could not pack the app"; return 1; }
-  luna com.webos.appInstallService/dev/remove "{\"id\":\"$ID\"}" >/dev/null; sleep 2
+  keep || { echo "copy failed, is the TV's storage full?"; return 1; }
+  take_off $ID
   # Whether it worked is seen from the list of apps, not from the progress it prints.
   luna-send -w 25000 -n 12 luna://com.webos.appInstallService/dev/install "{\"id\":\"$ID\",\"ipkUrl\":\"$IPK\",\"subscribe\":true}" >/dev/null 2>&1
   DONE=; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
@@ -40,9 +48,15 @@ case "${1:-on}" in
     [ -s "$HERE/../app/index.html" ] || { echo "the project is incomplete, download it again"; exit 1; }
     which node >/dev/null 2>&1 || { echo "this needs node on the TV"; exit 1; }
     # The first version of this script used the installer app's id. The installer app carries the project, that version did not.
-    OLD=${ID%.panel}; [ -d $APPS/$OLD ] && [ ! -d $APPS/$OLD/project ] && luna com.webos.appInstallService/dev/remove "{\"id\":\"$OLD\"}" >/dev/null
+    OLD=${ID%.panel}; [ -d $APPS/$OLD ] && [ ! -d $APPS/$OLD/project ] && take_off $OLD
     install_app || exit 1
-    mkdir -p $DATA/state && cp "$HERE/bridge.js" $DATA/bridge.js && cp "$HERE/../VERSION" $DATA/VERSION
+    mkdir -p $DATA/state $MINE; [ -d $DATA/mine ] && cp -R $DATA/mine/. $MINE/
+    # The rest lies as on webOS 26, so the logo page and the tools are the same ones.
+    if [ "$(cd "$HERE/.." && pwd)" != $DATA ]; then
+      rm -rf $DATA/webos5 $DATA/logo-page $DATA/tools $DATA/app $DATA/bridge.js
+      cp -R "$HERE" "$HERE/../logo-page" "$HERE/../tools" $DATA/ && cp "$HERE/../install.sh" "$HERE/../LICENSE" "$HERE/../VERSION" $DATA/ && ln -s $APPS/$ID $DATA/app
+    fi
+    node $DATA/tools/tv-logos.js; node $DATA/tools/inputs.js; chmod -R a+rX $MINE
     [ -s $DATA/token ] || head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' > $DATA/token
     chmod 600 $DATA/token
     cat > $HOOK <<'HOOKEOF'
@@ -55,23 +69,24 @@ mkdir -p "$APP/mine"
 # residency close: a hidden overlay keeps the keyboard focus and freezes the app under it (Luma, for one)
 printf 'window.QM_BRIDGE={port:1843,token:"%s"};\nif (window.MENU_CONFIG) MENU_CONFIG.residency = "close";\n' "$(cat $D/token)" > "$APP/mine/bridge.js"
 [ -e /tmp/qm-bridge.pid ] && kill -0 "$(cat /tmp/qm-bridge.pid)" 2>/dev/null && exit 0
-(setsid node $D/bridge.js $D/token > /tmp/qm-bridge.log 2>&1 & echo $! > /tmp/qm-bridge.pid)
+(setsid node $D/webos5/bridge.js $D/token "$APP/mine/memory.js" > /tmp/qm-bridge.log 2>&1 & echo $! > /tmp/qm-bridge.pid)
 HOOKEOF
-    chmod 755 $HOOK; cp "$HERE/install.sh" $DATA/install.sh
-    sh $HOOK
-    # The remote's Settings button now opens the menu. Other bindings stay.
-    mkdir -p "$(dirname $KEYS)"; [ -s $KEYS ] || echo '{}' > $KEYS
-    node -e 'var f=process.argv[1],k=JSON.parse(require("fs").readFileSync(f,"utf8"));k[process.argv[2]]={action:"launch",id:process.argv[3]};require("fs").writeFileSync(f,JSON.stringify(k))' $KEYS $KEY $ID
+    chmod 755 $HOOK
+    stop_bridge; sleep 1; sh $HOOK   # an update brings its own bridge
+    mkdir -p "$(dirname $KEYS)"; [ -s $KEYS ] || echo '{}' > $KEYS; button $ID
     echo panel > $DATA/state/parts
+    echo "Your logos: sh $DATA/install.sh page"
+    [ -d $APPS/org.webosbrew.inputhook ] || echo "The Settings button needs LG Input Hook: install it from Homebrew Channel"
     echo "on" ;;
   status)
     [ -f $DATA/state/parts ] || { echo "not installed"; exit 0; }
     echo "version: $(cat $DATA/VERSION)"; echo "parts: $(cat $DATA/state/parts)"
     echo "menu: $([ -d $APPS/$ID ] && echo on || echo off), bridge $(kill -0 "$(cat /tmp/qm-bridge.pid 2>/dev/null)" 2>/dev/null && echo on || echo off)" ;;
   off|remove)
-    node -e 'var f=process.argv[1],k=JSON.parse(require("fs").readFileSync(f,"utf8"));delete k[process.argv[2]];require("fs").writeFileSync(f,JSON.stringify(k))' $KEYS $KEY 2>/dev/null
-    [ -e /tmp/qm-bridge.pid ] && kill "$(cat /tmp/qm-bridge.pid)" 2>/dev/null; rm -f /tmp/qm-bridge.pid $HOOK $DATA/state/parts
-    luna com.webos.appInstallService/dev/remove "{\"id\":\"$ID\"}" >/dev/null
+    sh "$HERE/../install.sh" page off; keep
+    button 2>/dev/null; stop_bridge; rm -f $HOOK $DATA/state/parts
+    take_off $ID
+    echo "Removed. $DATA is no longer used, it still has your logos."
     echo "off" ;;
-  *) echo "usage: $0 on|off|status   (only the menu itself is there on this TV)"; exit 1 ;;
+  *) echo "usage: $0 on|off|status|page|report   (only the menu itself is there on this TV)"; exit 1 ;;
 esac

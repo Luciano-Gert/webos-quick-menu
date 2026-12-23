@@ -38,6 +38,7 @@ function save(body, cb) {
     });
     inputs.save(next);
   } catch (e) { return cb({ ok: false, error: e.message }); }
+  if (!fs.existsSync(path.join(ROOT, 'quick-menu.sh'))) return cb({ ok: true, reloaded: true });   // older TVs: the menu is loaded at every opening
   child.execFile('sh', [path.join(ROOT, 'quick-menu.sh'), 'reload'], { timeout: 15000 }, function (e) {
     cb({ ok: true, reloaded: !e });
     // The home has the logos inside its page: Glasshouse restarts for them, after this answer is out.

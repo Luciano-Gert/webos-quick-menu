@@ -1104,9 +1104,9 @@
       // Hidden first, then the input changes, in this order: the TV throws away a menu that is still up when another
       // input comes, and the next opening would have to load it from nothing.
       if (cfg.residency !== 'close') TV.hide();
-      if (action) action().catch(function () {});
+      var asked = action ? action().catch(function () {}) : Promise.resolve();
       arrive(); rest(); keep('quickMenuSeen', seen); file();
-      if (cfg.residency === 'close') TV.close();
+      if (cfg.residency === 'close') Promise.race([asked, wait(1500)]).then(TV.close);   // a closed page takes its calls with it
     }, delay || SLIDE_OUT + 20);
   }
   function leaveTo(appId) {

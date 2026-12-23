@@ -41,9 +41,13 @@ report() {
 [ "$(id -u)" = 0 ] || { echo "run this as root on the TV"; exit 1; }
 # Older TVs: LG's menu is part of the system there and not an app, so it is not replaced. The menu is added next to it: see webos5/.
 if [ ! -d $LGMENU ] && [ -d /usr/lib/qt5/qml/QuickSettings ] && [ -f "$HERE/webos5/install.sh" ]; then
-  case "$1" in ''|on|menu|all|no-glasshouse) ;; *) exec sh "$HERE/webos5/install.sh" "$@" ;; esac
-  { date '+%F %T'; echo "webos5/install.sh $*"; } > $LAST; sh "$HERE/webos5/install.sh" "$@" > $LAST.new 2>&1; R=$?   # "report" shows it
-  cat $LAST.new; cat $LAST.new >> $LAST; rm -f $LAST.new; echo "ended with $R" >> $LAST; exit $R
+  case "$1" in
+    page) ;;   # the logo page is the same, further down
+    ''|on|menu|all|no-glasshouse)
+      { date '+%F %T'; echo "webos5/install.sh $*"; } > $LAST; sh "$HERE/webos5/install.sh" "$@" > $LAST.new 2>&1; R=$?   # "report" shows it
+      cat $LAST.new; cat $LAST.new >> $LAST; rm -f $LAST.new; echo "ended with $R" >> $LAST; exit $R ;;
+    *) exec sh "$HERE/webos5/install.sh" "$@" ;;
+  esac
 fi
 case "$1" in
   boot)   # from the start-up hook, in the background. First what an input needs before it starts
@@ -62,7 +66,7 @@ case "$1" in
     HOW=$2; set -- "$2" $(cat $ROOT/state/page 2>/dev/null)   # what is asked, address, process
     [ -n "$3" ] && grep -q alone.js /proc/$3/cmdline 2>/dev/null && { [ "$1" = off ] || { echo "$2"; exit 0; }; kill $3; }
     rm -f $ROOT/state/page; [ "$1" = off ] && exit 0
-    [ -d $ROOT/state ] || { echo "not installed"; exit 1; }
+    [ -d $ROOT/state ] && [ -f $ROOT/app/config.js ] || { echo "not installed"; exit 1; }
     (setsid node $ROOT/logo-page/alone.js $HOW </dev/null > $ROOT/state/page 2>/dev/null &)
     for i in 1 2 3 4 5 6 7 8; do [ -s $ROOT/state/page ] && break; sleep 1; done
     sed 's/ [0-9]*$//' $ROOT/state/page ;;

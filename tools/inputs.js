@@ -24,6 +24,7 @@ exports.tvNames = function (cb) {
 };
 // Written into the file that is there: the TV has that very file mounted over its own.
 exports.splash = function (id, preset) {
+  if (!fs.existsSync(SPLASH)) return;   // older TVs have no black screens
   ['astc', 'png'].forEach(function (ext) {
     fs.writeFileSync(path.join(SPLASH, 'HDMI-' + id.slice(-1) + '_splash.' + ext), fs.readFileSync(path.join(SPLASH, 'presets', (preset || 'plain') + '.' + ext)));
   });
