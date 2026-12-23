@@ -102,16 +102,39 @@ The panel has a page for the menu itself. Too much white in a dark room? Turn it
 
 ### Compared with LG's menu
 
-From the press of the button until everything is on the screen, on an LG C5 with an Apple TV in 4K 60 Hz:
+From the press of the button until everything is on the screen, on an LG C5 with an Apple TV in 4K 60 Hz. 75 openings in all, and "typical" is the middle one:
+
+| Quick menu | This menu | LG's menu |
+|---|---|---|
+| Openings measured | 26 | 18 |
+| Something on the screen, typical | 0.19 s | 0.6 s in half of them, 1.6 s in the others |
+| **Complete, typical** | **0.31 s** | 1.64 s |
+| Complete, fastest | 0.27 s | 1.58 s |
+| Complete, slowest | 0.37 s | 1.74 s |
+
+| From the quick menu to the full settings | This menu | LG's menu |
+|---|---|---|
+| Openings measured | 20 | 11 |
+| Something on the screen, typical | 0.05 s | 0.18 s |
+| **Complete, typical** | **0.05 s** | 1.71 s |
+| Complete, fastest | 0.05 s | 0.61 s |
+| Complete, slowest | 0.12 s | 1.80 s |
+
+Both were measured the same way, with `tools/speed.js`: it presses the button and photographs the screen about 50 times a second until the menu is complete. LG's quick menu was also checked with a single photo per opening, 12 times, in case the photos slow it down: not there yet at 1.2 seconds, partly at 1.4 and complete at 1.6.
+
+<details>
+<summary>Every opening, in milliseconds until complete</summary>
+
+Each line is one round, in the order they were measured.
 
 | | This menu | LG's menu |
 |---|---|---|
-| **Quick menu**, typical | **0.31 s** | 1.64 s |
-| Slowest | 0.37 s | 1.74 s |
-| **From the quick menu to the full settings**, typical | **0.05 s** | 1.71 s |
-| Slowest | 0.12 s | 1.80 s |
+| Quick menu | 363, 319, 283, 303, 287, 327, 340, 364, 296, 309<br>307, 313, 319, 306, 302, 327, 373, 282<br>310, 302, 288, 316, 273, 291, 299, 311 | 1641, 1579, 1697, 1602, 1695, 1722, 1636, 1632, 1740, 1617<br>1613, 1607, 1642, 1603, 1634, 1641, 1635, 1700 |
+| Full settings | 115, 75, 50, 50, 51, 51, 56<br>76, 82, 50, 47, 51, 53, 50<br>84, 83, 49, 54, 54, 62 | 783, 1705, 1793, 1798, 1716, 1741, 1702<br>697, 611, 624, 1790 |
 
-Both were measured the same way, with `tools/speed.js`: it presses the button and photographs the screen about 50 times a second until the menu is complete. The quick menus were opened 18 times each, the full settings 14 times here and 11 times on LG's.
+The first opening after restarting the TV was measured once, only for this menu, and is not counted above: 367 ms.
+
+</details>
 
 To measure your own TV, close everything on the screen and run this as root, from the unpacked project:
 
