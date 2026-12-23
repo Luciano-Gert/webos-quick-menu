@@ -1,0 +1,21 @@
+{
+  "id": "com.webos.app.quicksettings",
+  "version": "1.0.0",
+  "vendor": "side-menu",
+  "type": "web",
+  "main": "index.html",
+  "title": "Side Menu",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "visible": false,
+  "defaultWindowType": "overlay",
+  "transparent": true,
+  "locationHint": "west",
+  "handlesRelaunch": true,
+  "keepAlive": true,
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false,
+  "disableBackHistoryAPI": true,
+  "resolution": "1920x1080",
+  "trustLevel": "trusted"
+}

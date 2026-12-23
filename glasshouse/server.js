@@ -1,0 +1,58 @@
+/* The logo page, inside Glasshouse's own server: no extra program on the TV. Glasshouse checks the password.
+   Written for old TVs as well: no modern syntax. */
+'use strict';
+var fs = require('fs'), path = require('path'), child = require('child_process'), inputs = require('../tools/inputs.js');
+var ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'app'), MINE = path.join(APP, 'mine');
+var TYPES = { '.png': 'image/png', '.svg': 'image/svg+xml', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.ttf': 'font/ttf', '.json': 'application/json' };
+
+function answer(res, code, body, type) {
+  res.writeHead(code, { 'Content-Type': type || TYPES['.json'], 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.end(type ? body : JSON.stringify(body));
+}
+function file(res, f) {
+  fs.readFile(f, function (e, d) { if (e) answer(res, 404, { ok: false, error: 'not found' }); else answer(res, 200, d, TYPES[path.extname(f)]); });
+}
+// What the page sent for one input, reduced to what is allowed. png: a new picture, still to be written.
+function clean(id, want, had) {
+  var o = {}, name = String(want.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40), h = Math.round(Number(want.h));
+  if (name) o.name = name;
+  if (h >= 24 && h <= 60) o.h = h;
+  if (want.hidden === true) o.hidden = true;
+  if (want.preset === 'plain' || Object.prototype.hasOwnProperty.call(inputs.config.presets, want.preset)) o.preset = want.preset;
+  else if (typeof want.image === 'string') {
+    var m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(want.image), png = m && (Buffer.from ? Buffer.from(m[1], 'base64') : new Buffer(m[1], 'base64'));
+    if (!png || png.length > 400000 || png.toString('hex', 0, 8) !== '89504e470d0a1a0a') throw new Error('This picture cannot be used.');
+    o.png = png; o.logo = 'mine/' + id + '.png?' + Date.now();
+  } else if (want.keep && had && had.logo) o.logo = had.logo;
+  return o;
+}
+function save(body, cb) {
+  var had = inputs.saved(), next = {};
+  try {
+    inputs.IDS.forEach(function (id) { if (body.inputs && body.inputs[id]) next[id] = clean(id, body.inputs[id], had[id]); });
+    if (inputs.IDS.every(function (id) { return next[id] && next[id].hidden; })) throw new Error('At least one input has to stay visible.');
+    Object.keys(next).forEach(function (id) {
+      var o = next[id];
+      if (o.png) { fs.writeFileSync(path.join(MINE, id + '.png'), o.png); delete o.png; }
+      if (o.preset || o.logo) inputs.splash(id, o.preset);
+    });
+    inputs.save(next);
+  } catch (e) { return cb({ ok: false, error: e.message }); }
+  child.execFile('sh', [path.join(ROOT, 'side-menu.sh'), 'reload'], { timeout: 15000 }, function (e) {
+    cb({ ok: true, reloaded: !e });
+    // The home has the logos inside its page: Glasshouse restarts for them, after this answer is out.
+    setTimeout(function () { child.spawn('sh', [path.join(ROOT, 'install.sh'), 'refresh'], { detached: true, stdio: 'ignore' }).on('error', function () {}).unref(); }, 500);
+  });
+}
+
+// ctx: what Glasshouse lends: allowed (may this visitor in?), body (reads a JSON body, refusing other websites)
+exports.handle = function (req, res, p, ctx) {
+  var m;
+  if (p === '/side-menu' || p === '/side-menu/') return file(res, path.join(__dirname, 'form.html'));
+  if ((m = /^\/side-menu\/(config\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
+  if (!ctx.allowed) return answer(res, 401, { ok: false, error: 'password' });
+  if ((m = /^\/side-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
+  if (p === '/api/side-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names }); });
+  if (p === '/api/side-menu/inputs' && req.method === 'POST') return ctx.body(req, res, function (b) { save(b, function (r) { answer(res, r.ok ? 200 : 400, r); }); }, 2500000);
+  answer(res, 404, { ok: false, error: 'not found' });
+};

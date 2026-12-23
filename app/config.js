@@ -1,0 +1,18 @@
+/* What the menu knows without being told. Your own names and logos come from the logo page and live in mine/. */
+window.MENU_CONFIG = {
+  // Devices that are recognised by the name the TV gives them. h: the logo's height, so they all look the same size.
+  presets: {
+    appletv: { name: 'Apple TV', logo: 'logos/appletv.png', h: 48, match: /apple ?(tv|ott)/i },
+    ps5: { name: 'PlayStation 5', logo: 'logos/ps5.svg', h: 48, match: /playstation|\bps[345]\b/i },
+    'switch': { name: 'Nintendo Switch', logo: 'logos/switch.svg', h: 44, match: /nintendo|\bswitch\b/i },
+    mac: { name: 'Mac', logo: 'logos/mac.svg', h: 46, match: /\bi?mac(book)?\b/i }
+  },
+  recognise: function (name) {
+    var presets = this.presets;
+    return Object.keys(presets).filter(function (k) { return presets[k].match.test(name || ''); })[0] || '';
+  }
+  // inputs: { HDMI_1: { name: 'Projector', logo: 'logos/box.svg', h: 48, hidden: false } },   // when there is no logo page
+  // lang: 'en',              // 'en' or 'pt'; defaults to the TV's language
+  // brightnessStep: 5,
+  // residency: 'hide'        // 'hide' keeps the page loaded between openings, 'close' does not
+};

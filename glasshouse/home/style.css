@@ -1,0 +1,26 @@
+/* Hide the "Last watched" source block but keep the picture plate (needs showLastOn on) */
+#source{visibility:hidden!important}
+/* No status line ("Connected" / "Last watched" / "Nothing connected") on input tiles */
+.dev .st{display:none!important}
+/* Full app names: wrap to two lines instead of "..." */
+.app .nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15!important;word-break:normal}
+/* No weather credit line in the corner */
+#wxCredit{display:none!important}
+/* Input icons: one fixed slot for every tile so all names start in the same column;
+   each logo is centred in it and sized by eye */
+.dev .dico{width:84px!important;height:60px!important;margin-right:22px!important;display:-webkit-flex!important;display:flex!important;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.dev .dico svg{width:52px!important;height:52px!important}
+.dico.brand img{max-width:100%;max-height:60px;object-fit:contain}
+/* Apps row: label sits close to its icon, a touch lighter */
+.app{padding:12px 10px 14px!important}
+.app .nm{margin-top:6px!important;font-weight:500!important;font-size:20px!important}
+/* Focus = border only: no grey fill on any focused tile (inputs and apps) */
+.tile.focus,.alternative .tile.focus,#rows .tile.focus{background:transparent!important}
+/* In-tile preview: show nothing (no black box, no dark shade) until the video
+   is actually playing; then fade the picture and its shade in */
+#now #preview.intile{background:transparent!important;-webkit-transition:opacity .25s;transition:opacity .25s}
+#now #preview.intile:not(.lp-playing){opacity:0!important}
+/* The signal in two lines: resolution and colour format, then HDR, VRR and the rest. It never runs under the weather */
+#plate{max-width:720px!important}
+#plSig{height:auto!important;text-align:right}
+#plSig span:nth-child(2):not(:last-child):after{content:"\A";white-space:pre}

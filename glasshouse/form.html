@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Side menu logos</title>
+<style>
+@font-face{font-family:Outfit;src:url(/side-menu/fonts/Outfit-Regular.ttf)}
+@font-face{font-family:Manrope;src:url(/side-menu/fonts/Manrope-Regular.ttf)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#000;color:#ece7df;font:16px/1.45 Manrope,system-ui,sans-serif;padding:32px 20px 120px}
+main{max-width:920px;margin:auto}h1{font:400 32px/1.2 Outfit,sans-serif;margin:0 0 6px}p{margin:0 0 28px;color:#a8a49e;max-width:60ch}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;margin:0 0 28px;padding:20px;border:1px solid #2b2a28;border-radius:16px;font-size:15px}dt{color:#a8a49e}dd{margin:0}
+section{border:1px solid #4a4744;border-radius:28px;padding:20px}
+.tile{height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;border-radius:16px;outline:3px solid #ece7df;outline-offset:-3px;font-size:18px}
+.tile.off{opacity:.35;outline-color:#4a4744}.tile img{display:block;max-width:200px}.tile .plug{font-family:Outfit;color:#a8a49e}
+label{display:block;color:#a8a49e;font-size:14px;margin:14px 0 6px}
+input[type=text]{width:100%;height:46px;padding:0 14px;border:0;border-radius:12px;background:#161514;color:inherit;font:inherit}
+input[type=range]{width:100%;accent-color:#ece7df;margin:0;height:24px}
+.picks{display:flex;flex-wrap:wrap;gap:8px}.picks button{width:58px;height:48px;padding:8px;display:grid;place-items:center}.picks img{max-width:100%;max-height:28px}
+button{border:1px solid #4a4744;border-radius:12px;background:none;color:inherit;font:inherit;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{border-color:#ece7df;box-shadow:inset 0 0 0 1px #ece7df}
+.picks .own{width:auto;padding:0 14px;font-size:14px}
+:focus-visible{outline:3px solid #ece7df;outline-offset:2px}
+.show{display:flex;align-items:center;gap:10px;color:inherit;font-size:16px;margin:16px 0 0}.show input{width:20px;height:20px;accent-color:#ece7df}
+footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #2b2a28;padding:16px 20px;display:flex;gap:16px;align-items:center;justify-content:center}
+#save{background:#ece7df;color:#000;border-color:#ece7df;padding:12px 28px}#save:disabled{opacity:.4;cursor:default}#said{color:#a8a49e;min-width:0}
+</style></head><body><main><h1 data-t="title"></h1><p data-t="intro"></p><dl id="tips"></dl><div id="list"></div></main>
+<footer><button id="save" disabled data-t="save"></button><span id="said" role="status"></span></footer>
+<script src="/side-menu/config.js"></script>
+<script>
+var PT = /^pt/i.test(navigator.language), W = PT ? {
+  title: 'Logos das entradas', intro: 'Escolha o nome e o logo de cada entrada. Para usar uma imagem sua:',
+  save: 'Salvar na TV', name: 'Nome', logo: 'Logo', size: 'Tamanho', own: 'Enviar imagem', show: 'Mostrar no menu', plain: 'Sem logo', saving: 'Salvando…', saved: 'Salvo. O menu já está com os novos logos.',
+  bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', password: 'Abra o Glasshouse primeiro e entre com a sua senha. Depois volte aqui.',
+  tips: [['Formato', 'SVG ou PNG com fundo transparente. JPG e WebP funcionam, mas o fundo aparece como uma caixa.'], ['Tamanho', 'Pelo menos 400 × 120 pixels. SVG fica nítido em qualquer tamanho. Imagens maiores são reduzidas aqui, sem limite de arquivo.'], ['Proporção', 'Quadrada até 3 vezes mais larga que alta. Logos muito largos ficam pequenos no menu de jogos.'], ['Cores', 'O menu é preto: use a versão branca ou colorida do logo, não a preta.'], ['Bordas', 'Espaços vazios em volta são cortados sozinhos. Ajuste o resto em Tamanho.'], ['Tela preta', 'Ao trocar de entrada, imagens suas mostram uma tela preta sem logo.']]
+} : {
+  title: 'Input logos', intro: 'Choose the name and the logo of each input. To use a picture of your own:',
+  save: 'Save to the TV', name: 'Name', logo: 'Logo', size: 'Size', own: 'Upload picture', show: 'Show in the menu', plain: 'No logo', saving: 'Saving…', saved: 'Saved. The menu has the new logos now.',
+  bad: 'That picture could not be opened.', fail: 'Not saved: ', gone: 'The TV did not answer. Is it on?', password: 'Open Glasshouse first and sign in with your password, then come back here.',
+  tips: [['Format', 'SVG, or PNG with a transparent background. JPG and WebP work, but their background shows as a box.'], ['Size', 'At least 400 × 120 pixels. SVG is sharp at any size. Larger pictures are reduced here, so there is no file limit.'], ['Shape', 'Square, up to 3 times as wide as it is high. Very wide logos get small in the gaming view.'], ['Colors', 'The menu is black: use the white or colored version of a logo, not the black one.'], ['Borders', 'Empty space around it is cut off by itself. Fine-tune the rest with Size.'], ['Black screen', 'When you change inputs, your own pictures show a black screen without a logo.']]
+};
+var KNOWN = MENU_CONFIG.presets;
+var state = {}, said = document.getElementById('said'), saveButton = document.getElementById('save');
+document.documentElement.lang = PT ? 'pt-BR' : 'en';
+[].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = W[e.dataset.t]; });
+W.tips.forEach(function (t) { document.getElementById('tips').append(el('dt', { textContent: t[0] }), el('dd', { textContent: t[1] })); });
+function el(tag, props, kids) { var e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach(function (k) { e.append(k); }); return e; }
+
+function card(id, had, tv) {
+  var s = state[id] = { name: had.name || '', preset: had.preset || (had.logo ? '' : MENU_CONFIG.recognise(tv) || 'plain'), src: had.logo ? '/side-menu/' + had.logo : '', h: had.h || 0, hidden: !!had.hidden, image: null, set: !!Object.keys(had).length };
+  var tile = el('div', { className: 'tile' }), picks = el('div', { className: 'picks' }), size = el('input', { type: 'range', min: 24, max: 60, id: id + 's' }), fallback = function () { return known().name || tv || id.replace('_', ' '); };
+  var name = el('input', { type: 'text', maxLength: 40, value: s.name, id: id + 'n' }), pick = el('input', { type: 'file', accept: 'image/*', hidden: true }), own = el('button', { type: 'button', className: 'own', textContent: W.own }), show = el('input', { type: 'checkbox', checked: !s.hidden });
+  function known() { return KNOWN[s.preset] || {}; }
+  function draw() {
+    var h = s.h || known().h || 46, src = s.preset ? known().logo && '/side-menu/' + known().logo : s.src;
+    tile.replaceChildren(src ? el('img', { src: src, alt: '', height: h }) : el('span', { className: 'plug', textContent: 'HDMI' }), el('span', { textContent: s.name || fallback() }));
+    tile.classList.toggle('off', s.hidden); name.placeholder = fallback(); size.value = h;
+    [].forEach.call(picks.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b === own ? !s.preset : b.key === s.preset)); });
+  }
+  function changed() { s.set = true; draw(); saveButton.disabled = false; said.textContent = ''; }
+  Object.keys(KNOWN).concat('plain').forEach(function (k) {
+    var b = el('button', { type: 'button', key: k, title: KNOWN[k] ? KNOWN[k].name : W.plain, onclick: function () { s.preset = k; s.h = 0; changed(); } }, [KNOWN[k] ? el('img', { src: '/side-menu/' + KNOWN[k].logo, alt: KNOWN[k].name }) : '–']);
+    if (!KNOWN[k]) b.setAttribute('aria-label', W.plain);
+    picks.append(b);
+  });
+  own.onclick = function () { pick.click(); }; picks.append(own);
+  pick.onchange = function () { var f = pick.files[0]; pick.value = ''; if (f) shrink(f).then(function (d) { s.image = s.src = d; s.preset = ''; s.h = 0; changed(); }, function () { said.textContent = W.bad; }); };
+  name.oninput = function () { s.name = name.value.trim(); changed(); };
+  size.oninput = function () { s.h = +size.value; changed(); };
+  show.onchange = function () { s.hidden = !show.checked; changed(); };
+  document.getElementById('list').append(el('section', {}, [tile, el('label', { htmlFor: id + 'n', textContent: id.replace('_', ' ') + ' · ' + W.name }), name, el('label', { textContent: W.logo }), picks, pick, el('label', { htmlFor: id + 's', textContent: W.size }), size, el('label', { className: 'show' }, [show, W.show])]));
+  draw();
+}
+// Any picture becomes a small PNG here, without its empty borders: nothing else is ever sent to the TV.
+function shrink(f) {
+  return new Promise(function (ok, no) {
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onerror = no;
+    img.onload = function () {
+      var w = img.naturalWidth || 512, h = img.naturalHeight || 512, k = Math.min(1, 1024 / Math.max(w, h)); if (/svg/.test(f.type)) k = 1024 / Math.max(w, h);
+      var c = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      var d = g.getImageData(0, 0, c.width, c.height).data, a = c.width, b = c.height, x2 = -1, y2 = -1;
+      for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 8) { if (x < a) a = x; if (x > x2) x2 = x; if (y < b) b = y; if (y > y2) y2 = y; }
+      if (x2 < 0) return no();
+      w = x2 - a + 1; h = y2 - b + 1; k = Math.min(1, 400 / w, 120 / h);
+      var o = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), q = o.getContext('2d'); q.imageSmoothingQuality = 'high';
+      q.drawImage(c, a, b, w, h, 0, 0, o.width, o.height); ok(o.toDataURL('image/png'));
+    };
+    img.src = url;
+  });
+}
+var key = /[?&]k=([^&]+)/.exec(location.search), api = '/api/side-menu/inputs' + (key ? '?k=' + key[1] : '');
+fetch(api).then(function (r) { if (r.status === 401) throw W.password; return r.json(); }).then(function (r) {
+  ['HDMI_1', 'HDMI_2', 'HDMI_3', 'HDMI_4'].forEach(function (id) { card(id, r.inputs[id] || {}, r.tv[id]); });
+}).catch(function (e) { said.textContent = typeof e === 'string' ? e : W.gone; });
+saveButton.onclick = function () {
+  var inputs = {}; Object.keys(state).forEach(function (id) { var s = state[id]; if (s.set) inputs[id] = { name: s.name, h: s.h, hidden: s.hidden, preset: s.preset, image: s.preset ? undefined : s.image || undefined, keep: !s.preset && !s.image }; });
+  saveButton.disabled = true; said.textContent = W.saving;
+  fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inputs: inputs }) }).then(function (r) { return r.json(); }).then(function (r) {
+    if (r.ok) { Object.keys(state).forEach(function (id) { state[id].image = null; }); said.textContent = W.saved; } else { said.textContent = W.fail + r.error; saveButton.disabled = false; }
+  }, function () { said.textContent = W.gone; saveButton.disabled = false; });
+};
+</script></body></html>

@@ -1,0 +1,7 @@
+app/mine/
+splash/HDMI-*
+state/
+.DS_Store
+preview/
+.backup-*/
+node_modules/

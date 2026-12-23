@@ -1,0 +1,40 @@
+name: TV report
+description: Tell us how it runs on your TV, also when everything works
+title: "[TV] "
+labels: [tv-report]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out your IP and MAC address, serial number and Wi-Fi name, in the text and in pictures.
+  - type: input
+    id: model
+    attributes: { label: Model, placeholder: "OLED55C5" }
+    validations: { required: true }
+  - type: input
+    id: webos
+    attributes: { label: webOS version and firmware, description: "In LG's settings: Support > TV Information" }
+    validations: { required: true }
+  - type: input
+    id: glasshouse
+    attributes: { label: Glasshouse version, placeholder: "0.190, or none" }
+  - type: dropdown
+    id: result
+    attributes: { label: How does it run?, options: [Everything works, Works with problems, "LG's menu came back by itself", Does not work] }
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - { label: The menu opens with the Settings button }
+        - { label: Changing inputs }
+        - { label: Picture and sound settings }
+        - { label: Gaming view with FPS and Hz }
+        - { label: Logo page }
+        - { label: Glasshouse Home design }
+        - { label: Black logo screen }
+        - { label: Hidden input banner }
+        - { label: Still there after restarting the TV }
+  - type: textarea
+    id: more
+    attributes: { label: What goes wrong?, description: "The last lines of `sh /var/lib/webos-side-menu/install.sh status` help a lot." }
