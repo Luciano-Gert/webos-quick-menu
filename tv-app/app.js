@@ -28,16 +28,17 @@
     b.onservicecallback = function (m) { var r = {}; try { r = JSON.parse(m); } catch (e) {} then(r.returnValue !== false && !r.errorText, String(r.stdoutString || ''), String(r.stderrString || r.errorText || '')); };
     b.call('luna://org.webosbrew.hbchannel.service/exec', JSON.stringify({ command: command }));
   }
+  // Homebrew Channel calls it an error when the last part of a command says no, and on a TV without the menu it does: so "true" ends it.
   function check(then) {
-    run("id -u; [ -f /var/lib/tvweb/lib/home.js ] && echo glasshouse; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status', function (ok, out) {
+    run("id -u; [ -f /var/lib/tvweb/lib/home.js ] && echo glasshouse; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status; true', function (ok, out, err) {
       function line(name) { return (new RegExp('^' + name + ': (.*)$', 'm').exec(out) || [])[1] || ''; }
-      tv = { root: ok && /^0\n/.test(out), glasshouse: /^glasshouse$/m.test(out), parts: line('parts').trim(), version: line('version'), mine: line('mine') };
+      tv = { root: /^0\n/.test(out), why: err || 'id ' + out.split('\n')[0], glasshouse: /^glasshouse$/m.test(out), parts: line('parts').trim(), version: line('version'), mine: line('mine'), menu: line('menu') };
       then();
     });
   }
   function install(what) {
     return function () {
-      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts ? W.done : W.failed + ': ' + (err || out).slice(-300); });
+      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts && !(/menu/.test(tv.parts) && /^off/.test(tv.menu)) ? W.done : W.failed + ': ' + (err || out).slice(-300); });
     };
   }
   // Runs one command, looks at the TV again, and says how it went.
@@ -73,7 +74,7 @@
       list.appendChild(b);
     });
     say(!tv.root ? W.failed : tv.parts ? W.on + ' · ' + W.version + tv.version : W.none);
-    if (!tv.root) { $('title').textContent = 'Homebrew Channel'; $('text').textContent = W.root; }
+    if (!tv.root) { $('title').textContent = 'Homebrew Channel'; $('text').textContent = W.root + '\n\n(' + tv.why.slice(0, 200) + ')'; }
     var first = list.querySelector('button:not(.off)'); if (first) first.focus();
   }
 

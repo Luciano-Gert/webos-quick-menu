@@ -57,7 +57,7 @@ case "$1" in
   *)
     PARTS=; for a in "$@"; do case $a in
         all|no-glasshouse) PARTS="menu splash banner"; if [ $a = all ] && [ -f $G/lib/home.js ]; then PARTS="$PARTS home"; else PARTS="$PARTS alone"; fi ;;
-        menu|home|splash|banner) PARTS="$PARTS $a" ;; *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
+        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
     [ -n "$PARTS" ] || PARTS=menu
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
     case "$PARTS" in *home*) [ -f $G/lib/home.js ] || { echo "home needs Glasshouse, which is not installed"; exit 1; } ;; esac
@@ -77,6 +77,7 @@ case "$1" in
     if which node >/dev/null 2>&1; then node $ROOT/tools/tv-logos.js; node $ROOT/tools/inputs.js; else echo "no node on this TV: words instead of logos"; fi
     want splash || sh $ROOT/tweaks/splash.sh off >/dev/null; want banner || sh $ROOT/tweaks/banner.sh off >/dev/null
     want menu || sh $ROOT/quick-menu.sh off >/dev/null
+    mkdir -p "$(dirname $HOOK)"   # a TV not restarted since it was rooted does not have it yet
     printf '#!/bin/sh\n# webOS Quick Menu. Undo: sh %s/install.sh remove\n(setsid sh %s/install.sh boot </dev/null >/dev/null 2>&1 &)\n' $ROOT $ROOT > $HOOK; chmod 755 $HOOK
     NEW=1; apply
     if [ -f $G/lib/routes.js ] && ! want alone; then echo "Your logos: open Glasshouse's address with /quick-menu at the end"; else echo "Your logos: sh $ROOT/install.sh page"; fi ;;
