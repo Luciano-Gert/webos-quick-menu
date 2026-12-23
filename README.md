@@ -10,7 +10,7 @@ One take on the real TV, at real speed. It was only retouched to hide personal d
 
 ## Why
 
-- **LG's quick menu is slow.** This one stays loaded and is usually on screen in 0.1 to 0.2 seconds. See [Speed](#speed).
+- **LG's quick menu is slow.** This one stays loaded and is usually on screen in less than 0.2 seconds. See [Speed](#speed).
 - **It opens complete.** Nothing loads piece by piece, also right after changing inputs.
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer: change them right there, without going through submenus.
 - **You see everything.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are always at the bottom of the menu.
@@ -100,10 +100,11 @@ The panel has a page for the menu itself. Too much white in a dark room? Turn it
 
 From the moment the TV passes on your button press until the menu is on screen, on an LG C5:
 
-| What is playing | Typical | Slowest |
-|---|---|---|
-| Apple TV, 4K 60 Hz | 76 ms | 108 ms |
-| PlayStation 5, 4K 120 Hz, HDR and VRR | 208 ms | 435 ms |
+| What is playing | Typical | Slowest | Openings measured |
+|---|---|---|---|
+| Apple TV, 4K 60 Hz | 70 ms | 103 ms | 14 |
+| Nintendo Switch 2, 4K 60 Hz, HDR and VRR | 80 ms | 196 ms | 14 |
+| PlayStation 5 in a game, 4K 120 Hz, HDR and VRR | 169 ms | 276 ms | 14 |
 
 | Inside the menu | |
 |---|---|
