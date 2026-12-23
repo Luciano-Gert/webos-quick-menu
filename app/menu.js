@@ -465,7 +465,9 @@
       if (name && !/^(HDMI[ _-]?\d$|N\.A\b)/i.test(name)) is[d.id] = cfg.recognise(name);
       known = is[d.id];
     }
-    return Object.assign({}, cfg.presets[known], (cfg.inputs || {})[d.id], mine);
+    // "N.A Game Console": the TV knows what kind of device it is, but not which one
+    var kind = /^N\.A\s+(.+)/i.exec(name);
+    return Object.assign(kind ? { name: kind[1], pad: /console/i.test(kind[1]) } : {}, cfg.presets[known], (cfg.inputs || {})[d.id], mine);
   }
   function drawInputs() {
     inputs.forEach(function (d) {
@@ -476,9 +478,10 @@
         e.press = function () { leaveTo(e.appId); };
         grid.appendChild(e);
       }
-      if (e.logo !== (c.logo || '')) {
-        e.logo = c.logo || '';
-        e.firstChild.innerHTML = c.logo ? '' : ICON.hdmi;
+      var logo = c.logo || (c.pad ? 'gaming' : 'hdmi');
+      if (e.logo !== logo) {
+        e.logo = logo;
+        e.firstChild.innerHTML = c.logo ? '' : ICON[logo];
         if (c.logo) drawLogo(e.firstChild, c.logo, c.h || 46);
       }
       e.appId = d.appId;

@@ -9,7 +9,9 @@
     safe: '\n\nSuas configurações da TV não mudam, e nada da LG é apagado. Depois, aperte o botão de configurações do controle.', done: 'Pronto. Aperte o botão de configurações do controle.',
     update: 'Atualizar', updateText: 'Instala a versão deste aplicativo. Seus logos e as configurações do menu ficam.',
     logos: 'Seus logos', logosText: 'Troque o nome e o logo de cada entrada pelo celular ou computador. Aperte OK para abrir a página.', scan: 'Aponte a câmera do celular para o código, ou abra este endereço na mesma rede. A página funciona enquanto esta tela estiver aberta.',
-    remove: 'Remover', removeText: 'Traz de volta o menu da LG e desfaz todo o resto. Faça isto antes de desinstalar este aplicativo.', sure: 'Aperte OK de novo para remover', removed: 'Removido. O menu da LG está de volta.'
+    remove: 'Remover', removeText: 'Traz de volta o menu da LG e desfaz todo o resto. Faça isto antes de desinstalar este aplicativo.', sure: 'Aperte OK de novo para remover', removed: 'Removido. O menu da LG está de volta.',
+    report: 'Relatar um problema', reportText: 'Mostra um código para o seu celular com o que precisamos saber para corrigir: modelo da TV, versões e o registro da última instalação.', send: 'Aponte a câmera do celular para o código. Ele abre um relato no GitHub já preenchido, e você confere tudo antes de enviar. Sem GitHub? Mande uma foto desta tela.',
+    unfit: 'Ainda não funciona nesta TV', unfitText: 'Nesta TV o menu rápido da LG faz parte do sistema e não é um aplicativo, então ainda não há o que substituir. Nada foi alterado.\n\nEnvie o relatório: ele ajuda a trazer o menu para o seu modelo.'
   } : {
     checking: 'Checking…', working: 'One moment…', none: 'Not installed yet', on: 'Installed', version: 'version ', root: 'Homebrew Channel has no root access on this TV. Open Homebrew Channel, check in its settings that "Root status" is ok, and restart the TV.', failed: 'That did not work',
     full: 'Install with Glasshouse', fullText: 'The quick menu and the full panel, the Glasshouse Home design, black screens with a logo when you change inputs, and no more input banner from LG.', needs: 'Glasshouse is not installed on this TV. Choose the option without it.',
@@ -17,7 +19,9 @@
     safe: '\n\nYour TV\'s settings stay as they are, and nothing of LG\'s is deleted. Afterwards, press the Settings button of your remote.', done: 'Done. Press the Settings button of your remote.',
     update: 'Update', updateText: 'Installs the version that came with this app. Your logos and the menu\'s settings stay.',
     logos: 'Your logos', logosText: 'Change the name and the logo of each input from your phone or computer. Press OK to open the page.', scan: 'Point your phone\'s camera at the code, or open this address on the same network. The page works while this screen is open.',
-    remove: 'Remove', removeText: 'Brings LG\'s menu back and undoes everything else. Do this before you uninstall this app.', sure: 'Press OK again to remove', removed: 'Removed. LG\'s menu is back.'
+    remove: 'Remove', removeText: 'Brings LG\'s menu back and undoes everything else. Do this before you uninstall this app.', sure: 'Press OK again to remove', removed: 'Removed. LG\'s menu is back.',
+    report: 'Report a problem', reportText: 'Shows a code for your phone with what we need to fix it: the TV\'s model, the versions and the log of the last installation.', send: 'Point your phone\'s camera at the code. It opens a filled-in report on GitHub, and you check it before you send it. No GitHub? Send a photo of this screen.',
+    unfit: 'Does not work on this TV yet', unfitText: 'On this TV, LG\'s quick menu is part of the system and not an app, so there is nothing to replace yet. Nothing was changed.\n\nPlease send the report: it helps to bring the menu to your model.'
   };
   function $(id) { return document.getElementById(id); }
   var DIR = decodeURI(location.pathname).replace(/[^\/]*$/, '') + 'project', HOME = '/var/lib/webos-quick-menu/install.sh';
@@ -30,9 +34,9 @@
   }
   // Homebrew Channel calls it an error when the last part of a command says no, and on a TV without the menu it does: so "true" ends it.
   function check(then) {
-    run("id -u; [ -f /var/lib/tvweb/lib/home.js ] && echo glasshouse; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status; true', function (ok, out, err) {
+    run("id -u; [ -d /usr/palm/applications/com.webos.app.quicksettings ] && echo fits; [ -f /var/lib/tvweb/lib/home.js ] && echo glasshouse; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status; true', function (ok, out, err) {
       function line(name) { return (new RegExp('^' + name + ': (.*)$', 'm').exec(out) || [])[1] || ''; }
-      tv = { root: /^0\n/.test(out), why: err || 'id ' + out.split('\n')[0], glasshouse: /^glasshouse$/m.test(out), parts: line('parts').trim(), version: line('version'), mine: line('mine'), menu: line('menu') };
+      tv = { root: /^0\n/.test(out), why: err || 'id ' + out.split('\n')[0], fits: /^fits$/m.test(out), glasshouse: /^glasshouse$/m.test(out), parts: line('parts').trim(), version: line('version'), mine: line('mine'), menu: line('menu') };
       then();
     });
   }
@@ -44,15 +48,21 @@
   // Runs one command, looks at the TV again, and says how it went.
   function work(command, words) {
     busy = true; say(W.working);
-    run(command + ' 2>&1', function (ok, out, err) { check(function () { busy = false; draw(); say(words(ok, out, err)); }); });
+    run(command + ' 2>&1', function (ok, out, err) { check(function () {
+      busy = false; draw(); var said = words(ok, out, err), all = document.querySelectorAll('#list button');
+      if (said.indexOf(W.failed) === 0) all[all.length - 1].focus();   // the report
+      say(said);
+    }); });
   }
   function say(t) { $('state').textContent = t; }
 
   function options() {
-    if (!tv.root) return [];
+    var report = { name: W.report, text: tv.root && !tv.fits ? W.unfitText : W.reportText, press: openReport };
+    if (!tv.root || !tv.fits) return [report];
     if (!tv.parts) return [
       { name: W.full, text: tv.glasshouse ? W.fullText + W.safe : W.needs, off: !tv.glasshouse, press: install('all') },
-      { name: W.alone, text: W.aloneText + W.safe, press: install('no-glasshouse') }
+      { name: W.alone, text: W.aloneText + W.safe, press: install('no-glasshouse') },
+      report
     ];
     return [
       { name: W.logos, text: W.logosText, press: openPage },
@@ -60,7 +70,8 @@
       { name: W.remove, text: W.removeText, press: function () {
         if (!sure) { sure = true; return say(W.sure); }
         work('sh ' + HOME + ' remove', function (ok, out, err) { return tv.parts ? W.failed + ': ' + (err || out).slice(-300) : W.removed; });
-      } }
+      } },
+      report
     ];
   }
   function draw() {
@@ -73,9 +84,9 @@
       b.onclick = function () { if (!busy && !o.off) o.press(); };
       list.appendChild(b);
     });
-    say(!tv.root ? W.failed : tv.parts ? W.on + ' · ' + W.version + tv.version : W.none);
-    if (!tv.root) { $('title').textContent = 'Homebrew Channel'; $('text').textContent = W.root + '\n\n(' + tv.why.slice(0, 200) + ')'; }
     var first = list.querySelector('button:not(.off)'); if (first) first.focus();
+    say(!tv.root ? W.failed : !tv.fits ? W.unfit : tv.parts ? W.on + ' · ' + W.version + tv.version : W.none);
+    if (!tv.root) { $('title').textContent = 'Homebrew Channel'; $('text').textContent = W.root + '\n\n(' + tv.why.slice(0, 200) + ')'; }
   }
 
   function openPage() {
@@ -87,16 +98,34 @@
       if (!url) { page = false; return say(W.failed + ': ' + out); }
       if (!page) return run('sh ' + HOME + ' page off', function () {});   // left in the meantime
       say(W.on + ' · ' + W.version + tv.version);
-      $('text').textContent = W.scan; $('url').textContent = url; $('code').hidden = false;
+      $('text').textContent = W.scan; $('url').textContent = url;
       alive = setInterval(function () { new Image().src = url + '&t=' + Date.now(); }, 5000);   // see alone.js
-      var g = $('code').getContext('2d'), m = qr(url), z = 348 / (m.length + 8);   // four empty squares around it, as phones expect
-      g.fillStyle = '#fff'; g.fillRect(0, 0, 348, 348); g.fillStyle = '#000';
-      m.forEach(function (row, y) { row.forEach(function (on, x) { if (on) g.fillRect(Math.round((x + 4) * z), Math.round((y + 4) * z), Math.ceil(z), Math.ceil(z)); }); });
+      drawCode(url, 348);
+    });
+  }
+  function drawCode(url, size) {
+    var c = $('code'), g = c.getContext('2d'), m = qr(url), z = Math.floor(size / (m.length + 8));   // four empty squares around it, as phones expect
+    c.width = c.height = z * (m.length + 8); c.hidden = false;
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+    m.forEach(function (row, y) { row.forEach(function (on, x) { if (on) g.fillRect((x + 4) * z, (y + 4) * z, z, z); }); });
+  }
+
+  // The report as a code for the phone and as text on the screen. Nothing is sent from here.
+  function openReport() {
+    var was = $('state').textContent; busy = true; say(W.working);
+    run("sh '" + DIR + "/install.sh' report 2>&1", function (ok, out, err) {
+      busy = false; say(was);
+      var lines = (out || 'No answer: ' + (err || tv.why)).replace(/[^\x20-\x7e\n]/g, '?').trim().split('\n'), url;
+      // What is too long for a code loses the beginning of the log
+      while ((url = 'https://github.com/Luciano-Gert/webos-quick-menu/issues/new?title=' + encodeURIComponent('[TV] ' + (/^TV (.*), firmware/m.exec(out) || [0, 'installation'])[1]) + '&body=' + encodeURIComponent('\n\n```\n' + lines.join('\n') + '\n```')).replace(/%20/g, '+').length > 1200 && lines.length > 6) lines.splice(5, 1);
+      $('text').textContent = W.send; drawCode(url.replace(/%20/g, '+').slice(0, 1270), 500); document.querySelector('aside').className = 'report';
+      do $('log').textContent = lines.join('\n'); while ($('log').getBoundingClientRect().bottom > 1030 && lines.length > 6 && lines.splice(5, 1));
     });
   }
   function closePage() {
+    $('code').hidden = true; $('url').textContent = $('log').textContent = document.querySelector('aside').className = '';
     if (!page) return;
-    page = false; clearInterval(alive); $('code').hidden = true; $('url').textContent = '';
+    page = false; clearInterval(alive);
     if (!busy) run('sh ' + HOME + ' page off', function () {});
   }
 

@@ -29,12 +29,21 @@ exports.splash = function (id, preset) {
   });
 };
 
+// What the menu has recognised so far: a device that is off has no name.
+function seen() {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'app/mine/memory.js'), 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')).quickMenuSeen.is || {}; } catch (e) { return {}; }
+}
+// When the TV starts: the logo of a device that was recognised after the installation.
+if (require.main === module && process.argv[2] === 'boot') {
+  var chosen = exports.saved(), is = seen();
+  exports.IDS.forEach(function (id) { var mine = chosen[id] || {}; if (!mine.preset && !mine.logo && exports.config.presets[is[id]]) exports.splash(id, is[id]); });
+}
 // At install: finds out what is connected, so nobody has to set anything up.
-if (require.main === module) exports.tvNames(function (names) {
-  var saved = exports.saved();
+else if (require.main === module) exports.tvNames(function (names) {
+  var saved = exports.saved(), is = seen();
   exports.save(saved);
   exports.IDS.forEach(function (id) {
     var mine = saved[id] || {};
-    exports.splash(id, mine.preset || (mine.logo ? '' : exports.config.recognise(names[id])));
+    exports.splash(id, mine.preset || (mine.logo ? '' : exports.config.recognise(names[id]) || is[id]));
   });
 });

@@ -150,6 +150,7 @@ Glasshouse keeps working as before, and `remove` takes all of this out again. Th
 | | |
 |---|---|
 | **Tested** | LG C5 (OLED), webOS 11.2, rooted, with Homebrew Channel and Glasshouse 0.190 |
+| **Not possible yet** | TVs where LG's quick menu is part of the system instead of an app, such as the C3 with webOS 23. The installer tells you, and changes nothing |
 | **Not tested** | everything else |
 
 That Glasshouse runs on your TV does **not** mean this will: it replaces one of LG's own apps and reads settings that differ between models and webOS versions. If you try it, please open a *TV report* issue, also when everything works. Rooting is required.
@@ -201,7 +202,7 @@ cd webos-quick-menu-main && sh install.sh all
 
 ## After installing
 
-Your TV's settings are read, never reset, your devices are recognised by the name the TV gives them, and an update keeps your logos and the menu's settings.
+Your TV's settings are read, never reset, your devices are recognised by the name the TV gives them (some only while they are turned on, and a computer often not at all: choose its logo yourself, see below), and an update keeps your logos and the menu's settings.
 
 ### Recommended setup
 
@@ -227,6 +228,19 @@ Pick a logo or upload one, set the name and the size, and save. The menu changes
 - Empty borders are cut off by themselves.
 
 When changing inputs, your own pictures show a black screen without a logo.
+
+## Report a bug
+
+Reports go to this project's [Issues](https://github.com/Luciano-Gert/webos-quick-menu/issues) on GitHub.
+
+1. Open the **Quick Menu** app on the TV and choose **Report a problem**.
+2. Point your phone's camera at the code. GitHub opens with the report already filled in: the TV's model, the versions and the log of the last installation.
+3. Write what went wrong, check the text and send it. You need a GitHub account, and nothing is sent before that.
+
+The report has no addresses, serial numbers or network names in it.
+
+- **The app does not install or open:** [open an issue](https://github.com/Luciano-Gert/webos-quick-menu/issues/new/choose) by hand, with a photo of the message.
+- **With SSH:** `sh install.sh report` prints the same report, from the unpacked project or from `/var/lib/webos-quick-menu`.
 
 ## Update or remove
 

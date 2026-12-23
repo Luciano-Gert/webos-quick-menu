@@ -14,10 +14,12 @@ button.off{opacity:.32}
 aside{position:absolute;left:1060px;top:150px;width:700px;height:780px;padding:56px;border:1px solid #4a4744;border-radius:28px;display:flex;flex-direction:column}
 h2{font:400 40px/1.2 Outfit,sans-serif;margin-bottom:24px}
 #text{white-space:pre-line;color:#a8a49e}
-#code{width:348px;height:348px;margin:0 0 36px;border-radius:20px}
+#code{align-self:flex-start;margin:0 0 36px;border-radius:20px}
+aside.report{height:880px}.report #text{font-size:23px}
+#log{width:840px;margin-top:32px;white-space:pre-wrap;word-break:break-word;color:#a8a49e;font:19px/1.35 monospace}
 #url{font:30px Outfit,sans-serif;margin-top:28px;word-break:break-all}
 </style></head><body>
-<main><h1>Quick Menu</h1><p id="state" role="status"></p><div id="list"></div></main>
+<main><h1>Quick Menu</h1><p id="state" role="status"></p><div id="list"></div><pre id="log"></pre></main>
 <aside><h2 id="title"></h2><canvas id="code" width="348" height="348" hidden></canvas><p id="text"></p><p id="url"></p></aside>
 <script src="qr.js"></script><script src="app.js"></script>
 </body></html>

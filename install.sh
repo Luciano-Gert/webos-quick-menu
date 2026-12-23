@@ -6,10 +6,11 @@
 #   sh install.sh menu home splash banner      only what you name
 #   sh install.sh page             the logo page without Glasshouse, until "page off" or 15 quiet minutes
 #   sh install.sh remove           takes everything out again      sh install.sh status
+#   sh install.sh report           what a bug report needs: the TV, its software, and the log of the last installation
 #     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
 #     banner  hides LG's "HDMI 1" banner when changing inputs
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/94-quick-menu
-G=/var/lib/tvweb; LOG=$ROOT/state/log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
+G=/var/lib/tvweb; LOG=$ROOT/state/log; LAST=/tmp/webos-quick-menu.log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
 say() { echo "$*"; [ -d $ROOT/state ] && echo "$(date '+%F %T') $*" >> $LOG; }
 want() { grep -qx "$1" $ROOT/state/parts 2>/dev/null; }
 glasshouse() {   # brings Glasshouse in line with the chosen parts
@@ -25,10 +26,22 @@ apply() {
   want banner && { say "banner: $(sh $ROOT/tweaks/banner.sh 2>&1)"; (setsid sh $ROOT/tweaks/banner.sh refresh </dev/null >/dev/null 2>&1 &); }
   glasshouse
 }
+# No addresses, serial numbers or names of the network in here: people post this in public.
+report() {
+  ask() { luna-send -w 3000 -n 1 "luna://$1" "$2" 2>/dev/null | tr -d '\r\n'; }; pick() { sed -n "s/.*\"$1\" *: *\"\([^\"]*\)\".*/\1/p" | head -n 1; }
+  I=$(ask com.webos.service.tv.systemproperty/getSystemInfo '{"keys":["modelName","firmwareVersion","sdkVersion"]}'); A=/media/developer/apps/usr/palm/applications/org.webosbrew.hbchannel/appinfo.json
+  echo "Quick Menu $(cat "$HERE/VERSION"), uid $(id -u), node $(node -v 2>&1 | head -n 1), Homebrew Channel $(pick version < $A 2>/dev/null)"
+  echo "TV $(echo "$I" | pick modelName | cut -d. -f1), webOS $(echo "$I" | pick sdkVersion), firmware $(echo "$I" | pick firmwareVersion)"
+  echo "LG menu: $([ -d $LGMENU ] && echo app || echo "no app") $(ask com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.quicksettings"}' | pick type) $(ls -d /usr/lib/qt*/qml/QuickSettings 2>/dev/null), key filters $(ask com.webos.service.config/getConfigs '{"configNames":["com.webos.surfacemanager.keyFilters"]}' | grep -o '"handler"' | wc -l)"
+  echo "Glasshouse $([ -f $G/lib/home.js ] && echo yes || echo no), installed: $(tr '\n' ' ' < $ROOT/state/parts 2>/dev/null)$(cat $ROOT/VERSION 2>/dev/null), mounted $(cut -d' ' -f2 /proc/mounts | grep '^/usr/palm/applications' | grep -c 'quicksettings$\|_splash\|SimpleBanner')"
+  echo "Last installation:"; cat $LAST 2>/dev/null || echo "none since the TV was turned on"
+}
+[ "$1" = report ] && { report; exit 0; }
 [ "$(id -u)" = 0 ] || { echo "run this as root on the TV"; exit 1; }
 case "$1" in
   boot)   # from the start-up hook, in the background. First what an input needs before it starts
     want splash && sh $ROOT/tweaks/splash.sh on >/dev/null 2>&1; want banner && sh $ROOT/tweaks/banner.sh >/dev/null 2>&1
+    want splash && node $ROOT/tools/inputs.js boot >/dev/null 2>&1 &   # devices the menu has recognised since
     for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
       luna-send -w 3000 -n 1 luna://com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.quicksettings"}' 2>/dev/null | grep -q '"returnValue": *true' && break; sleep 3
     done
@@ -55,13 +68,15 @@ case "$1" in
     rm -f $HOOK $ROOT/state/parts
     echo "Removed. $ROOT is no longer used, it still has your logos. Restart the TV before deleting it." ;;
   *)
+    # The whole installation goes into a log as well, also when it ends early: "report" shows it.
+    [ -n "$LOGGED" ] || { rm -f $LAST; { date '+%F %T'; echo "install.sh $*"; } > $LAST; LOGGED=1 sh "$0" "$@" > $LAST.new 2>&1; R=$?; cat $LAST.new; cat $LAST.new >> $LAST; rm -f $LAST.new; echo "ended with $R" >> $LAST; exit $R; }
     PARTS=; for a in "$@"; do case $a in
         all|no-glasshouse) PARTS="menu splash banner"; if [ $a = all ] && [ -f $G/lib/home.js ]; then PARTS="$PARTS home"; else PARTS="$PARTS alone"; fi ;;
-        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
+        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
     [ -n "$PARTS" ] || PARTS=menu
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
     case "$PARTS" in *home*) [ -f $G/lib/home.js ] || { echo "home needs Glasshouse, which is not installed"; exit 1; } ;; esac
-    [ -d $LGMENU ] || { echo "this TV has no quick settings app this menu could replace"; exit 1; }
+    [ -d $LGMENU ] || { echo "not possible on this TV yet: LG's quick menu is not an app here, so there is nothing to replace"; exit 1; }
     mkdir -p $ROOT/state $ROOT/splash
     if [ "$HERE" != $ROOT ]; then
       # Everything is copied before anything in use is touched. Your logos (app/mine) stay.
