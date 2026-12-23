@@ -166,7 +166,7 @@ You need a rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-
 
 1. On the TV, open **Homebrew Channel**, go to its settings (the gear) and choose **Add repository**.
 2. Type this address: `https://luciano-gert.github.io/webos-quick-menu/tv.json`
-3. Go back to the list, open **Quick Menu** and install it.
+3. Go back to the list, open **Quick Menu** and install it. It is at the very top or the very bottom, not in alphabetical order.
 4. Open the new **Quick Menu** app and choose:
    - **Install without Glasshouse:** the menu, the black screens and no input banner. Glasshouse is not needed, and not touched if you have it.
    - **Install with Glasshouse:** the same, plus the Glasshouse Home design.
