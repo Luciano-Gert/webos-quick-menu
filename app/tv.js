@@ -5,7 +5,7 @@
   var pending = new Set();   // a bridge without a reference is collected before it answers
   var SETTINGS = 'com.webos.settingsservice/', APPS = 'com.webos.applicationManager/';
   if (!Bridge) document.write('<script src="demo.js"><\/script>');
-  // webOS 5: LG's settings service refuses a page that is not part of the system, so mine/bridge.js names a root
+  // Older TVs: LG's settings service refuses a page that is not part of the system, so mine/bridge.js names a root
   // service on loopback (webos5/bridge.js) that makes the call instead.
   var Via = root.QM_BRIDGE;
   // One JSON answer at a time out of a stream: LG prints some answers over several lines.
@@ -216,7 +216,7 @@
   root.TV = {
     net: net, bt: bt, about: about, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },
-    // webOS 5 only has power/reboot
+    // older TVs only have power/reboot
     restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
     real: !!Bridge,
     get: get, describe: describe, set: set, setSoon: setSoon,

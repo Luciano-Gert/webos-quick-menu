@@ -12,7 +12,7 @@
     return s('sound', 'inputAudioFormatHDMI' + n, { name: 'inputAudioFormat', when: function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); } });   // "hdmi2_pc" when the TV sees a computer or console
   }
 
-  // webOS 5 has no Game Optimizer: its game settings are one key per HDMI port. Other TVs do not have them, so they stay hidden.
+  // The LG B9 (webOS 4.10) has no Game Optimizer: its game settings are one key per HDMI port. Other TVs do not have them, so they stay hidden.
   function port(key, name) {
     return [1, 2, 3, 4].map(function (n) {
       return s('other', key + 'HDMI' + n, { name: name, when: function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); } });

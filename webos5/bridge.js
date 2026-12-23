@@ -1,4 +1,4 @@
-/* webOS 5 only. A web app that is not part of the system is refused by LG's settings service, so the page asks
+/* Older TVs only. A web app that is not part of the system is refused by LG's settings service, so the page asks
    this small root service instead, over loopback. It only passes calls to the services the menu uses.
    usage: node bridge.js <token-file>   (listens on 127.0.0.1:1843) */
 'use strict';

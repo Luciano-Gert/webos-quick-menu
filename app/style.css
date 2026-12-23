@@ -34,7 +34,7 @@ svg{flex:none;display:block}
 .item{border-radius:16px;outline:3px solid transparent;outline-offset:-3px}   /* not faded: every step of a fade would repaint the panel */
 .item.focus{outline-color:var(--fg)}
 
-/* flex rather than grid: webOS 5's Chrome 53 has no grid */
+/* flex rather than grid: the Chrome 53 of older TVs has no grid */
 #inputs{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:-8px}
 .input{position:relative;width:calc(50% - 4px);margin-top:8px;height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .logo{height:52px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}

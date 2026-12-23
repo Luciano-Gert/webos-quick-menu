@@ -11,8 +11,6 @@
 #     banner  hides LG's "HDMI 1" banner when changing inputs
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/94-quick-menu
 G=/var/lib/tvweb; LOG=$ROOT/state/log; LAST=/tmp/webos-quick-menu.log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
-# webOS 5 (2020 TVs): LG's menu is not an app there, so it is not replaced. The menu is added next to it: see webos5/.
-[ -d $LGMENU ] || [ ! -d /usr/lib/qt5/qml/QuickSettings ] || exec sh "$HERE/webos5/install.sh" "$@"
 say() { echo "$*"; [ -d $ROOT/state ] && echo "$(date '+%F %T') $*" >> $LOG; }
 want() { grep -qx "$1" $ROOT/state/parts 2>/dev/null; }
 glasshouse() {   # brings Glasshouse in line with the chosen parts
@@ -40,6 +38,12 @@ report() {
 }
 [ "$1" = report ] && { report; exit 0; }
 [ "$(id -u)" = 0 ] || { echo "run this as root on the TV"; exit 1; }
+# Older TVs: LG's menu is part of the system there and not an app, so it is not replaced. The menu is added next to it: see webos5/.
+if [ ! -d $LGMENU ] && [ -d /usr/lib/qt5/qml/QuickSettings ] && [ -f "$HERE/webos5/install.sh" ]; then
+  case "$1" in ''|on|menu|all|no-glasshouse) ;; *) exec sh "$HERE/webos5/install.sh" "$@" ;; esac
+  { date '+%F %T'; echo "webos5/install.sh $*"; } > $LAST; sh "$HERE/webos5/install.sh" "$@" > $LAST.new 2>&1; R=$?   # "report" shows it
+  cat $LAST.new; cat $LAST.new >> $LAST; rm -f $LAST.new; echo "ended with $R" >> $LAST; exit $R
+fi
 case "$1" in
   boot)   # from the start-up hook, in the background. First what an input needs before it starts
     want splash && sh $ROOT/tweaks/splash.sh on >/dev/null 2>&1; want banner && sh $ROOT/tweaks/banner.sh >/dev/null 2>&1

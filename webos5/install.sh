@@ -1,11 +1,11 @@
 #!/bin/sh
-# webOS Quick Menu on webOS 5 (2020 TVs). Run as root on the TV, from the unpacked project: sh install.sh  (also: sh ../install.sh)
+# webOS Quick Menu on TVs before webOS 26. Run as root on the TV, from the unpacked project: sh install.sh  (also: sh ../install.sh)
 # LG's menu is not an app here, so there is nothing to lay the menu over. Instead the menu is installed as an app of its own,
 # a loopback bridge (see bridge.js) is started at every boot because LG refuses its settings to apps that are not part of the
 # system, and the Settings button of the remote opens the app.
-# usage: sh install.sh [on | off | remove]
-ID=io.github.lucianogert.quickmenu
-APPDIR=/media/developer/apps/usr/palm/applications/$ID
+# usage: sh install.sh [on | off | remove | status]
+ID=io.github.lucianogert.quickmenu.panel   # not the installer app's id: that one stays installed next to it
+APPS=/media/developer/apps/usr/palm/applications
 DATA=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/50-quick-menu
 KEYS=/home/root/.config/lginputhook/keybinds.json
 KEY=139   # the Settings button, as lginputhook names it
@@ -35,15 +35,17 @@ case "${1:-on}" in
   on|all|menu|no-glasshouse)
     [ -s "$HERE/../app/index.html" ] || { echo "the project is incomplete, download it again"; exit 1; }
     which node >/dev/null 2>&1 || { echo "this needs node on the TV"; exit 1; }
+    # The first version of this script used the installer app's id. The installer app carries the project, that version did not.
+    OLD=${ID%.panel}; [ -d $APPS/$OLD ] && [ ! -d $APPS/$OLD/project ] && luna com.webos.appInstallService/dev/remove "{\"id\":\"$OLD\"}" >/dev/null
     install_app || exit 1
-    mkdir -p $DATA && cp "$HERE/bridge.js" $DATA/bridge.js
+    mkdir -p $DATA/state && cp "$HERE/bridge.js" $DATA/bridge.js && cp "$HERE/../VERSION" $DATA/VERSION
     [ -s $DATA/token ] || head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' > $DATA/token
     chmod 600 $DATA/token
     cat > $HOOK <<'HOOKEOF'
 #!/bin/sh
 # webOS Quick Menu: bridge for the menu page. Undo: sh /var/lib/webos-quick-menu/install.sh off
 D=/var/lib/webos-quick-menu
-APP=/media/developer/apps/usr/palm/applications/io.github.lucianogert.quickmenu
+APP=/media/developer/apps/usr/palm/applications/io.github.lucianogert.quickmenu.panel
 [ -d "$APP" ] || exit 0
 mkdir -p "$APP/mine"
 # residency close: a hidden overlay keeps the keyboard focus and freezes the app under it (Luma, for one)
@@ -56,11 +58,16 @@ HOOKEOF
     # The remote's Settings button now opens the menu. Other bindings stay.
     mkdir -p "$(dirname $KEYS)"; [ -s $KEYS ] || echo '{}' > $KEYS
     node -e 'var f=process.argv[1],k=JSON.parse(require("fs").readFileSync(f,"utf8"));k[process.argv[2]]={action:"launch",id:process.argv[3]};require("fs").writeFileSync(f,JSON.stringify(k))' $KEYS $KEY $ID
+    echo panel > $DATA/state/parts
     echo "on" ;;
+  status)
+    [ -f $DATA/state/parts ] || { echo "not installed"; exit 0; }
+    echo "version: $(cat $DATA/VERSION)"; echo "parts: $(cat $DATA/state/parts)"
+    echo "menu: $([ -d $APPS/$ID ] && echo on || echo off), bridge $(kill -0 "$(cat /tmp/qm-bridge.pid 2>/dev/null)" 2>/dev/null && echo on || echo off)" ;;
   off|remove)
     node -e 'var f=process.argv[1],k=JSON.parse(require("fs").readFileSync(f,"utf8"));delete k[process.argv[2]];require("fs").writeFileSync(f,JSON.stringify(k))' $KEYS $KEY 2>/dev/null
-    [ -e /tmp/qm-bridge.pid ] && kill "$(cat /tmp/qm-bridge.pid)" 2>/dev/null; rm -f /tmp/qm-bridge.pid $HOOK
+    [ -e /tmp/qm-bridge.pid ] && kill "$(cat /tmp/qm-bridge.pid)" 2>/dev/null; rm -f /tmp/qm-bridge.pid $HOOK $DATA/state/parts
     luna com.webos.appInstallService/dev/remove "{\"id\":\"$ID\"}" >/dev/null
     echo "off" ;;
-  *) echo "usage: $0 on|off"; exit 1 ;;
+  *) echo "usage: $0 on|off|status   (only the menu itself is there on this TV)"; exit 1 ;;
 esac
