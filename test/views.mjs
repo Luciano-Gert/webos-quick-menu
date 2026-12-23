@@ -18,6 +18,8 @@ for(const lang of ['en','pt']) for(const pins of [0,3]) for(const [n,o] of Objec
  const id=[lang,n,pins+' pins'].join(' ');
  if(lang==='en'&&!pins){ok(id+' line',s.line===o.line,s.line);ok(id+' readout',s.hero===o.hero,s.hero);ok(id+' rows',s.rows===o.rows,s.rows)}
  ok(id+' fits',s.h<=0&&s.line_gap>=0&&!s.over.length&&!s.wide,s); ok(id+' clock',/^\d\d:\d\d/.test(s.time),s.time);
- if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/v-${lang}-${n}-${pins}.png`,clip:{x:0,y:0,width:540,height:1080}}); await p.close();
+ if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/v-${lang}-${n}-${pins}.png`,clip:{x:0,y:0,width:540,height:1080}}); 
+ const cut=[]; for(let i=0;i<14;i++){await p.keyboard.press('ArrowDown'); cut.push(...await p.evaluate(()=>[...document.querySelectorAll('#main .focus .name,#main .focus .value')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)))}
+ ok(id+' fits when selected',!cut.length,[...new Set(cut)]); await p.close();
 }
 console.log(bad?bad+' PROBLEMS':'VIEWS OK'); await b.close();

@@ -57,7 +57,6 @@ svg{flex:none;display:block}
 .ctl{flex:none;display:flex;align-items:center;justify-content:flex-end;color:var(--dim);margin-left:14px}
 .focus .ctl{color:var(--fg)}
 .row.gap{margin-top:16px}
-.act .ctl{margin-right:25px}   /* where the arrows would be */
 .ctl .icon{width:24px;height:24px;margin:0}
 .mark{height:24px;margin-right:10px;vertical-align:-5px;opacity:.72}
 .focus .mark,.option.on .mark{opacity:1}
@@ -65,6 +64,7 @@ svg{flex:none;display:block}
 .bars{width:22px;height:18px;margin-left:16px}
 .ctl .value{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step{width:9px;height:18px;margin-left:16px;visibility:hidden}
+.item:not(.focus):not(.sizing) .step:last-child,.flip .step:last-child{display:none}   /* values end at the edge; the selected one moves over for its arrow */
 .step:first-child{margin:0 16px 0 0}
 .focus .step{visibility:visible}
 .focus .step.end{opacity:.25}
@@ -86,7 +86,7 @@ svg{flex:none;display:block}
 .slim .track,.slim.flip .value{display:none}
 
 /* The top bar: the time, the network, the full panel */
-#bar{flex:none;display:flex;align-items:center;height:64px;margin:-7px 0 10px;padding-left:24px}
+#bar{flex:none;display:flex;align-items:center;height:64px;margin:-7px 0 10px;padding:0 7px 0 24px}
 .time{flex:1;font-family:Outfit,sans-serif;font-size:26px}
 .top{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
 .top svg{width:30px;height:30px}
@@ -130,7 +130,7 @@ svg{flex:none;display:block}
 .body{flex:1;min-width:0;height:100%;padding:23px 23px 23px 12px;display:flex;flex-direction:column}
 .body .area{flex:1;min-height:0}
 .head{flex:none;display:flex;align-items:center;height:72px;padding:0 24px;font-family:Outfit,sans-serif;font-size:32px}
-.head .where{margin-left:auto;font-family:Manrope,sans-serif;font-size:20px;color:var(--dim);padding-right:25px}
+.head .where{margin-left:auto;font-family:Manrope,sans-serif;font-size:20px;color:var(--dim)}
 .head svg{width:30px;height:30px;margin-right:16px}
 .clip{flex:1;min-height:0;overflow:hidden}
 .scroll{will-change:transform;transition:transform .12s ease-out}

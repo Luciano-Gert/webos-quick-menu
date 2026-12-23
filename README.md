@@ -53,7 +53,7 @@ LG's network settings are a separate app: it covers the whole screen, and what y
 - Keep the same IP address, change the address, choose the DNS, and let your phone or computer wake the TV.
 - The Wi-Fi icon at the top of the quick menu shows the signal, and opens this page.
 
-Tested on the TV: turning Wi-Fi off and on, and reconnecting to a saved network. Joining a new network has only been tested with a simulated TV so far.
+Tested on the real TV: it turns Wi-Fi off and on, and connects again.
 
 ### Menu options
 

@@ -227,13 +227,17 @@
       if (spec.pinned) fit();
     };
     // In the narrow quick menu a long name wins from the slider, or from the word beside a switch.
+    // Measured with both arrows there, so that nothing is cut when the row is selected.
     var fitted = '';
     function fit() {
       var key = row.label() + kind + (kind === 'choice' ? parts.value.textContent : '') + main.classList.contains('game');
       if (key === fitted || !name.clientWidth) return;
       fitted = key;
       row.el.classList.remove('slim');
-      if (name.scrollWidth > name.clientWidth) row.el.classList.add('slim');
+      row.el.classList.add('sizing');
+      var tooLong = name.scrollWidth > name.clientWidth;
+      row.el.classList.remove('sizing');
+      row.el.classList.toggle('slim', tooLong);
     }
     row.usable = function () { return !row.el.hidden && !(info && !info.press) && !row.el.classList.contains('off'); };
 
@@ -355,7 +359,7 @@
   quick(playing('other', 'inputOptimization', { name: 'delay' }), 'inputOptimization');
   quick(playing('other', 'fpsCounter', { name: 'fpsShown' }), 'fpsCounter');
   var inGame = quickRows.filter(function (r) { return r.spec.game; }).map(function (r) { return specId(r.spec); });
-  rule();
+  var underGame = rule();   // only the longer list of the game view is split in two
   quick({ c: 'sound', k: 'soundMode', name: 'sound' }, 'sound');
   quick({ name: 'screenOff', press: function () {
     // Late enough that releasing the OK button does not wake the screen again.
@@ -424,6 +428,7 @@
     main.classList.toggle('tight', extra > (read ? 1 : 2));
     paintLogos();
     hero.hidden = underHero.hidden = !read;
+    underGame.hidden = !game;
     if (read) { text(hero.children[0].firstChild, String(live.fps || '–')); text(hero.children[1].firstChild, String(hz() || '–')); }
     drawLine(!read);
   }

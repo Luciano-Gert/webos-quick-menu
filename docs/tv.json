@@ -13,16 +13,16 @@
       "shortDescription": "A fast, black quick menu for the Settings button of your remote. Open the app after installing it.",
       "manifest": {
         "id": "io.github.lucianogert.quickmenu",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "type": "web",
         "title": "Quick Menu",
         "appDescription": "A fast, black quick menu for the Settings button of your remote. Open the app after installing it.",
         "iconUri": "https://raw.githubusercontent.com/Luciano-Gert/webos-quick-menu/main/app/icon.png",
         "sourceUrl": "https://github.com/Luciano-Gert/webos-quick-menu",
         "rootRequired": true,
-        "ipkUrl": "https://github.com/Luciano-Gert/webos-quick-menu/releases/download/v1.1.0/io.github.lucianogert.quickmenu_1.1.0_all.ipk",
+        "ipkUrl": "https://github.com/Luciano-Gert/webos-quick-menu/releases/download/v1.1.1/io.github.lucianogert.quickmenu_1.1.1_all.ipk",
         "ipkHash": {
-          "sha256": "ff5df8124a4659eed8e6704144887894d6899b53f84883e1acff4377b9ce6479"
+          "sha256": "3ac052a1fce1846a2f9e73d99d0742b7785fce044bd852f24abc2e9829b7b0ee"
         }
       }
     }
