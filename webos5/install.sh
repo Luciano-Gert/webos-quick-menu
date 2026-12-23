@@ -46,7 +46,8 @@ D=/var/lib/webos-quick-menu
 APP=/media/developer/apps/usr/palm/applications/io.github.lucianogert.quickmenu
 [ -d "$APP" ] || exit 0
 mkdir -p "$APP/mine"
-printf 'window.QM_BRIDGE={port:1843,token:"%s"};\n' "$(cat $D/token)" > "$APP/mine/bridge.js"
+# residency close: a hidden overlay keeps the keyboard focus and freezes the app under it (Luma, for one)
+printf 'window.QM_BRIDGE={port:1843,token:"%s"};\nif (window.MENU_CONFIG) MENU_CONFIG.residency = "close";\n' "$(cat $D/token)" > "$APP/mine/bridge.js"
 [ -e /tmp/qm-bridge.pid ] && kill -0 "$(cat /tmp/qm-bridge.pid)" 2>/dev/null && exit 0
 (setsid node $D/bridge.js $D/token > /tmp/qm-bridge.log 2>&1 & echo $! > /tmp/qm-bridge.pid)
 HOOKEOF
