@@ -1,4 +1,4 @@
-/* The logo page, inside Glasshouse's own server: no extra program on the TV. Glasshouse checks the password.
+/* The logo page. With Glasshouse it is part of Glasshouse's own server, which checks the password; without: alone.js.
    Written for old TVs as well: no modern syntax. */
 'use strict';
 var fs = require('fs'), path = require('path'), child = require('child_process'), inputs = require('../tools/inputs.js');
@@ -45,12 +45,12 @@ function save(body, cb) {
   });
 }
 
-// ctx: what Glasshouse lends: allowed (may this visitor in?), body (reads a JSON body, refusing other websites)
+// ctx: what the server around it lends: allowed (may this visitor in?), body (reads a JSON body, refusing other websites)
 exports.handle = function (req, res, p, ctx) {
   var m;
   if (p === '/quick-menu' || p === '/quick-menu/') return file(res, path.join(__dirname, 'form.html'));
   if ((m = /^\/quick-menu\/(config\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
-  if (!ctx.allowed) return answer(res, 401, { ok: false, error: 'password' });
+  if (!ctx.allowed) return answer(res, 401, { ok: false, error: ctx.refused || 'password' });
   if ((m = /^\/quick-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
   if (p === '/api/quick-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names }); });
   if (p === '/api/quick-menu/inputs' && req.method === 'POST') return ctx.body(req, res, function (b) { save(b, function (r) { answer(res, r.ok ? 200 : 400, r); }); }, 2500000);

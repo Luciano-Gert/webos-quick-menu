@@ -6,7 +6,8 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 
 ## Why
 
-- **LG's quick menu is slow.** This one stays loaded. On an LG C5 it is on screen about 0.1 seconds after the TV passes on your button press, and usually about 0.2 seconds in a 4K 120 Hz game, sometimes 0.3. After a while without opening it, or right after changing inputs, it can take a little longer.
+- **LG's quick menu is slow.** This one stays loaded and is on screen in about a tenth of a second. See [Speed](#speed).
+- **It opens complete.** Nothing loads piece by piece, also right after changing inputs.
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer: change them right there, without going through submenus.
 - **You see everything.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are always at the bottom of the menu.
 - **Better design.** One consistent look, made to be read from the couch.
@@ -15,6 +16,31 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 ### I already have Glasshouse. Why would I need this?
 
 [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. But its page is something you open on your phone or computer. This menu is for the moment you are on the couch, in a film or a game, with the remote in your hand: one button, change it, gone, and the picture never leaves the screen.
+
+| Quick menu | Gaming view | Full panel |
+|---|---|---|
+| ![Opening the quick menu](docs/menu.gif) | ![Opening the gaming view](docs/gaming.gif) | ![Going through the full panel](docs/panel.gif) |
+
+Filmed on the TV itself, which leaves out some of the frames.
+
+## Speed
+
+From the moment the TV passes on your button press until the menu is on screen, on an LG C5:
+
+| What is playing | Typical | Slowest | Openings measured |
+|---|---|---|---|
+| Apple TV, 4K 60 Hz | 76 ms | 108 ms | 7 |
+| PlayStation 5, 1080p 120 Hz, HDR and VRR | 59 ms | 78 ms | 7 |
+| PlayStation 5, 4K 120 Hz, HDR and VRR (version 1.0) | 208 ms | 435 ms | 44 |
+
+| Inside the menu | |
+|---|---|
+| Our own code when opening | under 1 ms |
+| Opening the full panel | 24 ms |
+| Changing pages in the panel | 14 ms |
+| Memory used by the page's code | 9.5 MB |
+
+After a longer time closed, the first opening takes a little longer: the TV clears the picture of the menu meanwhile. While closed, the menu asks the TV for nothing.
 
 ## What it does
 
@@ -35,19 +61,34 @@ A fast, pure black replacement for the quick menu and the settings of rooted LG 
 
 ## Install
 
-You need a rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel) and SSH. On the TV, as root:
+You need a rooted TV with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). There are two ways.
+
+### With the remote, no SSH
+
+1. On the TV, open **Homebrew Channel**, go to its settings (the gear) and choose **Add repository**.
+2. Type this address: `https://luciano-gert.github.io/webos-quick-menu/tv.json`
+3. Go back to the list, open **Quick Menu** and install it.
+4. Open the new **Quick Menu** app and choose:
+   - **Install without Glasshouse:** the menu, the black screens and no input banner. Glasshouse is not needed, and not touched if you have it.
+   - **Install with Glasshouse:** the same, plus the Glasshouse Home design.
+5. Press the Settings button of your remote.
+
+The same app changes your logos, updates the menu and removes it. Choose **Remove** there *before* you uninstall the app.
+
+### With SSH
+
+On the TV, as root:
 
 ```sh
 cd /tmp && curl -L https://github.com/Luciano-Gert/webos-quick-menu/archive/refs/heads/main.tar.gz | tar xz
-cd webos-quick-menu-main && sh install.sh
+cd webos-quick-menu-main && sh install.sh all
 ```
 
-That installs the menu. For the extras, name them, or take everything:
-
-```sh
-sh install.sh menu splash      # only these
-sh install.sh all              # menu, home, splash and banner
-```
+| Instead of `all` | |
+|---|---|
+| nothing | only the menu |
+| `no-glasshouse` | everything except the home; Glasshouse is left alone |
+| `menu home splash banner` | only the parts you name |
 
 | Part | What it is | Needs |
 |---|---|---|
@@ -56,7 +97,9 @@ sh install.sh all              # menu, home, splash and banner
 | `splash` | black screen with a logo when changing inputs | |
 | `banner` | hides LG's input banner | the same version of LG's file as the tested TV, otherwise it is skipped |
 
-Your TV's settings are read, never reset, and devices are recognised by the name the TV gives them. To update, run it again: your logos and the menu's settings stay. `sh /var/lib/webos-quick-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
+To update, run it again. `sh /var/lib/webos-quick-menu/install.sh status` shows how it is doing, and `remove` instead of `status` takes everything out.
+
+Either way, your TV's settings are read, never reset, your devices are recognised by the name the TV gives them, and an update keeps your logos and the menu's settings.
 
 ## Will it work on my TV?
 
@@ -69,18 +112,22 @@ That Glasshouse runs on your TV does **not** mean this will: it replaces one of 
 
 ## Is it safe?
 
-None of LG's files are changed. Everything is laid over LG's files while the TV runs, and `install.sh remove` brings LG's menu back. Glasshouse's files do get a few marked lines, which `remove` takes out again; after a Glasshouse update they are put back by themselves. If something does not fit your TV when it starts, LG's menu is restored by itself. It is still a rooted TV and you do this at your own risk.
+None of LG's files are changed. Everything is laid over LG's files while the TV runs, and `install.sh remove` brings LG's menu back. With the Glasshouse option, Glasshouse's files get a few marked lines, which `remove` takes out again; after a Glasshouse update they are put back by themselves. If something does not fit your TV when it starts, LG's menu is restored by itself. It is still a rooted TV and you do this at your own risk.
 
 ## Recommended setup
+
+Only what makes the menu look and feel right. Picture settings are up to you.
 
 - **Hide the input banner.** LG's banner appears right where the menu opens.
 - **Quick Start+ on**, so the menu is still loaded when you turn the TV on.
 - **Bright room or dark room:** *This menu > Menu brightness* sets how bright the white of the menu is.
-- **HGIG tone mapping** for consoles, after running the console's own HDR setup.
 
 ## Your own logos
 
-With Glasshouse installed, open its address on your phone or computer with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. Pick a logo or upload one, set the name and the size, and save. The menu changes right away, and the home gets the new logo after a few seconds (its names are the ones set in Glasshouse).
+- **Without Glasshouse:** open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code. With SSH, `sh /var/lib/webos-quick-menu/install.sh page` prints the address. The page only runs while you need it, and only opens with the number the TV shows.
+- **With Glasshouse:** open its address on your phone or computer with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. It uses Glasshouse's password if you have set one.
+
+Pick a logo or upload one, set the name and the size, and save. The menu changes right away, and the home gets the new logo after a few seconds (its names are the ones set in Glasshouse).
 
 ![The page to change names and logos](docs/logo-page.png)
 
@@ -90,7 +137,7 @@ With Glasshouse installed, open its address on your phone or computer with `/qui
 - **Colors:** the menu is black, so use the white or colored version of a logo.
 - Empty borders are cut off by themselves.
 
-The page uses Glasshouse's password if you have set one. Without Glasshouse, edit `app/config.js` before installing. When changing inputs, your own pictures show a black screen without a logo.
+When changing inputs, your own pictures show a black screen without a logo.
 
 ## Notes
 

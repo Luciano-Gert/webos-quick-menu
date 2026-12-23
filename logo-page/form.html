@@ -28,12 +28,12 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px sol
 var PT = /^pt/i.test(navigator.language), W = PT ? {
   title: 'Logos das entradas', intro: 'Escolha o nome e o logo de cada entrada. Para usar uma imagem sua:',
   save: 'Salvar na TV', name: 'Nome', logo: 'Logo', size: 'Tamanho', own: 'Enviar imagem', show: 'Mostrar no menu', plain: 'Sem logo', saving: 'Salvando…', saved: 'Salvo. O menu já está com os novos logos.',
-  bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', password: 'Abra o Glasshouse primeiro e entre com a sua senha. Depois volte aqui.',
+  bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', password: 'Abra o Glasshouse primeiro e entre com a sua senha. Depois volte aqui.', code: 'Abra o endereço exatamente como a TV mostra, com o número no final.',
   tips: [['Formato', 'SVG ou PNG com fundo transparente. JPG e WebP funcionam, mas o fundo aparece como uma caixa.'], ['Tamanho', 'Pelo menos 400 × 120 pixels. SVG fica nítido em qualquer tamanho. Imagens maiores são reduzidas aqui, sem limite de arquivo.'], ['Proporção', 'Quadrada até 3 vezes mais larga que alta. Logos muito largos ficam pequenos no menu de jogos.'], ['Cores', 'O menu é preto: use a versão branca ou colorida do logo, não a preta.'], ['Bordas', 'Espaços vazios em volta são cortados sozinhos. Ajuste o resto em Tamanho.'], ['Tela preta', 'Ao trocar de entrada, imagens suas mostram uma tela preta sem logo.']]
 } : {
   title: 'Input logos', intro: 'Choose the name and the logo of each input. To use a picture of your own:',
   save: 'Save to the TV', name: 'Name', logo: 'Logo', size: 'Size', own: 'Upload picture', show: 'Show in the menu', plain: 'No logo', saving: 'Saving…', saved: 'Saved. The menu has the new logos now.',
-  bad: 'That picture could not be opened.', fail: 'Not saved: ', gone: 'The TV did not answer. Is it on?', password: 'Open Glasshouse first and sign in with your password, then come back here.',
+  bad: 'That picture could not be opened.', fail: 'Not saved: ', gone: 'The TV did not answer. Is it on?', password: 'Open Glasshouse first and sign in with your password, then come back here.', code: 'Open the address exactly as the TV shows it, with the number at the end.',
   tips: [['Format', 'SVG, or PNG with a transparent background. JPG and WebP work, but their background shows as a box.'], ['Size', 'At least 400 × 120 pixels. SVG is sharp at any size. Larger pictures are reduced here, so there is no file limit.'], ['Shape', 'Square, up to 3 times as wide as it is high. Very wide logos get small in the gaming view.'], ['Colors', 'The menu is black: use the white or colored version of a logo, not the black one.'], ['Borders', 'Empty space around it is cut off by itself. Fine-tune the rest with Size.'], ['Black screen', 'When you change inputs, your own pictures show a black screen without a logo.']]
 };
 var KNOWN = MENU_CONFIG.presets;
@@ -88,7 +88,8 @@ function shrink(f) {
   });
 }
 var key = /[?&]k=([^&]+)/.exec(location.search), api = '/api/quick-menu/inputs' + (key ? '?k=' + key[1] : '');
-fetch(api).then(function (r) { if (r.status === 401) throw W.password; return r.json(); }).then(function (r) {
+fetch(api).then(function (r) { return r.json(); }).then(function (r) {
+  if (!r.ok) throw W[r.error] || r.error;
   ['HDMI_1', 'HDMI_2', 'HDMI_3', 'HDMI_4'].forEach(function (id) { card(id, r.inputs[id] || {}, r.tv[id]); });
 }).catch(function (e) { said.textContent = typeof e === 'string' ? e : W.gone; });
 saveButton.onclick = function () {

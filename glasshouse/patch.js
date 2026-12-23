@@ -54,6 +54,6 @@ file('lib/home.js', logos ? [
   { what: 'Settings tile opening this menu', at: "      launchApp(id, opened('app', id, cb));", before: true,
     add: line("      if (id === 'com.palm.app.settings' && / \\/usr\\/palm\\/applications\\/com\\.webos\\.app\\.quicksettings /.test(require('fs').readFileSync('/proc/mounts', 'utf8'))) return launch('com.webos.app.quicksettings', { view: 'full' }, opened('app', id, cb));") }] : [], true);
 file('lib/routes.js', has('page') ? [{ what: 'logo page', at: '  if (handleStaticRoute(req, res, u, pathname) !== NOT_HANDLED) return;\n',
-  add: line("  if (/^\\/(api\\/)?quick-menu(\\/|$)/.test(pathname)) { try { return require('" + ROOT + "/glasshouse/server.js').handle(req, res, pathname, { allowed: authed(u.query, req), body: readJsonBody }); } catch (e) { return send(res, 500, JSON.stringify({ ok: false, error: 'quick menu: ' + e.message })); } }") }] : [], true);
+  add: line("  if (/^\\/(api\\/)?quick-menu(\\/|$)/.test(pathname)) { try { return require('" + ROOT + "/logo-page/server.js').handle(req, res, pathname, { allowed: authed(u.query, req), body: readJsonBody }); } catch (e) { return send(res, 500, JSON.stringify({ ok: false, error: 'quick menu: ' + e.message })); } }") }] : [], true);
 problems.forEach(function (p) { console.log('note: ' + p); });
 console.log(changed ? 'changed' : 'same');

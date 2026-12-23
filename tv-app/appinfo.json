@@ -1,0 +1,13 @@
+{
+  "id": "io.github.lucianogert.quickmenu",
+  "version": "0.0.0",
+  "vendor": "webos-quick-menu",
+  "type": "web",
+  "main": "index.html",
+  "title": "Quick Menu",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "bgColor": "#000000",
+  "disableBackHistoryAPI": true,
+  "resolution": "1920x1080"
+}
