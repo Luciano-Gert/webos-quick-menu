@@ -1,10 +1,10 @@
 // node test/browser.mjs en|pt|de   (needs playwright; SHOTS=folder saves pictures)
-import {url, ok, fail, watch, browser, done} from './setup.mjs';
+import {ok, fail, watch, browser, load, done} from './setup.mjs';
 const b=await browser();
 for(const lang of [process.argv[2]]){
  const c=await b.newContext({viewport:{width:1920,height:1080}}), p=watch(await c.newPage());
  await p.addInitScript(l=>{ if(!localStorage.quickMenu) localStorage.quickMenu=JSON.stringify({language:l}) },lang);
- await p.goto(url); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(450);
+ await load(p,0); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(450);
  const K=async(...k)=>{for(const x of k)await p.keyboard.press(x);await p.waitForTimeout(170)}, shot=n=>process.env.SHOTS&&p.screenshot({path:`${process.env.SHOTS}/${lang}-${n}.png`,clip:{x:0,y:0,width:752,height:1080}});
  const F=()=>p.evaluate(()=>(document.querySelector('.focus .name')||document.querySelector('.focus input')||document.querySelector('.focus'))?.textContent.trim()), V=()=>p.evaluate(()=>document.querySelector('.focus .ctl')?.textContent.trim());
  const C=m=>p.evaluate(m=>DEMO.calls.filter(x=>x[0].includes(m)).map(x=>x[1]).slice(-1)[0],m);

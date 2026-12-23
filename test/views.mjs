@@ -1,5 +1,5 @@
 // The quick menu's views: normal, playing with and without a variable frame rate, and what the info line says.
-import {url, ok, browser, tv, done} from './setup.mjs';
+import {ok, browser, tv, load, done} from './setup.mjs';
 const b=await browser();
 const HDR={hdrType:'HDR10',allmEnabled:1}, V=(h,hz,i)=>({sink:'MAIN',connected:true,connectedSource:'HDMI',width:h*16/9,height:h,frameRate:hz,videoInfo:i});
 const CASES={
@@ -13,7 +13,7 @@ const CASES={
 for(const lang of process.argv[2]?[process.argv[2]]:['en','pt','de']) for(const pins of [0,3]) for(const [n,o] of Object.entries(CASES)){
  const p=await tv(b);
  await p.addInitScript(([lang,pins,o])=>{localStorage.quickMenu=JSON.stringify({language:lang,pins:['picture.contrast','picture.colorTemperature','other.darkMode'].slice(0,pins)});let D;Object.defineProperty(window,'DEMO',{get:()=>D,set:v=>{D=v;v.fg='com.webos.app.hdmi'+o.fg;v.video=o.video;v.vrr=o.vrr||'off';v.fps=o.fps||60;v.audio=o.audio||'AUDIO_CODEC_PCM';v.range=o.range||'sdr';v.every=30;if(v.settings.picture.pictureMode){v.settings.picture.pictureMode.v=o.mode;delete v.settings.picture.hdrDynamicToneMapping.off}}})},[lang,pins,o]);
- await p.goto(url); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(1300);
+ await load(p,0); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(1300);
  const s=await p.evaluate(()=>{const t=e=>e.textContent,m=document.querySelector('#main'),h=document.querySelector('#hero');return{line:[...document.querySelector('#line').children].map(e=>t(e)||e.querySelector('img').alt).join('|'),hero:h.hidden?undefined:[...h.querySelectorAll('b')].map(t).join('/'),rows:[...m.querySelectorAll('.row:not([hidden]) .name')].map(t).join(),h:m.scrollHeight-m.clientHeight,line_gap:document.querySelector('#line').getBoundingClientRect().top-Math.max(...[...m.querySelectorAll('.row:not([hidden])')].map(e=>e.getBoundingClientRect().bottom)),over:[...m.querySelectorAll('.name,.value')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(t),wide:[...m.querySelectorAll('#line')].filter(e=>e.scrollWidth>e.clientWidth).length,time:t(document.querySelector('.time'))}});
  const id=[lang,n,pins+' pins'].join(' ');
  if(lang==='en'&&!pins){ok(id+' line',s.line===o.line,s.line);ok(id+' readout',s.hero===o.hero,s.hero);ok(id+' rows',s.rows===o.rows,s.rows)}

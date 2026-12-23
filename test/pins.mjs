@@ -1,7 +1,7 @@
 // Holding OK pins a setting to the quick menu, and holding it again removes it, from either place.
-import {url, ok, browser, tv, done} from './setup.mjs';
+import {ok, browser, tv, load, done} from './setup.mjs';
 const b=await browser();
-const p=await tv(b); await p.goto(url); await p.waitForTimeout(400);
+const p=await tv(b); await load(p,400);
 const K=async(k,ms=70)=>{await p.keyboard.press(k);await p.waitForTimeout(ms)}, H=async()=>{await p.keyboard.down('Enter');for(let i=0;i<8;i++){await p.waitForTimeout(90);await p.keyboard.down('Enter')}await p.keyboard.up('Enter');await p.waitForTimeout(100)};
 const foc=()=>p.evaluate(()=>{const f=document.querySelector('.focus');return f.classList.contains('gear')?'gear':f.classList.contains('tab')?'tab':(f.querySelector('.name')||f).textContent}), pins=()=>p.evaluate(()=>(JSON.parse(localStorage.quickMenu||'{}').pins||[]).join()), quick=()=>p.evaluate(()=>[...document.querySelectorAll('#main .row .name')].map(e=>e.textContent).join()), hint=()=>p.evaluate(()=>document.querySelector('#help .hold').textContent), val=k=>p.evaluate(k=>DEMO.settings.picture[k].v,k);
 const to=async n=>{for(let i=0;i<20&&await foc()!==n;i++)await K('ArrowDown');return await foc()===n}, full=async()=>{await to('gear');await K('Enter',250);if(await foc()==='tab')await K('ArrowRight')}, leave=async()=>{for(let i=0;i<4&&await p.evaluate(()=>!document.querySelector('#full').classList.contains('away'));i++)await K('Escape',150)};
