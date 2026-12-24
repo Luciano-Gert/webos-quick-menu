@@ -57,7 +57,7 @@ LG's network settings cover the whole screen. Here the network is one more page 
 
 ### Themes
 
-![The menu in Black, in the colors and styles of Glass, and in Liquid Glass](docs/themes.gif)
+<p align="center"><img src="docs/themes.gif" alt="The menu in Black, in the colors and styles of Glass, and in Liquid Glass"></p>
 
 - **Black** is the original, and what you get if you change nothing.
 - **Glass** lets the picture through: Clear, Smoke, Fade, Light or Solid, in six colors, as see-through as you like. By [picu555](https://github.com/picu555).
