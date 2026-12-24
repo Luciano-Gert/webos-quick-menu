@@ -2,13 +2,13 @@
 
 A fast replacement for the quick menu and the settings of rooted LG TVs, in pure black or in glass. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
-**Works on webOS 26** (the TV shows it as 11.x), with a version for [older TVs](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
+**Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
 One take on the real TV, at real speed. Only retouched to hide personal details and LG's HDR notice, to lighten the PlayStation's HDR picture, and to put back the logo between the inputs, which the TV's recorder sees as black.
 
-**[Why](#why) · [What it does](#what-it-does) · [Will it work on my TV?](#will-it-work-on-my-tv) · [Install](#install) · [Older TVs](#older-tvs) · [Using it](#using-it) · [Your own logos](#your-own-logos) · [Update or remove](#update-or-remove) · [Report a bug](#report-a-bug) · [Extras](#extras) · [Speed](#speed)**
+**[Why](#why) · [What it does](#what-it-does) · [Will it work on my TV?](#will-it-work-on-my-tv) · [Install](#install) · [webOS 25 and below](#older-tvs) · [Using it](#using-it) · [Your own logos](#your-own-logos) · [Update or remove](#update-or-remove) · [Report a bug](#report-a-bug) · [Extras](#extras) · [Speed](#speed)**
 
 ## Why
 
@@ -69,12 +69,26 @@ Themes, the position of the menu and a look for each input are under *This menu*
 
 ## Will it work on my TV?
 
-Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel). It shows its version in LG's settings, under *Support > TV Information*.
+Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel).
 
-| | webOS 26 (11.x) | Older TVs: webOS 25 and below (10.x and below) |
+### TVs it works on
+
+| TV | webOS | What we know |
+|---|---|---|
+| **LG C6** | 26 | picu555 made the [Glass theme](#themes) on it, and tests on it |
+| **LG C5** (OLED55C5PSA) | 26 (11.2) | every version is tested on it, with Glasshouse 0.195 |
+| **LG C2** (OLED65C21LA) | 26 (11.2) | its owner [reported](https://github.com/Luciano-Gert/webos-quick-menu/issues/3) that 1.1.5 works, with Glasshouse and the extras, except the sleep timer. That is fixed in 1.3.0 |
+| **LG B9** (OLED55B9SLA) | 4.10 | the [version for webOS 25 and below](#older-tvs), made and tested on it by theobch. Themes not tried yet |
+
+**Is yours not here?** It may still work, nobody has told us yet. [Send a report](#report-a-bug), also when everything works, and it goes on the list.
+
+### What your TV gets
+
+This depends on the webOS version, not on the year of the TV: the C2 is from 2022 and has webOS 26. The version is in LG's settings, under *Support > TV Information*.
+
+| | webOS 26 (11.x) | webOS 25 and below (10.x and below) |
 |---|---|---|
 | **How to install** | [with the remote](#webos-26-with-the-remote) or [with SSH](#webos-26-with-ssh) | [with SSH](#older-tvs) |
-| **Tested on** | LG C5, webOS 11.2, Glasshouse 0.195 | LG B9, webOS 4.10, firmware 05.50.00 |
 | **Settings button** | opens this menu, in the place of LG's | opens this menu, installed next to LG's |
 | **Quick menu** | inputs, brightness, picture, sound, screen off, sleep timer | the same |
 | **Full panel** | all the pages | all the pages, with the settings your TV has |
@@ -86,11 +100,11 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 | **Opening** | stays loaded, see [Speed](#speed) | loads when you open it |
 | **[Extras](#extras):** black screens, no banner, Glasshouse Home | yes | no |
 
-Other models and versions are not tested, also if Glasshouse runs on them: the settings differ between TVs. If you try it, please [send a report](#report-a-bug), also when everything works.
+The settings differ between TVs, so a TV that is not on the list can miss some, also if Glasshouse runs on it.
 
 ### Is it safe?
 
-- **None of LG's files are changed.** On webOS 26 the menu is laid over LG's while the TV runs. On older TVs it is an app of its own. [Removing it](#update-or-remove) brings LG's menu back.
+- **None of LG's files are changed.** On webOS 26 the menu is laid over LG's while the TV runs. On webOS 25 and below it is an app of its own. [Removing it](#update-or-remove) brings LG's menu back.
 - **Your TV's settings are read, never reset.** If something does not fit your TV when it starts, LG's menu comes back by itself (webOS 26).
 - **With the Glasshouse option,** Glasshouse's files get a few marked lines. Removing takes them out, and after a Glasshouse update they are put back by themselves.
 
@@ -110,11 +124,11 @@ Your TV has to be rooted, with Homebrew Channel. On webOS 26 install [with the r
    - **Install with Glasshouse:** the same, plus the Glasshouse Home design.
 5. Press the Settings button of your remote.
 
-The app is only the installer, the menu works without it. With Glasshouse you can uninstall it right away. Without Glasshouse keep it: that is where you change your logos. On an older TV it only tells you to use SSH, and changes nothing.
+The app is only the installer, the menu works without it. With Glasshouse you can uninstall it right away. Without Glasshouse keep it: that is where you change your logos. On webOS 25 and below it only tells you to use SSH, and changes nothing.
 
 ### Connect over SSH
 
-SSH lets you type commands on the TV from a computer on the same network. Older TVs need it to install the menu, on webOS 26 it is optional.
+SSH lets you type commands on the TV from a computer on the same network. webOS 25 and below needs it to install the menu, on webOS 26 it is optional.
 
 1. In Homebrew Channel's settings (the gear), turn on the **SSH server**, and restart the TV.
 2. Find the TV's IP address, in LG's settings under the network connection.
@@ -150,7 +164,9 @@ cd webos-quick-menu-main && sh install.sh all
 | `splash` | black screen with a logo when changing inputs | |
 | `banner` | hides LG's input banner | the same version of LG's file as the tested TV, otherwise it is skipped |
 
-### Older TVs
+<a id="older-tvs"></a>
+
+### Older TVs (webOS 25 and below)
 
 For webOS 25 and below. LG's quick menu is part of the system there and not an app, so it cannot be replaced. Here this menu is an app of its own, next to LG's, and the Settings button of your remote opens it instead of LG's menu.
 
@@ -229,7 +245,7 @@ Your devices are recognised by the name you gave them in Glasshouse, or else by 
 |---|---|
 | **webOS 26, with the Glasshouse option** | open Glasshouse's address with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. It uses Glasshouse's password if you have set one |
 | **webOS 26, without it** | open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code |
-| **Older TVs** | [connect over SSH](#connect-over-ssh) and run `sh /var/lib/webos-quick-menu/install.sh page`. It prints the address. This also works on webOS 26 |
+| **webOS 25 and below** | [connect over SSH](#connect-over-ssh) and run `sh /var/lib/webos-quick-menu/install.sh page`. It prints the address. This also works on webOS 26 |
 
 Pick a logo or upload one, set the name and the size, and save. The menu shows it the next time you open it, and the Glasshouse home after a few seconds. The home keeps the names set in Glasshouse. The page also says which pictures work best.
 
