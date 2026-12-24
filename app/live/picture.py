@@ -136,3 +136,4 @@ if __name__ == '__main__':
     for f in 0, 1, 2: os.dup2(quiet, f)
     try: serve(door, sys.argv[1])
     except (EOFError, OSError): pass
+    finally: os._exit(0)   # at once: the TV's graphics library can hang in an ordinary exit, and the helper would stay
