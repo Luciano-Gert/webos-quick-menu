@@ -25,7 +25,7 @@ apply() {
   want menu && say "menu: $(sh $ROOT/quick-menu.sh on 2>&1)"
   want splash && say "$(sh $ROOT/tweaks/splash.sh on 2>&1)"
   want banner && { say "banner: $(sh $ROOT/tweaks/banner.sh 2>&1)"; (setsid sh $ROOT/tweaks/banner.sh refresh </dev/null >/dev/null 2>&1 &); }
-  glasshouse
+  glasshouse; (setsid sh $ROOT/install.sh watch </dev/null >/dev/null 2>&1 &)
 }
 tidy() { rm -rf "${ROOT:?}/new"; rm -rf "${ROOT:?}/old"; }
 # An update keeps the version in use in "old" until it is done, and "new" goes away first. Both there: it was cut off,
@@ -72,7 +72,9 @@ case "$1" in
     for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
       luna-send -w 3000 -n 1 luna://com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.quicksettings"}' 2>/dev/null | grep -q '"returnValue": *true' && break; sleep 3
     done
-    apply; tail -n 200 $LOG > $LOG.new && mv $LOG.new $LOG
+    apply; tail -n 200 $LOG > $LOG.new && mv $LOG.new $LOG ;;
+  watch)   # as long as the TV is on, from its start or from the installation. A newer one takes over from the one before
+    echo $$ > $ROOT/state/watch
     # Names typed in Glasshouse belong in the menu as well.
     names() {
       [ -f $G/home.json ] || return 0; N=$(md5sum < $G/home.json); [ "$N" = "$SEEN" ] && return 0; SEEN=$N
@@ -80,7 +82,7 @@ case "$1" in
     }
     names
     # A Glasshouse update brings its own files back. Looks once a minute, and lets the update finish first.
-    while sleep 60; [ -f $ROOT/state/parts ]; do
+    while sleep 60; [ -f $ROOT/state/parts ] && [ "$(cat $ROOT/state/watch)" = $$ ]; do
       names
       [ -f $G/lib/routes.js ] && [ "$(md5sum < $G/lib/routes.js)" != "$(cat $ROOT/state/seen 2>/dev/null)" ] && { sleep 20; glasshouse; }
     done ;;
