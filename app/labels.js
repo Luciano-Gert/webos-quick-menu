@@ -2,7 +2,7 @@
   var EN = {
     names: {
       picture: 'Picture', tone: 'Tone and color', motion: 'Motion and noise', gaming: 'Gaming', sound: 'Sound', tv: 'TV', menu: 'This menu',
-      calibration: 'Calibration', network: 'Network', info: 'Info', openLg: 'Open LG settings', shrink: 'Shrink while adjusting',
+      calibration: 'Calibration', network: 'Network', info: 'Info', openLg: 'Open LG settings', shrink: 'Shrink while adjusting', tvInfo: 'TV info in the quick menu', rooted: 'Rooted', notRooted: 'Not rooted',
       whiteBalanceColorTemperature: 'White point', whiteBalanceMethod: 'White balance', wbPoint: 'Level', wbRed: 'Red', wbGreen: 'Green', wbBlue: 'Blue', wbLuminance: 'Luminance',
       colorManagementColorSystem: 'Color', cmsSaturation: 'Saturation', cmsHue: 'Tint', cmsLuminance: 'Luminance',
       copyAll: 'Copy to all inputs', copyNow: 'Copy', resetPicture: 'Reset this mode', resetNow: 'Reset', cancel: 'Cancel', save: 'Save',
@@ -51,7 +51,7 @@
       colorManagementColorSystem: 'The color that the rows below change.', copyAll: 'Replaces the picture settings of the other inputs.', resetPicture: 'Only this picture mode, on this input.',
       bluetooth: 'Speakers and headphones.', btSearch: 'Put the speaker or headphones in pairing mode.', password: 'At least 8 characters.', forget: 'The TV disconnects and forgets the password.',
       fixed: 'The router cannot give the TV another address.', ip: 'Can be changed while the address is kept.', dns: 'AdGuard also blocks ads and trackers.', wolwowlOnOff: 'Lets other devices turn the TV on.',
-      cleanPixels: 'Runs with the TV off. Turning it on stops it.', restart: 'Takes about a minute.', shrink: 'Leaves only the row you change, to see the picture.',
+      cleanPixels: 'Runs with the TV off. Turning it on stops it.', restart: 'Takes about a minute.', shrink: 'Leaves only the row you change, to see the picture.', tvInfo: 'webOS version, root and IP address, below the signal.',
       openLg: 'Updates, accounts and channels.', menuBrightness: 'How bright the white of this menu is.', brightnessStep: 'How far each press moves OLED brightness.'
     },
     // Where the full name does not fit in the quick menu
@@ -89,7 +89,7 @@
   var PT = {
     names: {
       picture: 'Imagem', tone: 'Tons e cores', motion: 'Movimento e ruído', gaming: 'Jogos', sound: 'Som', tv: 'TV', menu: 'Este menu',
-      calibration: 'Calibração', network: 'Rede', info: 'Informações', openLg: 'Abrir ajustes da LG', shrink: 'Encolher ao ajustar',
+      calibration: 'Calibração', network: 'Rede', info: 'Informações', openLg: 'Abrir ajustes da LG', shrink: 'Encolher ao ajustar', tvInfo: 'Info da TV no menu rápido', rooted: 'Com root', notRooted: 'Sem root',
       whiteBalanceColorTemperature: 'Ponto branco', whiteBalanceMethod: 'Balanço de branco', wbPoint: 'Nível', wbRed: 'Vermelho', wbGreen: 'Verde', wbBlue: 'Azul', wbLuminance: 'Luminância',
       colorManagementColorSystem: 'Cor', cmsSaturation: 'Saturação', cmsHue: 'Matiz', cmsLuminance: 'Luminância',
       copyAll: 'Copiar para as entradas', copyNow: 'Copiar', resetPicture: 'Restaurar modo', resetNow: 'Restaurar', cancel: 'Cancelar', save: 'Salvar',
@@ -129,7 +129,7 @@
       colorManagementColorSystem: 'A cor que as linhas abaixo mudam.', copyAll: 'Substitui a imagem das outras entradas.', resetPicture: 'Só este modo de imagem, nesta entrada.',
       bluetooth: 'Caixas de som e fones.', btSearch: 'Coloque o aparelho em modo de pareamento.', password: 'Pelo menos 8 caracteres.', forget: 'A TV desconecta e esquece a senha.',
       fixed: 'O roteador não pode trocar o endereço da TV.', ip: 'Dá para mudar com o endereço mantido.', dns: 'O AdGuard também bloqueia anúncios e rastreadores.', wolwowlOnOff: 'Deixa outros aparelhos ligarem a TV.',
-      cleanPixels: 'Roda com a TV desligada. Ligar a TV interrompe.', restart: 'Leva cerca de um minuto.', shrink: 'Deixa só a linha que você muda, para ver a imagem.',
+      cleanPixels: 'Roda com a TV desligada. Ligar a TV interrompe.', restart: 'Leva cerca de um minuto.', shrink: 'Deixa só a linha que você muda, para ver a imagem.', tvInfo: 'Versão do webOS, root e endereço IP, abaixo do sinal.',
       openLg: 'Atualizações, contas e canais.', menuBrightness: 'O brilho do branco deste menu.', brightnessStep: 'Quanto cada toque muda o brilho OLED.'
     },
     short: { colorTemperature: 'Temp. de cor', screenShift: 'Mover tela', wolwowlOnOff: 'Ligar pelo celular', gammaLevel: 'Ajuste de gama', eyeComfortMode: 'Menos luz azul', energySaving: 'Economia', hdrDynamicToneMapping: 'Tons HDR', color: 'Intensidade', gameColorDepth: 'Intensidade', filmMakerMode: 'Filmmaker auto', autoVolume: 'Volume auto', inputAudioFormat: 'Áudio HDMI', inputOptimization: 'Latência', enableALLM: 'Baixa latência', darkMode: 'Sala escura', fpsCounter: 'FPS na tela', qmsVrr: 'Troca rápida', freesync: 'FreeSync', dynamicContrast: 'Contraste din.', expressionEnhancer: 'Expressão', superResolution: 'Super resol.', noiseReduction: 'Ruído', smoothGradation: 'Degradê', whiteBalanceMethod: 'Bal. de branco', screenSaverTimer: 'Proteção de tela', pointerSpeed: 'Vel. do cursor', pointerSize: 'Tam. do cursor' },
@@ -155,7 +155,7 @@
   var DE = {
     names: {
       picture: 'Bild', tone: 'Kontrast und Farbe', motion: 'Bewegung', gaming: 'Gaming', sound: 'Ton', tv: 'TV', menu: 'Dieses Menü',
-      calibration: 'Kalibrierung', network: 'Netzwerk', info: 'Info', openLg: 'LG-Einstellungen öffnen', shrink: 'Beim Anpassen verkleinern',
+      calibration: 'Kalibrierung', network: 'Netzwerk', info: 'Info', openLg: 'LG-Einstellungen öffnen', shrink: 'Beim Anpassen verkleinern', tvInfo: 'TV-Infos im Schnellmenü', rooted: 'Mit Root', notRooted: 'Ohne Root',
       whiteBalanceColorTemperature: 'Weißpunkt', whiteBalanceMethod: 'Weißabgleich', wbPoint: 'Stufe', wbRed: 'Rot', wbGreen: 'Grün', wbBlue: 'Blau', wbLuminance: 'Leuchtdichte',
       colorManagementColorSystem: 'Farbe', cmsSaturation: 'Sättigung', cmsHue: 'Farbton', cmsLuminance: 'Leuchtdichte',
       copyAll: 'Auf alle Eingänge anwenden', copyNow: 'Anwenden', resetPicture: 'Modus zurücksetzen', resetNow: 'Zurücksetzen', cancel: 'Abbrechen', save: 'Speichern',
@@ -196,7 +196,7 @@
       colorManagementColorSystem: 'Die Zeilen darunter ändern diese Farbe.', copyAll: 'Ersetzt die Bildeinstellungen der anderen Eingänge.', resetPicture: 'Gilt nur für diesen Bildmodus an diesem Eingang.',
       bluetooth: 'Lautsprecher und Kopfhörer.', btSearch: 'Das Gerät muss im Kopplungsmodus sein.', password: 'Mindestens 8 Zeichen.', forget: 'Der TV trennt die Verbindung und löscht das Passwort.',
       fixed: 'Der Router kann dem TV keine andere Adresse geben.', ip: 'Änderbar, solange die feste IP-Adresse aktiv ist.', dns: 'AdGuard blockiert auch Werbung und Tracker.', wolwowlOnOff: 'Andere Geräte können den TV einschalten.',
-      cleanPixels: 'Läuft bei ausgeschaltetem TV. Einschalten bricht sie ab.', restart: 'Dauert etwa eine Minute.', shrink: 'Nur die geänderte Zeile bleibt, um das Bild zu sehen.',
+      cleanPixels: 'Läuft bei ausgeschaltetem TV. Einschalten bricht sie ab.', restart: 'Dauert etwa eine Minute.', shrink: 'Nur die geänderte Zeile bleibt, um das Bild zu sehen.', tvInfo: 'webOS-Version, Root und IP-Adresse unter dem Signal.',
       openLg: 'Updates, Konten und Sender.', menuBrightness: 'Wie hell das Weiß in diesem Menü ist.', brightnessStep: 'Wie weit jeder Druck die OLED-Helligkeit ändert.'
     },
     short: { colorTemperature: 'Farbtemp.', wolwowlOnOff: 'Per Handy wecken', eyeComfortMode: 'Weniger Blau', filmMakerMode: 'Filmmaker-Auto', dynamicContrast: 'Dyn. Kontrast', expressionEnhancer: 'Ausdruck', gammaLevel: 'Gamma-Anp.', dynamicColor: 'Dyn. Farben', truMotionJudder: 'Ruckeln', truMotionBlur: 'Unschärfe', superResolution: 'Super Res.', noiseReduction: 'Entrauschen', mpegNoiseReduction: 'MPEG-Filter', smoothGradation: 'Farbverläufe', soundOutput: 'Ausgabe', autoVolume: 'Auto-Lautstärke', tvSetupConfiguration: 'Aufstellung', volumeControl: 'Lautst.-Schritte', soundOutputDigital: 'Digital', inputAudioFormat: 'HDMI-Audio', avSync: 'Lippensync', avSyncSpeaker: 'Verzögerung', inputOptimization: 'Input-Lag', enableALLM: 'ALLM', qmsVrr: 'Medienwechsel', enableQFT: 'Schnelle Frames', freesync: 'FreeSync', blackStabilizer: 'Schwarz-Stab.', whiteStabilizer: 'Weiß-Stab.', darkMode: 'Dunkelraum', logoLuminanceAdjust: 'Logos dimmen', screenSaverTimer: 'Schoner nach', simplinkAutoPowerOn: 'Gemeinsam ein', autoOff15Min: 'Aus ohne Signal', lgLogoDisplay: 'LG-Logo', pointerSpeed: 'Zeiger' },

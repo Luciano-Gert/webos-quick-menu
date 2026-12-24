@@ -52,7 +52,7 @@
   /* ---- what is known about the TV: vals and desc by category and key ---- */
   var vals = {}, desc = {}, ctx = { input: '', signal: '', pictureMode: '', app: '' }, inputs = [], cards = {};
   // Settings that are not in the TV's settings service: this menu's own, and the network.
-  var local = { menu: function () { saveOwn(); }, net: function (k, v) { Net.write(k, v); } };
+  var local = { menu: function (k) { saveOwn(); if (k === 'tvInfo') readSystem(); }, net: function (k, v) { Net.write(k, v); } };
   // Nothing is changed from a remembered value: every key has to be read since the menu opened, because the
   // input, or another remote, may have changed it. known: key -> the opening it was last read in.
   var known = {}, session = 0;
@@ -106,21 +106,26 @@
   function put(into, category, from) { into[category] = Object.assign(into[category] || {}, from); }
 
   /* What the menu remembers. The page's storage is the quick copy; the TV empties it at every restart, so a file has it too. */
+  // LG names webOS by year since webOS 22, which the TV itself calls 7: "webOS 26 (11.2)".
+  function webOS(v) {
+    var n = parseInt(v, 10), own = String(v || '').replace(/\.0$/, '');
+    return own && 'webOS ' + (n > 6 ? n + 15 + ' (' + own + ')' : own);
+  }
   function recollect(key) { try { return JSON.parse(localStorage[key]); } catch (e) { return (window.MENU_MEMORY || {})[key] || {}; } }
   function keep(key, value) { try { localStorage[key] = JSON.stringify(value); } catch (e) {} }
   var filed = '', filedAt = 0;
   function file() {   // after closing: when a setting or an input is new, otherwise now and then
-    var what = JSON.stringify([own, Object.keys(seen.by), seen.last]);
+    var what = JSON.stringify([own, Object.keys(seen.by), seen.last, seen.is]);
     if (what === filed && Date.now() - filedAt < 600000) return;
     filed = what; filedAt = Date.now();
     TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: own, quickMenuSeen: seen }) + ';\n').catch(function () {});
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', pins: [] };
+  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', pins: [] };
   Object.assign(own, recollect('quickMenu'));
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt']), shrink: choice(['on', 'off']) };
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt']), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']) };
   function applyOwn() {
     var k = own.menuBrightness / 100, root = document.documentElement.style;
     function grey(r, g, b) { return 'rgb(' + [r, g, b].map(function (x) { return Math.round(x * k); }).join(',') + ')'; }
@@ -152,7 +157,7 @@
     variable: { show: function () { return live.video && live.video.connectedSource === 'HDMI' ? plain(vrr() ? (/sync/i.test(vrr()) ? vrr() : 'VRR') : Labels.value('', 'off')) : null; } },
     usage: { show: function () { var u = seenTv && seenTv.usage; return u > 0 ? plain(Math.floor(u / 6).toLocaleString() + ' h') : null; } },
     model: { show: function () { return seenTv ? plain((seenTv.system.modelName || '').split('.')[0]) : null; } },
-    software: { show: function () { return seenTv ? plain([seenTv.system.firmwareVersion, seenTv.system.sdkVersion && 'webOS ' + seenTv.system.sdkVersion.replace(/\.0$/, '')].filter(Boolean).join(' · ')) : null; } },
+    software: { show: function () { return seenTv ? plain([seenTv.system.firmwareVersion, webOS(seenTv.system.sdkVersion)].filter(Boolean).join(' · ')) : null; } },
     cleanPixels: { show: function () { return ''; }, press: function (s, row) { sure(row, 'cleanPixels', 'cleanNow', function () { closeList(); TV.cleanPixels(false).catch(function () {}); });
       option(Labels.name('cleanFull'), function () { closeList(); TV.cleanPixels(true).catch(function () {}); }); } },
     // asked before the page is hidden: a hidden page does not send
@@ -343,6 +348,7 @@
   var hero = el('', '<div class="fig"><b></b><i>FPS</i></div><div class="fig hz"><b></b><i>Hz</i></div>');
   hero.id = 'hero'; hero.hidden = true;
   var line = el(''); line.id = 'line';
+  var about = el(''); about.id = 'about';
   function rule() { var e = el('rule'); main.appendChild(e); return e; }   // space between groups
   [bar, grid].forEach(function (e) { main.appendChild(e); });
   rule(); main.appendChild(hero); var underHero = rule();
@@ -369,7 +375,7 @@
     close(TV.screenOff, 450);
   } }, 'screenOff');
   quick({ c: 'time', k: 'sleepTimer', when: watching }, 'sleepTimer');
-  var foot = el('rule foot'); main.appendChild(foot); main.appendChild(line);
+  var foot = el('rule foot'); main.appendChild(foot); main.appendChild(line); main.appendChild(about);
 
   /* ---- what is on screen, live while the menu is open ---- */
   var live = { video: null, vrr: 'off', fps: 0, audio: '' }, stopLive = null;
@@ -418,6 +424,16 @@
     }
     if (line.html !== html) { line.html = html; line.innerHTML = html; }
   }
+  // The TV itself, in one quiet line below that. Only when it is switched on; the last answers are there from the first picture.
+  function drawAbout() {
+    var s = seen.system || {}, l = Net.link();
+    about.hidden = own.tvInfo !== 'on';
+    if (!about.hidden) text(about, [webOS(s.version), s.root === undefined ? '' : Labels.name(s.root ? 'rooted' : 'notRooted'), l && (l.ipAddress || s.ip)].filter(Boolean).join('  ·  '));
+  }
+  function readSystem() {
+    if (own.tvInfo !== 'on') return;
+    return TV.system().then(function (s) { seen.system = { version: s.version, root: s.root, ip: (Net.link() || {}).ipAddress }; updateAll(); });
+  }
   // Which of the views it is: with the readout or without, and the inputs large or, when room is needed, in one line.
   var drawn = '', ready = false;   // ready: open, arrived and up to date
   function drawView() {
@@ -433,7 +449,7 @@
     hero.hidden = underHero.hidden = !read;
     underGame.hidden = !game;
     if (read) { text(hero.children[0].firstChild, String(live.fps || '–')); text(hero.children[1].firstChild, String(hz() || '–')); }
-    drawLine(!read);
+    drawLine(!read); drawAbout();
   }
 
   // The TV throws away unpacked pictures while the menu is hidden, and unpacking them again on every opening is slow:
@@ -798,7 +814,7 @@
       return heard.length === first.length ? Promise.all(heard).then(function () { arrived(mine); }) : null;
     }; }).concat([function () { startLive(); },
       function () { return of('sound').then(updateAll); }, function () { return of('time').then(updateAll); },
-      Net.status,
+      function () { return Net.status().then(readSystem); },
       function () { return TV.clock().then(function (r) { region = r; drawClock(); }).catch(function () {}); }
     ]);
     return new Promise(function (ok) {

@@ -49,6 +49,7 @@
     else if (/videooutput/.test(uri)) r.video = [demo.video];
     else if (method === 'getPanelUsageTime') r.panelUsageTime = 13984;
     else if (method === 'getSystemInfo') { r.modelName = 'OLED55C5PSA'; r.firmwareVersion = '43.21.96'; r.sdkVersion = '11.2.0'; }
+    else if (method === 'getConfiguration') r.root = demo.root !== false;
     r = JSON.parse(JSON.stringify(r));
     return new Promise(function (ok, no) { setTimeout(function () { if (fail) no(new Error('refused')); else ok(r); }, 15); });
   };

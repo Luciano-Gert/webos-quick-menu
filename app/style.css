@@ -116,6 +116,8 @@ svg{flex:none;display:block}
 
 /* What is on screen, in one line at the bottom */
 #line{flex:none;display:flex;align-items:center;justify-content:center;height:34px;margin:0 0 10px;white-space:nowrap}
+/* The TV itself, below it */
+#about{flex:none;height:24px;margin:0 0 6px;text-align:center;font-size:18px;line-height:24px;white-space:pre;color:var(--dim)}
 .size{margin-right:12px;font-size:20px;font-weight:650}
 .tag{display:flex;align-items:center;height:34px;padding:0 10px;margin-right:7px;border-radius:10px;border:1px solid rgba(168,164,158,.42);background:rgba(168,164,158,.12);color:#c4bfb8;font-size:19px;font-weight:650;opacity:var(--logo)}
 .tag:last-child{margin-right:0}

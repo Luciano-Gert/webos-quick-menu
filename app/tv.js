@@ -165,14 +165,22 @@
   };
   function onScreen(r) { return (r.video || []).filter(function (v) { return v.sink === 'MAIN' && v.connected; })[0] || null; }
   // What is on screen, and about the TV itself. Each part is optional: a TV may not answer one of them.
+  function soft(p) { return p.catch(function () { return {}; }); }
   function about() {
-    function soft(p) { return p.catch(function () { return {}; }); }
     var out = { video: null, system: {} };
     return Promise.all([
       soft(call('com.webos.service.videooutput/getStatus')).then(function (r) { out.video = onScreen(r); }),
       soft(call('com.webos.service.panelcontroller/getPanelUsageTime', { subscribe: false })).then(function (r) { out.usage = r.panelUsageTime; }),
       soft(call('com.webos.service.tv.systemproperty/getSystemInfo', { keys: ['modelName', 'firmwareVersion', 'sdkVersion'] })).then(function (r) { out.system = r; })
     ]).then(function () { return out; });
+  }
+  // The webOS version, and whether Homebrew Channel has root right now: after its own update it has none until a restart.
+  // The bridge of older TVs only runs as root, so an answer through it says the same.
+  function system() {
+    return Promise.all([soft(call('com.webos.service.tv.systemproperty/getSystemInfo', { keys: ['sdkVersion'] })),
+      Via ? null : soft(call('org.webosbrew.hbchannel.service/getConfiguration'))]).then(function (r) {
+      return { version: r[0].sdkVersion, root: r[1] ? r[1].root : r[0].sdkVersion ? true : undefined };
+    });
   }
   // The same as it changes, while the menu is open. An HDMI input also tells its real frame rate and its sound format,
   // under an id that is only valid while "bind" stays open. Returns the way to stop.
@@ -224,7 +232,7 @@
   }
 
   root.TV = {
-    net: net, bt: bt, about: about, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
+    net: net, bt: bt, about: about, system: system, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },
     // older TVs only have power/reboot
     restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
