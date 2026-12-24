@@ -77,7 +77,8 @@
       s('time', 'sleepTimer'), p('screenShift'), p('logoLuminanceAdjust'), s('option', 'screenSaverTimer'),
       o('simplinkEnable'), o('simplinkAutoPowerOn'), o('uhdDeepColor'), s('option', 'quickStartMode'), s('time', 'autoOff15Min'),
       s('option', 'standByLight'), o('lgLogoDisplay'), s('option', 'pointerSpeed'), s('option', 'pointerSize')] },
-    { id: 'menu', rows: [s('menu', 'menuBrightness', { step: 5 }), s('menu', 'shrink'), s('menu', 'tvInfo'), s('menu', 'brightnessStep'), s('menu', 'language')] },
+    { id: 'menu', rows: [s('menu', 'menuBrightness', { step: 5 }), s('menu', 'shrink'), s('menu', 'tvInfo'), s('menu', 'brightnessStep'), s('menu', 'language'),
+      s('menu', 'theme', { gap: true }), s('menu', 'themeStyle'), s('menu', 'themeColor'), s('menu', 'transparency', { step: 5 }), s('menu', 'side'), s('menu', 'attached')] },
     { id: 'info', rows: [{ act: 'resolution' }, { act: 'format' }, { act: 'range' }, { act: 'variable' }, { act: 'usage', gap: true }, { act: 'model' }, { act: 'software' },
       { act: 'cleanPixels', gap: true }, { act: 'restart' }, { launch: 'com.palm.app.settings', name: 'openLg' }] }
   ];

@@ -1,0 +1,59 @@
+/* Glass, by picu555: the picture shines through. The video itself is what is seen, live: nothing is asked of the TV, and nothing moves. */
+.theme-glass{--ground:26,27,34;--deep:14,15,20;--plate:rgba(255,255,255,.1);--now:rgba(255,255,255,.2);--pick:#fff;--picked:#17181c;--bar:#fff;--groove:rgba(255,255,255,.24);--edge:rgba(255,255,255,.26)}
+.theme-glass .panel{background:rgba(var(--ground),var(--solid));border-color:var(--edge)}
+.theme-glass.style-solid .panel{background:rgb(var(--ground))}
+/* Smoke: dark where the menu stands, clearer to the middle of the screen */
+.style-smoke .panel{background:linear-gradient(90deg,rgba(var(--deep),.94),rgba(var(--deep),var(--solid)))}
+.style-smoke.at-right .panel{background:linear-gradient(270deg,rgba(var(--deep),.94),rgba(var(--deep),var(--solid)))}
+/* Fade: no edge, the side of the picture gets dark and clears up again */
+.style-fade .panel{background:none;border-color:transparent}
+.style-fade .panel::before{content:'';position:absolute;z-index:-1;left:-25px;top:-25px;width:calc(100% + 170px);height:1080px;pointer-events:none;background:linear-gradient(90deg,rgba(var(--deep),.94) 30%,rgba(var(--deep),var(--solid)) 72%,rgba(var(--deep),0))}
+.style-fade.at-right .panel::before{left:auto;right:-25px;background:linear-gradient(270deg,rgba(var(--deep),.94) 30%,rgba(var(--deep),var(--solid)) 72%,rgba(var(--deep),0))}
+/* Light: white glass with dark writing. The logos are made for a dark ground, so they keep one */
+.style-light{--ground:228,230,237;--plate:rgba(255,255,255,.5);--pick:#0a63cc;--picked:#fff;--bar:#0a63cc;--groove:rgba(23,24,28,.2);--edge:rgba(255,255,255,.7)}
+.style-light .input .name{color:#d9dae0}
+.style-light .input.current .name{color:#fff}
+.style-light .dot{background:#fff}
+
+/* Every row and input is a plate. A clear border keeps the plates apart: the row itself stays as large as it is. */
+.theme-glass .item{outline:0}
+.theme-glass .row,.theme-glass .option,.theme-glass .field{border:solid transparent;border-width:3px 0;border-radius:20px;background-clip:padding-box;background-color:var(--plate)}
+.theme-glass .input{border-radius:24px;background-color:var(--plate)}
+.theme-glass .input.current{background-color:var(--now)}
+/* On a color the logos keep a dark ground too: a blue one on blue is not seen */
+.colored .input{background-color:rgba(12,13,17,.55)}
+.colored .input.current{background-color:rgba(12,13,17,.75)}
+.style-light .input{background-color:rgba(36,38,47,.78);color:#fff}
+.style-light .input.current{background-color:rgba(36,38,47,.95)}
+.theme-glass .input.focus{box-shadow:inset 0 0 0 4px var(--pick)}
+.theme-glass .tab.current{background:var(--now)}
+.theme-glass .row.focus,.theme-glass .option.focus,.theme-glass .tab.focus,.theme-glass .top.focus{background-color:var(--pick);color:var(--picked)}
+.theme-glass .row.focus .ctl,.theme-glass .option.focus .ctl{color:var(--picked)}
+.theme-glass .pinned .name::after{background:currentColor}
+.theme-glass .field.focus{box-shadow:inset 0 0 0 3px var(--pick)}
+
+/* Sliders and switches */
+.theme-glass .track{background:var(--groove)}
+.theme-glass .fill,.theme-glass .both .track::after{background:var(--bar)}
+.theme-glass .focus .track{background:rgba(128,130,140,.45)}
+.theme-glass .focus .fill,.theme-glass .focus.both .track::after{background:var(--picked)}
+
+/* The signal keeps its colors, except where they could not be read */
+.theme-glass .tag{background-color:rgba(12,13,17,.45)}
+.style-light .tag,.colored .tag{color:var(--fg);border-color:transparent;background-color:var(--plate)}
+.theme-glass #tip{background:rgb(var(--ground));border-color:var(--edge)}
+.theme-glass .solo{box-shadow:none}
+.theme-glass .solo::before{display:none}
+.theme-glass .solo .row.focus{background:var(--pick)}
+
+/* A color, over any of the styles */
+.color-silver{--ground:64,69,81;--deep:46,50,60;--bar:#e4e6eb;--pick:#e4e6eb;--picked:#1c1e23}
+.color-blue{--ground:6,46,122;--deep:4,32,90;--bar:#a9cdff;--pick:#a9cdff;--picked:#04214f}
+.color-green{--ground:10,74,48;--deep:6,54,34;--bar:#b4ecd0;--pick:#b4ecd0;--picked:#06301e}
+.color-red{--ground:112,13,20;--deep:86,8,14;--bar:#ffd0cd;--pick:#ffd0cd;--picked:#560a0f}
+.color-violet{--ground:62,32,118;--deep:46,22,92;--bar:#d9c8ff;--pick:#d9c8ff;--picked:#2c1060}
+.color-silver.style-light{--ground:214,217,224;--pick:#3c414d;--picked:#fff;--bar:#3c414d}
+.color-blue.style-light{--ground:190,214,250;--pick:#0a4fae;--picked:#fff;--bar:#0a4fae}
+.color-green.style-light{--ground:196,236,214;--pick:#0b6b43;--picked:#fff;--bar:#0b6b43}
+.color-red.style-light{--ground:250,200,200;--pick:#a3121c;--picked:#fff;--bar:#a3121c}
+.color-violet.style-light{--ground:216,202,250;--pick:#5a2bb0;--picked:#fff;--bar:#5a2bb0}

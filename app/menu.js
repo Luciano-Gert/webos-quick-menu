@@ -123,15 +123,19 @@
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', pins: [] };
+  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', transparency: 40, side: 'left', attached: 'off', pins: [] };
   Object.assign(own, recollect('quickMenu'));
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt']), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']) };
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt']), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+    theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   function applyOwn() {
-    var k = own.menuBrightness / 100, root = document.documentElement.style;
-    function grey(r, g, b) { return 'rgb(' + [r, g, b].map(function (x) { return Math.round(x * k); }).join(',') + ')'; }
-    root.setProperty('--fg', grey(236, 231, 223)); root.setProperty('--dim', grey(168, 164, 158)); root.setProperty('--faint', grey(119, 115, 109));
-    root.setProperty('--line', grey(74, 71, 68)); root.setProperty('--logo', k);
+    var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
+    function grey(c, dark) { return 'rgb(' + c.map(function (x) { return Math.round(dark ? x : x * k); }).join(',') + ')'; }
+    ['--fg', '--dim', '--faint'].forEach(function (n, i) { root.setProperty(n, grey(ink[i], is.light)); });
+    root.setProperty('--line', grey([74, 71, 68])); root.setProperty('--logo', k);
+    desc.menu.themeStyle.values = is.styles; desc.menu.themeColor.values = is.colors;
+    desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1;
+    desc.menu.transparency.visible = is.clear; desc.menu.attached.visible = is.edge;
     Labels.use(own.language);
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
@@ -354,6 +358,15 @@
     function two(n) { return (n < 10 ? '0' : '') + n; }
     text(sleep.lastChild, (s >= 3600 ? Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60));
     if (opened) counting = setTimeout(drawSleep, ms % 1000 + 20);
+  }
+  // The name of the network, while its icon is selected.
+  var tip = el('', '<b></b><i></i>'), tipTimer = 0;
+  tip.id = 'tip'; $('#quick').appendChild(tip);
+  function drawTip() {
+    clearTimeout(tipTimer);
+    tip.classList.remove('shown');
+    if (focus !== wifi || !opened) return;
+    tipTimer = setTimeout(function () { var w = Net.who(); text(tip.firstChild, w.name); text(tip.lastChild, w.note); tip.classList.add('shown'); }, 150);
   }
   function drawWifi() {
     var n = Net.signal(), key = n.kind + n.bars;
@@ -655,6 +668,7 @@
     if (e.input) e.input.focus();   // brings up the TV's keyboard
     e.classList.add('focus');
     if (mode === 'full' && !list && e.row) pages[current].at = e.row;
+    drawTip();
     if (e.parentNode === bar && opened) { full.hidden = false; readAll(); }   // so the full panel is ready the moment it opens
     var s = e.parentNode;
     if (s.classList.contains('scroll')) {
@@ -960,6 +974,11 @@
         if (vals.net.wifi === 'off') return { kind: 'off', bars: -1 };
         return { kind: 'wifi', bars: l ? (st.bars === undefined ? 3 : st.bars) : -1 };
       },
+      who: function () {
+        var l = link(), wired = l && l === st.wired;
+        if (!l) return { name: Labels.name('wifi'), note: vals.net.wifi === 'off' ? Labels.value('', 'off') : Labels.name('offline') };
+        return { name: wired ? Labels.name('cable') : l.displayName || ssid() || Labels.name('wifi'), note: wired ? Labels.name(l.onInternet === 'yes' ? 'online' : 'noInternet') : Net.summary() };
+      },
       summary: function () {
         var l = link();
         if (!l) return Labels.name('offline');
@@ -1183,6 +1202,7 @@
   var loaded = false;
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function logosReady() {   // only when the page has just been loaded
+    if (Themes.waiting()) return Themes.ready().then(logosReady);
     var c = [].slice.call(grid.querySelectorAll('canvas'));
     return c.every(function (x) { return x.ready || !x.parentNode; }) ? Promise.resolve() : wait(15).then(logosReady);
   }

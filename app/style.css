@@ -23,6 +23,12 @@ svg{flex:none;display:block}
 .panel{position:absolute;left:0;top:0;height:100%;border-radius:28px;background:#000;border:1px solid var(--line);contain:layout size style;will-change:transform}   /* nothing reaches the corners, so nothing is clipped to them: that is slow */
 /* Laid out and ready, only not shown: switching between the two only moves layers. */
 .away{transform:translate3d(-1500px,0,0)}
+/* On the right side of the screen it is the same, the other way around */
+.at-right #stage{left:auto;right:24px;transform:translate3d(736px,0,0)}
+.at-right .open #stage{transform:translate3d(0,0,0);animation-name:in-right}
+@keyframes in-right{from{transform:translate3d(48px,0,0);opacity:.01}}
+.at-right .panel{left:auto;right:0}
+.at-right .away{transform:translate3d(1500px,0,0)}
 #quick{width:472px;padding:23px}
 #full{width:704px;display:flex}
 .area{height:100%;position:relative;overflow:hidden}
@@ -167,3 +173,23 @@ svg{flex:none;display:block}
 .solo{background:transparent!important;border-color:transparent!important}
 .solo #rail,.solo .head,.solo #help,.solo .row{visibility:hidden}
 .solo .row.focus{visibility:visible;background:#000}
+
+/* Against the edge of the screen: only the panel grows, by the 24 px around it. What is in it stays where it is. */
+.attached .panel{left:-24px;top:-24px;height:1080px;border-width:0 1px 0 0;border-radius:0 28px 28px 0}
+.attached #quick{width:496px;padding:48px 23px 48px 48px}
+.attached #full{width:728px}
+.attached #rail{width:129px;padding:48px 0 48px 48px}
+.attached .body{padding:48px 23px 48px 12px}
+.attached.at-right .panel{left:auto;right:-24px;border-width:0 0 0 1px;border-radius:28px 0 0 28px}
+.attached.at-right #quick{padding:48px 48px 48px 23px}
+.attached.at-right #rail{width:104px;padding:48px 0 48px 23px}
+.attached.at-right .body{padding:48px 48px 48px 12px}
+
+/* The name of the network, under its icon. The same in every theme */
+#tip{position:absolute;right:23px;top:96px;max-width:360px;padding:12px 22px 13px;border:1px solid var(--line);border-radius:16px;background:#000;pointer-events:none;visibility:hidden;white-space:nowrap}
+#tip.shown{visibility:visible}
+#tip b,#tip i{display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+#tip b{font:400 24px/32px Outfit,sans-serif}
+#tip i{font-size:18px;line-height:26px;color:var(--dim)}
+.attached #tip{top:121px}
+.attached.at-right #tip{right:48px}
