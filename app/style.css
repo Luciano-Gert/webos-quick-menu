@@ -69,7 +69,7 @@ svg{flex:none;display:block}
 .act-net .ctl{flex:1 0 auto}
 .band{margin-right:auto;padding-right:16px;white-space:nowrap}
 .ctl .icon{width:24px;height:24px;margin:0}
-.mark{height:24px;margin-right:10px;vertical-align:-5px;opacity:.72}
+.mark{height:24px;margin-right:10px;vertical-align:-5px;opacity:.72;filter:var(--mark,none)}   /* white pictures: a theme with dark writing turns them */
 .focus .mark,.option.on .mark{opacity:1}
 .option .mark{height:26px;margin-right:14px}
 .bars{width:22px;height:18px;margin-left:16px}
@@ -156,6 +156,8 @@ svg{flex:none;display:block}
 #full .row{height:60px}
 #help{flex:none;height:72px;padding:10px 24px 0;font-size:19px;line-height:28px;color:var(--dim)}
 #help p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28px}
+#help.warn p:first-child{color:var(--fg)}
+#help.warn p:first-child::before{content:'!';display:inline-block;width:20px;margin-right:10px;border:2px solid;border-radius:12px;font-size:16px;line-height:20px;text-align:center}
 #help .hold{color:var(--faint)}
 
 .option{display:flex;align-items:center;height:68px;padding:0 24px;font-size:24px;color:var(--dim)}

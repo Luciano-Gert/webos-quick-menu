@@ -70,7 +70,9 @@
     if (then) then();
   }
   // Anything that appears, goes or is selected: drawn before the next picture, so the pieces are never behind.
-  var eye = new MutationObserver(draw);
+  // Something only selected, or not any more, moves no piece (alone on the screen it does).
+  function only(m) { return m.attributeName === 'class' && m.target.classList.contains('item'); }
+  var eye = new MutationObserver(function (all) { if (all.every(only) && !$('.solo')) { if (then) then(); } else draw(); });
   root.Pieces = {
     on: function () {
       if (on) return;

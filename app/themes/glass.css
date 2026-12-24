@@ -28,6 +28,8 @@
 .theme-glass .input.focus{box-shadow:inset 0 0 0 4px var(--pick)}
 .theme-glass .tab.current{background:var(--now)}
 .theme-glass .row.focus,.theme-glass .option.focus,.theme-glass .tab.focus,.theme-glass .top.focus{background-color:var(--pick);color:var(--picked)}
+.theme-glass .row.focus,.theme-glass .option.focus,.style-light{--mark:invert(1)}
+.theme-glass.style-light .focus{--mark:none}
 .theme-glass .row.focus .ctl,.theme-glass .option.focus .ctl{color:var(--picked)}
 .theme-glass .pinned .name::after{background:currentColor}
 .theme-glass .field.focus{box-shadow:inset 0 0 0 3px var(--pick)}

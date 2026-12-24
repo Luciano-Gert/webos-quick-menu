@@ -26,11 +26,11 @@
     's+=(texture2D(t,u+d*1.41)+texture2D(t,u-d*1.41))*.2969;s+=(texture2D(t,u+d*3.29)+texture2D(t,u-d*3.29))*.0945;s+=(texture2D(t,u+d*5.18)+texture2D(t,u-d*5.18))*.0104;gl_FragColor=s;}';
   // One piece. The edge is curved: there it bends what is behind it and catches the light, from the top left and a little from the
   // other side. What is too bright to read on is brought down, more so with more darkness; black stays a little above black.
-  var GLASS = HEAD + 'uniform sampler2D sharp,soft,wide;uniform vec4 box;uniform vec4 look;uniform vec2 kind;uniform float from;const vec2 R=vec2(960.,1080.);' +   // look: blur bend cap brightness; kind: radius, selected; from: where the drawing starts in the picture
+  var GLASS = HEAD + 'uniform sampler2D sharp,soft,wide;uniform vec4 box;uniform vec4 look;uniform vec3 kind;uniform float from;const vec2 R=vec2(960.,1080.);' +   // look: blur bend cap brightness; kind: radius, selected, white; from: where the drawing starts in the picture
     'float sd(vec2 p){vec2 h=box.zw*.5,q=abs(p-box.xy-h)-h+kind.x;return min(max(q.x,q.y),0.)+length(max(q,0.))-kind.x;}' +
     'vec3 at(vec2 p,float b){vec2 q=clamp((p+vec2(from,0.))/R,.003,.997);return mix(texture2D(sharp,q).rgb,texture2D(soft,q).rgb,b);}' +
     'void main(){vec2 p=vec2(u.x*752.,(1.-u.y)*1080.);float d=sd(p);' +
-    'if(d>1.)discard;' +
+    'if(d>1.){float s=.26*exp(-max(sd(p-vec2(0.,8.)),0.)/12.)*(1.-smoothstep(16.,24.,d));gl_FragColor=vec4(0.,0.,0.,s);return;}' +
     'float a=smoothstep(1.,-1.,d);vec2 h=box.zw*.5,c=p-box.xy-h,q=abs(c)-h+kind.x,n=normalize((q.x>0.&&q.y>0.?q:q.x>q.y?vec2(1.,0.):vec2(0.,1.))+1e-4)*sign(c+1e-4);' +
     'float B=min(34.,min(box.z,box.w)*.42),t=clamp(-d/B,0.,1.),e=1.-t;vec2 o=n*e*e*sqrt(e)*look.y;if(kind.y>.5)p=mix(p,box.xy+h,.10);' +
     // The edge squeezes a lot of picture into few pixels. So it is looked through seven times, a little apart, with red more to
@@ -41,7 +41,7 @@
     'float l=dot(g,vec3(.2126,.7152,.0722));g=max(mix(vec3(l),g,1.35),0.);l=max(l,.001);float top=look.z+(look.y>0.?.22*(1.-smoothstep(0.,.7,t)):0.)+kind.y*.03;' +
     'if(l>top)g*=(top+(l-top)*.08)/l;g+=.05*(1.-dot(texture2D(wide,clamp((p+vec2(from,0.))/R,0.,1.)).rgb,vec3(.3333)))+kind.y*.045;' +
     'float i=abs(dot(n,vec2(-.548,-.836)));i=i*i*i;vec3 s=vec3(exp(-(d+1.1)*(d+1.1)*.65)*(.16+.6*i)+kind.y*exp(-(d+1.2)*(d+1.2)*.5)*.35);if(look.y>0.)s+=e*e*e*(.04+.12*i);' +
-    'gl_FragColor=vec4(clamp(g+s,0.,1.)*look.w*a,a);}';
+    'g=mix(g+s,vec3(.98),kind.z);gl_FragColor=vec4(clamp(g,0.,1.)*look.w*a,a);}';
 
   function program(frag) {
     var p = gl.createProgram();
@@ -93,28 +93,50 @@
     [.45, .8, 1.3].forEach(function (x, i) { blur(i ? T.soft : T.sharp, T.half, k * x, 0); blur(T.half, T.soft, 0, k * x); });   // wider each time: no pattern shows
     blur(T.soft, T.spare, 1, 0); blur(T.spare, T.wide, 0, 1);
   }
+  // The selection: a drop that glides from one place to the next. White, only on an input it stays glass. As in liquid.css.
+  var drop = null, goal = null, gliding = 0, before = 0;
+  function aim() {
+    var panel = $('.panel:not(.away)'), f = panel.querySelector('.focus');
+    if (!f || !f.offsetHeight || !lit) { goal = drop = null; return; }
+    var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 6 : is('row') || is('option') ? 7 : 0, side = is('top') ? 6 : 0;
+    goal = { x: b.left - o.left + side, y: b.top - o.top + less, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') || is('field') ? 0 : 1, panel: panel.id };
+    goal.r = Math.min(28, goal.h / 2);
+    if (!drop || drop.panel !== goal.panel) drop = Object.assign({}, goal);
+    else if (Math.abs(drop.y - goal.y) + Math.abs(drop.x - goal.x) + Math.abs(drop.w - goal.w) + Math.abs(drop.h - goal.h) > .5 && !gliding) { before = 0; gliding = requestAnimationFrame(glide); }
+  }
+  // The side it moves towards goes first: it stretches a little on the way.
+  function glide(now) {
+    var dt = before ? Math.min(.04, (now - before) / 1000) : .016, fast = 1 - Math.exp(-dt * 34), slow = 1 - Math.exp(-dt * 22);
+    before = now; gliding = 0;
+    if (!goal || !drop || !lit) return;
+    var a = drop.x, b = drop.y, c = a + drop.w, d = b + drop.h, x = goal.x + goal.w, y = goal.y + goal.h;
+    a += (goal.x - a) * (goal.x < a ? fast : slow); b += (goal.y - b) * (goal.y < b ? fast : slow);
+    c += (x - c) * (x > c ? fast : slow); d += (y - d) * (y > d ? fast : slow);
+    drop.x = a; drop.y = b; drop.w = c - a; drop.h = d - b; drop.r += (goal.r - drop.r) * fast; drop.white += (goal.white - drop.white) * fast;
+    if (Math.abs(a - goal.x) + Math.abs(b - goal.y) + Math.abs(c - x) + Math.abs(d - y) < .6) drop = Object.assign({}, goal);
+    else gliding = requestAnimationFrame(glide);
+    paint();
+  }
+
   // The pieces, and what is selected on them.
   function paint() {
     if (!P || !lit) return;
-    var panel = $('.panel:not(.away)'), o = canvas.getBoundingClientRect(), at = panel.getBoundingClientRect(), g = P.glass, a = g.at, f = panel.querySelector('.focus');
+    var o = canvas.getBoundingClientRect(), at = $('.panel:not(.away)').getBoundingClientRect(), g = P.glass, a = g.at;
     into(null, WIDE, HIGH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(g.p); bind([[a.sharp, T.sharp], [a.soft, T.soft], [a.wide, T.wide]]);
-    gl.uniform4f(a.look, bends() ? Math.min(1, own.blur / 30) : 1, bends() ? own.bend * .95 : 0, .2 + .25 * own.transparency / 100, own.menuBrightness / 100);
+    gl.uniform4f(a.look, bends() ? Math.min(1, own.blur / 30) : 1, bends() ? own.bend * .95 : 0, .2 + .3 * own.transparency / 100, own.menuBrightness / 100);
     gl.uniform1f(a.from, right() ? HALF - WIDE : 0);
-    function one(x, y, w, h, radius, selected) {
-      x -= o.left; y -= o.top;
-      gl.uniform4f(a.box, x, y, w, h); gl.uniform2f(a.kind, Math.min(radius, h / 2, w / 2), selected);
-      quad(g, x / WIDE, 1 - (y + h) / HIGH, w / WIDE, h / HIGH);
+    function one(x, y, p, selected) {
+      var m = 24;   // for the shadow
+      gl.uniform4f(a.box, x, y, p.w, p.h); gl.uniform3f(a.kind, Math.min(p.r, p.h / 2, p.w / 2), selected, selected ? p.white : 0);
+      quad(g, (x - m) / WIDE, 1 - (y + p.h + m) / HIGH, (p.w + 2 * m) / WIDE, (p.h + 2 * m) / HIGH);
     }
-    root.Pieces.each(function (p) { one(at.left + p.x, at.top + p.y, p.w, p.h, p.r, 0); });
-    if (f && f.offsetHeight && !panel.classList.contains('solo') && !f.classList.contains('top')) {   // the icons at the top have a piece of their own
-      var r = f.getBoundingClientRect(), less = f.classList.contains('input') || f.classList.contains('tab') ? 0 : 7;   // as in prism.css
-      one(r.left, r.top + less, r.width, r.height - 2 * less, 24, 1);
-    }
+    root.Pieces.each(function (p) { one(at.left - o.left + p.x, at.top - o.top + p.y, p, 0); });
+    if (drop) one(drop.x, drop.y, drop, 1);
   }
-  function light() { if (!lit) { lit = true; stage.classList.add('lit'); } }
-  function dim() { lit = false; stage.classList.remove('lit'); }
+  function light() { if (!lit) { lit = true; stage.classList.add('lit'); aim(); } }
+  function dim() { lit = false; goal = drop = null; stage.classList.remove('lit'); }
 
   /* ---- the pictures ---- */
   var PACE = 33;   // ms from one picture to the next: behind glass 30 a second look like 60, for half the work
@@ -166,7 +188,7 @@
     setTimeout(function () { lookAtUi().then(function () { stage.style.opacity = ''; if (P && haveUi) show(); next(); }); }, 60);
   }
 
-  root.Pieces.then(paint);
+  root.Pieces.then(function () { aim(); paint(); });
   root.Live = {
     // Chosen, or one of its settings changed. there: the menu is open
     use: function (settings, bends, there) {

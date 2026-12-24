@@ -1,0 +1,26 @@
+/* Liquid Glass: pieces of clear glass, which live/pieces.js puts below the groups of the menu. In Liquid and Frosted live/live.js draws
+   them from a copy of the video instead ("lit"): Liquid bends it at the edges, where the colors part. Clear is what is here. */
+.theme-liquid .open.on-home #scrim{opacity:.2}
+.theme-liquid .panel{background:none;border-color:transparent}
+.theme-liquid .panes{will-change:transform;   /* a layer of their own: what is selected on them does not draw them again */
+  position:absolute;z-index:-1;left:-1px;top:-1px}
+.theme-liquid .pane{position:absolute;background:rgba(13,15,21,var(--solid));box-shadow:0 10px 28px rgba(0,0,0,.24)}
+.theme-liquid .lit .pane{visibility:hidden}
+.theme-liquid .pane::before{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;padding:1.5px;opacity:var(--logo);background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 30%,rgba(255,255,255,.08) 68%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor}
+
+/* Selected: a white capsule with dark writing. "lit" draws it too, and there it glides. An input stays glass, for its logo */
+.theme-liquid .item{outline:0;border-radius:28px}
+.theme-liquid .row,.theme-liquid .option{border:solid transparent;border-width:7px 0;background-clip:padding-box}   /* well inside its piece */
+.theme-liquid .item.focus:not(.input):not(.field){--fg:#111318;--dim:#111318;--faint:#111318;--bars:rgba(16,18,23,.24);--mark:invert(1);background-color:rgba(250,250,252,var(--logo));color:#111318}
+.theme-liquid .input.focus,.theme-liquid .field.focus{background-color:rgba(255,255,255,.2);box-shadow:inset 0 0 0 3px var(--fg)}
+.theme-liquid .top{position:relative;z-index:0}
+.theme-liquid .item.top.focus:not(.input):not(.field){background:none}   /* a round piece of its own */
+.theme-liquid .top.focus::before{content:'';position:absolute;z-index:-1;left:6px;top:6px;width:52px;height:52px;border-radius:26px;background:rgba(250,250,252,var(--logo))}
+.theme-liquid .lit .item.focus:not(.input):not(.field),.theme-liquid .lit .top.focus::before,.theme-liquid .lit .input.focus{background:none;box-shadow:none}
+.theme-liquid .solo .row.focus{background-color:transparent}
+
+.theme-liquid{--bars:rgba(255,255,255,.26)}
+.theme-liquid .track{background:var(--bars)}
+.theme-liquid .tag{color:var(--fg);border-color:transparent;background-color:rgba(12,13,17,.4)}
+.theme-liquid .field{background:rgba(0,0,0,.34)}
+.theme-liquid #tip{background:rgb(13,15,21);border-color:rgba(255,255,255,.4)}
