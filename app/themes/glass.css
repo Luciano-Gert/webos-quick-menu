@@ -62,3 +62,4 @@
 .color-green.style-light{--ground:196,236,214;--pick:#0b6b43;--picked:#fff;--bar:#0b6b43}
 .color-red.style-light{--ground:250,200,200;--pick:#a3121c;--picked:#fff;--bar:#a3121c}
 .color-violet.style-light{--ground:216,202,250;--pick:#5a2bb0;--picked:#fff;--bar:#5a2bb0}
+.theme-glass.style-light #help.warn p:first-child{color:rgba(190,0,16,var(--logo))}

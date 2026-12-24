@@ -156,7 +156,7 @@ svg{flex:none;display:block}
 #full .row{height:60px}
 #help{flex:none;height:72px;padding:10px 24px 0;font-size:19px;line-height:28px;color:var(--dim)}
 #help p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28px}
-#help.warn p:first-child{color:var(--fg)}
+#help.warn p:first-child{color:rgba(255,72,62,var(--logo));font-weight:700}
 #help.warn p:first-child::before{content:'!';display:inline-block;width:20px;margin-right:10px;border:2px solid;border-radius:12px;font-size:16px;line-height:20px;text-align:center}
 #help .hold{color:var(--faint)}
 
