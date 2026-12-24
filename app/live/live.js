@@ -3,7 +3,7 @@
    the pictures over, small ones, while the menu is open. As long as there are none, or the TV keeps them to itself as with protected
    films, or cannot do it, the style looks as its stylesheet has it. */
 (function (root) {
-  var $ = function (q) { return document.querySelector(q); }, stage = $('#stage'), html = document.documentElement;
+  var $ = function (q) { return document.querySelector(q); }, stage = $('#stage');
   var WIDE = 752, HIGH = 1080, HALF = 960;   // the drawing: all that a panel can cover; half of the screen, which is what a picture shows
   var own = null, awake = false;
   function below() { return root.Themes.below(); }   // what the menu is over: is it only video, and is that HDR
@@ -93,26 +93,25 @@
     [.45, .8, 1.3].forEach(function (x, i) { blur(i ? T.soft : T.sharp, T.half, k * x, 0); blur(T.half, T.soft, 0, k * x); });   // wider each time: no pattern shows
     blur(T.soft, T.spare, 1, 0); blur(T.spare, T.wide, 0, 1);
   }
-  // The panel, and what is selected on it: measured each time, so it is right for any page, row and position.
+  // The pieces, and what is selected on them.
   function paint() {
     if (!P || !lit) return;
+    var panel = $('.panel:not(.away)'), o = canvas.getBoundingClientRect(), at = panel.getBoundingClientRect(), g = P.glass, a = g.at, f = panel.querySelector('.focus');
     into(null, WIDE, HIGH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    var panel = $('.panel:not(.away)');
-    if (panel.classList.contains('solo')) return;
-    var o = canvas.getBoundingClientRect(), g = P.glass, a = g.at, edge = html.classList.contains('attached') ? 60 : 0;
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(g.p); bind([[a.sharp, T.sharp], [a.soft, T.soft], [a.wide, T.wide]]);
     gl.uniform4f(a.look, bends() ? Math.min(1, own.blur / 30) : 1, bends() ? own.bend * .95 : 0, .2 + .25 * own.transparency / 100, own.menuBrightness / 100);
     gl.uniform1f(a.from, right() ? HALF - WIDE : 0);
-    // against the edge of the screen it goes on outside: only the corners that are seen are round
-    function one(e, radius, selected, out) {
-      var r = e.getBoundingClientRect(), x = r.left - o.left - (right() ? 0 : out), y = r.top - o.top, w = r.width + out;
-      gl.uniform4f(a.box, x, y, w, r.height); gl.uniform2f(a.kind, radius, selected);
-      quad(g, x / WIDE, 1 - (y + r.height) / HIGH, w / WIDE, r.height / HIGH);
+    function one(x, y, w, h, radius, selected) {
+      x -= o.left; y -= o.top;
+      gl.uniform4f(a.box, x, y, w, h); gl.uniform2f(a.kind, Math.min(radius, h / 2, w / 2), selected);
+      quad(g, x / WIDE, 1 - (y + h) / HIGH, w / WIDE, h / HIGH);
     }
-    one(panel, 28, 0, edge);
-    var f = panel.querySelector('.focus');
-    if (f && f.offsetHeight) one(f, 22, 1, 0);
+    root.Pieces.each(function (p) { one(at.left + p.x, at.top + p.y, p.w, p.h, p.r, 0); });
+    if (f && f.offsetHeight && !panel.classList.contains('solo') && !f.classList.contains('top')) {   // the icons at the top have a piece of their own
+      var r = f.getBoundingClientRect(), less = f.classList.contains('input') || f.classList.contains('tab') ? 0 : 7;   // as in prism.css
+      one(r.left, r.top + less, r.width, r.height - 2 * less, 24, 1);
+    }
   }
   function light() { if (!lit) { lit = true; stage.classList.add('lit'); } }
   function dim() { lit = false; stage.classList.remove('lit'); }
@@ -167,6 +166,7 @@
     setTimeout(function () { lookAtUi().then(function () { stage.style.opacity = ''; if (P && haveUi) show(); next(); }); }, 60);
   }
 
+  root.Pieces.then(paint);
   root.Live = {
     // Chosen, or one of its settings changed. there: the menu is open
     use: function (settings, bends, there) {
@@ -186,7 +186,6 @@
       if (eye) { eye.end(); eye = null; }
       if (canvas) { var c = canvas, x = gl && gl.getExtension('WEBGL_lose_context'); canvas = gl = P = T = null; c.parentNode.removeChild(c); if (x) x.loseContext(); }
     },
-    draw: paint,
     open: function () {
       awake = true; ready = looked = haveVideo = haveUi = false; flat = 0;
       dim();

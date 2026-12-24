@@ -680,7 +680,7 @@
       if (top < y) y = top; else if (bottom > y + h) y = bottom - h;
       if (y !== s.y) { s.y = y; s.style.transform = 'translate3d(0,' + -y + 'px,0)'; }
     }
-    drawHelp(); Themes.draw();
+    drawHelp();
   }
   // A row can stop applying while it is selected, for instance after a change of picture mode.
   function keepFocus() {
