@@ -903,9 +903,10 @@
     rereadTimer = setTimeout(function () { var c = dirty; dirty = []; read((c.indexOf('all') >= 0 ? everyRow() : visibleRows().filter(function (r) { return c.indexOf(r.spec.c) >= 0; })).concat(quickRows)).then(updateAll); }, 350);
   }
   function readInput() {
+    var was = ctx.app;   // another input meanwhile: the answer is older than what is known by now
     return Promise.all([TV.inputs(), TV.foreground().catch(function () { return ''; })]).then(function (r) {
       inputs = r[0];
-      if (r[1] && r[1] !== ctx.app) goTo(r[1]); else drawInputs();
+      if (r[1] && r[1] !== ctx.app && was === ctx.app) goTo(r[1]); else drawInputs();
     }).catch(function () {});
   }
   // Every question to the TV holds this page up for a moment, and ten at once would spoil the opening. So they are
