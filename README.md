@@ -43,7 +43,7 @@ On webOS 26 it appears by itself when the TV is in a game mode: real FPS and Hz 
 
 ### Full panel
 
-One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, TV, the menu itself and info. Most settings have a line below that says what they do. LG's own settings are still there for updates, accounts and channels, under *Info > Open LG settings*.
+One click away, at the gear. It opens on the icons of its pages: up and down change the page, right or OK goes into it. The pages are picture, sound, network, gaming, tone and color, motion, calibration, TV, the menu itself and info. Most settings have a line below that says what they do. LG's own settings are still there for updates, accounts and channels, under *Info > Open LG settings*.
 
 ![The full panel: picture, gaming and calibration](docs/full-panel.png)
 

@@ -11,7 +11,7 @@ for(const lang of [process.argv[2]]){
  const over=()=>p.evaluate(()=>[...document.querySelectorAll('.row:not([hidden]) .name,.row:not([hidden]) .value,#help p,.option .name,.head span')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow==='hidden').map(e=>e.textContent));
  await shot('quick');
  await K('ArrowUp','ArrowUp'); for(let i=0;i<12&&!(await p.evaluate(()=>document.querySelector('.focus').classList.contains('gear')));i++)await K('ArrowDown');
- await K('Enter'); await K('Escape');
+ await K('Enter');
  const ids=await p.evaluate(()=>PAGES.map(x=>x.id));
  for(const id of ids){ await p.waitForTimeout(120); await K('ArrowRight'); await shot(id); const o=await over(); ok(lang+' '+id+' fits',!o.length,o);
    // every row: overflow of help text too

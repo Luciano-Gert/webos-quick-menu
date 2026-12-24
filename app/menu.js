@@ -558,18 +558,20 @@
     setFocus((p.at && p.at.usable() ? p.at : rows[0]).el);
   }
   var direct = false;   // opened on the full panel from outside, as from a home screen: Back leaves instead of showing the quick menu
+  // It starts at the first page, with the cursor on its icon, so that any other page is a press or two away. Only who asks
+  // for a page, as with the Wi-Fi icon, is taken into it.
   function openFull(page, quiet) {
-    if (page >= 0) { pages[current].view.hidden = true; tabs[current].classList.remove('current'); current = page; }
+    var enter = page >= 0;
     full.hidden = false;
     $('#quick').classList.add('away'); full.classList.remove('away');
     mode = 'full'; zone = 'page';
-    showPage(current);
+    showPage(enter ? page : 0);
     setFocus(tabs[current]); zone = 'rail';
-    if (!quiet) readFull();
+    if (!quiet) readFull(enter);
     moved = false;
-    if (pages[current].rows.some(function (r) { return r.usable(); })) enterPage();
+    if (enter) enterPage();
   }
-  function readFull() { readAll().then(function () { if (mode === 'full' && zone === 'rail' && focus === tabs[current] && !moved) enterPage(); }); }
+  function readFull(enter) { readAll().then(function () { if (enter && mode === 'full' && zone === 'rail' && focus === tabs[current] && !moved) enterPage(); }); }
   function closeFull() {
     if (mode !== 'full') return;
     grow();
