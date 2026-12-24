@@ -1031,7 +1031,20 @@
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
   var seen = recollect('quickMenuSeen');
-  seen.by = seen.by || {}; seen.last = seen.last || {};
+  seen.by = seen.by || {}; seen.last = seen.last || {}; seen.light = seen.light || {};
+  /* A film in Dolby Vision has a picture mode, and a brightness, of its own. When one starts or ends, the menu would show the
+     brightness of the other until the TV has been quiet for a moment (see doubt). So the last one of each is remembered, and
+     shown at once. Only shown: changing it still waits for what the TV says. Not right after a change of input, when the TV
+     names several modes in a row. */
+  var litBy = '', cameAt = 0;
+  function lightKey(mode, range) { return [ctx.app, mode, String(range || '').replace(/ALLM$/, '')].join(' '); }
+  function foresee(x) {
+    var key = lightKey(x.mode, x.dimension.dynamicRange), v = seen.light[key], fresh = key !== litBy;
+    litBy = key;
+    if (!fresh || v === undefined || blind || !vals.picture || Date.now() - cameAt < LONGEST || TV.busy('picture', 'backlight')) return;
+    vals.picture.backlight = v;
+    updateAll();   // also while closed: it opens with what is drawn already
+  }
   function slot(app) { return app + (gaming() ? ' game' : ''); }
   function remember() {
     var v = {}, d = {};
@@ -1041,6 +1054,7 @@
       (v[c] = v[c] || {})[k] = vals[c][k]; (d[c] = d[c] || {})[k] = desc[c][k];
     });
     if (ctx.app && !unsure && !blind) seen.by[seen.last[ctx.app] = slot(ctx.app)] = { vals: v, desc: d, ctx: Object.assign({}, ctx), video: live.video, vrr: live.vrr, audio: live.audio, fps: live.fps };
+    if (ctx.app && !unsure && !blind && vals.picture && vals.picture.backlight !== undefined) seen.light[lightKey(ctx.pictureMode, ctx.range)] = vals.picture.backlight;
     seen.app = ctx.app; seen.inputs = inputs; seen.region = region; seen.net = Net.state();
   }
   // The input chosen here is where the next opening will be: have it drawn by then.
@@ -1055,7 +1069,7 @@
     var moved = !!ctx.app;   // the very first answer is not a change: there is nothing to hold on to
     recall(app);
     if (blind) { ctx = { app: app, input: '', signal: '', pictureMode: '', range: '' }; live.video = null; live.vrr = 'off'; live.audio = ''; live.fps = 0; }
-    if (moved) doubt(true);
+    if (moved) { cameAt = Date.now(); doubt(true); }
     document.body.classList.toggle('on-home', app === HOME);
     drawInputs(); updateAll();
     if (blind && document.body.classList.contains('open')) learn(session);
@@ -1082,6 +1096,7 @@
       if (x.app) { if (x.app !== ctx.app && !going) { if (ready) remember(); goTo(x.app); if (!opened || !moved) setFocus(start()); } return; }
       said = x;
       if (!here(x)) return;
+      foresee(x);
       if (blind) { takeMode(x); updateAll(); }   // the first thing the TV says about it is not a change
       if (unsure || (x.mode !== ctx.pictureMode && !TV.busy('picture', 'pictureMode'))) doubt();
     });
