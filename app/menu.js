@@ -113,8 +113,9 @@
   }
   function recollect(key) { try { return JSON.parse(localStorage[key]); } catch (e) { return (window.MENU_MEMORY || {})[key] || {}; } }
   function keep(key, value) { try { localStorage[key] = JSON.stringify(value); } catch (e) {} }
-  var filed = '', filedAt = 0;
+  var filed = '', filedAt = 0, filing = 0;
   function file() {   // after closing: when a setting or an input is new, otherwise now and then
+    clearTimeout(filing);
     var what = JSON.stringify([own, Object.keys(seen.by), seen.last, seen.is]);
     if (what === filed && Date.now() - filedAt < 600000) return;
     filed = what; filedAt = Date.now();
@@ -133,7 +134,8 @@
     root.setProperty('--line', grey(74, 71, 68)); root.setProperty('--logo', k);
     Labels.use(own.language);
   }
-  function saveOwn() { keep('quickMenu', own); applyOwn(); }
+  // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
+  function saveOwn() { keep('quickMenu', own); applyOwn(); clearTimeout(filing); filing = setTimeout(file, 500); }
 
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
   function plain(s) { var e = el(''); e.textContent = s; return e.innerHTML ? '<span class="value">' + e.innerHTML + '</span>' : null; }
