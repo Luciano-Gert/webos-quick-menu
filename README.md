@@ -33,7 +33,7 @@ One take on the real TV, at real speed. It was only retouched to hide personal d
 
 ### Quick menu
 
-Inputs with their logos, OLED brightness, picture mode, sound, screen off and sleep timer, plus up to three settings [you choose](#add-your-own-settings). It remembers each input and opens with the right view at once. A dot on an input means that its device is on and sending a picture.
+Inputs with their logos, OLED brightness, picture mode, sound, screen off and a sleep timer that counts down next to the clock, plus up to three settings [you choose](#add-your-own-settings). It remembers each input and opens with the right view at once. A dot on an input means that its device is on and sending a picture.
 
 ![The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2](docs/quick-menu.png)
 
