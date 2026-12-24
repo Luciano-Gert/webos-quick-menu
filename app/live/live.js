@@ -98,7 +98,7 @@
   function aim() {
     var panel = $('.panel:not(.away)'), f = panel.querySelector('.focus');
     if (!f || !f.offsetHeight || !lit) { goal = drop = null; return; }
-    var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 10 : is('row') || is('option') ? 7 : 0, side = is('top') ? 10 : 0;
+    var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 6 : is('row') || is('option') ? 7 : 0, side = is('top') ? 6 : 0;
     goal = { x: b.left - o.left + side, y: b.top - o.top + less, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') || is('field') ? 0 : 1, panel: panel.id };
     goal.r = Math.min(28, goal.h / 2);
     if (!drop || drop.panel !== goal.panel) drop = Object.assign({}, goal);

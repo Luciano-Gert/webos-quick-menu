@@ -19,6 +19,8 @@ const measure=p=>p.evaluate(async()=>{
   for(const o of looks){ await wear(o); const s=snap(), name=[o.theme,o.themeStyle,o.themeColor,o.side,o.attached==='on'&&'edge'].filter(Boolean).join(' '), edge=html.classList.contains('attached'); n++;
     const want=black.panel.split(',').map(Number); if(edge){want[0]=0;want[1]=0;want[2]+=24;want[3]=1080} if(s.panel!==want.join())bad.push(name+': panel '+s.panel+' and not '+want);
     // Two pixels of border are inside the panel or not: the content does not move by that
+    // The one exception: in Liquid Glass, Wi-Fi and settings are pieces of their own, which end where the others do
+    if(o.theme==='liquid')s.parts=s.parts.map(x=>x.replace(/^(item top\b.*? )(\d+)( \d+ 64 64 )/,(m,a,n,z)=>a+(n-(/gear/.test(a)?25:29))+z));
     s.parts.forEach((x,i)=>{if(x!==black.parts[i]&&bad.length<12){bad.push(name+': '+x+' | '+black.parts[i])}}); if(s.parts.length!==black.parts.length)bad.push(name+': other pieces'); }
   await wear(looks[0]); return {n,pieces:black.parts.length,bad}; });
 let total=0; const pins=['picture.energySaving','picture.eyeComfortMode','other.darkMode'];

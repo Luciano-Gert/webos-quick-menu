@@ -1,5 +1,5 @@
 /* For themes that are made of pieces instead of one panel: a piece of glass below each group of the menu. themes.js loads this only
-   for them. Nothing in the menu moves: the pieces are read from the menu as it is laid out, so any row, pin or page gets its own. */
+   for them. The pieces are read from the menu as it is laid out, so any row, pin or page gets its own. */
 (function (root) {
   var $ = function (q) { return document.querySelector(q); }, SIDE = 12, PAD = 8, GAP = 8, ROUND = 32;
   var on = false, list = [], drawn = {}, holders = {}, then = null;
@@ -36,10 +36,13 @@
     close();
     if (!out.length) return [];   // nothing in it yet
     air(out);
-    // The clock and the icons: one piece as wide as the others, on the middle of the icons and as high as there is room for
-    var top = around([bar], SIDE), icon = bar.querySelector('.top').getBoundingClientRect(), mid = icon.top + icon.height / 2;
-    top.h = 2 * Math.min(icon.height / 2, out[0].y - GAP - mid); top.y = mid - top.h / 2;
-    return [top].concat(out);
+    // The clock and the icons: round, on the middle of the icons, and as high as there is room for
+    var tops = [].map.call(bar.querySelectorAll('.top'), function (e) {
+      var p = around([e], 0), mid = p.y + p.h / 2, h = 2 * Math.min(p.h / 2, out[0].y - GAP - mid);
+      return { x: p.x + (p.w - h) / 2, y: mid - h / 2, w: h, h: h };
+    }), clock = around([bar], SIDE);
+    clock.w = tops[0].x - GAP - clock.x; clock.y = tops[0].y; clock.h = tops[0].h;
+    return [clock].concat(tops, out);
   }
   function full() {
     var tabs = [].filter.call($('#rail').children, shown), row = $('#full .row.focus');
