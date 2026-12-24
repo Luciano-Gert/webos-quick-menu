@@ -2,7 +2,7 @@
 
 A fast replacement for the quick menu and the settings of rooted LG TVs, in pure black or in glass. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
-**Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
+**Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -78,6 +78,7 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 | **LG C6** | 26 |
 | **LG C5** (OLED55C5PSA) | 26 (11.2) |
 | **LG C2** (OLED65C21LA) | 26 (11.2) |
+| **LG G5** | 25 |
 | **LG B9** (OLED55B9SLA) | 4.10 |
 
 **Is yours not here?** It may still work, nobody has told us yet. [Send a report](#report-a-bug), also when everything works, and it goes on the list.
@@ -185,7 +186,8 @@ For webOS 25 and below. LG's quick menu is part of the system there and not an a
 
 | What you see | What to do |
 |---|---|
-| **The Settings button still opens LG's menu** | open LG Input Hook once, then try again |
+| **The Settings button still opens LG's menu** | open LG Input Hook once, then try again. If that does not help, restart the TV |
+| **"DeprecationWarning: Buffer()"** | this is normal. The installation worked if it ends with `on` |
 | **"The Settings button needs LG Input Hook"** | the menu is installed, but that app is missing: do step 1 |
 | **"logos from the TV: none"** | this is normal on some TVs. Dolby and ISF are shown as words instead of logos |
 | **"not possible on this TV yet"** | the installer does not know this TV, and changed nothing. Please [send a report](#report-a-bug) |
