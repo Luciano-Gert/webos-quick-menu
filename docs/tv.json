@@ -22,7 +22,7 @@
         "rootRequired": true,
         "ipkUrl": "https://github.com/Luciano-Gert/webos-quick-menu/releases/download/v1.3.0/io.github.lucianogert.quickmenu_1.3.0_all.ipk",
         "ipkHash": {
-          "sha256": "66628237abdb8af0e11ef52f536803c63f6d0b2e041813bf148f5dfc3dfdfb3e"
+          "sha256": "ca1aa29dd31b6791423bde4bab3c2dc492ca9a02aaa17e4961dd841b48f77c45"
         }
       }
     }
