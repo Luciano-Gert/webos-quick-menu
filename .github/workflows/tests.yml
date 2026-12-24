@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [app, bridge, brightness, first, form, idle, install, live, older, pins, safe, sleep, themes, tvinfo, wifi, browser en, browser pt, browser de, views en, views pt, views de]
+        test: [app, bridge, brightness, first, form, idle, install, live, looks, names, older, pins, safe, sleep, themes, tvinfo, wifi, browser en, browser pt, browser de, views en, views pt, views de]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

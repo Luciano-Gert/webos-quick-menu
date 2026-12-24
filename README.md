@@ -58,7 +58,11 @@ One click away, at the gear. It opens on the icons of its pages: up and down cha
 - **Glass** lets the picture through: Clear, Smoke, Fade, Light or Solid, in six colors, as see-through as you like. By [picu555](https://github.com/picu555).
 - **Liquid Glass** is made of pieces that bend the picture at their edges. It draws the video again, live, and so asks more of the TV: the menu says so where you choose it. Its Clear style does without that.
 
-The menu can also stand on the right, or against the edge of the screen. All of it is under *This menu*. To make a theme of your own, see [Making a theme](app/themes/README.md).
+The menu can also stand on the right, or against the edge of the screen. All of it is under *This menu*.
+
+**Look for each input** has one look for everything (the default), the color of the device that is on (*Match my input*, in Glass), or a look of its own for any input, the home screen and apps (*I choose*).
+
+To make a theme of your own, see [Making a theme](app/themes/README.md).
 
 ### Network, without leaving the picture
 
@@ -241,7 +245,7 @@ Only what makes the menu look and feel right. Picture settings are up to you.
 
 ## Your own logos
 
-Your devices are recognised by the name the TV gives them. Some are only recognised while they are turned on, and a computer often not at all. You can choose the logo and name of each one yourself, on a page you open on your phone or computer:
+Your devices are recognised by the name the TV gives them. Some are only recognised while they are turned on, and a computer often not at all. Names you typed in Glasshouse are used here too. You can choose the logo and name of each one yourself, on a page you open on your phone or computer:
 
 | Your TV | How to open the page |
 |---|---|

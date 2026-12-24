@@ -19,6 +19,24 @@ exports.write = function (file, data, mode) {
   fs.renameSync(file + '.new', file);
 };
 exports.save = function (inputs) { exports.write(FILE, START + JSON.stringify(inputs).replace(/</g, '\\u003c') + ';\n'); };
+// The names typed in Glasshouse for its home, so that nobody types them twice. It keeps them by port ("hdmi2"), or by port and
+// device ("hdmi3:switch").
+exports.typed = function () {
+  var all = {}, out = {};
+  try { all = JSON.parse(fs.readFileSync(path.join(process.env.GLASSHOUSE || '/var/lib/tvweb', 'home.json'), 'utf8')).deviceNames || {}; } catch (e) {}
+  exports.IDS.forEach(function (id) {
+    var port = 'hdmi' + id.slice(-1), more = Object.keys(all).filter(function (k) { return k.indexOf(port + ':') === 0; }), name = all[port] || (more.length === 1 ? all[more[0]] : '');
+    if (typeof name === 'string' && name.trim()) out[id] = name.trim().slice(0, 40);
+  });
+  return out;
+};
+// Into the menu. Returns whether they are new.
+exports.takeNames = function () {
+  var file = path.join(ROOT, 'app/mine/names.js'), text = 'window.MENU_NAMES = ' + JSON.stringify(exports.typed()).replace(/</g, '\\u003c') + ';\n', was = '';
+  try { was = fs.readFileSync(file, 'utf8'); } catch (e) {}
+  if (was !== text) exports.write(file, text);
+  return was !== text;
+};
 exports.tvNames = function (cb) {
   require('child_process').execFile('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.eim/getAllInputStatus', '{}'], { timeout: 5000 }, function (e, out) {
     var names = {};
@@ -38,17 +56,19 @@ exports.splash = function (id, preset) {
 function seen() {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'app/mine/memory.js'), 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')).quickMenuSeen.is || {}; } catch (e) { return {}; }
 }
+// Glasshouse saved something. Only new names count.
+if (require.main === module && process.argv[2] === 'names') console.log(exports.takeNames() ? 'changed' : 'same');
 // When the TV starts: the logo of a device that was recognised after the installation.
-if (require.main === module && process.argv[2] === 'boot') {
+else if (require.main === module && process.argv[2] === 'boot') {
   var chosen = exports.saved(), is = seen();
   exports.IDS.forEach(function (id) { var mine = chosen[id] || {}; if (!mine.preset && !mine.logo && exports.config.presets[is[id]]) exports.splash(id, is[id]); });
 }
 // At install: finds out what is connected, so nobody has to set anything up.
 else if (require.main === module) exports.tvNames(function (names) {
-  var saved = exports.saved(), is = seen();
-  exports.save(saved);
+  var saved = exports.saved(), is = seen(), typed = exports.typed();
+  exports.save(saved); exports.takeNames();
   exports.IDS.forEach(function (id) {
     var mine = saved[id] || {};
-    exports.splash(id, mine.preset || (mine.logo ? '' : exports.config.recognise(names[id]) || is[id]));
+    exports.splash(id, mine.preset || (mine.logo ? '' : exports.config.recognise(typed[id]) || exports.config.recognise(names[id]) || is[id]));
   });
 });

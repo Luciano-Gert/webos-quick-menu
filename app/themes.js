@@ -1,8 +1,8 @@
-/* Themes: how the menu looks. Each is an entry in this list and a stylesheet in themes/, and only the one in use is loaded, so
+/* Themes: how the menu looks. Each is an entry in this list and a stylesheet in themes/, and only what is in use is loaded, so
    it costs nothing to have many. What a theme may and may not do is in themes/README.md, and test/themes.mjs checks it.
    Where the menu stands (the side, and against the edge or not) is no theme's business: style.css does that for all of them. */
 (function (root) {
-  var html = document.documentElement, link = null, loading = null;
+  var html = document.documentElement;
   /* id: also the name of the stylesheet, and the class theme-<id>. Optional:
      styles, colors   what there is to choose from: the classes style-<x> and color-<x>. The first is the usual one
      clear            the styles that let the picture through, and so have a transparency
@@ -23,18 +23,20 @@
   ];
   function has(list, x) { return !!list && list.indexOf(x) >= 0; }
   function find(id) { return LIST.filter(function (t) { return t.id === id; })[0] || LIST[0]; }
-  // The new look is put on once its stylesheet is there, all in one go.
+  // A stylesheet is loaded once. It stays then, but only that of the theme that is worn is on, so changing back takes no time.
+  var sheets = {}, worn = 'black', coming = null;
   function sheet(id) {
-    if ((link ? link.id : 'theme-black') === 'theme-' + id) return loading;
-    if (link) link.parentNode.removeChild(link);
-    link = null;
-    if (id === 'black') return (loading = null);   // that is style.css itself
-    link = document.createElement('link'); link.rel = 'stylesheet'; link.id = 'theme-' + id;
-    var mine = loading = new Promise(function (ok) { link.onload = link.onerror = function () { if (loading === mine) loading = null; ok(); }; });
-    link.href = 'themes/' + id + '.css';
-    document.head.appendChild(link);
-    return loading;
+    if (id === 'black' || sheets[id]) return sheets[id] || null;   // black is style.css itself
+    var e = document.createElement('link'), s = sheets[id] = { link: e };
+    s.wait = new Promise(function (ok) {
+      e.onload = function () { s.wait = null; only(); ok(); };
+      e.onerror = function () { s.wait = null; delete sheets[id]; document.head.removeChild(e); ok(); };
+    });
+    e.rel = 'stylesheet'; e.id = 'theme-' + id; e.href = 'themes/' + id + '.css';
+    document.head.appendChild(e);
+    return s;
   }
+  function only() { Object.keys(sheets).forEach(function (id) { var c = sheets[id].link.sheet; if (c && c.disabled !== (id !== worn)) c.disabled = id !== worn; }); }
   // What only some themes need, loaded with the first of them: the pieces they are made of, and the live copy of the video.
   var files = {}, pending = 0, wanted = null, turn = 0;
   function file(name) {
@@ -73,21 +75,22 @@
   }
   root.Themes = {
     list: LIST,
-    /* own: the menu's settings. Puts a choice this theme does not have back to its usual one, and tells what there is to choose. */
-    apply: function (own) {
+    /* tone: a color for now, in place of the chosen one. own: the menu's settings. Puts a choice this theme does not have back to its usual one, and tells what there is to choose. */
+    apply: function (own, tone) {
       var t = find(own.theme), clear, x, names;
       own.theme = t.id; back(own, t);
       if (t.styles && !has(t.styles, own.themeStyle)) own.themeStyle = t.styles[0];
       if (t.colors && !has(t.colors, own.themeColor)) own.themeColor = t.colors[0];
       tune(own, t); x = 1 - own.transparency / 100;
       clear = has(t.clear, own.themeStyle);
+      var color = has(t.colors, tone) ? tone : own.themeColor;
       var edge = !(t.styles && has(t.edgeless, own.themeStyle)), light = !!t.styles && has(t.light, own.themeStyle);
-      names = ['theme-' + t.id, t.styles && 'style-' + own.themeStyle, t.colors && own.themeColor !== t.colors[0] && 'colored color-' + own.themeColor,
+      names = ['theme-' + t.id, t.styles && 'style-' + own.themeStyle, t.colors && color !== t.colors[0] && 'colored color-' + color,
         own.side === 'right' && 'at-right', edge && own.attached === 'on' && 'attached'].filter(Boolean).join(' ');
-      var how = t.live && t.live[own.themeStyle], mine = ++turn;
-      function wear() { if (html.className !== names) html.className = names; extras(own, t.pieces, how); }
-      var wait = sheet(t.id);
-      if (wait) { extras(own); wait.then(function () { if (mine === turn) wear(); }); } else wear();   // chosen again meanwhile: the last one counts
+      var how = t.live && t.live[own.themeStyle], mine = ++turn, s = coming = sheet(t.id);
+      // All in one go, once the stylesheet is there. Until then everything stays as it is.
+      function wear() { worn = t.id; only(); if (html.className !== names) html.className = names; extras(own, t.pieces, how); }
+      if (s && s.wait) s.wait.then(function () { if (mine === turn) wear(); }); else wear();   // chosen again meanwhile: the last one counts
       // How solid the panel is, from 1 to 0. Never below 0.4: the writing has to stay readable.
       html.style.setProperty('--solid', String(Math.round((.4 + .6 * x) * 100) / 100));
       return { live: how || [], styles: t.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
@@ -98,10 +101,13 @@
       style = style || (id === own.theme ? own.themeStyle : (own.looks || {})[id]) || t.styles[0];
       return !!(t.live && t.live[style]) || has(t.slow, style);
     },
+    // Themes that will be needed: another input has another look, and is not to wait for it.
+    load: function (ids) { ids.forEach(sheet); },
+    colors: function (id) { return find(id).colors || []; },
     below: function () { return { video: true, hdr: false }; },   // menu.js knows
     // For the live copy, if there is one. open: a promise when there is something to wait for before the menu may be seen
     open: function () { return call('open'); }, settled: function () { call('settled'); }, close: function () { call('close'); },
-    waiting: function () { return !!loading || pending > 0; },
-    ready: function () { return Promise.all([loading].concat(Object.keys(files).map(function (n) { return files[n]; }))); }
+    waiting: function () { return !!(coming && coming.wait) || pending > 0; },
+    ready: function () { return Promise.all([coming && coming.wait].concat(Object.keys(files).map(function (n) { return files[n]; }))); }
   };
 })(window);

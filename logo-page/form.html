@@ -49,9 +49,9 @@ W.tips.forEach(function (t) { document.getElementById('tips').append(el('dt', { 
 function el(tag, props, kids) { var e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach(function (k) { e.append(k); }); return e; }
 function canvas(w, h) { return el('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) }); }
 
-function card(id, had, tv) {
-  var s = state[id] = { name: had.name || '', preset: had.preset || (had.logo ? '' : MENU_CONFIG.recognise(tv) || 'plain'), src: had.logo ? '/quick-menu/' + had.logo : '', h: had.h || 0, hidden: !!had.hidden, image: null, set: !!Object.keys(had).length };
-  var tile = el('div', { className: 'tile' }), picks = el('div', { className: 'picks' }), size = el('input', { type: 'range', min: 24, max: 60, id: id + 's' }), fallback = function () { return known().name || tv || id.replace('_', ' '); };
+function card(id, had, tv, typed) {   // typed: its name in Glasshouse
+  var s = state[id] = { name: had.name || '', preset: had.preset || (had.logo ? '' : MENU_CONFIG.recognise(typed) || MENU_CONFIG.recognise(tv) || 'plain'), src: had.logo ? '/quick-menu/' + had.logo : '', h: had.h || 0, hidden: !!had.hidden, image: null, set: !!Object.keys(had).length };
+  var tile = el('div', { className: 'tile' }), picks = el('div', { className: 'picks' }), size = el('input', { type: 'range', min: 24, max: 60, id: id + 's' }), fallback = function () { return typed || known().name || tv || id.replace('_', ' '); };
   var name = el('input', { type: 'text', maxLength: 40, value: s.name, id: id + 'n' }), pick = el('input', { type: 'file', accept: 'image/*', hidden: true }), own = el('button', { type: 'button', className: 'own', textContent: W.own }), show = el('input', { type: 'checkbox', checked: !s.hidden });
   function known() { return KNOWN[s.preset] || {}; }
   function draw() {
@@ -96,7 +96,7 @@ function shrink(f) {
 var key = /[?&]k=([^&]+)/.exec(location.search), api = '/api/quick-menu/inputs' + (key ? '?k=' + key[1] : '');
 fetch(api).then(function (r) { return r.json(); }).then(function (r) {
   if (!r.ok) throw W[r.error] || r.error;
-  ['HDMI_1', 'HDMI_2', 'HDMI_3', 'HDMI_4'].forEach(function (id) { card(id, r.inputs[id] || {}, r.tv[id]); });
+  ['HDMI_1', 'HDMI_2', 'HDMI_3', 'HDMI_4'].forEach(function (id) { card(id, r.inputs[id] || {}, r.tv[id], (r.typed || {})[id]); });
 }).catch(function (e) { said.textContent = typeof e === 'string' ? e : W.gone; });
 saveButton.onclick = function () {
   var inputs = {}; Object.keys(state).forEach(function (id) { var s = state[id]; if (s.set) inputs[id] = { name: s.name, h: s.h, hidden: s.hidden, preset: s.preset, image: s.preset ? undefined : s.image || undefined, keep: !s.preset && !s.image }; });

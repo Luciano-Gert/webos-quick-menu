@@ -73,8 +73,15 @@ case "$1" in
       luna-send -w 3000 -n 1 luna://com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.quicksettings"}' 2>/dev/null | grep -q '"returnValue": *true' && break; sleep 3
     done
     apply; tail -n 200 $LOG > $LOG.new && mv $LOG.new $LOG
+    # Names typed in Glasshouse belong in the menu as well.
+    names() {
+      [ -f $G/home.json ] || return 0; N=$(md5sum < $G/home.json); [ "$N" = "$SEEN" ] && return 0; SEEN=$N
+      [ "$(node $ROOT/tools/inputs.js names 2>/dev/null)" = changed ] && want menu && sh $ROOT/quick-menu.sh reload >/dev/null 2>&1; return 0
+    }
+    names
     # A Glasshouse update brings its own files back. Looks once a minute, and lets the update finish first.
     while sleep 60; [ -f $ROOT/state/parts ]; do
+      names
       [ -f $G/lib/routes.js ] && [ "$(md5sum < $G/lib/routes.js)" != "$(cat $ROOT/state/seen 2>/dev/null)" ] && { sleep 20; glasshouse; }
     done ;;
   refresh) want home && glasshouse ;;   # after new logos

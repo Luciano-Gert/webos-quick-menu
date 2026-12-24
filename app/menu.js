@@ -52,7 +52,7 @@
   /* ---- what is known about the TV: vals and desc by category and key ---- */
   var vals = {}, desc = {}, ctx = { input: '', signal: '', pictureMode: '', app: '' }, inputs = [], cards = {};
   // Settings that are not in the TV's settings service: this menu's own, and the network.
-  var local = { menu: function (k) { saveOwn(); if (k === 'tvInfo') readSystem(); }, net: function (k, v) { Net.write(k, v); } };
+  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); }, net: function (k, v) { Net.write(k, v); } };
   // Nothing is changed from a remembered value: every key has to be read since the menu opened, because the
   // input, or another remote, may have changed it. known: key -> the opening it was last read in.
   var known = {}, session = 0;
@@ -116,37 +116,92 @@
   var filed = '', filedAt = 0, filing = 0;
   function file() {   // after closing: when a setting or an input is new, otherwise now and then
     clearTimeout(filing);
-    var what = JSON.stringify([own, Object.keys(seen.by), seen.last, seen.is]);
+    var what = JSON.stringify([kept(), Object.keys(seen.by), seen.last, seen.is]);
     if (what === filed && Date.now() - filedAt < 600000) return;
     filed = what; filedAt = Date.now();
-    TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: own, quickMenuSeen: seen }) + ';\n').catch(function () {});
+    TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: kept(), quickMenuSeen: seen }) + ';\n').catch(function () {});
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', pins: [] };
+  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
+  var first = Object.assign({}, own);
   Object.assign(own, recollect('quickMenu'));
+  /* The look. lookMode: 'same' is one for everything, 'match' the same in the color of the device that is on, and with 'each' any
+     input, the home screen or an app can have its own. own.all and own.each keep them; own.theme and the rest of LOOK are what is
+     worn right now: that of what is on, or on the menu's own page that of the one chosen there (own.lookFor). */
+  var LOOK = ['theme', 'themeStyle', 'themeColor', 'transparency', 'blur', 'bend', 'side', 'attached', 'tuned'], HOMES = /^com\.(webos\.app\.(full)?home|tvweb\.home)$/, dressing = false, tinted;
+  own.each = own.each || {}; own.apps = own.apps || {};   // apps: their names
+  own.lookFor = 'all';   // chosen anew whenever the page opens
+  function lookNow() { var o = {}; LOOK.forEach(function (k) { if (own[k] !== undefined) o[k] = own[k]; }); return o; }
+  // What is on, by the name its look is kept under: an input, 'home' (LG's, or Glasshouse's in its place), or 'app:' and an app
+  function placeNow() {
+    var d = inputs.filter(function (x) { return x.appId === ctx.app; })[0];
+    return d ? d.id : !ctx.app ? '' : HOMES.test(ctx.app) ? 'home' : 'app:' + ctx.app;
+  }
+  function places() {
+    var now = placeNow(), apps = Object.keys(own.each).concat(now).filter(function (x, i, a) { return /^app:/.test(x) && a.indexOf(x) === i; });
+    return ['all'].concat(inputs.filter(function (d) { return !look(d).hidden; }).map(function (d) { return d.id; }), 'home', apps);
+  }
+  function askName(app) {   // of an app that is on
+    if (!/^app:/.test(placeNow()) || own.apps[app]) return;
+    TV.appTitle(app).then(function (t) { if (t) { own.apps[app] = t; saveOwn(); updateAll(); } }).catch(function () {});
+  }
+  function tone() { var d = own.lookMode === 'match' && inputs.filter(function (x) { return x.appId === ctx.app; })[0]; return own.lookMode !== 'match' ? '' : d && look(d).tone || Themes.colors(own.theme)[0]; }
+  // A setting of this menu was changed: if it is one of the look, that is kept where it belongs.
+  function chosenLook(k) {
+    if (k === 'lookMode') own.lookFor = own.lookMode === 'each' && placeNow() || 'all';
+    if (k === 'lookMode' || k === 'lookFor') return redress();
+    if (LOOK.indexOf(k) < 0) return;
+    applyOwn();   // the theme may bring settings along
+    if (own.lookMode === 'each' && own.lookFor !== 'all') own.each[own.lookFor] = lookNow(); else own.all = lookNow();
+    if (own.lookMode === 'match' && !Themes.colors(own.theme).length) own.lookMode = 'same';
+  }
+  // Into the look of what is on now. Themes other inputs need are loaded by then, so it is there at once.
+  function redress() {
+    if (!own.all) own.all = lookNow();
+    var each = own.lookMode === 'each', l = each && own.each[dressing ? own.lookFor : placeNow()] || own.all, t = tone();
+    if (each) Themes.load(Object.keys(own.each).map(function (x) { return own.each[x].theme; }).concat(own.all.theme));
+    if (t === tinted && JSON.stringify(l) === JSON.stringify(lookNow())) return;
+    LOOK.forEach(function (k) { own[k] = l[k] === undefined ? first[k] : l[k]; if (own[k] === undefined) delete own[k]; });
+    tinted = t; applyOwn();
+    Object.assign(l, lookNow());
+  }
+  // The menu's own page comes up with the look of what is on, if that has its own, and wears what is set there.
+  function pageLook() {
+    var now = mode === 'full' && PAGES[current].id === 'menu';
+    if (now && !dressing) own.lookFor = own.lookMode === 'each' && own.each[placeNow()] ? placeNow() : 'all';
+    if (now) askName(ctx.app);
+    dressing = now; offer(); redress();
+  }
+  function offer() {
+    desc.menu.lookFor = choice(places()); desc.menu.lookFor.visible = own.lookMode === 'each';
+    desc.menu.lookMode = choice(Themes.colors((own.all || own).theme).length ? ['same', 'match', 'each'] : ['same', 'each']);
+  }
+  // What is kept is always the look for everything: which input was on last does not matter.
+  function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
   desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt']), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   function applyOwn() {
-    var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
+    var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own, tone()), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
     function grey(c, dark) { return 'rgb(' + c.map(function (x) { return Math.round(dark ? x : x * k); }).join(',') + ')'; }
     ['--fg', '--dim', '--faint'].forEach(function (n, i) { root.setProperty(n, grey(ink[i], is.light)); });
     root.setProperty('--line', grey([74, 71, 68])); root.setProperty('--logo', k);
     desc.menu.themeStyle.values = is.styles; desc.menu.themeColor.values = is.colors;
-    desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1;
+    desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1 && own.lookMode !== 'match';
     desc.menu.transparency.visible = is.clear; desc.menu.attached.visible = is.edge;
     ['blur', 'bend'].forEach(function (k) { desc.menu[k].visible = is.live.indexOf(k) >= 0; });
     Labels.use(own.language);
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
-  function saveOwn() { keep('quickMenu', own); applyOwn(); clearTimeout(filing); filing = setTimeout(file, 500); }
+  function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
 
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
   function plain(s) { var e = el(''); e.textContent = s; return e.innerHTML ? '<span class="value">' + e.innerHTML + '</span>' : null; }
   function video(f) { return function () { var v = seenTv && seenTv.video, i = v && (v.videoInfo || {}); return v ? plain(f(v, i)) : null; }; }
   var ACTS = {
+    lookReset: { show: function () { return own.lookMode === 'each' && own.each[own.lookFor] ? '' : null; }, press: function () { delete own.each[own.lookFor]; redress(); saveOwn(); updateAll(); } },
     copyAll: { show: function () { return ''; }, press: function (s, row) {
       sure(row, 'copyAll', 'copyNow', function () { closeList(); TV.set('picture', 'applyToAllInput', 'picture').catch(function () {}); });
     } },
@@ -185,9 +240,13 @@
     row.label = function () { return info && info.title ? info.title(spec) : spec.pinned ? Labels.short(label) : Labels.name(label); };
     // The value: the one looked at in the list, before it is chosen
     row.slow = function (v) { return label === 'theme' ? Themes.slow(own, v || own.theme) : label === 'themeStyle' && Themes.slow(own, own.theme, v || own.themeStyle); };
-    row.help = function () { return Labels.help(label); };
+    row.help = function () {
+      if (label === 'lookMode') return Labels.help('look_' + own.lookMode);
+      if (label === 'lookFor') return Labels.help(own.lookFor === 'all' ? 'lookAll' : own.each[own.lookFor] ? 'lookOwn' : 'lookNone').replace('{n}', nameOf(own.lookFor));
+      return Labels.help(label);
+    };
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.at === undefined ? v : (v || [])[r.at]; };
-    row.word = function (v) { return valueName(real().name || spec.k, v); };
+    row.word = function (v) { return spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
     row.values = function () {
       var v = d.values.slice(), now = row.value();
       // The time that is left on a timer stands between the ones to choose from
@@ -512,9 +571,10 @@
       if (c && c.paint) c.paint(small && !cards[id].classList.contains('current') ? full / 2 : full);
     });
   }
-  // Name and logo of an input: chosen on the logo page, else written in config.js, else recognised by what the TV calls it.
+  // Name and logo of an input: chosen on the logo page, else written in config.js, else the name typed in Glasshouse
+  // (mine/names.js), else recognised by what the TV calls it.
   function look(d) {
-    var mine = (window.MENU_MINE || {})[d.id] || {}, is = seen.is = seen.is || {}, name = d.label || '', known = mine.preset;
+    var mine = (window.MENU_MINE || {})[d.id] || {}, is = seen.is = seen.is || {}, name = d.label || '', typed = (window.MENU_NAMES || {})[d.id], known = mine.preset || (!mine.logo && typed && cfg.recognise(typed));
     if (!known && !mine.logo) {
       // After a restart, or with the device off, the TV only says "HDMI 4" or "N.A Game Console": then it is still what it was.
       if (name && !/^(HDMI[ _-]?\d$|N\.A\b)/i.test(name)) is[d.id] = cfg.recognise(name);
@@ -522,9 +582,10 @@
     }
     // "N.A Game Console": the TV knows what kind of device it is, but not which one
     var kind = /^N\.A\s+(.+)/i.exec(name);
-    return Object.assign(kind ? { name: kind[1], pad: /console/i.test(kind[1]) } : {}, cfg.presets[known], (cfg.inputs || {})[d.id], mine);
+    return Object.assign(kind ? { name: kind[1], pad: /console/i.test(kind[1]) } : {}, cfg.presets[known], typed && { name: typed }, (cfg.inputs || {})[d.id], mine);
   }
   function drawInputs() {
+    offer(); redress();
     inputs.forEach(function (d) {
       var c = look(d), e = cards[d.id];
       if (c.hidden) return;
@@ -549,8 +610,13 @@
   function inputName() {
     var m = /^hdmi(\d)/.exec(ctx.input);
     if (!m) return Labels.home();
-    var id = 'HDMI_' + m[1], d = inputs.filter(function (x) { return x.id === id; })[0];
-    return look(d || { id: id }).name || (d && d.label) || 'HDMI ' + m[1];
+    return nameOf('HDMI_' + m[1]);
+  }
+  function nameOf(id) {
+    if (id === 'home') return Labels.value('lookFor', id);
+    if (/^app:/.test(id)) return own.apps[id.slice(4)] || id.split('.').pop();
+    var d = inputs.filter(function (x) { return x.id === id; })[0];
+    return look(d || { id: id }).name || (d && d.label) || id.replace('_', ' ');
   }
 
   /* ---- the full panel: tabs on the left, one flat page each ---- */
@@ -570,6 +636,7 @@
   function showPage(i) {
     pages[current].view.hidden = true; tabs[current].classList.remove('current');
     current = i;
+    pageLook();
     pages[i].rows.forEach(function (r) { r.update(); });
     pages[i].view.hidden = false; tabs[i].classList.add('current');
     drawHead();
@@ -613,6 +680,7 @@
     grow();
     full.classList.add('away'); $('#quick').classList.remove('away');
     mode = 'quick';
+    pageLook();
     updateAll();
     setFocus(opener);
   }
@@ -892,7 +960,7 @@
         dns = l.dns1;
         // An address of one's own stays among the choices when another is picked
         var mine = [l.dns1, l.dns2].filter(Boolean);
-        if (String(own.dns) !== String(mine)) { own.dns = mine; keep('quickMenu', own); }
+        if (String(own.dns) !== String(mine)) { own.dns = mine; keep('quickMenu', kept()); }
       }
       // The TV may only say "not connected" after it was switched off here: then off is what it is, until it connects
       // or is switched on again. Just after switching it on, the TV can still answer with the old state.
