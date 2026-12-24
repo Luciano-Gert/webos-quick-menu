@@ -93,8 +93,9 @@ svg{flex:none;display:block}
 /* The top bar: the time, the network, the full panel */
 #bar{flex:none;display:flex;align-items:center;height:64px;margin:-7px 0 10px;padding:0 7px 0 24px}
 .time,.sleep{font-family:Outfit,sans-serif;font-size:26px}
-/* Between the clock and the icons, all on the middle of the digits */
-.sleep{flex:1;display:flex;align-items:center;justify-content:center;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* In the middle of the free space that is seen, from the clock to the Wi-Fi sign: its button is 20 px wider than the sign, less the 4 px
+   that the drawing of the timer has on its left */
+.sleep{flex:1;margin-right:-16px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sleep[hidden]{display:flex!important;visibility:hidden}   /* it keeps its place, and the icons theirs */
 .sleep .icon{width:26px;height:26px;margin:1px 9px 0 0}
 .top{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
