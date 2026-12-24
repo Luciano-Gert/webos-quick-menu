@@ -64,9 +64,10 @@
       list.forEach(function (p, i) {
         var e = box.children[i] || box.appendChild(document.createElement('div'));
         e.className = 'pane';
-        e.style.cssText = 'left:' + Math.round(p.x) + 'px;top:' + Math.round(p.y) + 'px;width:' + Math.round(p.w) + 'px;height:' + Math.round(p.h) + 'px;border-radius:' + p.r + 'px';
+        e.style.cssText = 'position:absolute;left:' + Math.round(p.x) + 'px;top:' + Math.round(p.y) + 'px;width:' + Math.round(p.w) + 'px;height:' + Math.round(p.h) + 'px;border-radius:' + p.r + 'px';
       });
     }
+    eye.takeRecords();   // what was changed here is no reason to draw again, or it could go on for ever
     if (then) then();
   }
   // Anything that appears, goes or is selected: drawn before the next picture, so the pieces are never behind.
@@ -77,7 +78,7 @@
     on: function () {
       if (on) return;
       on = true;
-      ['quick', 'full'].forEach(function (id) { var b = holders[id] = document.createElement('div'), p = document.getElementById(id); b.className = 'panes'; p.insertBefore(b, p.firstChild); });
+      ['quick', 'full'].forEach(function (id) { var b = holders[id] = document.createElement('div'), p = document.getElementById(id); b.className = 'panes'; b.style.cssText = 'position:absolute;left:-1px;top:-1px';   /* never in the way of the menu, whatever the stylesheet says */ p.insertBefore(b, p.firstChild); });
       eye.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
       draw();
     },

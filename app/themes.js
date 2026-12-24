@@ -36,7 +36,7 @@
     return loading;
   }
   // What only some themes need, loaded with the first of them: the pieces they are made of, and the live copy of the video.
-  var files = {}, pending = 0, wanted = null;
+  var files = {}, pending = 0, wanted = null, turn = 0;
   function file(name) {
     return files[name] = files[name] || new Promise(function (ok) {
       var s = document.createElement('script');
@@ -84,13 +84,12 @@
       var edge = !(t.styles && has(t.edgeless, own.themeStyle)), light = !!t.styles && has(t.light, own.themeStyle);
       names = ['theme-' + t.id, t.styles && 'style-' + own.themeStyle, t.colors && own.themeColor !== t.colors[0] && 'colored color-' + own.themeColor,
         own.side === 'right' && 'at-right', edge && own.attached === 'on' && 'attached'].filter(Boolean).join(' ');
-      function wear() { if (html.className !== names) html.className = names; }
+      var how = t.live && t.live[own.themeStyle], mine = ++turn;
+      function wear() { if (html.className !== names) html.className = names; extras(own, t.pieces, how); }
       var wait = sheet(t.id);
-      if (wait) wait.then(function () { if (find(own.theme) === t) wear(); }); else wear();
+      if (wait) { extras(own); wait.then(function () { if (mine === turn) wear(); }); } else wear();   // chosen again meanwhile: the last one counts
       // How solid the panel is, from 1 to 0. Never below 0.4: the writing has to stay readable.
       html.style.setProperty('--solid', String(Math.round((.4 + .6 * x) * 100) / 100));
-      var how = t.live && t.live[own.themeStyle];
-      extras(own, t.pieces, how);
       return { live: how || [], styles: t.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
     },
     // Does this style, or the one the theme would have, ask more of the TV?

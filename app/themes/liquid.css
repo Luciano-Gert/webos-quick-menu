@@ -3,8 +3,8 @@
 .theme-liquid .open.on-home #scrim{opacity:.2}
 .theme-liquid .panel{background:none;border-color:transparent}
 .theme-liquid .panes{will-change:transform;   /* a layer of their own: what is selected on them does not draw them again */
-  position:absolute;z-index:-1;left:-1px;top:-1px}
-.theme-liquid .pane{position:absolute;background:rgba(13,15,21,var(--solid));box-shadow:0 10px 28px rgba(0,0,0,.24)}
+  z-index:-1}
+.theme-liquid .pane{background:rgba(13,15,21,var(--solid));box-shadow:0 10px 28px rgba(0,0,0,.24)}
 .theme-liquid .lit .pane{visibility:hidden}
 .theme-liquid .pane::before{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;padding:1.5px;opacity:var(--logo);background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 30%,rgba(255,255,255,.08) 68%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor}
 
