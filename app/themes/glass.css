@@ -5,10 +5,10 @@
 /* Smoke: dark where the menu stands, clearer to the middle of the screen */
 .style-smoke .panel{background:linear-gradient(90deg,rgba(var(--deep),.94),rgba(var(--deep),var(--solid)))}
 .style-smoke.at-right .panel{background:linear-gradient(270deg,rgba(var(--deep),.94),rgba(var(--deep),var(--solid)))}
-/* Fade: no edge, the side of the picture gets dark and clears up again */
+/* Fade: no edge and no plates. The side of the picture is dark and gets clear slowly, in a curve, so that no line is seen where it ends */
 .style-fade .panel{background:none;border-color:transparent}
-.style-fade .panel::before{content:'';position:absolute;z-index:-1;left:-25px;top:-25px;width:calc(100% + 170px);height:1080px;pointer-events:none;background:linear-gradient(90deg,rgba(var(--deep),.94) 30%,rgba(var(--deep),var(--solid)) 72%,rgba(var(--deep),0))}
-.style-fade.at-right .panel::before{left:auto;right:-25px;background:linear-gradient(270deg,rgba(var(--deep),.94) 30%,rgba(var(--deep),var(--solid)) 72%,rgba(var(--deep),0))}
+.style-fade .panel::before{content:'';position:absolute;z-index:-1;left:-25px;top:-25px;width:calc(100% + 600px);height:1080px;pointer-events:none;opacity:calc(.8 + .2*var(--solid));background:linear-gradient(90deg,rgba(var(--deep),.99) 0%,rgba(var(--deep),.99) 25%,rgba(var(--deep),.98) 31.2%,rgba(var(--deep),.934) 37.5%,rgba(var(--deep),.858) 43.8%,rgba(var(--deep),.757) 50%,rgba(var(--deep),.641) 56.2%,rgba(var(--deep),.515) 62.5%,rgba(var(--deep),.389) 68.8%,rgba(var(--deep),.269) 75%,rgba(var(--deep),.162) 81.2%,rgba(var(--deep),.077) 87.5%,rgba(var(--deep),.021) 93.8%,rgba(var(--deep),0) 100%)}
+.style-fade.at-right .panel::before{left:auto;right:-25px;background:linear-gradient(270deg,rgba(var(--deep),.99) 0%,rgba(var(--deep),.99) 25%,rgba(var(--deep),.98) 31.2%,rgba(var(--deep),.934) 37.5%,rgba(var(--deep),.858) 43.8%,rgba(var(--deep),.757) 50%,rgba(var(--deep),.641) 56.2%,rgba(var(--deep),.515) 62.5%,rgba(var(--deep),.389) 68.8%,rgba(var(--deep),.269) 75%,rgba(var(--deep),.162) 81.2%,rgba(var(--deep),.077) 87.5%,rgba(var(--deep),.021) 93.8%,rgba(var(--deep),0) 100%)}
 /* Light: white glass with dark writing. The logos are made for a dark ground, so they keep one */
 .style-light{--ground:228,230,237;--plate:rgba(255,255,255,.5);--pick:#0a63cc;--picked:#fff;--bar:#0a63cc;--groove:rgba(23,24,28,.2);--edge:rgba(255,255,255,.7)}
 .style-light .input .name{color:#d9dae0}
@@ -45,6 +45,9 @@
 .theme-glass .solo{box-shadow:none}
 .theme-glass .solo::before{display:none}
 .theme-glass .solo .row.focus{background:var(--pick)}
+
+/* In Fade only what is selected has a plate */
+.theme-glass.style-fade .row:not(.focus),.theme-glass.style-fade .option:not(.focus),.theme-glass.style-fade .tab.current:not(.focus),.theme-glass.style-fade .input{background-color:transparent}
 
 /* A color, over any of the styles */
 .color-silver{--ground:64,69,81;--deep:46,50,60;--bar:#e4e6eb;--pick:#e4e6eb;--picked:#1c1e23}
