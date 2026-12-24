@@ -58,9 +58,19 @@
     return call(SETTINGS + method, p, partial);
   }
   function get(category, keys, app) {
-    return ask('getSystemSettings', category, keys, app, 'settings').then(function (r) {
-      return { values: r.settings || {}, dimension: r.dimension || {} };
+    var left = category === 'time' && keys.indexOf('sleepTimer') >= 0 ? sleepLeft() : null;
+    return Promise.all([ask('getSystemSettings', category, keys, app, 'settings'), left]).then(function (r) {
+      return { values: Object.assign(r[0].settings || {}, r[1]), dimension: r[0].dimension || {} };
     });
+  }
+  /* The sleep timer has a value among the settings, but that turns nothing off: this service counts, and knows what is left.
+     sleepEnds: when the TV goes off, 0 without a timer. A TV without the service keeps the setting. */
+  var SLEEP = 'com.webos.service.tvReservationAgent/timer/sleep/';
+  function sleepLeft() {
+    return call(SLEEP + 'getRemainTime').then(function (r) {
+      var s = (r.sleepTimeMinute || 0) * 60 + (r.sleepTimeSecond || 0);
+      return { sleepTimer: s ? String(Math.ceil(s / 60)) : 'off', sleepEnds: s && Date.now() + s * 1000 };
+    }).catch(function () { return null; });
   }
   // What the TV accepts for each key right now, and whether it applies to what is on screen.
   function describe(category, keys, app) {
@@ -78,6 +88,10 @@
     });
   }
   function set(category, key, value, app) {
+    if (key === 'sleepTimer') return call(SLEEP + 'add', { sleepTimeMinute: Number(value) || 0 }).catch(function () { return store(category, key, value, app); });
+    return store(category, key, value, app);
+  }
+  function store(category, key, value, app) {
     var p = { category: category, settings: {} };
     p.settings[key] = value;
     if (app) p.current_app = true;

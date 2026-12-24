@@ -12,7 +12,7 @@
     picture: icon('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 16.5l4.7-4.4 3.6 3.3 3.4-3 5.3 4.6"/><circle cx="15.5" cy="9" r="1.2"/>'),
     sound: icon('<path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5zM15.5 9.2a4 4 0 010 5.6M18 6.7a7.5 7.5 0 010 10.6"/>'),
     screenOff: icon(SCREEN + 'M9.8 8.5l4.4 4.5M14.2 8.5L9.8 13"/>'),
-    sleepTimer: icon('<path d="M19.5 14.2A8 8 0 119.8 4.5a6.4 6.4 0 009.7 9.7z"/>'),
+    sleepTimer: icon('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5v-4M9.5 2.5h5M12 2.5V6M18.2 6.8l1.3-1.3"/>'),
     gear: icon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.8 1.17V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-2.9-1.08l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 002.8 1.17l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>'),
     back: icon('<path d="M14.5 5.5L8 12l6.5 6.5"/>'),
     check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
@@ -181,7 +181,9 @@
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.at === undefined ? v : (v || [])[r.at]; };
     row.word = function (v) { return valueName(real().name || spec.k, v); };
     row.values = function () {
-      var v = d.values.slice();
+      var v = d.values.slice(), now = row.value();
+      // The time that is left on a timer stands between the ones to choose from
+      if (spec.k === 'sleepTimer' && Number(now) && v.indexOf(now) < 0) v.splice(v.filter(function (x) { return !(Number(x) > now); }).length, 0, now);
       if (spec.only) v = v.filter(function (x) { return spec.only.indexOf(x) >= 0 || x === row.value(); });
       return v;
     };
@@ -258,6 +260,7 @@
       var r = real(), whole = v;
       if (r.at !== undefined) { whole = vals[spec.c][r.k].slice(); whole[r.at] = Number(v); }
       vals[spec.c][r.k] = whole;
+      if (spec.k === 'sleepTimer' && vals.time.sleepEnds !== undefined) { vals.time.sleepEnds = Number(v) && Date.now() + v * 60000; drawSleep(); }
       if (local[spec.c]) { local[spec.c](spec.k, v); return updateAll(); }
       if (spec.k === 'pictureMode') setMode(v, true);
       TV.setSoon(spec.c, r.k, whole, spec.app);
@@ -324,7 +327,8 @@
   var main = $('#main'), grid = el(''), quickRows = [], pinRows = [];
   // The top bar: the time, the network and the way to the full panel.
   var bar = el('', '<span class="time"></span>'), wifi = el('item top', ''), gear = el('item top gear', ICON.gear), opener = gear;
-  bar.id = 'bar'; bar.appendChild(wifi); bar.appendChild(gear);
+  var sleep = el('sleep', ICON.sleepTimer + '<span></span>');
+  bar.id = 'bar'; bar.appendChild(sleep); bar.appendChild(wifi); bar.appendChild(gear);
   wifi.press = function () { opener = wifi; openFull(PAGES.map(function (p) { return p.id; }).indexOf('network')); };
   gear.press = function () { opener = gear; openFull(); };
   var region = {}, clock = null;
@@ -337,6 +341,19 @@
       clock.key = key;
     }
     text(bar.firstChild, clock.format(new Date()));
+  }
+  // What is left of the sleep timer, by the second. Counted here: the TV is only asked when the menu opens and after a change.
+  var counting = 0;
+  function drawSleep() {
+    var t = vals.time || {}, ms = Math.max(0, (t.sleepEnds || 0) - Date.now()), s = Math.ceil(ms / 1000), minutes = s ? String(Math.ceil(s / 60)) : 'off';
+    clearTimeout(counting);
+    if (t.sleepEnds === undefined) { sleep.hidden = true; return; }
+    if (t.sleepTimer !== minutes) { t.sleepTimer = minutes; if (opened) updateAll(); }
+    sleep.hidden = !s;
+    if (!s) return;
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    text(sleep.lastChild, (s >= 3600 ? Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ':' + two(s % 60));
+    if (opened) counting = setTimeout(drawSleep, ms % 1000 + 20);
   }
   function drawWifi() {
     var n = Net.signal(), key = n.kind + n.bars;
@@ -766,8 +783,9 @@
       return Promise.all([TV.get(g.c, g.keys, g.app), TV.describe(g.c, g.keys, g.app)]).then(function (r) {
         if (guarded(g.c)) return;   // the input changed in the meantime
         var v = r[0].values, dim = r[0].dimension;
-        Object.keys(v).forEach(function (k) { if (TV.busy(g.c, k)) delete v[k]; });
+        Object.keys(v).forEach(function (k) { if (TV.busy(g.c, k === 'sleepEnds' ? 'sleepTimer' : k)) delete v[k]; });
         put(vals, g.c, v); put(desc, g.c, r[1]);
+        if (g.c === 'time') drawSleep();
         if (mine === session) g.keys.forEach(function (k) { known[g.c + '.' + k] = mine; });
         if (g.c === 'picture' && !g.app) {
           ctx.input = dim.input || '';
@@ -1053,8 +1071,12 @@
       if (!k || local[c] || (vals[c] || {})[k] === undefined || !(desc[c] || {})[k]) return;
       (v[c] = v[c] || {})[k] = vals[c][k]; (d[c] = d[c] || {})[k] = desc[c][k];
     });
+    // A timer that ran then says nothing about now
+    if (v.time && vals.time.sleepEnds !== undefined) v.time.sleepTimer = 'off';
     if (ctx.app && !unsure && !blind) seen.by[seen.last[ctx.app] = slot(ctx.app)] = { vals: v, desc: d, ctx: Object.assign({}, ctx), video: live.video, vrr: live.vrr, audio: live.audio, fps: live.fps };
-    if (ctx.app && !unsure && !blind && vals.picture && vals.picture.backlight !== undefined) seen.light[lightKey(ctx.pictureMode, ctx.range)] = vals.picture.backlight;
+    // Only under what the TV said last: closed again at once, the number shown may already be that of the next film
+    var lit = lightKey(ctx.pictureMode, ctx.range);
+    if (ctx.app && !unsure && !blind && lit === (litBy || lit) && vals.picture && vals.picture.backlight !== undefined) seen.light[lit] = vals.picture.backlight;
     seen.app = ctx.app; seen.inputs = inputs; seen.region = region; seen.net = Net.state();
   }
   // The input chosen here is where the next opening will be: have it drawn by then.
@@ -1101,7 +1123,7 @@
       if (unsure || (x.mode !== ctx.pictureMode && !TV.busy('picture', 'pictureMode'))) doubt();
     });
   }
-  function fill(m) { Object.keys(m.vals).forEach(function (c) { put(vals, c, m.vals[c]); put(desc, c, m.desc[c]); }); }
+  function fill(m) { Object.keys(m.vals).forEach(function (c) { put(vals, c, m.vals[c]); put(desc, c, m.desc[c]); }); drawSleep(); }
   function recall(app) {
     var m = seen.by[seen.last[app]];
     blind = !m;
@@ -1132,7 +1154,7 @@
     tidy = false;
     direct = view === 'full';
     if (direct) { opener = gear; openFull(undefined, true); }   // read once the panel stands still
-    drawClock();
+    drawClock(); drawSleep();
     clearInterval(ticking); ticking = setInterval(tick, 4000);
     // Nothing is waited for: the panel is laid out already, with what this input looked like last.
     if (loaded && !blind) come();
@@ -1168,7 +1190,7 @@
   function close(action, delay) {
     if (!opened) return;
     opened = ready = false; waiting = [];
-    endLive(); clearInterval(ticking);
+    endLive(); clearInterval(ticking); clearTimeout(counting);
     document.body.classList.remove('open');
     closing = setTimeout(function () {
       // Hidden first, then the input changes, in this order: the TV throws away a menu that is still up when another

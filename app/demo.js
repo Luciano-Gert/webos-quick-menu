@@ -49,6 +49,11 @@
     else if (/videooutput/.test(uri)) r.video = [demo.video];
     else if (method === 'getPanelUsageTime') r.panelUsageTime = 13984;
     else if (method === 'getSystemInfo') { r.modelName = 'OLED55C5PSA'; r.firmwareVersion = '43.21.96'; r.sdkVersion = '11.2.0'; }
+    else if (/timer\/sleep\//.test(uri)) {   // like the TV: the setting "sleepTimer" is another thing, and turns nothing off
+      if (demo.noSleep) fail = true;
+      else if (method === 'add') demo.off = p.sleepTimeMinute && Date.now() + p.sleepTimeMinute * 60000;
+      else { var left = Math.max(0, Math.floor(((demo.off || 0) - Date.now()) / 1000)); if (left >= 60) r.sleepTimeMinute = Math.floor(left / 60); r.sleepTimeSecond = left % 60; }
+    }
     else if (method === 'getConfiguration') r.root = demo.root !== false;
     r = JSON.parse(JSON.stringify(r));
     return new Promise(function (ok, no) { setTimeout(function () { if (fail) no(new Error('refused')); else ok(r); }, 15); });

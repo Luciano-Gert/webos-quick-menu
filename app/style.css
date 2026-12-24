@@ -92,7 +92,11 @@ svg{flex:none;display:block}
 
 /* The top bar: the time, the network, the full panel */
 #bar{flex:none;display:flex;align-items:center;height:64px;margin:-7px 0 10px;padding:0 7px 0 24px}
-.time{flex:1;font-family:Outfit,sans-serif;font-size:26px}
+.time,.sleep{font-family:Outfit,sans-serif;font-size:26px}
+/* Between the clock and the icons, all on the middle of the digits */
+.sleep{flex:1;display:flex;align-items:center;justify-content:center;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sleep[hidden]{display:flex!important;visibility:hidden}   /* it keeps its place, and the icons theirs */
+.sleep .icon{width:26px;height:26px;margin:1px 9px 0 0}
 .top{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
 .top svg{width:30px;height:30px}
 

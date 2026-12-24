@@ -15,4 +15,6 @@ await set('dolbyHdrCinema','dolbyHdr',70); await p.waitForTimeout(100); t=await 
 ok('nothing is written to the TV by looking',!(await writes()).length,await writes());
 await set('expert1','sdr',55); await p.waitForTimeout(100); await p.evaluate(()=>Menu.open()); await p.waitForTimeout(200); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(100); for(let i=0;i<6&&!(await p.evaluate(()=>document.querySelector('.focus').classList.contains('big')));i++){await p.keyboard.press('ArrowDown');await p.waitForTimeout(60)}
 await p.keyboard.press('ArrowRight'); await p.waitForTimeout(2600); ok('a change goes out from the true value',(await writes()).pop()?.backlight===60,await writes());
+// Only the range changes, not the name of the mode, and the menu is closed before the TV was asked
+await close(); for(let i=0;i<2;i++){ for(const [r,v] of [['hdr10',100],['sdr',55]]){ await set('expert1',r,v); await p.evaluate(()=>Menu.open()); await p.waitForTimeout(i?60:2600); t=await p.evaluate(()=>document.querySelector('#quick .row.big .num').textContent); await close(); if(i)ok('the right one for '+r,t===String(v),t); } }
 await b.close(); done('BRIGHTNESS');

@@ -7,7 +7,7 @@ var http = require('http'), fs = require('fs'), spawn = require('child_process')
 var TOKEN = fs.readFileSync(process.argv[2], 'utf8').trim(), PORT = 1843, MEMORY = process.argv[3], START = 'window.MENU_MEMORY = ';
 var ALLOWED = ['com.webos.settingsservice', 'com.webos.applicationManager', 'com.webos.service.connectionmanager', 'com.webos.service.wifi',
   'com.webos.service.btaudiosrc', 'com.webos.service.eim', 'com.webos.service.tvpower', 'com.webos.service.oledepl',
-  'com.webos.service.panelcontroller', 'com.webos.service.tv.systemproperty'];
+  'com.webos.service.panelcontroller', 'com.webos.service.tv.systemproperty', 'com.webos.service.tvReservationAgent'];
 
 function allowed(uri) {
   var m = /^luna:\/\/([A-Za-z0-9.]+)\/[A-Za-z0-9\/]+$/.exec(uri);
