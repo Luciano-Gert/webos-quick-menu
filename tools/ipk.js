@@ -1,5 +1,6 @@
 /* Packs the app for Homebrew Channel, on a computer: node tools/ipk.js
-   Writes dist/<app>.ipk, for a release on GitHub, and docs/tv.json, the address people add in Homebrew Channel. */
+   Writes dist/<app>.ipk, for a release on GitHub, and docs/tv.json, the address people add in Homebrew Channel.
+   The app's page there is docs/description.html, written by hand. */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), REPO = 'https://github.com/Luciano-Gert/webos-quick-menu', T = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ipk-'));
@@ -23,7 +24,7 @@ execFileSync(process.execPath, ['--no-deprecation', path.join(ROOT, 'webos5/ipk.
 const ipk = fs.readFileSync(path.join(ROOT, 'dist', name)); fs.rmSync(T, { recursive: true });
 
 const iconUri = 'https://raw.githubusercontent.com/Luciano-Gert/webos-quick-menu/main/app/icon.png', text = 'A fast, black quick menu for the Settings button of your remote. Open the app after installing it.';
-fs.writeFileSync(path.join(ROOT, 'docs/tv.json'), JSON.stringify({ paging: { page: 1, count: 1, maxPage: 1, itemsTotal: 1 }, packages: [{ id, title: info.title, iconUri, shortDescription: text, manifest: {
+fs.writeFileSync(path.join(ROOT, 'docs/tv.json'), JSON.stringify({ paging: { page: 1, count: 1, maxPage: 1, itemsTotal: 1 }, packages: [{ id, title: info.title, iconUri, shortDescription: text, fullDescriptionUrl: 'https://luciano-gert.github.io/webos-quick-menu/description.html', manifest: {
   id, version, type: 'web', title: info.title, appDescription: text, iconUri, sourceUrl: REPO, rootRequired: true,
   ipkUrl: `${REPO}/releases/download/v${version}/${name}`, ipkHash: { sha256: require('crypto').createHash('sha256').update(ipk).digest('hex') } } }] }, null, 2) + '\n');
 console.log(name, Math.round(ipk.length / 1024) + ' KB');
