@@ -171,6 +171,8 @@ svg{flex:none;display:block}
 
 /* Shrunk to the one row being adjusted */
 .solo{background:transparent!important;border-color:transparent!important}
+#live{position:absolute;left:-24px;top:-24px;width:752px;height:1080px}   /* only there with a style that copies the video */
+.at-right #live{left:auto;right:-24px}
 .solo #rail,.solo .head,.solo #help,.solo .row{visibility:hidden}
 .solo .row.focus{visibility:visible;background:#000}
 

@@ -245,7 +245,31 @@
     });
   }
 
+  function nextTo(name) { return decodeURI(location.pathname).replace(/[^\/]*$/, name); }
+  function asRoot(command) { return call('org.webosbrew.hbchannel.service/exec', { command: command }); }
+  // Small pictures of what is on screen: live/picture.py hands one over each time it is asked. take: gets them, ready: now it can be
+  // asked, lost: it is gone, or this TV does not have it.
+  function pictures(take, ready, lost) {
+    if (!Bridge && !Via) return root.demoPictures(take, ready);
+    var socket = null, over = false, token = [].map.call(crypto.getRandomValues(new Uint32Array(4)), function (n) { return n.toString(36); }).join('');
+    function gone() { if (!over) { over = true; lost(); } }
+    if (Via) setTimeout(gone, 0);
+    else asRoot("python3 '" + nextTo('live/picture.py') + "' " + token).then(function (r) {
+      var port = parseInt(r.stdoutString, 10);
+      if (!port) return gone();
+      socket = new WebSocket('ws://127.0.0.1:' + port + '/' + token);
+      socket.binaryType = 'arraybuffer';
+      socket.onopen = function () { if (over) socket.close(); else ready(); }; socket.onclose = gone;   // connected even when it is not wanted any more: that ends it
+      socket.onmessage = function (m) { if (!over) take(m.data); };
+    }).catch(gone);
+    return {
+      ask: function (what) { if (over || !socket || socket.readyState !== 1) return false; socket.send(what); return true; },
+      end: function () { over = true; if (socket) socket.close(); }
+    };
+  }
+
   root.TV = {
+    pictures: pictures,
     net: net, bt: bt, about: about, system: system, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },
     // older TVs only have power/reboot
@@ -265,8 +289,7 @@
     // Writes mine/memory.js, next to this page. Homebrew Channel does it, or the bridge: a page cannot write files.
     remember: function (text) {
       if (Via) return Promise.resolve(navigator.sendBeacon('http://127.0.0.1:' + Via.port + '/memory?t=' + Via.token, text));   // still sent when the page closes
-      var dir = decodeURI(location.pathname).replace(/[^\/]*$/, 'mine');
-      return call('org.webosbrew.hbchannel.service/exec', { command: "cd '" + dir + "' && echo " + btoa(unescape(encodeURIComponent(text))) + ' | base64 -d > memory.new && mv memory.new memory.js' });
+      return asRoot("cd '" + nextTo('mine') + "' && echo " + btoa(unescape(encodeURIComponent(text))) + ' | base64 -d > memory.new && mv memory.new memory.js');
     },
     screenOff: function () { return call('com.webos.service.tvpower/power/turnOffScreen'); },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },

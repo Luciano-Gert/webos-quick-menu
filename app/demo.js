@@ -74,4 +74,26 @@
     var t = setTimeout(function () { each({ device: { name: 'Headphones', address: '00:00:00:00:00:02', type: 'bt_audio' } }); }, 300);
     return function () { clearTimeout(t); demo.calls.push([uri + '#stop', p]); };
   };
+  // A moving picture in the shape live/picture.py sends it: brightness, then colour. demo.dark: a film the TV keeps to itself.
+  root.demoPictures = function (take, ready) {
+    var W = 240, H = 270, over = false, n = 0;
+    setTimeout(function () { if (!over) ready(); }, 60);
+    demo.eyes = (demo.eyes || 0) + 1;
+    return { end: function () { over = true; demo.eyes--; }, ask: function (what) {
+      if (over) return false;
+      demo.asked = (demo.asked || '') + what;
+      what = what.toLowerCase();
+      if (what === 's') return true;
+      var ui = what === 'u', b = new Uint8Array(8 + (ui ? W * H * 4 : W * H * 1.5)), h = new DataView(b.buffer), x, y, o = 8;
+      h.setUint8(0, ui ? 2 : 1); h.setUint16(4, W, true); h.setUint16(6, H, true); n++;
+      if (ui) for (y = 0; y < H; y++) for (x = 0; x < W; x++, o += 4) { b[o] = 200 - y / 2; b[o + 1] = 90 + x / 3; b[o + 2] = 60 + y / 2; b[o + 3] = 255; }
+      else if (demo.dark) b.fill(16, 8, 8 + W * H), b.fill(128, 8 + W * H);
+      else {
+        for (y = 0; y < H; y++) for (x = 0; x < W; x++) b[o++] = 16 + Math.max(0, Math.min(219, 110 + 80 * Math.sin((x + n) / 17) * Math.cos(y / 23) + (((x + n) >> 4) + (y >> 4) & 1 ? 25 : -25)));
+        for (y = 0; y < H / 2; y++) for (x = 0; x < W / 2; x++) { b[o++] = 128 + 60 * Math.sin(y / 20); b[o++] = 128 + 60 * Math.cos((x + n / 2) / 15); }
+      }
+      setTimeout(function () { if (!over) take(b.buffer); }, 12);
+      return true;
+    } };
+  };
 })(window);

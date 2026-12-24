@@ -123,11 +123,13 @@
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', transparency: 40, side: 'left', attached: 'off', pins: [] };
+  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', transparency: 40, blur: 45, bend: 60, side: 'left', attached: 'off', pins: [] };
   Object.assign(own, recollect('quickMenu'));
   vals.menu = own;
   desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt']), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
-    theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
+    theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
+  var copied = false;   // the style shows a copy of the video
+  Themes.below = function () { return { video: /hdmi/.test(ctx.app), hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   function applyOwn() {
     var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
     function grey(c, dark) { return 'rgb(' + c.map(function (x) { return Math.round(dark ? x : x * k); }).join(',') + ')'; }
@@ -136,6 +138,8 @@
     desc.menu.themeStyle.values = is.styles; desc.menu.themeColor.values = is.colors;
     desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1;
     desc.menu.transparency.visible = is.clear; desc.menu.attached.visible = is.edge;
+    ['blur', 'bend'].forEach(function (k) { desc.menu[k].visible = is.live.indexOf(k) >= 0; });
+    copied = is.live.length > 0;
     Labels.use(own.language);
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
@@ -181,7 +185,7 @@
     // The key in use, and the place in it when it holds a list.
     function real() { return spec.map ? spec.map(vals[spec.c] || {}, desc[spec.c] || {}) : { k: spec.k }; }
     row.label = function () { return info && info.title ? info.title(spec) : spec.pinned ? Labels.short(label) : Labels.name(label); };
-    row.help = function () { return Labels.help(label); };
+    row.help = function () { return Labels.help(label === 'themeStyle' && copied ? 'liveStyle' : label); };
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.at === undefined ? v : (v || [])[r.at]; };
     row.word = function (v) { return valueName(real().name || spec.k, v); };
     row.values = function () {
@@ -676,7 +680,7 @@
       if (top < y) y = top; else if (bottom > y + h) y = bottom - h;
       if (y !== s.y) { s.y = y; s.style.transform = 'translate3d(0,' + -y + 'px,0)'; }
     }
-    drawHelp();
+    drawHelp(); Themes.draw();
   }
   // A row can stop applying while it is selected, for instance after a change of picture mode.
   function keepFocus() {
@@ -1181,8 +1185,14 @@
       .then(function () { loaded = true; requestAnimationFrame(come); });
     function come() {
       if (!still(mine)) return;
+      var first = Themes.open();
+      if (first) first.then(appear); else appear();
+    }
+    function appear() {
+      if (!still(mine)) return;
       document.body.classList.add('open');
       settled(function () {
+        if (still(mine)) Themes.settled();
         if (direct && still(mine)) readFull();
         refresh(mine).then(function () { if (still(mine) && mode === 'quick' && !list && !moved) setFocus(start()); });
       });
@@ -1211,7 +1221,7 @@
     if (!opened) return;
     opened = ready = false; waiting = [];
     endLive(); clearInterval(ticking); clearTimeout(counting);
-    document.body.classList.remove('open');
+    document.body.classList.remove('open'); Themes.close();
     closing = setTimeout(function () {
       // Hidden first, then the input changes, in this order: the TV throws away a menu that is still up when another
       // input comes, and the next opening would have to load it from nothing.

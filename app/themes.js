@@ -6,13 +6,16 @@
   /* id: also the name of the stylesheet, and the class theme-<id>. Optional:
      styles, colors   what there is to choose from: the classes style-<x> and color-<x>. The first is the usual one
      clear            the styles that let the picture through, and so have a transparency
+     live             the styles that need a copy of the video, and what can be set about it: see live/live.js
      edgeless         the styles without a panel to put against the edge of the screen
      ink              the writing: what is in front, the values, what is faint. darkInk: the same for the styles named in light */
   var LIST = [
     { id: 'black' },
     { id: 'glass', by: 'picu555', styles: ['clear', 'smoke', 'fade', 'light', 'solid'], colors: ['none', 'silver', 'blue', 'green', 'red', 'violet'],
       clear: ['clear', 'smoke', 'fade', 'light'], edgeless: ['fade'], light: ['light'],
-      ink: [[255, 255, 255], [226, 226, 230], [190, 190, 196]], darkInk: [[23, 24, 28], [63, 65, 75], [86, 89, 99]] }
+      ink: [[255, 255, 255], [226, 226, 230], [190, 190, 196]], darkInk: [[23, 24, 28], [63, 65, 75], [86, 89, 99]] },
+    { id: 'prism', by: 'Luciano-Gert', styles: ['clear', 'frosted', 'liquid'], clear: ['clear', 'frosted', 'liquid'],
+      live: { frosted: ['blur'], liquid: ['blur', 'bend'] }, ink: [[250, 250, 252], [226, 228, 234], [190, 194, 204]] }
   ];
   function has(list, x) { return !!list && list.indexOf(x) >= 0; }
   function find(id) { return LIST.filter(function (t) { return t.id === id; })[0] || LIST[0]; }
@@ -28,6 +31,16 @@
     document.head.appendChild(link);
     return loading;
   }
+  // The live copy of the video, only for a style that needs one.
+  var asked = null, wanted = null;
+  function live(own, how) {
+    wanted = how && own;
+    if (!how) { if (root.Live) root.Live.off(); return; }
+    if (root.Live) return root.Live.use(own, has(how, 'bend'), document.body.classList.contains('open'));
+    asked = asked || new Promise(function (ok) { var s = document.createElement('script'); s.onload = s.onerror = ok; s.src = 'live/live.js'; document.head.appendChild(s); });
+    asked.then(function () { if (wanted && root.Live) root.Themes.apply(wanted); });
+  }
+  function call(what) { return wanted && root.Live ? root.Live[what]() : undefined; }
   root.Themes = {
     list: LIST,
     /* own: the menu's settings. Puts a choice this theme does not have back to its usual one, and tells what there is to choose. */
@@ -45,8 +58,13 @@
       if (wait) wait.then(function () { if (find(own.theme) === t) wear(); }); else wear();
       // How solid the panel is, from 1 to 0. Never below 0.4: the writing has to stay readable.
       html.style.setProperty('--solid', String(Math.round((.4 + .6 * x) * 100) / 100));
-      return { styles: t.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
+      var how = t.live && t.live[own.themeStyle];
+      live(own, how);
+      return { live: how || [], styles: t.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
     },
+    below: function () { return { video: true, hdr: false }; },   // menu.js knows
+    // For the live copy, if there is one. open: a promise when there is something to wait for before the menu may be seen
+    open: function () { return call('open'); }, settled: function () { call('settled'); }, close: function () { call('close'); }, draw: function () { call('draw'); },
     waiting: function () { return !!loading; },
     ready: function () { return loading || Promise.resolve(); }
   };
