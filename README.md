@@ -73,12 +73,12 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 
 ### TVs it works on
 
-| TV | webOS | What we know |
-|---|---|---|
-| **LG C6** | 26 | picu555 made the [Glass theme](#themes) on it, and tests on it |
-| **LG C5** (OLED55C5PSA) | 26 (11.2) | every version is tested on it, with Glasshouse 0.195 |
-| **LG C2** (OLED65C21LA) | 26 (11.2) | its owner [reported](https://github.com/Luciano-Gert/webos-quick-menu/issues/3) that 1.1.5 works, with Glasshouse and the extras, except the sleep timer. That is fixed in 1.3.0 |
-| **LG B9** (OLED55B9SLA) | 4.10 | the [version for webOS 25 and below](#older-tvs), made and tested on it by theobch. Themes not tried yet |
+| TV | webOS |
+|---|---|
+| **LG C6** | 26 |
+| **LG C5** (OLED55C5PSA) | 26 (11.2) |
+| **LG C2** (OLED65C21LA) | 26 (11.2) |
+| **LG B9** (OLED55B9SLA) | 4.10 |
 
 **Is yours not here?** It may still work, nobody has told us yet. [Send a report](#report-a-bug), also when everything works, and it goes on the list.
 
