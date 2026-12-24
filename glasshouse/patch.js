@@ -13,8 +13,11 @@ function read(f) { return fs.readFileSync(f, 'utf8'); }
 function file(name, pieces, code) {
   var f = path.join(G, name), was, s;
   try { was = read(f); } catch (e) { return problems.push(name + ' not found'); }
-  s = was.replace(new RegExp('^.*/\\* ' + TAG + ' \\*/\\r?\\n', 'gm'), '').replace(new RegExp('<!-- ' + TAG + ' -->[\\s\\S]*?<!-- /' + TAG + ' -->\\r?\\n', 'g'), '');
+  s = was.replace(new RegExp('^.*/\\* ' + TAG + ' \\*/\\r?\\n', 'gm'), '').replace(new RegExp('<!-- ' + TAG + ' -->[\\s\\S]*?<!-- /' + TAG + ' -->\\r?\\n', 'g'), '')
+    .replace(new RegExp('/\\* ' + TAG + ' \\*/.*?/\\* /' + TAG + ' \\*/', 'g'), '');
   pieces.forEach(function (p) {
+    // Newer versions of Glasshouse have their server all in one line: there the same place reads differently.
+    if (p.packed && s.split(p.packed).length === 2) p = { at: p.packed, before: p.before, add: '/* ' + TAG + ' */' + p.add.replace(/ \/\* .*\n$/, '').trim() + '/* /' + TAG + ' */' };
     if (s.split(p.at).length !== 2) return problems.push(name + ': this version of Glasshouse is different, left out: ' + p.what);
     s = s.replace(p.at, function (at) { return p.before ? p.add + at : at + p.add; });
   });
@@ -39,7 +42,7 @@ function icons() {
     if (logo || m.preset) own[id.slice(-1)] = logo ? img(logo, p.h) : '';   // '': Glasshouse's own icon
   });
   function js(o) { return JSON.stringify(o).replace(/</g, '\\u003c'); }
-  return '<style>.dico.brand img{max-width:100%;max-height:100%;object-fit:contain}\n' +
+  return '<style>i.dico.brand img{width:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:0}\n' +
     '.inp-ico .dico.brand{display:flex;align-items:center;justify-content:center;width:34px;height:34px}</style>\n<script>(function (known, own, plain) {\n' +
     'var window = {};\n' + read(path.join(APP, 'config.js')) +
     'if (plain) this.glasshouseDevIcon = function (d) {\n' +
@@ -52,10 +55,10 @@ file('assets/home.html', logos ? [{ what: 'design', at: '</head>', before: true,
   add: block('<style>\n' + read(path.join(part, 'style.css')) + '</style>\n<script>\n' + read(path.join(part, 'preview.js')) + '</script>') }, logos] : []);
 file('assets/ui.html', logos ? [logos] : []);
 file('lib/home.js', logos ? [
-  { what: 'Settings tile', at: 'var LG_SIDEBAR_APPS = [\n', add: line("  { id: 'com.palm.app.settings', icon: true, overlay: true },") },
-  { what: 'Settings tile opening this menu', at: "      launchApp(id, opened('app', id, cb));", before: true,
+  { what: 'Settings tile', at: 'var LG_SIDEBAR_APPS = [\n', packed: 'var LG_SIDEBAR_APPS=[', add: line("  { id: 'com.palm.app.settings', icon: true, overlay: true },") },
+  { what: 'Settings tile opening this menu', at: "      launchApp(id, opened('app', id, cb));", packed: 'launchApp(id,opened("app",id,cb))', before: true,
     add: line("      if (id === 'com.palm.app.settings' && / \\/usr\\/palm\\/applications\\/com\\.webos\\.app\\.quicksettings /.test(require('fs').readFileSync('/proc/mounts', 'utf8'))) return launch('com.webos.app.quicksettings', { view: 'full' }, opened('app', id, cb));") }] : [], true);
-file('lib/routes.js', has('page') ? [{ what: 'logo page', at: '  if (handleStaticRoute(req, res, u, pathname) !== NOT_HANDLED) return;\n',
+file('lib/routes.js', has('page') ? [{ what: 'logo page', at: '  if (handleStaticRoute(req, res, u, pathname) !== NOT_HANDLED) return;\n', packed: 'if(handleStaticRoute(req,res,u,pathname)!==NOT_HANDLED)return;',
   add: line("  if (/^\\/(api\\/)?quick-menu(\\/|$)/.test(pathname)) { try { return require('" + ROOT + "/logo-page/server.js').handle(req, res, pathname, { allowed: authed(u.query, req), body: readJsonBody }); } catch (e) { return send(res, 500, JSON.stringify({ ok: false, error: 'quick menu: ' + e.message })); } }") }] : [], true);
 problems.forEach(function (p) { console.log('note: ' + p); });
 console.log(changed ? 'changed' : 'same');
