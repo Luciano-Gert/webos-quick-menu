@@ -50,6 +50,16 @@ One click away, at the gear. It opens on the icons of its pages: up and down cha
 - **Picture settings belong to the input you are watching.** Its name and format are at the top right. *Calibration > Copy to all inputs* gives the others the same ones.
 - **A greyed out setting** does not apply right now, for example tone mapping without HDR.
 
+### Themes
+
+![The menu in Black, in the colors and styles of Glass, and in Liquid Glass](docs/themes.gif)
+
+- **Black** is the original, and what you get if you change nothing.
+- **Glass** lets the picture through: Clear, Smoke, Fade, Light or Solid, in six colors, as see-through as you like. By [picu555](https://github.com/picu555).
+- **Liquid Glass** is made of pieces that bend the picture at their edges. It draws the video again, live, and so asks more of the TV: the menu says so where you choose it. Its Clear style does without that.
+
+The menu can also stand on the right, or against the edge of the screen. All of it is under *This menu*. To make a theme of your own, see [Making a theme](app/themes/README.md).
+
 ### Network, without leaving the picture
 
 LG's network settings are a separate app: it covers the whole screen, and what you were watching is gone. Here the network is one more page of the menu, beside the picture.
