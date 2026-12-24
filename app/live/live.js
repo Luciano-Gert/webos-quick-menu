@@ -139,7 +139,7 @@
   function dim() { lit = false; goal = drop = null; stage.classList.remove('lit'); }
 
   /* ---- the pictures ---- */
-  var PACE = 33;   // ms from one picture to the next: behind glass 30 a second look like 60, for half the work
+  var PACE = 16;   // ms from one picture to the next, 60 a second. The next is asked for once the last has come, so a slower TV gets fewer
   var eye = null, askedAt = 0, tried = 0, flat = 0, asked = false, ready = false, looked = false, seenUi = null;
   function ask(what) { return !!eye && eye.ask(right() ? what.toUpperCase() : what); }
   function connect() {
