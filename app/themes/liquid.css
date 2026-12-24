@@ -14,8 +14,8 @@
 .theme-liquid .item.focus:not(.input):not(.field){--fg:#111318;--dim:#111318;--faint:#111318;--bars:rgba(16,18,23,.24);--mark:invert(1);background-color:rgba(250,250,252,var(--logo));color:#111318}
 .theme-liquid .input.focus,.theme-liquid .field.focus{background-color:rgba(255,255,255,.2);box-shadow:inset 0 0 0 3px var(--fg)}
 .theme-liquid .top{position:relative;z-index:0}
-.theme-liquid .item.top.focus:not(.input):not(.field){background:none}   /* a round piece of its own */
-.theme-liquid .top.focus::before{content:'';position:absolute;z-index:-1;left:6px;top:6px;width:52px;height:52px;border-radius:26px;background:rgba(250,250,252,var(--logo))}
+.theme-liquid .item.top.focus:not(.input):not(.field){background:none}   /* a round one, well inside the piece */
+.theme-liquid .top.focus::before{content:'';position:absolute;z-index:-1;left:10px;top:10px;width:44px;height:44px;border-radius:22px;background:rgba(250,250,252,var(--logo))}
 .theme-liquid .lit .item.focus:not(.input):not(.field),.theme-liquid .lit .top.focus::before,.theme-liquid .lit .input.focus{background:none;box-shadow:none}
 .theme-liquid .solo .row.focus{background-color:transparent}
 

@@ -36,13 +36,10 @@
     close();
     if (!out.length) return [];   // nothing in it yet
     air(out);
-    // The clock and the icons: round, on the middle of the icons, and as high as there is room for
-    var tops = [].map.call(bar.querySelectorAll('.top'), function (e) {
-      var p = around([e], 0), mid = p.y + p.h / 2, h = 2 * Math.min(p.h / 2, out[0].y - GAP - mid);
-      return { x: p.x + (p.w - h) / 2, y: mid - h / 2, w: h, h: h };
-    }), clock = around([bar], SIDE);
-    clock.w = tops[0].x - GAP - clock.x; clock.y = tops[0].y; clock.h = tops[0].h;
-    return [clock].concat(tops, out);
+    // The clock and the icons: one piece as wide as the others, on the middle of the icons and as high as there is room for
+    var top = around([bar], SIDE), icon = bar.querySelector('.top').getBoundingClientRect(), mid = icon.top + icon.height / 2;
+    top.h = 2 * Math.min(icon.height / 2, out[0].y - GAP - mid); top.y = mid - top.h / 2;
+    return [top].concat(out);
   }
   function full() {
     var tabs = [].filter.call($('#rail').children, shown), row = $('#full .row.focus');

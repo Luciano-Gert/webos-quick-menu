@@ -94,33 +94,38 @@
     blur(T.soft, T.spare, 1, 0); blur(T.spare, T.wide, 0, 1);
   }
   // The selection: a drop that glides from one place to the next. White, only on an input it stays glass. As in liquid.css.
-  var drop = null, goal = null, gliding = 0, before = 0;
+  var drop = null, goal = null, gliding = false, before = 0;
   function aim() {
     var panel = $('.panel:not(.away)'), f = panel.querySelector('.focus');
     if (!f || !f.offsetHeight || !lit) { goal = drop = null; return; }
-    var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 6 : is('row') || is('option') ? 7 : 0, side = is('top') ? 6 : 0;
+    var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 10 : is('row') || is('option') ? 7 : 0, side = is('top') ? 10 : 0;
     goal = { x: b.left - o.left + side, y: b.top - o.top + less, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') || is('field') ? 0 : 1, panel: panel.id };
     goal.r = Math.min(28, goal.h / 2);
     if (!drop || drop.panel !== goal.panel) drop = Object.assign({}, goal);
-    else if (Math.abs(drop.y - goal.y) + Math.abs(drop.x - goal.x) + Math.abs(drop.w - goal.w) + Math.abs(drop.h - goal.h) > .5 && !gliding) { before = 0; gliding = requestAnimationFrame(glide); }
+    else if (Math.abs(drop.y - goal.y) + Math.abs(drop.x - goal.x) + Math.abs(drop.w - goal.w) + Math.abs(drop.h - goal.h) > .5 && !gliding) { before = 0; gliding = true; paint(); }
   }
   // The side it moves towards goes first: it stretches a little on the way.
   function glide(now) {
     var dt = before ? Math.min(.04, (now - before) / 1000) : .016, fast = 1 - Math.exp(-dt * 34), slow = 1 - Math.exp(-dt * 22);
-    before = now; gliding = 0;
-    if (!goal || !drop || !lit) return;
+    before = now; gliding = false;
+    if (!goal || !drop) return;
     var a = drop.x, b = drop.y, c = a + drop.w, d = b + drop.h, x = goal.x + goal.w, y = goal.y + goal.h;
     a += (goal.x - a) * (goal.x < a ? fast : slow); b += (goal.y - b) * (goal.y < b ? fast : slow);
     c += (x - c) * (x > c ? fast : slow); d += (y - d) * (y > d ? fast : slow);
     drop.x = a; drop.y = b; drop.w = c - a; drop.h = d - b; drop.r += (goal.r - drop.r) * fast; drop.white += (goal.white - drop.white) * fast;
     if (Math.abs(a - goal.x) + Math.abs(b - goal.y) + Math.abs(c - x) + Math.abs(d - y) < .6) drop = Object.assign({}, goal);
-    else gliding = requestAnimationFrame(glide);
-    paint();
+    else gliding = true;
   }
 
+  // Once for every picture of the menu, however much has changed: a new one of the video, the selection, a piece.
+  var waiting = 0;
+  function paint() { if (!waiting) waiting = requestAnimationFrame(draw); }
   // The pieces, and what is selected on them.
-  function paint() {
-    if (!P || !lit) return;
+  function draw(now) {
+    waiting = 0;
+    if (!P || !lit) return gliding = false;
+    if (gliding) glide(now);
+    if (gliding) paint();
     var o = canvas.getBoundingClientRect(), at = $('.panel:not(.away)').getBoundingClientRect(), g = P.glass, a = g.at;
     into(null, WIDE, HIGH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
