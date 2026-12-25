@@ -2,7 +2,7 @@
 
 A fast replacement for the quick menu and the settings of rooted LG TVs, in pure black or in glass. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
-**Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
+**Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG C1** with webOS 6 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -79,6 +79,7 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 | **LG C5** (OLED55C5PSA) | 26 (11.2) |
 | **LG C2** (OLED65C21LA) | 26 (11.2) |
 | **LG G5** | 25 |
+| **LG C1** (OLED55C1PUB) | 6.5 |
 | **LG B9** (OLED55B9SLA) | 4.10 |
 
 **Is yours not here?** It may still work, nobody has told us yet. [Send a report](#report-a-bug), also when everything works, and it goes on the list.
@@ -125,7 +126,7 @@ Your TV has to be rooted, with Homebrew Channel. On webOS 26 install [with the r
    - **Install with Glasshouse:** the same, plus the Glasshouse Home design.
 5. Press the Settings button of your remote.
 
-The app is only the installer, the menu works without it. With Glasshouse you can uninstall it right away. Without Glasshouse keep it: that is where you change your logos. On webOS 25 and below it only tells you to use SSH, and changes nothing.
+The app is only the installer, the menu works without it. With Glasshouse you can uninstall it right away. Without Glasshouse keep it: that is where you change your logos. On webOS 25 and below it shows you the way to the [SSH guide](#older-tvs), and changes nothing.
 
 ### Connect over SSH
 

@@ -124,13 +124,16 @@
   }
 
   var CM = 'com.webos.service.connectionmanager/', WIFI = 'com.webos.service.wifi/', BT = 'com.webos.service.btaudiosrc/';
-  function band(f) { return f >= 5925 ? '6 GHz' : f > 4000 ? '5 GHz' : '2.4 GHz'; }
+  function band(f) { return !f ? '' : f >= 5925 ? '6 GHz' : f > 4000 ? '5 GHz' : '2.4 GHz'; }
   var net = {
     band: band,
     // Switched off and merely not connected look the same to the connection manager; the Wi-Fi service may tell them apart.
     status: function () {
       return Promise.all([call(CM + 'getStatus'), call(WIFI + 'getstatus').catch(function () { return {}; })]).then(function (r) {
         r[0].bars = (r[1].networkInfo || {}).signalBars;
+        // webOS 6 only gives the channel, as text. 6 GHz uses the same numbers again, but the TVs of that time do not have it.
+        var w = r[0].wifi || {}, channel = Number(w.connectedChannel);
+        if (!w.connectedFrequency && channel) w.connectedFrequency = (channel > 14 ? 5000 : 2407) + 5 * channel;
         r[0].wifiOff = /disabled/i.test(r[1].status || '') || /disabled/i.test((r[0].wifi || {}).state || '');
         return r[0];
       });

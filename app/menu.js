@@ -950,7 +950,8 @@
     function mac() { return macs[link() === st.wired ? 'wired' : 'wifi'] || ''; }
     function ssid() { var l = link(); return l && l.ssid; }
     function id(n) { return n.ssid + (n.band || ''); }
-    function here(n) { return n.ssid === ssid() && !!link().ipAddress && (!n.band || n.band === TV.net.band(link().connectedFrequency)); }
+    function band() { return TV.net.band(link().connectedFrequency); }   // empty when the TV does not say
+    function here(n) { return n.ssid === ssid() && !!link().ipAddress && (!n.band || !band() || n.band === band()); }
     function title(n) { return n.name + (n.band ? ' · ' + n.band : ''); }
     function same(d) { var l = link() || {}; return d[0] === l.dns1; }
     function take(r) {
@@ -1057,7 +1058,7 @@
       summary: function () {
         var l = link();
         if (!l) return Labels.name('offline');
-        return Labels.name(l.onInternet === 'yes' ? 'online' : 'noInternet') + ' · ' + (l === st.wired ? Labels.name('cable') : TV.net.band(l.connectedFrequency));
+        return [Labels.name(l.onInternet === 'yes' ? 'online' : 'noInternet'), l === st.wired ? Labels.name('cable') : band()].filter(Boolean).join(' · ');
       },
       state: function () { return { wifi: st.wifi && { state: st.wifi.state }, wired: st.wired && { state: st.wired.state }, bars: st.bars, wifiOff: st.wifiOff }; },
       net: function (i) { return vals.net.wifi === 'on' ? nets[i] : null; },
