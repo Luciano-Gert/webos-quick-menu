@@ -24,9 +24,15 @@ p=await start({refuses:1,report:REPORT}); await K(p,'Enter'); ok('after a failur
 // Homebrew Channel refuses to run anything (issue 4): the report still says which TV it is
 for(const [n,info,want] of [['names the TV',{returnValue:true,modelName:'OLED65C3PUA.DUSQLJR',sdkVersion:'9.2.1',firmwareVersion:'23.20.59'},'No answer: Denied method call "exec" for category "/"\nTV OLED65C3PUA, webOS 9.2.1, firmware 23.20.59'],['also when it does not say',undefined,'No answer: Denied method call "exec" for category "/"']]){
  p=await start({denied:'Denied method call "exec" for category "/"',info}); ok('refused: no root, and why',/no root[^]*Denied method call/.test(await p.innerText('aside')),await p.innerText('aside')); await K(p,'Enter'); ok('the report '+n,await p.innerText('#log')===want,await p.innerText('#log')); }
-// German has the longest texts: every choice has to fit beside the list, and the report on the screen
+// Every choice has to fit beside the list, and the report on the screen
 const fits=p=>p.evaluate(()=>{const a=document.querySelector('aside');return a.scrollHeight<=a.clientHeight&&[...document.querySelectorAll('button')].every(e=>e.scrollWidth<=e.clientWidth)});
-for(const [n,tv,first] of [['new',{glasshouse:1,report:REPORT},'Noch nicht installiert|Mit Glasshouse installieren'],['installed',{glasshouse:1,parts:'menu splash',version:'1.0.0',report:REPORT},'Installiert · Version 1.0.0|Deine Logos'],['unfit',{unfit:1,report:REPORT},'Auf diesem TV nur per SSH|So wird es installiert'],['no root',{uid:5000,report:REPORT},'Das hat nicht geklappt|Problem melden']]){
- p=await start(tv,'de-AT'); ok('German, '+n,await says(p)===first,await says(p)); const c=await p.locator('#list button').count(); for(let i=0;i<c;i++){ok('German, '+n+', choice '+(i+1)+' fits',await fits(p)); if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/app-de-${n.replace(' ','-')}-${i+1}.png`}); if(i<c-1)await K(p,'ArrowDown')}
- await K(p,'Enter'); ok('German, '+n+', report fits',await fits(p)&&await p.evaluate(()=>document.querySelector('#log').getBoundingClientRect().bottom<=1030)); if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/app-de-${n.replace(' ','-')}-report.png`}); }
+for(const [n,tv,de,ru] of [
+ ['new',{glasshouse:1,report:REPORT},'Noch nicht installiert|Mit Glasshouse installieren','Меню пока не установлено|Установить с Glasshouse'],
+ ['installed',{glasshouse:1,parts:'menu splash',version:'1.0.0',report:REPORT},'Installiert · Version 1.0.0|Deine Logos','Меню установлено · версия 1.0.0|Ваши логотипы'],
+ ['unfit',{unfit:1,report:REPORT},'Auf diesem TV nur per SSH|So wird es installiert','На этом ТВ установка только по SSH|Как установить'],
+ ['no root',{uid:5000,report:REPORT},'Das hat nicht geklappt|Problem melden','Не удалось выполнить операцию|Сообщить о проблеме']
+]) for(const [lang,first] of [['de-AT',de],['ru-RU',ru]]){
+ p=await start(tv,lang); ok(lang+', '+n,await says(p)===first,await says(p)); const c=await p.locator('#list button').count();
+ for(let i=0;i<c;i++){ok(lang+', '+n+', choice '+(i+1)+' fits',await fits(p)); if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/app-${lang.slice(0,2)}-${n.replace(' ','-')}-${i+1}.png`}); if(i<c-1)await K(p,'ArrowDown')}
+ await K(p,'Enter'); ok(lang+', '+n+', report fits',await fits(p)&&await p.evaluate(()=>document.querySelector('#log').getBoundingClientRect().bottom<=1030)); if(process.env.SHOTS)await p.screenshot({path:`${process.env.SHOTS}/app-${lang.slice(0,2)}-${n.replace(' ','-')}-report.png`}); await p.close(); }
 await b.close(); fs.rmSync(T,{recursive:true}); done('APP');
