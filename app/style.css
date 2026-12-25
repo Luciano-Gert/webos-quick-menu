@@ -59,7 +59,7 @@ svg{flex:none;display:block}
 .row{display:flex;align-items:center;flex:none;height:64px;padding:0 24px;font-size:21px}
 .row.off{opacity:.32}
 .row .icon{width:30px;height:30px;margin-right:20px}
-.row .name{flex:1;min-width:0;font-family:Outfit,sans-serif;font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .name{flex:1;min-width:0;font-family:Outfit,Manrope,sans-serif;font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pinned .name::after{content:'';display:inline-block;width:8px;height:8px;margin:0 0 4px 12px;border-radius:50%;background:var(--dim)}
 .ctl{flex:none;display:flex;align-items:center;justify-content:flex-end;color:var(--dim);margin-left:14px}
 .focus .ctl{color:var(--fg)}
@@ -147,13 +147,16 @@ svg{flex:none;display:block}
 .tab svg{width:32px;height:32px}
 .body{flex:1;min-width:0;height:100%;padding:23px 23px 23px 12px;display:flex;flex-direction:column}
 .body .area{flex:1;min-height:0}
-.head{flex:none;display:flex;align-items:center;height:72px;padding:0 24px;font-family:Outfit,sans-serif;font-size:32px}
+.head{flex:none;display:flex;align-items:center;height:72px;padding:0 24px;font-family:Outfit,Manrope,sans-serif;font-size:32px}
 .head span{flex:none;white-space:nowrap}   /* one line: a long name of an input is cut, not the page's */
 .head .where{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:auto;padding-left:20px;font-family:Manrope,sans-serif;font-size:20px;color:var(--dim)}
 .head svg{width:30px;height:30px;margin-right:16px}
 .clip{flex:1;min-height:0;overflow:hidden}
 .scroll{will-change:transform;transition:transform .12s ease-out}
 #full .row{height:60px}
+/* Leave room for longer Russian labels, including the dot on a pinned setting. */
+#full:lang(ru) .track{width:120px}
+#full:lang(ru) .pinned .track{width:100px}
 #help{flex:none;height:72px;padding:10px 24px 0;font-size:19px;line-height:28px;color:var(--dim)}
 #help p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28px}
 #help.warn p:first-child{color:rgba(255,72,62,var(--logo));font-weight:700}

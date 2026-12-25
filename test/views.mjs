@@ -10,7 +10,7 @@ const CASES={
  switch1:{fg:4,video:V(1080,60,{hdrType:'none'}),mode:'game',line:'1080p 60Hz|SDR',rows:'Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound,Screen off'},
  switch2:{fg:4,video:V(1440,120,HDR),vrr:'freesync',fps:104,mode:'hdrGame',range:'hdrALLM',line:'1440p|HDR10|FreeSync|Low latency',hero:'104/120',rows:'Tone mapping,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound,Screen off'}
 };
-for(const lang of process.argv[2]?[process.argv[2]]:['en','pt','de']) for(const pins of [0,3]) for(const [n,o] of Object.entries(CASES)){
+for(const lang of process.argv[2]?[process.argv[2]]:['en','pt','de','ru']) for(const pins of [0,3]) for(const [n,o] of Object.entries(CASES)){
  const p=await tv(b);
  await p.addInitScript(([lang,pins,o])=>{localStorage.quickMenu=JSON.stringify({language:lang,pins:['picture.contrast','picture.colorTemperature','other.darkMode'].slice(0,pins)});let D;Object.defineProperty(window,'DEMO',{get:()=>D,set:v=>{D=v;v.fg='com.webos.app.hdmi'+o.fg;v.video=o.video;v.vrr=o.vrr||'off';v.fps=o.fps||60;v.audio=o.audio||'AUDIO_CODEC_PCM';v.range=o.range||'sdr';v.every=30;if(v.settings.picture.pictureMode){v.settings.picture.pictureMode.v=o.mode;delete v.settings.picture.hdrDynamicToneMapping.off}}})},[lang,pins,o]);
  await load(p,0); await p.addStyleTag({content:'html{background:linear-gradient(120deg,#e8b070,#7a4a68 45%,#23405e)!important}'}); await p.waitForTimeout(1300);

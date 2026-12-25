@@ -14,7 +14,7 @@ window.MENU_CONFIG = {
     return Object.keys(presets).filter(function (k) { return presets[k].match.test(name || ''); })[0] || '';
   }
   // inputs: { HDMI_1: { name: 'Projector', logo: 'logos/box.svg', h: 48, hidden: false } },   // when there is no logo page
-  // lang: 'en',              // 'de', 'en' or 'pt'; defaults to the TV's language
+  // lang: 'en',              // 'de', 'en', 'pt' or 'ru'; defaults to the TV's language
   // brightnessStep: 5,
   // residency: 'hide'        // 'hide' keeps the page loaded between openings, 'close' does not
 };

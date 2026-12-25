@@ -9,7 +9,7 @@
       bluetooth: 'Bluetooth', none: 'None', searching: 'Searching…', connected: 'Connected', saved: 'Saved', joining: 'Connecting…', failed: 'Could not connect',
       wifi: 'Wi-Fi', otherNet: 'Other network', ssid: 'Network name', password: 'Password', join: 'Connect', forget: 'Forget this network',
       online: 'Online', offline: 'Not connected', noInternet: 'No internet', cable: 'Cable', fixed: 'Keep the same address', ip: 'IP address', dns: 'DNS', mac: 'MAC address', wolwowlOnOff: 'Wake from phone or computer',
-      resolution: 'Signal', format: 'Format', range: 'Range', variable: 'Variable refresh', usage: 'Panel use', model: 'Model', software: 'Software',
+      resolution: 'Signal', format: 'Format', range: 'Range', variable: 'Variable refresh', usage: 'Panel use', model: 'Model', software: 'Software', hours: 'h', hz: 'Hz',
       cleanPixels: 'Pixel cleaning', cleanNow: 'Quick, a few minutes', cleanFull: 'Full, about an hour', restart: 'Restart the TV', restartNow: 'Restart',
        screenOff: 'Screen off',
       pictureMode: 'Picture mode', backlight: 'OLED brightness', contrast: 'Contrast', brightness: 'Black level', color: 'Color depth', sharpness: 'Sharpness',
@@ -84,7 +84,7 @@
       whiteBalanceMethod: { 2: '2 points', 10: '10 points', 20: '20 points', 22: '22 points', 24: '24 points', '10code': '10 points', '22code': '22 points', '24code': '24 points' },
       wbPoint: { low: 'Dark tones', high: 'Bright tones' }, dns: { auto: 'Router', cloudflare: 'Cloudflare', quad9: 'Quad9', adguard: 'AdGuard', google: 'Google' },
       colorManagementColorSystem: { red: 'Red', green: 'Green', blue: 'Blue', cyan: 'Cyan', magenta: 'Magenta', yellow: 'Yellow' },
-      language: { auto: 'Automatic', de: 'Deutsch', en: 'English', pt: 'Português' }
+      language: { auto: 'Automatic', de: 'Deutsch', en: 'English', pt: 'Português', ru: 'Русский' }
     },
     signal: { sdr: 'SDR', hdr: 'HDR', dolbyHdr: 'Dolby Vision', technicolorHdr: 'HDR' }, home: 'Home', min: ' min'
   };
@@ -224,7 +224,97 @@
     },
     signal: {}, home: 'Startseite'
   };
-  var ALL = { en: EN, pt: PT, de: DE }, T = EN;
+  var RU = {
+    names: {
+      picture: 'Изображение', tone: 'Тон и цвет', motion: 'Движение и шум', gaming: 'Игры', sound: 'Звук', tv: 'Телевизор', menu: 'Настройки меню',
+      calibration: 'Калибровка', network: 'Сеть', info: 'Сведения', openLg: 'Открыть настройки LG', shrink: 'Свернуть при настройке', tvInfo: 'Данные ТВ в быстром меню', rooted: 'Есть root', notRooted: 'Нет root',
+      whiteBalanceColorTemperature: 'Точка белого', whiteBalanceMethod: 'Баланс белого', wbPoint: 'Уровень', wbRed: 'Красный', wbGreen: 'Зелёный', wbBlue: 'Синий', wbLuminance: 'Яркость',
+      colorManagementColorSystem: 'Цвет', cmsSaturation: 'Насыщенность', cmsHue: 'Оттенок', cmsLuminance: 'Яркость',
+      copyAll: 'Применить ко всем входам', copyNow: 'Применить', resetPicture: 'Сбросить настройки режима', resetNow: 'Сбросить', cancel: 'Отмена', save: 'Сохранить',
+      none: 'Нет', searching: 'Поиск…', connected: 'Подключено', saved: 'Сохранено', joining: 'Подключение…', failed: 'Не удалось подключиться',
+      otherNet: 'Другая сеть', ssid: 'Имя сети', password: 'Пароль', join: 'Подключиться', forget: 'Забыть сеть',
+      online: 'В сети', offline: 'Нет подключения', noInternet: 'Нет интернета', cable: 'Кабель', fixed: 'Постоянный IP-адрес', ip: 'IP-адрес', mac: 'MAC-адрес', wolwowlOnOff: 'Включение с телефона или ПК',
+      resolution: 'Сигнал', format: 'Формат цвета', range: 'Диапазон', variable: 'Переменная частота', usage: 'Наработка панели', model: 'Модель', software: 'Версия ПО', hours: 'ч', hz: 'Гц',
+      cleanPixels: 'Очистка пикселей', cleanNow: 'Быстрая, несколько минут', cleanFull: 'Полная, около часа', restart: 'Перезагрузить ТВ', restartNow: 'Перезагрузить',
+      screenOff: 'Выключить экран',
+      pictureMode: 'Режим изображения', backlight: 'Яркость OLED', contrast: 'Контрастность', brightness: 'Уровень чёрного', color: 'Глубина цвета', sharpness: 'Чёткость',
+      colorTemperature: 'Цветовая температура', hdrDynamicToneMapping: 'Отображение тонов', energySaving: 'Энергосбережение', eyeComfortMode: 'Меньше синего света',
+      filmMakerMode: 'Автозапуск Filmmaker', peakBrightness: 'Пиковая яркость', dynamicContrast: 'Динамический контраст', expressionEnhancer: 'Усиление выразительности',
+      gamma: 'Гамма', gammaLevel: 'Настройка гаммы', nearBlackDetail: 'Детали в тенях', colorGamut: 'Цветовой охват', tint: 'Оттенок', dynamicColor: 'Динамический цвет',
+      skinColor: 'Оттенки кожи', grassColor: 'Цвет травы', skyColor: 'Цвет неба', truMotionJudder: 'Устранение дрожания', truMotionBlur: 'Устранение размытия',
+      realCinema: 'Настоящее кино', superResolution: 'Сверхразрешение', noiseReduction: 'Шумоподавление', mpegNoiseReduction: 'Подавление шума MPEG',
+      smoothGradation: 'Плавные градиенты', arcPerApp: 'Формат экрана', justScan: 'Без обрезки',
+      soundMode: 'Режим звука', soundOutput: 'Вывод звука', audioBalance: 'Баланс', autoVolume: 'Автогромкость', tvSetupConfiguration: 'Установка ТВ', volumeControl: 'Шаг громкости',
+      soundOutputDigital: 'Цифровой выход', inputAudioFormat: 'Формат звука HDMI', avSync: 'Синхронизация звука', avSyncSpeaker: 'Задержка звука', tvPowerSound: 'Звук включения',
+      gameOptimization: 'VRR и G-Sync', gameOptimizationPort: 'Оптимизация игр', inputOptimization: 'Задержка ввода', enableALLM: 'Низкая задержка (ALLM)', qmsVrr: 'Быстрая смена частоты', enableQFT: 'Быстрая передача кадров',
+      gameGenre: 'Жанр игры', blackStabilizer: 'Стабилизатор чёрного', whiteStabilizer: 'Стабилизатор белого', darkMode: 'Тёмная комната', fpsCounter: 'Счётчик FPS',
+      screenShift: 'Сдвиг экрана', logoLuminanceAdjust: 'Затемнение логотипов', screenSaverTimer: 'Заставка через', simplinkAutoPowerOn: 'Совместное включение',
+      sleepTimer: 'Таймер сна', quickStartMode: 'Быстрый старт+', autoOff15Min: 'Отключение без сигнала', standByLight: 'Индикатор ожидания', lgLogoDisplay: 'Логотип LG при запуске',
+      pointerSpeed: 'Скорость указателя', pointerSize: 'Размер указателя', lookMode: 'Оформление входов', lookFor: 'Источник', lookReset: 'Сбросить оформление', theme: 'Тема', themeStyle: 'Стиль', themeColor: 'Цвет', transparency: 'Прозрачность', blur: 'Размытие', bend: 'Преломление', side: 'Положение меню', attached: 'Вплотную к краю', menuBrightness: 'Яркость меню', brightnessStep: 'Шаг яркости', language: 'Язык',
+      darkAreas: 'Тени', light: 'Яркость', delay: 'Задержка', fpsShown: 'FPS', tones: 'Тоны HDR', lowLatency: 'ALLM'
+    },
+    help: {
+      pictureMode: 'От режима зависят все настройки ниже.', brightness: 'Слишком низкий уровень скроет детали в тенях.',
+      colorTemperature: 'Минус делает цвета теплее, плюс — холоднее.',
+      hdrDynamicToneMapping: 'HGiG — на консоли, «Вкл.» — для каждой сцены.', energySaving: 'Снижает яркость экрана для экономии энергии.',
+      filmMakerMode: 'Включает режим, если фильм его поддерживает.', peakBrightness: 'Делает небольшие блики ярче остальной картинки.',
+      dynamicContrast: 'Меняет контрастность для каждой сцены.', gamma: 'Чем выше значение, тем темнее средние тона.', colorGamut: 'В режиме «Авто» охват задаёт источник сигнала.',
+      truMotionMode: 'Сглаживает движение. Для кино можно отключить.', truMotionJudder: 'Сглаживает медленные повороты камеры.', truMotionBlur: 'Убирает размытие при быстром движении.',
+      motionProOLED: 'Движение чётче, но экран темнее и может мерцать.', realCinema: 'Показывает фильмы с частотой 24 кадра/с без рывков.',
+      smoothGradation: 'Скрывает полосы на небе и цветовых переходах.', justScan: 'Показывает все пиксели, не обрезая края.',
+      supportATMOS: 'Для динамиков телевизора.', autoVolume: 'Сглаживает перепады громкости.', soundOutputDigital: 'Формат звука для саундбара или ресивера.',
+      inputAudioFormat: 'Bitstream сохраняет звук Dolby и Atmos.', avSync: 'Позволяет настроить задержку звука ниже.',
+      gameOptimization: 'Устраняет разрывы кадров в играх на ПК и консоли.', gameOptimizationPort: 'Снижает задержку ввода для консоли или ПК.', inputOptimization: 'Ускоренный режим снижает задержку на 60 Гц.',
+      enableALLM: 'Включает игровой режим при запуске игры.', qmsVrr: 'Экран не гаснет при смене частоты кадров.', enableQFT: 'Кадры поступают быстрее, задержка снижается.',
+      freesync: 'Для видеокарт AMD.', gameGenre: 'У каждого жанра свои настройки стабилизаторов.', blackStabilizer: 'Осветляет тени, чтобы были видны детали.', whiteStabilizer: 'Сохраняет детали на ярких участках.',
+      darkMode: 'Снижает яркость для игры в темноте.', screenShift: 'Слегка сдвигает изображение для защиты панели.', logoLuminanceAdjust: 'Защищает панель от выгорания под логотипами.',
+      simplinkEnable: 'ТВ и устройства управляют друг другом по HDMI.', simplinkAutoPowerOn: 'ТВ и устройства включаются одновременно.', uhdDeepColor: 'Для 4K HDR и 120 Гц. Экран на мгновение погаснет.',
+      quickStartMode: 'ТВ включается быстрее, меню остаётся в памяти.', autoOff15Min: 'ТВ выключится через 15 минут без сигнала.',
+      whiteBalanceColorTemperature: '«Тёплый 2» ближе всего к киностандарту.', whiteBalanceMethod: 'Число точек коррекции от чёрного до белого.', wbPoint: 'Ниже можно настроить выбранный уровень.',
+      colorManagementColorSystem: 'Ниже можно настроить выбранный цвет.', copyAll: 'Заменит настройки изображения на других входах.', resetPicture: 'Только для этого режима на текущем входе.',
+      bluetooth: 'Колонки и наушники.', btSearch: 'Включите режим сопряжения на устройстве.', password: 'Не менее 8 символов.', forget: 'ТВ отключится от сети и удалит пароль.',
+      fixed: 'Роутер больше не сможет изменить IP-адрес ТВ.', ip: 'Можно изменить, если включён постоянный IP-адрес.', dns: 'AdGuard также блокирует рекламу и трекеры.', wolwowlOnOff: 'Другие устройства смогут включать телевизор.',
+      cleanPixels: 'Если включить ТВ, очистка прервётся.', restart: 'Займёт около минуты.', shrink: 'На экране останется только настраиваемая строка.', tvInfo: 'Версия webOS, статус root и IP под данными сигнала.',
+      openLg: 'Обновления, учётные записи и каналы.', look_same: 'Одно оформление для всех источников.', look_match: 'Цвет меню зависит от активного устройства.',
+      look_each: 'Для входов, главного экрана и приложений отдельно.', lookAll: 'Для всех источников без своего оформления.', lookOwn: '{n} — своё оформление.', lookNone: '{n} — пока общее оформление.', lookReset: 'Вернёт общее оформление для этого источника.',
+      theme: 'Чёрная тема гасит пиксели OLED, стекло прозрачно.', themeStyle: 'Вариант оформления темы.', slowLook: 'Возможны задержки из-за перерисовки видео.', blur: 'Степень размытия изображения за меню.', bend: 'Как сильно края меню искажают изображение.',
+      themeColor: 'Цвет всего меню.', transparency: 'Насколько хорошо видно изображение за меню.', side: 'С какой стороны экрана появляется меню.', attached: 'Убирает отступ от края экрана.', menuBrightness: 'Яркость белого цвета в меню.', brightnessStep: 'Изменение яркости OLED за одно нажатие.'
+    },
+    short: {
+      colorGamut: 'Охват', fpsCounter: 'FPS', colorTemperature: 'Температура', wolwowlOnOff: 'Вкл. по сети', eyeComfortMode: 'Меньше синего', energySaving: 'Экономия', filmMakerMode: 'Авто Filmmaker',
+      peakBrightness: 'Пик яркости', dynamicContrast: 'Дин. контраст', expressionEnhancer: 'Усиление', gammaLevel: 'Гамма', dynamicColor: 'Дин. цвет', hdrDynamicToneMapping: 'Тоны HDR',
+      truMotionJudder: 'Дрожание', truMotionBlur: 'Размытие', superResolution: 'Сверхразр.', noiseReduction: 'Шумы', mpegNoiseReduction: 'Шумы MPEG', smoothGradation: 'Градиенты', arcPerApp: 'Формат',
+      soundOutput: 'Вывод', autoVolume: 'Автогромкость', tvSetupConfiguration: 'Установка', volumeControl: 'Шаг звука', soundOutputDigital: 'Цифр. выход', inputAudioFormat: 'Звук HDMI', avSync: 'Синхронизация', avSyncSpeaker: 'Задержка',
+      gameOptimizationPort: 'Игровой режим', inputOptimization: 'Задержка', enableALLM: 'ALLM', qmsVrr: 'Смена частоты', enableQFT: 'Быстрые кадры', freesync: 'FreeSync', blackStabilizer: 'Тени', whiteStabilizer: 'Светлые тона', darkMode: 'В темноте',
+      logoLuminanceAdjust: 'Логотипы', screenSaverTimer: 'Заставка', simplinkAutoPowerOn: 'Вкл. вместе', autoOff15Min: 'Выкл. без сигнала', standByLight: 'Индикатор', lgLogoDisplay: 'Логотип LG', pointerSpeed: 'Скорость', pointerSize: 'Указатель'
+    },
+    hold: 'Удерживайте OK, чтобы добавить в быстрое меню', unhold: 'Удерживайте OK, чтобы убрать из быстрого меню',
+    values: {
+      off: 'Выкл.', on: 'Вкл.', auto: 'Авто', low: 'Низкий', medium: 'Средний', high: 'Высокий', min: 'Минимум', med: 'Среднее', max: 'Максимум', user: 'Свой', standard: 'Стандарт', normal: 'Обычная',
+      light: 'Слабое', strong: 'Сильное', slow: 'Низкая', fast: 'Высокая', 'very slow': 'Очень низкая', small: 'Малый', large: 'Большой', level1: 'Уровень 1', level2: 'Уровень 2', original: 'Исходный',
+      native: 'Собственный', dynamic: 'Динамический', detail: 'Детали', highlight: 'Яркость', passThrough: 'Сквозной',
+      topLeft: 'Слева вверху', topRight: 'Справа вверху', bottomLeft: 'Слева внизу', bottomRight: 'Справа внизу', stand: 'На подставке', wall_mount: 'На стене',
+      tv_speaker: 'Динамики ТВ', external_optical: 'Оптика', headphone: 'Наушники', tv_speaker_headphone: 'ТВ + наушники', tv_speaker_bluetooth: 'ТВ + Bluetooth'
+    },
+    by: {
+      pictureMode: { personalized: 'Свой', vivid: 'Яркий', standard: 'Стандарт', normal: 'Стандарт', eco: 'Эко', cinema: 'Кино', cinemaBright: 'Кино дома', cinemaHome: 'Кино дома', sports: 'Спорт', game: 'Игры', photo: 'Фото', creator: 'Авторский', expert1: 'ISF День', expert2: 'ISF Ночь' },
+      soundMode: { personalized: 'Свой', movie: 'Кино', news: 'Чёткий голос Pro', newsHigh: 'Чёткий голос Pro+', sports: 'Спорт', music: 'Музыка', game: 'Игры', custom: 'Настраиваемый', customEq: 'Свой эквалайзер' },
+      peakBrightness: { low: 'Низкая', medium: 'Средняя', high: 'Высокая' },
+      truMotionMode: { cinemaClear: 'Кино', natural: 'Естественно', smooth: 'Плавно', clear: 'Чётко' }, volumeControl: { low: 'Малый', high: 'Большой' },
+      inputOptimization: { auto: 'Стандарт', on: 'Ускоренный' },
+      lookMode: { same: 'Общее', match: 'По цвету устройства', each: 'Для каждого' }, lookFor: { all: 'Всё остальное', home: 'Главный экран' },
+      theme: { black: 'Чёрная', glass: 'Стекло', liquid: 'Жидкое стекло' }, themeStyle: { clear: 'Прозрачный', smoke: 'Дымчатый', fade: 'Градиент', light: 'Светлый', solid: 'Сплошной', frosted: 'Матовый', liquid: 'Жидкий' },
+      themeColor: { none: 'Стандартный', silver: 'Серебристый', blue: 'Синий', green: 'Зелёный', red: 'Красный', violet: 'Фиолетовый' }, side: { left: 'Слева', right: 'Справа' },
+      gameGenre: { Standard: 'Стандарт', FPS: 'Шутер', RPG: 'Ролевая', RTS: 'Стратегия', Sports: 'Спорт', USER: 'Свой' },
+      whiteBalanceColorTemperature: { cool: 'Холодный', medium: 'Средний', warm1: 'Тёплый 1', warm2: 'Тёплый 2', warm3: 'Тёплый 3' },
+      whiteBalanceMethod: { 2: '2 точки', 10: '10 точек', 20: '20 точек', 22: '22 точки', 24: '24 точки', '10code': '10 точек', '22code': '22 точки', '24code': '24 точки' },
+      wbPoint: { low: 'Тёмные тона', high: 'Светлые тона' }, dns: { auto: 'Роутер' }, band: { '2.4 GHz': '2,4 ГГц', '5 GHz': '5 ГГц', '6 GHz': '6 ГГц' },
+      colorManagementColorSystem: { red: 'Красный', green: 'Зелёный', blue: 'Синий', cyan: 'Голубой', magenta: 'Пурпурный', yellow: 'Жёлтый' },
+      language: { auto: 'Автоматически' }
+    },
+    home: 'Главный экран', min: ' мин'
+  };
+  var ALL = { en: EN, pt: PT, de: DE, ru: RU }, T = EN;
   function pick(group, id) { return (T[group] || {})[id] || EN[group][id]; }
   function spell(id) {
     return String(id).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
@@ -232,7 +322,9 @@
   root.Labels = {
     use: function (lang) {
       if (!lang || lang === 'auto') lang = (root.webOSSystem || root.PalmSystem || {}).locale || navigator.language || 'en';   // the TV's own language
-      T = ALL[String(lang).slice(0, 2).toLowerCase()] || EN;
+      var id = String(lang).slice(0, 2).toLowerCase();
+      T = ALL[id] || EN;
+      return ALL[id] ? id : 'en';
     },
     name: function (id) { return pick('names', id) || spell(id); },
     short: function (id) { return (T.short || {})[id] || root.Labels.name(id); },
@@ -242,7 +334,7 @@
     home: function () { return T.home; },
     value: function (key, v) {
       var id = String(v);
-      if ((key === 'sleepTimer' || key === 'screenSaverTimer') && /^\d+$/.test(id)) return id + EN.min;
+      if ((key === 'sleepTimer' || key === 'screenSaverTimer') && /^\d+$/.test(id)) return id + (T.min || EN.min);
       if (key === 'wbPoint' && /^\d/.test(id)) return id + '%';
       if (key === 'pictureMode') {
         // The HDR and Dolby Vision variants share a name: only one family is ever offered at a time.

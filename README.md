@@ -229,7 +229,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Shrink while adjusting** | leaves only the row you are changing on the screen |
 | **TV info in the quick menu** | the webOS version, root status and IP address in one line below the signal. Off unless you turn it on |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
-| **Language** | the TV's own by default, or English, German or Brazilian Portuguese |
+| **Language** | the TV's own by default, or English, German, Brazilian Portuguese or Russian |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |
