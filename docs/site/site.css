@@ -1,0 +1,147 @@
+/* The page follows the menu's own rules: pure black, its whites, its fonts, and a border as the only sign of what is selected.
+   Color comes from the picture and from the logos. */
+@font-face{font-family:Outfit;src:url(../app/fonts/Outfit-Regular.ttf);font-display:swap}
+@font-face{font-family:Manrope;src:url(../app/fonts/Manrope-Regular.ttf);font-display:swap}
+@font-face{font-family:Manrope;font-weight:650;src:url(../app/fonts/Manrope-SemiBold.ttf);font-display:swap}
+:root{color-scheme:dark;--fg:#ece7df;--dim:#a8a49e;--line:#4a4744;--track:#2b2a28;
+  --strip:69.63vh;   /* what a menu can cover: 752 of the 1080 lines a TV has, on a TV as high as the window */
+  --pad:clamp(28px,4vw,72px)}
+*{box-sizing:border-box;margin:0;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:#000}
+body{font:17px/1.55 Manrope,system-ui,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.brand{font-family:Outfit,system-ui,sans-serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(44px,5.6vw,104px);line-height:.98;letter-spacing:-.025em}
+h2{font-size:clamp(32px,3.5vw,58px);line-height:1.05;letter-spacing:-.018em;margin-bottom:18px}
+h3{font-size:24px;line-height:1.2;margin:44px 0 10px}
+p{max-width:62ch;text-wrap:pretty}
+b{font-weight:650}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--dim)}
+a:hover{text-decoration-color:var(--fg)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--fg);outline-offset:3px;border-radius:16px}
+.quiet{color:var(--dim);font-size:15px}
+.skip{position:fixed;left:-999px;top:12px;z-index:9;background:#000;padding:12px 20px}
+.skip:focus{left:12px}
+
+/* ---- the TV: behind everything, its left part always in sight ---- */
+#tv{position:fixed;inset:0;overflow:hidden;background:#000}
+#picture,#picture>*,#splash,#dark{position:absolute;inset:0;width:100%;height:100%}
+#picture>*{object-fit:cover;opacity:0}
+#picture>.on{opacity:1}
+#menu{position:absolute;left:0;top:0;width:752px;height:1080px;border:0;transform-origin:0 0;color-scheme:light}   /* as the menu's own page, or the browser paints it white */
+#splash{background:#000;display:grid;place-items:center;visibility:hidden}
+#splash.on{visibility:visible}
+#splash img{width:auto;height:clamp(40px,9vh,96px)}
+#dark{background:#000;color:var(--dim);text-align:center;z-index:2;font-size:15px}
+.still{position:absolute;left:0;top:0;height:100%;width:100%;object-fit:cover;object-position:left}
+
+/* ---- what is written, beside it ---- */
+header{position:fixed;z-index:4;right:0;top:0;left:var(--strip);height:72px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:24px}
+header a{text-decoration:none}
+header nav{display:flex;gap:clamp(14px,1.8vw,28px);font-size:15px;white-space:nowrap}
+header nav a{padding:10px 0}
+header nav a:hover{text-decoration:underline}
+.brand{font-size:22px;white-space:nowrap}
+.below header{background:#000}
+main{position:relative;margin-left:var(--strip);pointer-events:none}
+main>*{pointer-events:auto}
+section,footer{position:relative;background:#000;padding:clamp(80px,13vh,150px) var(--pad)}
+section>*,footer>*{max-width:1000px}
+section>p+p{margin-top:14px}
+#hero{background:none;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:128px;pointer-events:none}
+#hero>*{position:relative;pointer-events:auto;max-width:11em}
+#hero>p{max-width:46ch}
+#hero .quiet{color:var(--fg)}
+#hero::before{content:"";position:absolute;inset:0 0 0 -2vh;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16vh);mask-image:linear-gradient(90deg,transparent,#000 16vh);pointer-events:none;background:linear-gradient(rgba(0,0,0,.72),transparent 130px),radial-gradient(130% 105% at 80% 100%,rgba(0,0,0,.88) 30%,rgba(0,0,0,.6) 60%,transparent 88%)}   /* the picture is bright in places, and this has to be read */
+.lead{font-size:clamp(18px,1.5vw,23px);line-height:1.45;margin-top:24px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px;max-width:none!important}
+.button{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:1px solid var(--line);border-radius:16px;background:#000;text-decoration:none;font-weight:650}
+.button.solid{background:var(--fg);border-color:var(--fg);color:#000}
+.button:hover{outline:3px solid var(--fg);outline-offset:-3px}
+.button.solid:hover{outline-offset:3px}
+
+/* Lines, as in the menu: a border on the one that is selected, and nothing else */
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 16px;margin:36px -20px}
+.lines>*{position:relative;display:flex;flex-direction:column;padding:15px 56px 17px 20px;border-radius:16px;outline:3px solid transparent;outline-offset:-3px}
+/* What can be watched has a sign for it */
+.lines button::after{content:"";position:absolute;right:22px;top:23px;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:var(--line)}
+.lines button:hover::after,.lines .now::after{border-left-color:var(--fg)}
+.lines b{display:block;font:400 22px/1.35 Outfit,sans-serif}
+.lines span{display:block;color:var(--dim);font-size:15px;line-height:1.45}
+.lines button:hover,.chips button:hover{outline-color:var(--line)}
+.lines button:focus-visible,.lines .now{outline-color:var(--fg)!important}
+.look{margin-top:36px}
+.look h3{margin:0 0 4px}
+.look p{color:var(--dim)}
+.look a{color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:14px;outline:3px solid transparent;outline-offset:-3px}
+.chips button:focus-visible,.chips .now,.chips [aria-pressed=true]{outline-color:var(--fg)!important;border-color:transparent}
+figure{margin-top:48px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:20px}
+figcaption{color:var(--dim);font-size:15px;margin-top:14px;max-width:60ch}
+.phone{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:center}
+.phone b{display:block;font:400 22px/1.35 Outfit,sans-serif;color:var(--fg);margin-bottom:4px}
+
+/* As long as it takes: the whole track is 1.8 seconds */
+.race{display:grid;gap:4px;margin:0 -20px}
+.race button{display:grid;grid-template-columns:104px minmax(0,1fr) 72px;gap:16px;align-items:center;min-height:64px;padding:0 20px;border-radius:16px;outline:3px solid transparent;outline-offset:-3px}
+.race button:hover{outline-color:var(--line)}
+.race button:focus-visible,.race .now{outline-color:var(--fg)!important}
+.race b{font:400 20px Outfit,sans-serif}
+.race span{font:400 24px Outfit,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.race i{height:6px;border-radius:3px;background:var(--track);position:relative;overflow:hidden}
+.race i::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--fg);transform-origin:0 0;transform:scaleX(var(--part))}
+.race+.quiet{margin-top:32px}
+
+.scroller{overflow-x:auto;margin:32px 0}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;font:400 22px/1.35 Outfit,sans-serif;padding-bottom:10px}
+th,td{text-align:left;font-weight:400;padding:12px 16px 12px 0;border-bottom:1px solid var(--track);vertical-align:top}
+thead th{color:var(--dim);font-size:15px}
+td{color:var(--dim)}
+ol{padding-left:1.4em;margin-top:22px;max-width:66ch}
+li{padding-left:8px;margin-bottom:18px}
+li::marker{font-family:Outfit,sans-serif;color:var(--dim)}
+.tabs{margin:28px 0 30px}
+.copy{display:flex;align-items:flex-start;gap:12px;margin-top:12px;padding:8px 8px 8px 18px;border:1px solid var(--line);border-radius:16px}
+.copy code{flex:1;padding:9px 0;font:16px/1.55 Manrope,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.copy button{min-height:44px;padding:0 18px;border-radius:10px;background:var(--fg);color:#000;font-weight:650;min-width:88px;text-align:center}
+#install>div>p:first-child{margin-top:0}
+footer{padding-bottom:140px}
+footer p{margin-bottom:16px}
+footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
+
+/* ---- the remote ---- */
+.below body::after{content:"";position:fixed;z-index:4;left:var(--strip);right:0;bottom:0;height:128px;background:linear-gradient(transparent,#000 42%);pointer-events:none}   /* so that nothing is read behind it */
+#remote{position:fixed;z-index:5;bottom:22px;left:calc(var(--strip) + var(--pad));display:flex;gap:2px;padding:6px;border:1px solid var(--line);border-radius:24px;background:#000;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#remote button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:48px;padding:0 12px;border-radius:18px;font-weight:650;font-size:15px;outline:3px solid transparent;outline-offset:-3px}
+#remote svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#remote button:hover{outline-color:var(--line)}
+#remote button:focus-visible{outline-color:var(--fg)}
+#remote .down{background:var(--fg);color:#000}
+.closed #remote [data-key=Settings]{outline-color:var(--fg)}   /* the only button that does something then */
+
+/* ---- phones, and windows that are not wide enough: the TV stays on top ---- */
+@media (max-width:959px),(max-aspect-ratio:5/4){
+  :root{--strip:0px;--pad:22px;--tv:46vh}
+  @supports(height:1svh){:root{--tv:46svh}}
+  html{scroll-padding-top:var(--tv)}
+  header{position:relative;height:60px;background:#000}
+  header nav a:not([href="#install"]):not([href^=http]){display:none}
+  #tv{position:sticky;top:0;inset:auto;top:0;height:var(--tv);z-index:3;border-bottom:1px solid var(--line)}
+  #menu{transition:transform .22s ease-out}
+  section{padding-top:56px;padding-bottom:56px}
+  #hero{min-height:0;padding-top:32px;padding-bottom:32px}
+  #hero::before{display:none}
+  #hero>*{max-width:none}
+  #remote{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));gap:0}
+  #remote button{min-width:44px;padding:0 10px}
+  #remote span{display:none}
+  .phone{grid-template-columns:minmax(0,1fr);gap:16px}
+  .copy{flex-direction:column;align-items:stretch;padding:10px 14px 14px}
+  .race button{grid-template-columns:92px minmax(0,1fr) 66px;gap:12px}
+}
+@media (max-width:359px){#remote button{min-width:38px;padding:0 6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu{transition:none!important}}
