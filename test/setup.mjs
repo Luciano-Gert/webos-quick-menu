@@ -1,9 +1,16 @@
 // What every test here needs. A failed check, or an error in a page, makes the whole test fail.
-import path from 'path';
+import path from 'path'; import fs from 'fs'; import vm from 'vm';
 let bad=0; export const fail=(...x)=>{bad++;console.log(...x)};
 export const HERE=process.env.PROJECT||path.join(import.meta.dirname,'..'), url='file://'+HERE+'/app/index.html';
+// Every language of the list in app/languages.js, with its texts. A test for them takes the ones named on its command line, or all.
+const read=(f,to)=>vm.runInNewContext(fs.readFileSync(HERE+'/app/'+f,'utf8'),to);
+export const TEXTS={}, NAMES=(()=>{const w={};read('languages.js',{window:w,document:{currentScript:{src:''}}});return w.Languages.names})(), LANGUAGES=Object.keys(NAMES), asked=process.argv.length>2?process.argv.slice(2):LANGUAGES;
+for(const l of LANGUAGES)read('languages/'+l+'.js',{TEXTS});
+export const words=(l,part)=>({...TEXTS.en[part],...TEXTS[l][part]});
 export const ok=(n,c,x='')=>c?console.log('ok  ',n):fail('FAIL',n,JSON.stringify(x));
-export const watch=p=>{p.on('pageerror',e=>fail('ERR',e.stack.slice(0,300)));return p};
+// isCut, in the page: is the text of this element cut off? Exactly, because half a pixel too much already shows the dots.
+// spare: room that has to be left on a computer that draws letters narrower than Linux, which GitHub and the TVs run on.
+export const watch=p=>{p.on('pageerror',e=>fail('ERR',e.stack.slice(0,300))); p.addInitScript(linux=>{window.isCut=(e,spare=0)=>{const r=document.createRange();r.selectNodeContents(e);return e.scrollWidth>e.clientWidth||r.getBoundingClientRect().width>e.getBoundingClientRect().width-(linux?0:spare)+.01}},process.platform==='linux'); return p};
 // ENGINE=firefox or webkit: another browser, for the page on the web. The TV has Chromium.
 export const browser=async()=>(await import('playwright'))[process.env.ENGINE||'chromium'].launch();
 export const tv=async b=>watch(await b.newPage({viewport:{width:1920,height:1080}}));

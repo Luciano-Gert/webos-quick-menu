@@ -13,11 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [app, bridge, brightness, first, form, idle, install, live, looks, names, older, page, pins, safe, sleep, themes, tvinfo, wifi, browser en, browser pt, browser de, views en, views pt, views de]
+        test: [app, bridge, brightness, first, form, idle, install, languages, live, looks, names, older, page, pins, safe, sleep, themes, tvinfo, wifi, browser en, browser de es fr, browser it nl pl, browser pt ru tr, views de en es, views fr it nl, views pl pt, views ru tr]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
-      - run: set -- ${{ matrix.test }}; node "test/$1.mjs" $2
+      - run: set -- ${{ matrix.test }}; t=$1; shift; node "test/$t.mjs" "$@"

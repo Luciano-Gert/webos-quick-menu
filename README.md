@@ -4,7 +4,7 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 
 **[Try it in your browser](https://luciano-gert.github.io/webos-quick-menu/)**: the project's page runs the real menu, and shows everything it does.
 
-**Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
+**Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG C1** with webOS 6 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -81,6 +81,7 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 | **LG C5** (OLED55C5PSA) | 26 (11.2) |
 | **LG C2** (OLED65C21LA) | 26 (11.2) |
 | **LG G5** | 25 |
+| **LG C1** (OLED55C1PUB, OLED65C11LB) | 6.5, 6.4 |
 | **LG B9** (OLED55B9SLA) | 4.10 |
 
 **Is yours not here?** It may still work, nobody has told us yet. [Send a report](#report-a-bug), also when everything works, and it goes on the list.
@@ -119,6 +120,8 @@ Your TV has to be rooted, with Homebrew Channel. On webOS 26 install [with the r
 
 ### webOS 26, with the remote
 
+This needs Homebrew Channel 0.8.0 or newer: older versions refuse the app on webOS 26, with `Denied method call "exec"`, even if their *Root status* is ok. Update it first and restart the TV.
+
 1. On the TV, open **Homebrew Channel**, go to its settings (the gear) and choose **Add repository**.
 2. Type this address: `https://luciano-gert.github.io/webos-quick-menu/tv.json`
 3. Go back to the list, open **Quick Menu** and install it. It is at the very top or the very bottom, not in alphabetical order.
@@ -127,7 +130,7 @@ Your TV has to be rooted, with Homebrew Channel. On webOS 26 install [with the r
    - **Install with Glasshouse:** the same, plus the Glasshouse Home design.
 5. Press the Settings button of your remote.
 
-The app is only the installer, the menu works without it. With Glasshouse you can uninstall it right away. Without Glasshouse keep it: that is where you change your logos. On webOS 25 and below it only tells you to use SSH, and changes nothing.
+The app is only the installer, the menu works without it. With Glasshouse you can uninstall it right away. Without Glasshouse keep it: that is where you change your logos. On webOS 25 and below it shows you the way to the [SSH guide](#older-tvs), and changes nothing.
 
 ### Connect over SSH
 
@@ -231,7 +234,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Shrink while adjusting** | leaves only the row you are changing on the screen |
 | **TV info in the quick menu** | the webOS version, root status and IP address in one line below the signal. Off unless you turn it on |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
-| **Language** | the TV's own by default, or English, German or Brazilian Portuguese |
+| **Language** | the TV's own by default, or English, German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |

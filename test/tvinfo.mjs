@@ -1,5 +1,5 @@
 // The line about the TV below the signal: off until it is switched on, true, complete from the first picture, and never in the way.
-import {ok, browser, tv, load, files, restart, done} from './setup.mjs';
+import {LANGUAGES, ok, browser, tv, load, files, restart, done} from './setup.mjs';
 const b=await browser(), line=p=>p.evaluate(()=>{const e=document.querySelector('#about');return e.hidden?'':e.textContent.replace(/  ·  /g,' | ')}), again=async(p,ms=700)=>{await p.evaluate(()=>Menu.close());await p.waitForTimeout(400);await p.evaluate(()=>Menu.open());await p.waitForTimeout(ms)};
 const asked=p=>p.evaluate(()=>DEMO.calls.filter(c=>/getConfiguration|getSystemInfo/.test(c[0])).length);
 // Another version of webOS, another address, or a slow TV
@@ -15,7 +15,7 @@ const pretend=(p,o)=>p.addInitScript(o=>{let f;Object.defineProperty(window,'dem
   const file=(await files(p)).pop()||''; await pretend(p,{lag:1500}); await restart(p,file,0); ok('after a restart it is in the first picture',/^webOS 26 \(11\.2\) \| (Not r|R)ooted \| 192\.168/.test(await line(p)),await line(p)); await p.close(); }
 { const p=await tv(b); await pretend(p,{own:{language:'en',tvInfo:'on'}}); await load(p,700); await p.evaluate(()=>{DEMO.wifi.state='disconnected'}); await again(p); ok('no network: no address',await line(p)==='webOS 26 (11.2) | Rooted',await line(p)); await p.close(); }
 for(const [v,name] of [['10.3.0','webOS 25 (10.3)'],['7.4.0','webOS 22 (7.4)'],['6.3.1','webOS 6.3.1'],['4.10.0','webOS 4.10']]){ const p=await tv(b); await pretend(p,{version:v,own:{language:'en',tvInfo:'on'}}); await load(p,700); ok(v+' is '+name,(await line(p)).split(' | ')[0]===name,await line(p)); await p.close(); }
-for(const language of ['en','pt','de']){ const p=await tv(b); await pretend(p,{own:{language,tvInfo:'on',pins:['picture.energySaving','picture.eyeComfortMode','other.darkMode']}});
+for(const language of LANGUAGES){ const p=await tv(b); await pretend(p,{own:{language,tvInfo:'on',pins:['picture.energySaving','picture.eyeComfortMode','other.darkMode']}});
   await p.addInitScript(()=>{let D;Object.defineProperty(window,'DEMO',{get:()=>D,set:v=>{D=v;v.root=false;v.wifi.ipAddress='192.168.222.200';v.fg='com.webos.app.hdmi2';v.vrr='vrr';v.video.videoInfo.hdrType='HDR10';v.range='hdrALLM';setTimeout(()=>{v.settings.picture.pictureMode.v='hdrGame';delete v.settings.picture.hdrDynamicToneMapping.off},0)}})}); await load(p,1200);
   const m=await p.evaluate(()=>{const r=e=>e.getBoundingClientRect(),g=document.createRange(),q=r(document.querySelector('#quick')),rows=[...document.querySelectorAll('#main .row:not([hidden])')];g.selectNodeContents(document.querySelector('#about'));const t=g.getBoundingClientRect(),l=r(document.querySelector('#line'));return{rows:rows.length,free:Math.round(l.top-Math.max(...rows.map(e=>r(e).bottom))),gap:Math.round(t.top-l.bottom),side:Math.round(Math.min(t.left-q.left,q.right-t.right)),below:Math.round(q.bottom-t.bottom)}});
   ok(language+': the fullest menu has room for it',m.rows===11&&m.free>=8&&m.gap>=8&&m.side>=24&&m.below>=20,m);

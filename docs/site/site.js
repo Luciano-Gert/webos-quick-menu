@@ -187,12 +187,6 @@
     if (frame.contentWindow.location.href === 'about:blank') return;   // the empty frame reports itself too
     w = frame.contentWindow; doc = w.document;
     if (!w.DEMO || !w.Menu) { w = null; if (again++ < 2) setTimeout(function () { frame.contentWindow.location.reload(); }, 800); return; }   // a file did not arrive
-    // Liquid Glass as it will be in the next version: its files are in site/next until they are in app/
-    var head = doc.head, add = head.appendChild;
-    head.appendChild = function (e) {
-      ['src', 'href'].forEach(function (k) { var m = /(?:live|themes)\/((?:live|pieces)\.js|liquid\.css)$/.exec(e.getAttribute(k) || ''); if (m) e[k] = '../site/next/' + m[1]; });
-      return add.call(head, e);
-    };
     room(); fit(); all('.input', doc).forEach(function (e) { e.press = pick; });
     new w.MutationObserver(function () {
       fitSoon(); all('.input', doc).forEach(function (e) { e.press = pick; });

@@ -5,7 +5,7 @@
 @font-face{font-family:Manrope;src:url(/quick-menu/fonts/Manrope-Regular.ttf)}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#000;color:#ece7df;font:16px/1.45 Manrope,system-ui,sans-serif;padding:32px 20px 120px}
-main{max-width:920px;margin:auto}h1{font:400 32px/1.2 Outfit,sans-serif;margin:0 0 6px}p{margin:0 0 28px;color:#a8a49e;max-width:60ch}
+main{max-width:920px;margin:auto}h1{font:400 32px/1.2 Outfit,Manrope,sans-serif;margin:0 0 6px}p{margin:0 0 28px;color:#a8a49e;max-width:60ch}
 #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;margin:0 0 28px;padding:20px;border:1px solid #2b2a28;border-radius:16px;font-size:15px}dt{color:#a8a49e}dd{margin:0}
 section{border:1px solid #4a4744;border-radius:28px;padding:20px}
@@ -23,27 +23,12 @@ footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px sol
 #save{background:#ece7df;color:#000;border-color:#ece7df;padding:12px 28px}#save:disabled{opacity:.4;cursor:default}#said{color:#a8a49e;min-width:0}
 </style></head><body><main><h1 data-t="title"></h1><p data-t="intro"></p><dl id="tips"></dl><div id="list"></div></main>
 <footer><button id="save" disabled data-t="save"></button><span id="said" role="status"></span></footer>
-<script src="/quick-menu/config.js"></script>
+<script src="/quick-menu/config.js"></script><script src="/quick-menu/languages.js"></script><script>Languages.write()</script>
 <script>
-var PT = /^pt/i.test(navigator.language), DE = /^de/i.test(navigator.language), W = PT ? {
-  title: 'Logos das entradas', intro: 'Escolha o nome e o logo de cada entrada. Para usar uma imagem sua:',
-  save: 'Salvar na TV', name: 'Nome', logo: 'Logo', size: 'Tamanho', own: 'Enviar imagem', show: 'Mostrar no menu', plain: 'Sem logo', saving: 'Salvando…', saved: 'Salvo. O menu já está com os novos logos.',
-  bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', password: 'Abra o Glasshouse primeiro e entre com a sua senha. Depois volte aqui.', code: 'Abra o endereço exatamente como a TV mostra, com o número no final.',
-  tips: [['Formato', 'SVG ou PNG com fundo transparente. JPG e WebP funcionam, mas o fundo aparece como uma caixa.'], ['Tamanho', 'Pelo menos 400 × 120 pixels. SVG fica nítido em qualquer tamanho. Imagens maiores são reduzidas aqui, sem limite de arquivo.'], ['Proporção', 'Quadrada até 3 vezes mais larga que alta. Logos muito largos ficam pequenos no menu de jogos.'], ['Cores', 'O menu é preto: use a versão branca ou colorida do logo, não a preta.'], ['Bordas', 'Espaços vazios em volta são cortados sozinhos. Ajuste o resto em Tamanho.'], ['Tela preta', 'Ao trocar de entrada, imagens suas mostram uma tela preta sem logo.']]
-} : DE ? {
-  title: 'Logos der Eingänge', intro: 'Wähle Name und Logo für jeden Eingang. So klappt es mit einem eigenen Bild:',
-  save: 'Auf dem TV speichern', name: 'Name', logo: 'Logo', size: 'Größe', own: 'Bild hochladen', show: 'Im Menü anzeigen', plain: 'Kein Logo', saving: 'Wird gespeichert…', saved: 'Gespeichert. Das Menü zeigt jetzt die neuen Logos.',
-  bad: 'Dieses Bild konnte nicht geöffnet werden.', fail: 'Nicht gespeichert: ', gone: 'Der TV hat nicht geantwortet. Ist er eingeschaltet?', password: 'Öffne zuerst Glasshouse und melde dich mit deinem Passwort an. Komm dann hierher zurück.', code: 'Öffne die Adresse genau so, wie der TV sie anzeigt, mit der Nummer am Ende.',
-  tips: [['Format', 'SVG oder PNG mit transparentem Hintergrund. JPG und WebP gehen auch, aber ihr Hintergrund ist als Kasten zu sehen.'], ['Größe', 'Mindestens 400 × 120 Pixel. SVG ist in jeder Größe scharf. Größere Bilder werden hier verkleinert, es gibt also keine Obergrenze.'], ['Form', 'Quadratisch bis dreimal so breit wie hoch. Sehr breite Logos werden in der Gaming-Ansicht klein.'], ['Farben', 'Das Menü ist schwarz: Nimm die weiße oder farbige Version eines Logos, nicht die schwarze.'], ['Ränder', 'Leerer Rand wird automatisch abgeschnitten. Den Rest stellst du mit „Größe“ ein.'], ['Schwarzer Bildschirm', 'Bei eigenen Bildern bleibt der Bildschirm beim Wechsel des Eingangs schwarz, ohne Logo.']]
-} : {
-  title: 'Input logos', intro: 'Choose the name and the logo of each input. To use a picture of your own:',
-  save: 'Save to the TV', name: 'Name', logo: 'Logo', size: 'Size', own: 'Upload picture', show: 'Show in the menu', plain: 'No logo', saving: 'Saving…', saved: 'Saved. The menu has the new logos now.',
-  bad: 'That picture could not be opened.', fail: 'Not saved: ', gone: 'The TV did not answer. Is it on?', password: 'Open Glasshouse first and sign in with your password, then come back here.', code: 'Open the address exactly as the TV shows it, with the number at the end.',
-  tips: [['Format', 'SVG, or PNG with a transparent background. JPG and WebP work, but their background shows as a box.'], ['Size', 'At least 400 × 120 pixels. SVG is sharp at any size. Larger pictures are reduced here, so there is no file limit.'], ['Shape', 'Square, up to 3 times as wide as it is high. Very wide logos get small in the gaming view.'], ['Colors', 'The menu is black: use the white or colored version of a logo, not the black one.'], ['Borders', 'Empty space around it is cut off by itself. Fine-tune the rest with Size.'], ['Black screen', 'When you change inputs, your own pictures show a black screen without a logo.']]
-};
+var W = Languages.part('logoPage');
 var KNOWN = MENU_CONFIG.presets;
 var state = {}, said = document.getElementById('said'), saveButton = document.getElementById('save');
-document.documentElement.lang = PT ? 'pt-BR' : DE ? 'de' : 'en';
+document.title = W.title; document.documentElement.lang = Languages.find();
 [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = W[e.dataset.t]; });
 W.tips.forEach(function (t) { document.getElementById('tips').append(el('dt', { textContent: t[0] }), el('dd', { textContent: t[1] })); });
 function el(tag, props, kids) { var e = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach(function (k) { e.append(k); }); return e; }
@@ -102,7 +87,7 @@ saveButton.onclick = function () {
   var inputs = {}; Object.keys(state).forEach(function (id) { var s = state[id]; if (s.set) inputs[id] = { name: s.name, h: s.h, hidden: s.hidden, preset: s.preset, image: s.preset ? undefined : s.image || undefined, keep: !s.preset && !s.image }; });
   saveButton.disabled = true; said.textContent = W.saving;
   fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inputs: inputs }) }).then(function (r) { return r.json(); }).then(function (r) {
-    if (r.ok) { Object.keys(state).forEach(function (id) { state[id].image = null; }); said.textContent = W.saved; } else { said.textContent = W.fail + r.error; saveButton.disabled = false; }
+    if (r.ok) { Object.keys(state).forEach(function (id) { state[id].image = null; }); said.textContent = W.saved; } else { said.textContent = W.fail + (W[r.error] || r.error); saveButton.disabled = false; }
   }, function () { said.textContent = W.gone; saveButton.disabled = false; });
 };
 </script></body></html>

@@ -50,7 +50,7 @@ function save(body, cb) {
 exports.handle = function (req, res, p, ctx) {
   var m;
   if (p === '/quick-menu' || p === '/quick-menu/') return file(res, path.join(__dirname, 'form.html'));
-  if ((m = /^\/quick-menu\/(config\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
+  if ((m = /^\/quick-menu\/(config\.js|languages\.js|languages\/[a-z]+\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
   if (!ctx.allowed) return answer(res, 401, { ok: false, error: ctx.refused || 'password' });
   if ((m = /^\/quick-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
   if (p === '/api/quick-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names, typed: inputs.typed() }); });

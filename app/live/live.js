@@ -93,14 +93,14 @@
     [.45, .8, 1.3].forEach(function (x, i) { blur(i ? T.soft : T.sharp, T.half, k * x, 0); blur(T.half, T.soft, 0, k * x); });   // wider each time: no pattern shows
     blur(T.soft, T.spare, 1, 0); blur(T.spare, T.wide, 0, 1);
   }
-  // The selection: a drop that glides from one place to the next. White, only on an input it stays glass. As in liquid.css.
+  // The selection: a drop that glides from one place to the next. White, only an input stays glass and lights up. As in liquid.css.
   var drop = null, goal = null, gliding = false, before = 0;
   function aim() {
     var panel = $('.panel:not(.away)'), f = panel.querySelector('.focus');
     if (!f || !f.offsetHeight || !lit) { goal = drop = null; return; }
-    var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 6 : is('row') || is('option') ? 7 : 0, side = is('top') ? 6 : 0;
-    goal = { x: b.left - o.left + side, y: b.top - o.top + less, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') || is('field') ? 0 : 1, panel: panel.id };
-    goal.r = Math.min(28, goal.h / 2);
+    var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 6 : is('big') ? 0 : is('row') || is('option') ? 4 : 0, side = is('top') ? 6 : 0;
+    goal = { x: b.left - o.left + side, y: b.top - o.top + less, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') ? .18 : is('field') ? 0 : 1, panel: panel.id };
+    goal.r = Math.min(is('input') ? 34 : 22, goal.h / 2);   // an input is a piece itself; on a piece, its corners less the room to them
     if (!drop || drop.panel !== goal.panel) drop = Object.assign({}, goal);
     else if (Math.abs(drop.y - goal.y) + Math.abs(drop.x - goal.x) + Math.abs(drop.w - goal.w) + Math.abs(drop.h - goal.h) > .5 && !gliding) { before = 0; gliding = true; paint(); }
   }

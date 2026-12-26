@@ -111,7 +111,6 @@
     var n = parseInt(v, 10), own = String(v || '').replace(/\.0$/, '');
     return own && 'webOS ' + (n > 6 ? n + 15 + ' (' + own + ')' : own);
   }
-  function recollect(key) { try { return JSON.parse(localStorage[key]); } catch (e) { return (window.MENU_MEMORY || {})[key] || {}; } }
   function keep(key, value) { try { localStorage[key] = JSON.stringify(value); } catch (e) {} }
   var filed = '', filedAt = 0, filing = 0;
   function file() {   // after closing: when a setting or an input is new, otherwise now and then
@@ -125,7 +124,7 @@
   /* This menu's own settings go through the same rows as the TV's. */
   var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
-  Object.assign(own, recollect('quickMenu'));
+  Object.assign(own, TV.recollect('quickMenu'));
   /* The look. lookMode: 'same' is one for everything, 'match' the same in the color of the device that is on, and with 'each' any
      input, the home screen or an app can have its own. own.all and own.each keep them; own.theme and the rest of LOOK are what is
      worn right now: that of what is on, or on the menu's own page that of the one chosen there (own.lookFor). */
@@ -180,7 +179,7 @@
   // What is kept is always the look for everything: which input was on last does not matter.
   function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt']), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   function applyOwn() {
@@ -192,7 +191,7 @@
     desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1 && own.lookMode !== 'match';
     desc.menu.transparency.visible = is.clear; desc.menu.attached.visible = is.edge;
     ['blur', 'bend'].forEach(function (k) { desc.menu[k].visible = is.live.indexOf(k) >= 0; });
-    Labels.use(own.language);
+    Labels.use(own.language, updateAll);
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
   function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
@@ -214,11 +213,11 @@
     otherNet: { show: function () { return vals.net && vals.net.wifi === 'on' ? '' : null; }, press: function (s, row) { Net.password(row, { hidden: true }); } },
     ip: { show: function () { var l = Net && Net.link(); return l ? plain(l.ipAddress) : null; }, press: function (s, row) { Net.editIp(row); } },
     mac: { show: function () { return Net ? plain(Net.mac()) : null; } },
-    resolution: { show: video(function (v) { return v.width + ' × ' + v.height + ' · ' + Math.round(v.frameRate) + ' Hz'; }) },
+    resolution: { show: video(function (v) { return v.width + ' × ' + v.height + ' · ' + Math.round(v.frameRate) + ' ' + Labels.name('hz'); }) },
     format: { show: video(function (v, i) { return String(i.pixelEncoding || '').replace(/(YCbCr)(\d)(\d)(\d)/, '$1 $2:$3:$4'); }) },
     range: { show: video(function (v, i) { return rangeName(i.hdrType); }) },
     variable: { show: function () { return live.video && live.video.connectedSource === 'HDMI' ? plain(vrr() ? (/sync/i.test(vrr()) ? vrr() : 'VRR') : Labels.value('', 'off')) : null; } },
-    usage: { show: function () { var u = seenTv && seenTv.usage; return u > 0 ? plain(Math.floor(u / 6).toLocaleString() + ' h') : null; } },
+    usage: { show: function () { var u = seenTv && seenTv.usage; return u > 0 ? plain(Math.floor(u / 6).toLocaleString() + ' ' + Labels.name('hours')) : null; } },
     model: { show: function () { return seenTv ? plain((seenTv.system.modelName || '').split('.')[0]) : null; } },
     software: { show: function () { return seenTv ? plain([seenTv.system.firmwareVersion, webOS(seenTv.system.sdkVersion)].filter(Boolean).join(' · ')) : null; } },
     cleanPixels: { show: function () { return ''; }, press: function (s, row) { sure(row, 'cleanPixels', 'cleanNow', function () { closeList(); TV.cleanPixels(false).catch(function () {}); });
@@ -440,7 +439,7 @@
   }
   grid.id = 'inputs';
   // The game readout: the frames the console really makes, and the rate it sends them at.
-  var hero = el('', '<div class="fig"><b></b><i>FPS</i></div><div class="fig hz"><b></b><i>Hz</i></div>');
+  var hero = el('', '<div class="fig"><b></b><i>FPS</i></div><div class="fig hz"><b></b><i></i></div>');
   hero.id = 'hero'; hero.hidden = true;
   var line = el(''); line.id = 'line';
   var about = el(''); about.id = 'about';
@@ -512,7 +511,7 @@
     var v = live.video, html = '';
     if (v && v.width && v.height) {
       var i = v.videoInfo || {}, t = vrr();
-      html = '<span class="size">' + (v.height === 2160 ? '4K' : v.height === 4320 ? '8K' : v.height + (/interlace/i.test(v.scanType) ? 'i' : 'p')) + (withHz && hz() ? ' ' + hz() + 'Hz' : '') + '</span>' + rangeTag(i);
+      html = '<span class="size">' + (v.height === 2160 ? '4K' : v.height === 4320 ? '8K' : v.height + (/interlace/i.test(v.scanType) ? 'i' : 'p')) + (withHz && hz() ? ' ' + hz() + Labels.name('hz') : '') + '</span>' + rangeTag(i);
       if (!gaming()) html += audioTag();
       if (t) html += tag('vrr', /sync/i.test(t) ? (/free/i.test(t) ? 'FreeSync' : 'G-Sync') : 'VRR');
       if (gaming() && i.allmEnabled) html += tag('', Labels.name('lowLatency'));
@@ -543,7 +542,7 @@
     paintLogos();
     hero.hidden = underHero.hidden = !read;
     underGame.hidden = !game;
-    if (read) { text(hero.children[0].firstChild, String(live.fps || '–')); text(hero.children[1].firstChild, String(hz() || '–')); }
+    if (read) { text(hero.children[0].firstChild, String(live.fps || '–')); text(hero.children[1].firstChild, String(hz() || '–')); text(hero.children[1].lastChild, Labels.name('hz')); }
     drawLine(!read); drawAbout();
   }
 
@@ -950,8 +949,9 @@
     function mac() { return macs[link() === st.wired ? 'wired' : 'wifi'] || ''; }
     function ssid() { var l = link(); return l && l.ssid; }
     function id(n) { return n.ssid + (n.band || ''); }
-    function here(n) { return n.ssid === ssid() && !!link().ipAddress && (!n.band || n.band === TV.net.band(link().connectedFrequency)); }
-    function title(n) { return n.name + (n.band ? ' · ' + n.band : ''); }
+    function band() { return TV.net.band(link().connectedFrequency); }   // empty when the TV does not say
+    function here(n) { return n.ssid === ssid() && !!link().ipAddress && (!n.band || !band() || n.band === band()); }
+    function title(n) { return n.name + (n.band ? ' · ' + Labels.value('band', n.band) : ''); }
     function same(d) { var l = link() || {}; return d[0] === l.dns1; }
     function take(r) {
       st = r;
@@ -1057,13 +1057,13 @@
       summary: function () {
         var l = link();
         if (!l) return Labels.name('offline');
-        return Labels.name(l.onInternet === 'yes' ? 'online' : 'noInternet') + ' · ' + (l === st.wired ? Labels.name('cable') : TV.net.band(l.connectedFrequency));
+        return [Labels.name(l.onInternet === 'yes' ? 'online' : 'noInternet'), l === st.wired ? Labels.name('cable') : Labels.value('band', band())].filter(Boolean).join(' · ');
       },
       state: function () { return { wifi: st.wifi && { state: st.wifi.state }, wired: st.wired && { state: st.wired.state }, bars: st.bars, wifiOff: st.wifiOff }; },
       net: function (i) { return vals.net.wifi === 'on' ? nets[i] : null; },
       show: function (n) {
         var word = joining === id(n) ? 'joining' : here(n) ? 'connected' : failed === id(n) ? 'failed' : n.profile !== undefined ? 'saved' : '';
-        return (n.band ? '<span class="band">' + n.band + '</span>' : '') + (word ? plain(Labels.name(word)) : n.security ? ICON.lock : '') + bars(n.bars);
+        return (n.band ? '<span class="band">' + Labels.value('band', n.band) + '</span>' : '') + (word ? plain(Labels.name(word)) : n.security ? ICON.lock : '') + bars(n.bars);
       },
       press: function (n, row) {
         if (here(n) || (n.profile !== undefined && failed === id(n))) {
@@ -1142,7 +1142,7 @@
   ['keydown', 'mousemove', 'mousedown', 'wheel', 'input'].forEach(function (n) { document.addEventListener(n, function () { active = Date.now(); }, true); });
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
-  var seen = recollect('quickMenuSeen');
+  var seen = TV.recollect('quickMenuSeen');
   seen.by = seen.by || {}; seen.last = seen.last || {}; seen.light = seen.light || {};
   /* A film in Dolby Vision has a picture mode, and a brightness, of its own. When one starts or ends, the menu would show the
      brightness of the other until the TV has been quiet for a moment (see doubt). So the last one of each is remembered, and
