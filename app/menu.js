@@ -302,9 +302,9 @@
         }
         ends(i <= 0, i === list.length - 1);
       }
-      if (spec.pinned) fit();
+      if (spec.quick && !spec.big) fit();
     };
-    // In the narrow quick menu a long name wins from the slider, or from the word beside a switch.
+    // In the narrow quick menu a long name wins from the slider, or from the word beside a switch; beside a choice, the choice gets smaller.
     // Measured with both arrows there, so that nothing is cut when the row is selected.
     var fitted = '';
     function fit() {
@@ -454,7 +454,7 @@
   function quick(spec, iconName) { spec.quick = true; var r = makeRow(spec, iconName); main.appendChild(r.el); quickRows.push(r); return r; }
   applyOwn();
   var brightness = quick({ c: 'picture', k: 'backlight', big: true, when: watching }, 'backlight');
-  quick({ c: 'picture', k: 'pictureMode', name: 'picture', when: watching }, 'picture');
+  quick({ c: 'picture', k: 'pictureMode', name: 'picture' }, 'picture');
   quick(playing('picture', 'hdrDynamicToneMapping', { name: 'tones', when: function () { return gaming() && !/^sdr/i.test(ctx.range || ''); } }), 'hdrDynamicToneMapping');
   quick(playing('other', 'blackStabilizer', { name: 'darkAreas' }), 'blackStabilizer');
   quick(playing('picture', 'backlight', { name: 'light' }), 'backlight');
@@ -538,7 +538,6 @@
     drawn = view;
     main.classList.toggle('game', game);
     main.classList.toggle('compact', compact);
-    main.classList.toggle('tight', extra > (read ? 1 : 2));
     paintLogos();
     hero.hidden = underHero.hidden = !read;
     underGame.hidden = !game;

@@ -90,12 +90,16 @@ svg{flex:none;display:block}
 .knob{width:14px;height:14px;margin:4px;border-radius:50%;background:currentColor;transition:transform .12s}
 .on .knob{transform:translate3d(22px,0,0)}
 #quick .track{width:96px}
-#quick .big{height:112px;padding-bottom:28px}
+#quick .row{flex:0 1 auto;min-height:48px}   /* with many rows, each gives up a little height */
+#quick .big{flex:none;height:112px;padding-bottom:28px}
 #quick .big .num{width:auto}
 #quick .big .ctl{position:relative}
 #quick .big .track{position:absolute;right:0;top:48px;width:376px}
-#quick .ctl .value{max-width:200px}
+#quick .ctl .value{max-width:210px}
 .slim .track,.slim.flip .value{display:none}
+.slim .value{font-size:18px}
+.slim .step{margin-left:10px}
+.slim .step:first-child{margin:0 10px 0 0}
 
 /* The top bar: the time, the network, the full panel */
 #bar{flex:none;display:flex;align-items:center;height:64px;margin:-7px 0 10px;padding:0 7px 0 24px}
@@ -123,8 +127,6 @@ svg{flex:none;display:block}
 .hz b{color:var(--dim)}
 .game .track{width:72px!important}
 .game .num{width:42px}
-.tight .row{height:54px}
-.tight #hero{height:90px;margin:0}
 
 /* What is on screen, in one line at the bottom */
 #line{flex:none;display:flex;align-items:center;justify-content:center;height:34px;margin:0 0 10px;white-space:nowrap}

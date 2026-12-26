@@ -35,7 +35,7 @@ Inputs with their logos, OLED brightness, picture mode, sound, screen off and a 
 
 ### Gaming view
 
-On webOS 26 it appears by itself when the TV is in a game mode: real FPS and Hz with VRR, tone mapping, dark areas, brightness, game genre, input delay and FPS counter.
+On webOS 26 it appears by itself when the TV is in a game mode: real FPS and Hz with VRR, picture mode, tone mapping, dark areas, brightness, game genre, input delay and FPS counter.
 
 ### Full panel
 
