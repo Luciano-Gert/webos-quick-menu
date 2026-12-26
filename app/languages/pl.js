@@ -21,7 +21,7 @@ TEXTS.pl = {
     soundOutputDigital: 'Wyjście cyfrowe', inputAudioFormat: 'Format audio HDMI', avSync: 'Synchronizacja ust', avSyncSpeaker: 'Opóźnienie dźwięku', tvPowerSound: 'Dźwięk włączania',
     gameOptimization: 'VRR i G-Sync', gameOptimizationPort: 'Optymalizacja gier', inputOptimization: 'Opóźnienie sygnału', enableALLM: 'Auto niskie opóźnienie', qmsVrr: 'Szybka zmiana (QMS)', enableQFT: 'Szybkie klatki (QFT)', gameGenre: 'Gatunek gry',
     blackStabilizer: 'Stabilizator czerni', whiteStabilizer: 'Stabilizator bieli', darkMode: 'Tryb ciemnego pokoju', fpsCounter: 'Licznik FPS',
-    screenShift: 'Przesuwanie obrazu', logoLuminanceAdjust: 'Przyciemniaj stałe logo', screenSaverTimer: 'Wygaszacz po', simplinkAutoPowerOn: 'Włączaj razem', sleepTimer: 'Wyłącznik czasowy',
+    screenShift: 'Przesuwanie obrazu', logoLuminanceAdjust: 'Przyciemniaj stałe logo', screenSaverTimer: 'Wygaszacz po', simplinkAutoPowerOn: 'Włączaj razem', sleepTimer: 'Timer snu',
     autoOff15Min: 'Wyłącz bez sygnału', standByLight: 'Dioda czuwania', lgLogoDisplay: 'Logo LG przy starcie', pointerSpeed: 'Szybkość wskaźnika', pointerSize: 'Rozmiar wskaźnika',
     lookMode: 'Wygląd dla wejść', lookFor: 'Wybierz dla', lookReset: 'Usuń własny wygląd', theme: 'Motyw', themeStyle: 'Styl', themeColor: 'Kolor', transparency: 'Przezroczystość', blur: 'Rozmycie', bend: 'Załamanie', side: 'Położenie menu', attached: 'Przy krawędzi', menuBrightness: 'Jasność menu', brightnessStep: 'Krok jasności', language: 'Język',
     darkAreas: 'Cienie', light: 'Jasność', delay: 'Opóźnienie', fpsShown: 'Licznik FPS', tones: 'Tony HDR', lowLatency: 'ALLM'

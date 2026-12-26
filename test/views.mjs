@@ -26,7 +26,7 @@ for(const lang of asked) for(const pins of [0,3]) for(const [n,o] of Object.entr
 // A slider needs no spare room: the menu hides it when the name is too long.
 await Promise.all(asked.map(async lang=>{ const p=await tv(b); await load(p,300); const cut=new Set, seen=new Set, ids=await p.evaluate(()=>[...new Set([].concat(...PAGES.map(x=>x.rows)).filter(r=>r.k&&!r.map&&!/^(menu|net)$/.test(r.c)&&r.k!=='pictureMode').map(r=>r.c+'.'+r.k))]);
  for(let i=0;i<ids.length;i+=5){ await p.evaluate(([language,pins])=>{localStorage.quickMenu=JSON.stringify({language,pins})},[lang,ids.slice(i,i+5)]); await load(p,250);
-  const r=await p.evaluate(()=>[...document.querySelectorAll('#main .row:not([hidden])')].filter(e=>e.row.spec.pinned).map(e=>{const long=()=>[...e.querySelectorAll('.name,.value')].some(x=>x.offsetParent&&isCut(x,x.matches('.name')&&!e.querySelector('.track')?2:0));let bad=long();const was=e.className;e.classList.add('focus');bad=long()||bad;e.className=was;return[e.row.spec.k,bad&&e.textContent]}));
+  const r=await p.evaluate(()=>[...document.querySelectorAll('#main .row:not([hidden])')].filter(e=>e.row.spec.pinned).map(e=>{const long=()=>[...e.querySelectorAll('.name,.value')].some(x=>x.offsetParent&&isCut(x,x.matches('.name')&&!e.querySelector('.track')?5:0));let bad=long();const was=e.className;e.classList.add('focus');bad=long()||bad;e.className=was;return[e.row.spec.k,bad&&e.textContent]}));
   for(const [k,t] of r){seen.add(k);if(t)cut.add(k+': '+t)} }
  ok(lang+' pinned settings fit, '+seen.size+' of '+ids.length+' are there',!cut.size&&seen.size>30,[...cut]); await p.close(); }));
 await b.close(); done('VIEWS');
