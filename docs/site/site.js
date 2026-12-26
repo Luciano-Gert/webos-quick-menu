@@ -27,7 +27,6 @@
     var W = tv.clientWidth, H = tv.clientHeight, beside = getComputedStyle($('#remote')).position === 'absolute';
     if (small.matches && beside) W -= 172;   // as --side in site.css
     var p = $('.panel:not(.away)', doc), full = !!p && p.id === 'full';
-    page.classList.toggle('full', full);   // the remote makes room for it
     if (!small.matches) { var by = Math.min(H / 1080, W * .42 / 752); at = { s: by, x: 0, y: (H - 1080 * by) / 2 }; }
     else {   // the menu is higher than the room for it: the view follows what is selected
       var wide = full ? 752 : 520, s = Math.min(W / wide, H / 480), f = $('.focus', doc), b = f && f.getBoundingClientRect();
