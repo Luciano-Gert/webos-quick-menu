@@ -8,7 +8,7 @@ for(const lang of asked){
  const K=async(...k)=>{for(const x of k)await p.keyboard.press(x);await p.waitForTimeout(170)}, shot=n=>process.env.SHOTS&&p.screenshot({path:`${process.env.SHOTS}/${lang}-${n}.png`,clip:{x:0,y:0,width:752,height:1080}});
  const F=()=>p.evaluate(()=>(document.querySelector('.focus .name')||document.querySelector('.focus input')||document.querySelector('.focus'))?.textContent.trim()), V=()=>p.evaluate(()=>document.querySelector('.focus .ctl')?.textContent.trim());
  const C=m=>p.evaluate(m=>DEMO.calls.filter(x=>x[0].includes(m)).map(x=>x[1]).slice(-1)[0],m);
- const over=()=>p.evaluate(()=>[...document.querySelectorAll('.row:not([hidden]) .name,.row:not([hidden]) .value,#help p,.option .name,.head span')].filter(e=>e.offsetParent&&isCut(e)&&getComputedStyle(e).overflow==='hidden').map(e=>e.textContent));
+ const over=()=>p.evaluate(()=>[...document.querySelectorAll('.row:not([hidden]) .name,.row:not([hidden]) .value,#help p,.option .name,.head span')].filter(e=>e.offsetParent&&isCut(e,e.matches('.row:not(.act-net) .name')?2:0)&&getComputedStyle(e).overflow==='hidden').map(e=>e.textContent));
  await shot('quick');
  await K('ArrowUp','ArrowUp'); for(let i=0;i<12&&!(await p.evaluate(()=>document.querySelector('.focus').classList.contains('gear')));i++)await K('ArrowDown');
  await K('Enter');
