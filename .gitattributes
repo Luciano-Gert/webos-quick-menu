@@ -1,0 +1,4 @@
+# The project's page on the web. A TV that installs over SSH downloads the project as an archive, and has no use for it.
+docs/app export-ignore
+docs/site export-ignore
+docs/index.html export-ignore

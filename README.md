@@ -2,6 +2,8 @@
 
 A fast replacement for the quick menu and the settings of rooted LG TVs, in pure black or in glass. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
+**[Try it in your browser](https://luciano-gert.github.io/webos-quick-menu/)**: the project's page runs the real menu, and shows everything it does.
+
 **Known to work on the LG C6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG C1** with webOS 6 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)

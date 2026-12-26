@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick Menu for LG webOS TVs: a fast replacement for LG's quick settings</title>
+<meta name="description" content="A fast, pure black quick menu and settings panel for rooted LG webOS TVs. Opens in about 0.3 seconds. Try the real menu in your browser, then install it.">
+<link rel="canonical" href="https://luciano-gert.github.io/webos-quick-menu/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Quick Menu for LG webOS TVs">
+<meta property="og:description" content="Press Settings. It's there. A fast, pure black quick menu for rooted LG TVs, that you can try in your browser.">
+<meta property="og:url" content="https://luciano-gert.github.io/webos-quick-menu/">
+<meta property="og:image" content="https://luciano-gert.github.io/webos-quick-menu/site/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="app/icon.png">
+<link rel="preload" href="app/fonts/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Quick Menu","applicationCategory":"UtilitiesApplication","operatingSystem":"LG webOS (rooted)","url":"https://luciano-gert.github.io/webos-quick-menu/","downloadUrl":"https://github.com/Luciano-Gert/webos-quick-menu/releases/latest","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<a class="skip" href="#speed">Skip to what it does</a>
+
+<header>
+  <a class="brand" href="#top">Quick Menu</a>
+  <nav aria-label="Page">
+    <a href="#speed">Speed</a>
+    <a href="#quick">What it does</a>
+    <a href="#tvs">TVs</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/Luciano-Gert/webos-quick-menu">GitHub</a>
+  </nav>
+</header>
+
+<div id="tv">
+  <div id="picture">
+    <img data-on="1" src="site/dusk.jpg" alt="">
+    <img data-on="2" data-src="site/nebula.jpg" alt="">
+    <img data-on="3" data-src="site/dunes.jpg" alt="">
+    <img data-on="4" data-src="site/north.jpg" alt="">
+  </div>
+  <iframe id="menu" title="The quick menu, running on a make-believe TV" scrolling="no"></iframe>
+  <button id="dark" type="button" hidden>The screen is off and the sound plays on.<br>Press anything to wake it.</button>
+  <noscript><img class="still" src="quick-menu.png" alt="The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2"></noscript>
+</div>
+
+<main id="top">
+  <section id="hero" data-scene="quick">
+    <h1>Press Settings. It’s there.</h1>
+    <p class="lead">A fast quick menu and settings panel for rooted LG TVs, in pure black. It opens in about 0.3 seconds. LG’s takes about&nbsp;1.6.</p>
+    <p class="actions"><a class="button solid" href="#install">Download and install</a><a class="button" href="#speed">See how fast</a></p>
+    <p class="quiet">This is the real menu, running in your browser. Use the remote below, your arrow keys, or click it.</p>
+  </section>
+
+  <section id="speed" data-scene="speed">
+    <h2>A fifth of the wait</h2>
+    <p class="lead">The same TV, the same press of the button. It opens complete, and moves at 60 pictures a second, also over a PS5 game in 4K 120 Hz.</p>
+    <h3>Opening the quick menu</h3>
+    <div class="race">
+      <div data-wait="310"><b>This menu</b><i></i><span>0.31 s</span></div>
+      <div data-wait="1640"><b>LG’s menu</b><i></i><span>1.64 s</span></div>
+    </div>
+    <h3>From there to the full settings</h3>
+    <div class="race">
+      <div data-wait="50"><b>This menu</b><i></i><span>0.05 s</span></div>
+      <div data-wait="1710"><b>LG’s menu</b><i></i><span>1.71 s</span></div>
+    </div>
+    <p class="actions"><button type="button" class="button solid" id="both">Press Settings on both</button></p>
+    <p class="quiet">Typical times on an LG C5 with an Apple TV in 4K 60 Hz. <a href="https://github.com/Luciano-Gert/webos-quick-menu#speed">Every measurement is in the project</a>.</p>
+  </section>
+
+  <section id="quick" data-scene="quick">
+    <h2>Everything you reach for, on one page</h2>
+    <p class="lead">Your inputs with their logos, brightness, picture, sound, screen off and a sleep timer. Left and right change a setting right where it is. No submenus.</p>
+  </section>
+
+  <section id="gaming" data-scene="gaming">
+    <h2>It knows when you’re playing</h2>
+    <p class="lead">Switch to your console and the menu changes by itself: the real FPS and Hz first, then what matters while you play.</p>
+  </section>
+
+  <section id="settings" data-scene="settings">
+    <h2>Every setting, beside the picture</h2>
+    <p class="lead">The gear opens the full panel, from white balance to Wi-Fi. The picture stays in sight, so you see what you change.</p>
+  </section>
+
+  <section id="looks" data-scene="looks">
+    <h2>Black, because it’s an OLED</h2>
+    <p class="lead">Those pixels are off. If you like to see through your menu, there are two more themes.</p>
+    <div class="chips"><button data-do="black">Black</button><button data-do="glass">Glass</button><button data-do="liquid">Liquid Glass</button></div>
+  </section>
+
+  <section id="around" data-scene="quick">
+    <h2>Your devices, your logos</h2>
+    <p class="lead">Open a page on your phone, and pick or upload a logo for each input.</p>
+    <figure><img src="logo-page.png" width="1500" height="1770" loading="lazy" alt="The page for names and logos: a logo, a name and a size for each input"></figure>
+  </section>
+
+  <section id="tvs" data-scene="quick">
+    <h2>Will it work on my TV?</h2>
+    <p>Your TV has to be rooted, with <a href="https://github.com/webosbrew/webos-homebrew-channel">Homebrew Channel</a>. Not rooted yet? <a href="https://cani.rootmy.tv/">Check if yours can be</a>.</p>
+    <div class="scroller"><table>
+      <caption>TVs it is known to work on</caption>
+      <thead><tr><th scope="col">TV</th><th scope="col">webOS</th></tr></thead>
+      <tbody id="known">
+        <tr><th scope="row">LG C6</th><td>26</td></tr>
+        <tr><th scope="row">LG C5</th><td>26</td></tr>
+        <tr><th scope="row">LG C2</th><td>26</td></tr>
+        <tr><th scope="row">LG G5</th><td>25</td></tr>
+        <tr><th scope="row">LG C1</th><td>6.5</td></tr>
+        <tr><th scope="row">LG B9</th><td>4.10</td></tr>
+      </tbody>
+    </table></div>
+    <p>Yours is not here? It may still work, nobody has told us yet. <a href="https://github.com/Luciano-Gert/webos-quick-menu/issues/new/choose">Send a report</a> and it goes on the list.</p>
+    <div class="scroller"><table class="gets">
+      <caption>What you get depends on the webOS version</caption>
+      <thead><tr><th scope="col"></th><th scope="col">webOS 26 (11.x)</th><th scope="col">webOS 25 and below</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Quick menu and full panel</th><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Your own logos</th><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Themes</th><td>Yes</td><td>Not tested yet</td></tr>
+        <tr><th scope="row">Real FPS, Hz and signal info</th><td>Yes</td><td>No</td></tr>
+        <tr><th scope="row">Black screens, banner, home</th><td>Yes</td><td>No</td></tr>
+        <tr><th scope="row">Install</th><td>With the remote</td><td>With SSH</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Is it safe?</h3>
+    <p>None of LG’s files are changed, and removing it brings LG’s menu back. Your settings are read, never reset. It is still a rooted TV, and you do this at your own risk.</p>
+  </section>
+
+  <section id="install" data-scene="quick">
+    <h2>Download and install</h2>
+    <p>Free and open source. Which webOS does your TV have? It is in LG’s settings, under Support, TV Information.</p>
+    <div class="chips tabs" role="group" aria-label="webOS version"><button type="button" data-tab="new" aria-pressed="true">webOS 26 (11.x)</button><button type="button" data-tab="old" aria-pressed="false">webOS 25 and below</button></div>
+
+    <div id="new">
+      <p>All you need is the remote. The TV downloads it by itself.</p>
+      <ol>
+        <li>On the TV, open <b>Homebrew Channel</b>, go to its settings (the gear) and choose <b>Add repository</b>.</li>
+        <li>Type this address:<div class="copy"><code>https://luciano-gert.github.io/webos-quick-menu/tv.json</code><button type="button">Copy</button></div></li>
+        <li>Go back to the list, open <b>Quick Menu</b> and install it. It is at the very top or the very bottom.</li>
+        <li>Open the new <b>Quick Menu</b> app and choose to install with or without Glasshouse.</li>
+        <li>Press the Settings button of your remote.</li>
+      </ol>
+      <p class="actions"><a class="button solid" id="ipk" href="https://github.com/Luciano-Gert/webos-quick-menu/releases/latest">Download the package</a><a class="button" href="https://github.com/Luciano-Gert/webos-quick-menu#webos-26-with-ssh">Install with SSH instead</a></p>
+      <p class="quiet">The package is only for people who install apps by hand. With the address above you don’t need it.</p>
+    </div>
+
+    <div id="old">
+      <p>You need a computer on the same network. The menu is installed next to LG’s, and the Settings button opens it.</p>
+      <ol>
+        <li>On the TV, open <b>Homebrew Channel</b>, install <b>LG Input Hook</b> and open it once.</li>
+        <li>In Homebrew Channel’s settings, turn on the <b>SSH server</b> and restart the TV.</li>
+        <li>On the computer, open Terminal or PowerShell and connect with your TV’s address. Without a key, the password is <b>alpine</b>.<div class="copy"><code>ssh root@192.168.1.50</code><button type="button">Copy</button></div></li>
+        <li>Paste this. It ends with <b>on</b>.<div class="copy"><code>cd /tmp &amp;&amp; curl -L https://github.com/Luciano-Gert/webos-quick-menu/archive/refs/heads/main.tar.gz | tar xz
+cd webos-quick-menu-main &amp;&amp; sh install.sh</code><button type="button">Copy</button></div></li>
+        <li>Press the Settings button of your remote.</li>
+      </ol>
+      <p class="actions"><a class="button" href="https://github.com/Luciano-Gert/webos-quick-menu#older-tvs">Read the full guide</a></p>
+    </div>
+
+    <h3>Changed your mind?</h3>
+    <p>Open the Quick Menu app and choose <b>Remove</b>. On older TVs, one SSH command does the same. <a href="https://github.com/Luciano-Gert/webos-quick-menu#update-or-remove">How to update or remove it</a>.</p>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/Luciano-Gert/webos-quick-menu">Source code</a><a href="https://github.com/Luciano-Gert/webos-quick-menu/releases">All versions</a><a href="https://github.com/Luciano-Gert/webos-quick-menu/issues">Report a bug</a></p>
+    <p class="quiet">Made by <a href="https://github.com/Luciano-Gert">Luciano-Gert</a>. MIT license. Thanks to picu555 and theobch.</p>
+    <p class="quiet">An independent, unofficial project, not affiliated with LG or any of the brands shown. All logos and names belong to their owners and are only used to tell devices apart. On this page the devices, networks and signal are made up. Nebula: NASA, ESA, CSA, STScI.</p>
+  </footer>
+</main>
+
+<div id="remote" role="group" aria-label="Remote">
+  <button type="button" data-key="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.8 1.17V21a2 2 0 11-4 0v-.09A1.65 1.65 0 007.2 19.7l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00-1.17-2.8H3a2 2 0 110-4h.09A1.65 1.65 0 004.3 7.2l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 002.8-1.17V3a2 2 0 114 0v.09a1.65 1.65 0 002.8 1.17l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 001.17 2.8H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>Settings</span></button>
+  <button type="button" data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+  <button type="button" data-key="ArrowUp" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>
+  <button type="button" data-key="ArrowDown" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
+  <button type="button" data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  <button type="button" data-key="Enter">OK</button>
+  <button type="button" data-key="Escape">Back</button>
+</div>
+<script src="site/memory.js"></script>
+<script src="site/site.js"></script>
+</body>
+</html>
