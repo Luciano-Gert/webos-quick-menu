@@ -88,7 +88,7 @@ TEXTS.en = {
   signal: { sdr: 'SDR', hdr: 'HDR', dolbyHdr: 'Dolby Vision', technicolorHdr: 'HDR' }, home: 'Home', min: ' min',
   // The app that installs the menu
   installer: {
-    checking: 'Checking…', working: 'One moment…', none: 'Not installed yet', on: 'Installed', version: 'version ', root: 'Homebrew Channel has no root access on this TV. Open Homebrew Channel, check in its settings that "Root status" is ok, and restart the TV.', failed: 'That did not work',
+    checking: 'Checking…', working: 'One moment…', none: 'Not installed yet', on: 'Installed', version: 'version ', root: 'Homebrew Channel has no root access on this TV. Open Homebrew Channel, check in its settings that "Root status" is ok, and restart the TV.', denied: 'Homebrew Channel did not let this app in. On webOS 26 this happens with versions before 0.8.0, even if "Root status" is ok. Update Homebrew Channel to 0.8.0 or newer, and restart the TV.', failed: 'That did not work',
     full: 'Install with Glasshouse', fullText: 'The quick menu and the full panel, the Glasshouse Home design, black screens with a logo when you change inputs, and no more input banner from LG.', needs: 'Glasshouse is not installed on this TV. Choose the option without it.',
     alone: 'Install without Glasshouse', aloneText: 'The quick menu and the full panel, black screens with a logo when you change inputs, and no more input banner from LG.\n\nGlasshouse is not needed. If you have it, it is not changed.',
     safe: '\n\nYour TV\'s settings stay as they are, and nothing of LG\'s is deleted. Afterwards, press the Settings button of your remote.', done: 'Done. Press the Settings button of your remote.',

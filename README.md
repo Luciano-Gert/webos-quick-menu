@@ -81,7 +81,7 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 | **LG C5** (OLED55C5PSA) | 26 (11.2) |
 | **LG C2** (OLED65C21LA) | 26 (11.2) |
 | **LG G5** | 25 |
-| **LG C1** (OLED55C1PUB) | 6.5 |
+| **LG C1** (OLED55C1PUB, OLED65C11LB) | 6.5, 6.4 |
 | **LG B9** (OLED55B9SLA) | 4.10 |
 
 **Is yours not here?** It may still work, nobody has told us yet. [Send a report](#report-a-bug), also when everything works, and it goes on the list.
@@ -119,6 +119,8 @@ It is still a rooted TV and you do this at your own risk.
 Your TV has to be rooted, with Homebrew Channel. On webOS 26 install [with the remote](#webos-26-with-the-remote), the easy way, or [with SSH](#webos-26-with-ssh). On webOS 25 and below, [with SSH](#older-tvs).
 
 ### webOS 26, with the remote
+
+This needs Homebrew Channel 0.8.0 or newer: older versions refuse the app on webOS 26, with `Denied method call "exec"`, even if their *Root status* is ok. Update it first and restart the TV.
 
 1. On the TV, open **Homebrew Channel**, go to its settings (the gear) and choose **Add repository**.
 2. Type this address: `https://luciano-gert.github.io/webos-quick-menu/tv.json`

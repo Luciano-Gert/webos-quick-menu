@@ -66,7 +66,7 @@ TEXTS.pt = {
   signal: {}, home: 'Início',
   // The app that installs the menu
   installer: {
-    checking: 'Verificando…', working: 'Só um momento…', none: 'Ainda não está instalado', on: 'Instalado', version: 'versão ', root: 'O Homebrew Channel não tem acesso root nesta TV. Abra o Homebrew Channel, confira nas configurações dele se "Root status" está ok e reinicie a TV.', failed: 'Não funcionou',
+    checking: 'Verificando…', working: 'Só um momento…', none: 'Ainda não está instalado', on: 'Instalado', version: 'versão ', root: 'O Homebrew Channel não tem acesso root nesta TV. Abra o Homebrew Channel, confira nas configurações dele se "Root status" está ok e reinicie a TV.', denied: 'O Homebrew Channel não deu acesso a este app. No webOS 26 isso acontece com versões anteriores à 0.8.0, mesmo com "Root status" ok. Atualize o Homebrew Channel para a 0.8.0 ou mais nova e reinicie a TV.', failed: 'Não funcionou',
     full: 'Instalar com Glasshouse', fullText: 'O menu rápido e o painel completo, o visual da tela inicial do Glasshouse, telas pretas com o logo ao trocar de entrada, e sem o aviso de entrada da LG.', needs: 'O Glasshouse não está instalado nesta TV. Escolha a opção sem ele.',
     alone: 'Instalar sem Glasshouse', aloneText: 'O menu rápido e o painel completo, telas pretas com o logo ao trocar de entrada, e sem o aviso de entrada da LG.\n\nNão precisa do Glasshouse. Se ele estiver instalado, não é alterado.',
     safe: '\n\nSuas configurações da TV não mudam, e nada da LG é apagado. Depois, aperte o botão de configurações do controle.', done: 'Pronto. Aperte o botão de configurações do controle.',

@@ -68,7 +68,7 @@ TEXTS.pl = {
   home: 'Ekran główny',
   // The app that installs the menu
   installer: {
-    checking: 'Sprawdzanie…', working: 'Chwileczkę…', none: 'Jeszcze nie zainstalowano', on: 'Zainstalowano', version: 'wersja ', root: 'Homebrew Channel nie ma dostępu root na tym telewizorze. Otwórz Homebrew Channel, sprawdź w jego ustawieniach, czy „Root status” ma wartość ok, i uruchom telewizor ponownie.', failed: 'Nie udało się',
+    checking: 'Sprawdzanie…', working: 'Chwileczkę…', none: 'Jeszcze nie zainstalowano', on: 'Zainstalowano', version: 'wersja ', root: 'Homebrew Channel nie ma dostępu root na tym telewizorze. Otwórz Homebrew Channel, sprawdź w jego ustawieniach, czy „Root status” ma wartość ok, i uruchom telewizor ponownie.', denied: 'Homebrew Channel nie wpuścił tej aplikacji. W webOS 26 zdarza się to w wersjach starszych niż 0.8.0, nawet gdy „Root status” ma wartość ok. Zaktualizuj Homebrew Channel do wersji 0.8.0 lub nowszej i uruchom telewizor ponownie.', failed: 'Nie udało się',
     full: 'Zainstaluj z Glasshouse', fullText: 'Szybkie menu i pełny panel, nowy wygląd ekranu głównego Glasshouse, czarny ekran z logo przy zmianie wejścia i koniec z komunikatem LG o nazwie wejścia.', needs: 'Na tym telewizorze nie ma Glasshouse. Wybierz opcję bez niego.',
     alone: 'Zainstaluj bez Glasshouse', aloneText: 'Szybkie menu i pełny panel, czarny ekran z logo przy zmianie wejścia i koniec z komunikatem LG o nazwie wejścia.\n\nGlasshouse nie jest potrzebny. Jeśli go masz, nic się w nim nie zmieni.',
     safe: '\n\nUstawienia telewizora się nie zmienią i nic z plików LG nie zostanie usunięte. Potem naciśnij przycisk ustawień na pilocie.', done: 'Gotowe. Naciśnij przycisk ustawień na pilocie.',

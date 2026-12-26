@@ -72,7 +72,7 @@
     });
     var first = list.querySelector('button:not(.off)'); if (first) first.focus();
     say(!tv.root ? W.failed : !tv.fits ? W.unfit : tv.parts ? W.on + ' · ' + W.version + tv.version : W.none);
-    if (!tv.root) { $('title').textContent = 'Homebrew Channel'; $('text').textContent = W.root + '\n\n(' + tv.why.slice(0, 200) + ')'; }
+    if (!tv.root) { $('title').textContent = 'Homebrew Channel'; $('text').textContent = (/^Denied method/.test(tv.why) ? W.denied : W.root) + '\n\n(' + tv.why.slice(0, 200) + ')'; }
   }
 
   function openPage() {

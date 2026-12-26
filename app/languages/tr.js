@@ -68,7 +68,7 @@ TEXTS.tr = {
   home: 'Ana ekran', min: ' dk',
   // The app that installs the menu
   installer: {
-    checking: 'Denetleniyor…', working: 'Bir dakika…', none: 'Henüz yüklü değil', on: 'Yüklü', version: 'sürüm ', root: 'Homebrew Channel’ın bu TV’de root erişimi yok. Homebrew Channel’ı açın, ayarlarında “Root status” değerinin ok olduğunu kontrol edin ve TV’yi yeniden başlatın.', failed: 'İşe yaramadı',
+    checking: 'Denetleniyor…', working: 'Bir dakika…', none: 'Henüz yüklü değil', on: 'Yüklü', version: 'sürüm ', root: 'Homebrew Channel’ın bu TV’de root erişimi yok. Homebrew Channel’ı açın, ayarlarında “Root status” değerinin ok olduğunu kontrol edin ve TV’yi yeniden başlatın.', denied: 'Homebrew Channel bu uygulamaya izin vermedi. webOS 26’da bu, “Root status” ok olsa bile 0.8.0’dan eski sürümlerde olur. Homebrew Channel’ı 0.8.0 veya daha yeni bir sürüme güncelleyin ve TV’yi yeniden başlatın.', failed: 'İşe yaramadı',
     full: 'Glasshouse ile yükle', fullText: 'Hızlı menü ve tam panel, Glasshouse ana ekranının yeni görünümü, giriş değiştirirken logolu siyah ekran ve artık LG’nin giriş adı bildirimi yok.', needs: 'Bu TV’de Glasshouse yüklü değil. Onsuz olan seçeneği seçin.',
     alone: 'Glasshouse olmadan yükle', aloneText: 'Hızlı menü ve tam panel, giriş değiştirirken logolu siyah ekran ve artık LG’nin giriş adı bildirimi yok.\n\nGlasshouse gerekmez. Yüklüyse de değiştirilmez.',
     safe: '\n\nTV’nizin ayarları olduğu gibi kalır ve LG’ye ait hiçbir şey silinmez. Ardından kumandadaki ayarlar düğmesine basın.', done: 'Tamam. Kumandadaki ayarlar düğmesine basın.',

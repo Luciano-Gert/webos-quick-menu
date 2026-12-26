@@ -23,14 +23,15 @@ p=await start({glasshouse:1,parts:'menu splash',version:'1.0.0',report:REPORT});
 p=await start({refuses:1,report:REPORT}); await K(p,'Enter'); ok('after a failure the report is one press away',/Report a problem$/.test(await says(p)),await says(p)); await K(p,'ArrowUp'); ok('and can be left',await p.evaluate(()=>document.querySelector('#code').hidden&&!document.querySelector('#log').textContent));
 // Homebrew Channel refuses to run anything (issue 4): the report still says which TV it is
 for(const [n,info,want] of [['names the TV',{returnValue:true,modelName:'OLED65C3PUA.DUSQLJR',sdkVersion:'9.2.1',firmwareVersion:'23.20.59'},'No answer: Denied method call "exec" for category "/"\nTV OLED65C3PUA, webOS 9.2.1, firmware 23.20.59'],['also when it does not say',undefined,'No answer: Denied method call "exec" for category "/"']]){
- p=await start({denied:'Denied method call "exec" for category "/"',info}); ok('refused: no root, and why',/no root[^]*Denied method call/.test(await p.innerText('aside')),await p.innerText('aside')); await K(p,'Enter'); ok('the report '+n,await p.innerText('#log')===want,await p.innerText('#log')); }
+ p=await start({denied:'Denied method call "exec" for category "/"',info}); ok('refused: asks for a newer Homebrew Channel, and says why',/0\.8\.0 or newer[^]*Denied method call/.test(await p.innerText('aside')),await p.innerText('aside')); await K(p,'Enter'); ok('the report '+n,await p.innerText('#log')===want,await p.innerText('#log')); }
 // Every choice has to fit beside the list, and the report on the screen
 const fits=p=>p.evaluate(()=>{const a=document.querySelector('aside');return a.scrollHeight<=a.clientHeight&&[...document.querySelectorAll('button')].every(e=>e.scrollWidth<=e.clientWidth)});
 await Promise.all(LANGUAGES.map(async lang=>{ const I=words(lang,'installer'); for(const [n,tv,first] of [
  ['new',{glasshouse:1,report:REPORT},I.none+'|'+I.full],
  ['installed',{glasshouse:1,parts:'menu splash',version:'1.0.0',report:REPORT},`${I.on} · ${I.version}1.0.0|${I.logos}`],
  ['unfit',{unfit:1,report:REPORT},I.unfit+'|'+I.guide],
- ['no root',{uid:5000,report:REPORT},I.failed+'|'+I.report]
+ ['no root',{uid:5000,report:REPORT},I.failed+'|'+I.report],
+ ['refused',{denied:'Denied method call "exec" for category "/"'},I.failed+'|'+I.report]
 ]){
  const p=await start(tv,lang); ok(lang+', '+n,(await says(p)).toLowerCase()===first.toLowerCase(),await says(p)); const c=await p.locator('#list button').count(), shot=x=>process.env.SHOTS&&p.screenshot({path:`${process.env.SHOTS}/app-${lang}-${n.replace(' ','-')}-${x}.png`});
  for(let i=0;i<c;i++){ok(lang+', '+n+', choice '+(i+1)+' fits',await fits(p)); await shot(i+1); if(i<c-1)await K(p,'ArrowDown')}

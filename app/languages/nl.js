@@ -68,7 +68,7 @@ TEXTS.nl = {
   home: 'Startscherm',
   // The app that installs the menu
   installer: {
-    checking: 'Controleren…', working: 'Een ogenblik…', none: 'Nog niet geïnstalleerd', on: 'Geïnstalleerd', version: 'versie ', root: 'Homebrew Channel heeft geen roottoegang op deze tv. Open Homebrew Channel, controleer in de instellingen of ‘Root status’ op ok staat en start de tv opnieuw.', failed: 'Dat is niet gelukt',
+    checking: 'Controleren…', working: 'Een ogenblik…', none: 'Nog niet geïnstalleerd', on: 'Geïnstalleerd', version: 'versie ', root: 'Homebrew Channel heeft geen roottoegang op deze tv. Open Homebrew Channel, controleer in de instellingen of ‘Root status’ op ok staat en start de tv opnieuw.', denied: 'Homebrew Channel heeft deze app niet toegelaten. Op webOS 26 gebeurt dat met versies vóór 0.8.0, ook als ‘Root status’ op ok staat. Werk Homebrew Channel bij naar 0.8.0 of nieuwer en start de tv opnieuw.', failed: 'Dat is niet gelukt',
     full: 'Installeren met Glasshouse', fullText: 'Het snelmenu en het volledige paneel, het nieuwe uiterlijk van het Glasshouse-startscherm, een zwart scherm met logo als je van ingang wisselt en geen ingangsmelding van LG meer.', needs: 'Glasshouse staat niet op deze tv. Kies de optie zonder.',
     alone: 'Installeren zonder Glasshouse', aloneText: 'Het snelmenu en het volledige paneel, een zwart scherm met logo als je van ingang wisselt en geen ingangsmelding van LG meer.\n\nGlasshouse is niet nodig. Heb je het wel, dan verandert er niets aan.',
     safe: '\n\nDe instellingen van je tv blijven zoals ze zijn en er wordt niets van LG gewist. Druk daarna op de instellingenknop van de afstandsbediening.', done: 'Klaar. Druk op de instellingenknop van de afstandsbediening.',
