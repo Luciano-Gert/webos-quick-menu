@@ -76,6 +76,7 @@ svg{flex:none;display:block}
 .ctl .value{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .step{width:9px;height:18px;margin-left:16px;visibility:hidden}
 .item:not(.focus):not(.sizing) .step:last-child,.flip .step:last-child{display:none}   /* values end at the edge; the selected one moves over for its arrow */
+.sizing .name{margin-right:1px}   /* measured in whole pixels: half a pixel too much would be cut off, not noticed */
 .step:first-child{margin:0 16px 0 0}
 .focus .step{visibility:visible}
 .focus .step.end{opacity:.25}
@@ -154,9 +155,6 @@ svg{flex:none;display:block}
 .clip{flex:1;min-height:0;overflow:hidden}
 .scroll{will-change:transform;transition:transform .12s ease-out}
 #full .row{height:60px}
-/* Leave room for longer Russian labels, including the dot on a pinned setting. */
-#full:lang(ru) .track{width:120px}
-#full:lang(ru) .pinned .track{width:100px}
 #help{flex:none;height:72px;padding:10px 24px 0;font-size:19px;line-height:28px;color:var(--dim)}
 #help p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28px}
 #help.warn p:first-child{color:rgba(255,72,62,var(--logo));font-weight:700}

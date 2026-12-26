@@ -4,7 +4,7 @@ A theme changes how the menu looks, never where things are. Every theme has the 
 
 1. Add an entry to the list in [`../themes.js`](../themes.js). The comment above it explains each field.
 2. Add `<id>.css` here. It is loaded after `style.css`, and only while the theme is in use. Start every rule with `.theme-<id>`, or with a `.style-…` or `.color-…` of your theme.
-3. Add its name in English, Portuguese, German and Russian to `labels.js`, under `theme` (and `themeStyle`, `themeColor`).
+3. Add its name to the files in `languages/`, under `theme` (and `themeStyle`, `themeColor`).
 4. Run `node test/themes.mjs`. It compares every combination with the original.
 
 **A theme may set** colors, backgrounds, gradients, the color of borders, round corners and shadows.

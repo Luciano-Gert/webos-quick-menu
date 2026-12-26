@@ -290,6 +290,8 @@
     },
     foreground: function () { return call(APPS + 'getForegroundAppInfo').then(function (r) { return r.appId || ''; }); },
     launch: function (id) { return call(APPS + 'launch', { id: id }); },
+    // What the menu kept under a name, from this page's storage. After a restart of the TV that is empty, and mine/memory.js has it.
+    recollect: function (key) { try { return JSON.parse(localStorage[key]); } catch (e) { return (root.MENU_MEMORY || {})[key] || {}; } },
     // Writes mine/memory.js, next to this page. Homebrew Channel does it, or the bridge: a page cannot write files.
     remember: function (text) {
       if (Via) return Promise.resolve(navigator.sendBeacon('http://127.0.0.1:' + Via.port + '/memory?t=' + Via.token, text));   // still sent when the page closes

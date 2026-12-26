@@ -111,7 +111,6 @@
     var n = parseInt(v, 10), own = String(v || '').replace(/\.0$/, '');
     return own && 'webOS ' + (n > 6 ? n + 15 + ' (' + own + ')' : own);
   }
-  function recollect(key) { try { return JSON.parse(localStorage[key]); } catch (e) { return (window.MENU_MEMORY || {})[key] || {}; } }
   function keep(key, value) { try { localStorage[key] = JSON.stringify(value); } catch (e) {} }
   var filed = '', filedAt = 0, filing = 0;
   function file() {   // after closing: when a setting or an input is new, otherwise now and then
@@ -125,7 +124,7 @@
   /* This menu's own settings go through the same rows as the TV's. */
   var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
-  Object.assign(own, recollect('quickMenu'));
+  Object.assign(own, TV.recollect('quickMenu'));
   /* The look. lookMode: 'same' is one for everything, 'match' the same in the color of the device that is on, and with 'each' any
      input, the home screen or an app can have its own. own.all and own.each keep them; own.theme and the rest of LOOK are what is
      worn right now: that of what is on, or on the menu's own page that of the one chosen there (own.lookFor). */
@@ -180,7 +179,7 @@
   // What is kept is always the look for everything: which input was on last does not matter.
   function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto', 'de', 'en', 'pt', 'ru']), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   function applyOwn() {
@@ -192,7 +191,7 @@
     desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1 && own.lookMode !== 'match';
     desc.menu.transparency.visible = is.clear; desc.menu.attached.visible = is.edge;
     ['blur', 'bend'].forEach(function (k) { desc.menu[k].visible = is.live.indexOf(k) >= 0; });
-    document.documentElement.lang = Labels.use(own.language);
+    Labels.use(own.language, updateAll);
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
   function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
@@ -1143,7 +1142,7 @@
   ['keydown', 'mousemove', 'mousedown', 'wheel', 'input'].forEach(function (n) { document.addEventListener(n, function () { active = Date.now(); }, true); });
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
-  var seen = recollect('quickMenuSeen');
+  var seen = TV.recollect('quickMenuSeen');
   seen.by = seen.by || {}; seen.last = seen.last || {}; seen.light = seen.light || {};
   /* A film in Dolby Vision has a picture mode, and a brightness, of its own. When one starts or ends, the menu would show the
      brightness of the other until the TV has been quiet for a moment (see doubt). So the last one of each is remembered, and

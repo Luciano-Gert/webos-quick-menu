@@ -1,6 +1,6 @@
 // Every theme, in every combination, has exactly the size and the layout of the original: node test/themes.mjs   (needs playwright; SHOTS=folder saves pictures)
 import fs from 'fs'; import path from 'path';
-import {ok, browser, tv, load, files, restart, HERE, done} from './setup.mjs';
+import {LANGUAGES, ok, browser, tv, load, files, restart, HERE, done} from './setup.mjs';
 const b=await browser(), K=async(p,k,ms=60)=>{await p.keyboard.press(k);await p.waitForTimeout(ms)};
 const start=async(own={},more)=>{const p=await tv(b); await p.addInitScript(()=>{const s=window.setInterval;window.setInterval=(f,ms)=>ms===4000?0:s(f,ms)});   // the clock stands still while it is measured
   await p.addInitScript(o=>{if(!localStorage.quickMenu)localStorage.quickMenu=JSON.stringify(Object.assign({language:'en'},o))},own); if(more)await p.addInitScript(more); await load(p,1200); return p};
@@ -30,7 +30,7 @@ await Promise.all([['film',{}],['fullest game',{tvInfo:'on',pins},game],['timer 
 console.log(total+' combinations measured');
 
 // The settings are inside "This menu", in every language, and only those that do something are shown
-await Promise.all(['en','pt','de','ru'].map(async language=>{ const p=await start({language}); await toPage(p,'menu'); const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#full .view:not([hidden]) .row')].filter(e=>e.offsetParent).map(e=>e.row.spec.k)), cut=()=>p.evaluate(()=>[...document.querySelectorAll('#full .view:not([hidden]) .row .name,#full .view:not([hidden]) .value,#help p')].filter(e=>e.offsetParent&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent));
+await Promise.all(LANGUAGES.map(async language=>{ const p=await start({language}); await toPage(p,'menu'); const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#full .view:not([hidden]) .row')].filter(e=>e.offsetParent).map(e=>e.row.spec.k)), cut=()=>p.evaluate(()=>[...document.querySelectorAll('#full .view:not([hidden]) .row .name,#full .view:not([hidden]) .value,#help p')].filter(e=>e.offsetParent&&isCut(e)).map(e=>e.textContent));
   const to=async k=>{for(let i=0;i<14&&await p.evaluate(()=>document.querySelector('.focus').row.spec.k)!==k;i++)await K(p,'ArrowDown')}, cls=()=>p.evaluate(()=>document.documentElement.className), bad=[]; const read=async()=>bad.push(...await cut());
   ok(language+': Black has only what it needs',(await rows()).join()==='menuBrightness,shrink,tvInfo,brightnessStep,language,lookMode,theme,side,attached',await rows());
   await to('theme'); await K(p,'ArrowRight',250); ok(language+': Glass, and its settings',await cls()==='theme-glass style-clear'&&(await rows()).slice(5).join()==='lookMode,theme,themeStyle,themeColor,transparency,side,attached',[await cls(),await rows()]);
