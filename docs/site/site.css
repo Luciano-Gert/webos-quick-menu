@@ -8,7 +8,7 @@
   --pad:clamp(28px,4vw,72px)}
 *{box-sizing:border-box;margin:0;min-width:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;background:#000}
+html{scroll-behavior:smooth;background:#000;overscroll-behavior-y:none}   /* pulled past its top, the page would come loose from the picture, which stays */
 body{font:17px/1.55 Manrope,system-ui,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3,.brand{font-family:Outfit,system-ui,sans-serif;font-weight:400;text-wrap:balance}
 h1{font-size:clamp(44px,5.6vw,104px);line-height:.98;letter-spacing:-.025em}
@@ -28,9 +28,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #tv{position:fixed;inset:0;overflow:hidden;background:#000}
 #picture,#picture>*,#splash,#dark{position:absolute;inset:0;width:100%;height:100%}
 #picture>*{object-fit:cover;opacity:0}
+.ready #picture>*{transition:opacity .4s}
 #picture>.on{opacity:1}
+/* The picture is bright in places, and the opening has to be read on it. This belongs to the picture, below the menu, so it has no edge and cannot be pulled away from it. */
+#picture::after{content:"";position:absolute;inset:0;transition:opacity .3s;background:linear-gradient(rgba(0,0,0,.6),transparent 150px),radial-gradient(95% 125% at 78% 88%,rgba(0,0,0,.74) 35%,rgba(0,0,0,.5) 65%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--strip) - 26vh),#000 calc(var(--strip) + 12vh));mask-image:linear-gradient(90deg,transparent calc(var(--strip) - 26vh),#000 calc(var(--strip) + 12vh))}
+.below #picture::after{opacity:0}
 #menu{position:absolute;left:0;top:0;width:752px;height:1080px;border:0;transform-origin:0 0;color-scheme:light}   /* as the menu's own page, or the browser paints it white */
-#splash{background:#000;display:grid;place-items:center;visibility:hidden}
+#splash{background:#000;display:grid;place-content:center;justify-items:center;gap:28px;text-align:center;visibility:hidden}
+#splash,#dark{padding:20px calc(100vw - var(--strip) + 20px) 20px 20px}   /* in the middle of what is seen of the TV, not of the window */
+#splash p{color:var(--dim);font-size:15px;max-width:34ch}
 #splash.on{visibility:visible}
 #splash img{width:auto;height:clamp(40px,9vh,96px)}
 #dark{background:#000;color:var(--dim);text-align:center;z-index:2;font-size:15px}
@@ -53,11 +60,10 @@ section>p+p{margin-top:14px}
 #hero>*{position:relative;pointer-events:auto;max-width:11em}
 #hero>p{max-width:46ch}
 #hero .quiet{color:var(--fg)}
-#hero::before{content:"";position:absolute;inset:0 0 0 -2vh;max-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16vh);mask-image:linear-gradient(90deg,transparent,#000 16vh);pointer-events:none;background:linear-gradient(rgba(0,0,0,.72),transparent 130px),radial-gradient(130% 105% at 80% 100%,rgba(0,0,0,.88) 30%,rgba(0,0,0,.6) 60%,transparent 88%)}   /* the picture is bright in places, and this has to be read */
 .lead{font-size:clamp(18px,1.5vw,23px);line-height:1.45;margin-top:24px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 18px;max-width:none!important}
 .button{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:1px solid var(--line);border-radius:16px;background:#000;text-decoration:none;font-weight:650}
-.button.solid{background:var(--fg);border-color:var(--fg);color:#000}
+.button.solid{background:var(--fg);border-color:var(--fg);color:#000;cursor:pointer}
 .button:hover{outline:3px solid var(--fg);outline-offset:-3px}
 .button.solid:hover{outline-offset:3px}
 
@@ -131,10 +137,11 @@ footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
   header{position:relative;height:60px;background:#000}
   header nav a:not([href="#install"]):not([href^=http]){display:none}
   #tv{position:sticky;top:0;inset:auto;top:0;height:var(--tv);z-index:3;border-bottom:1px solid var(--line)}
+  #splash,#dark{padding:20px}
   #menu{transition:transform .22s ease-out}
   section{padding-top:56px;padding-bottom:56px}
   #hero{min-height:0;padding-top:32px;padding-bottom:32px}
-  #hero::before{display:none}
+  #picture::after{display:none}
   #hero>*{max-width:none}
   #remote{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));gap:0}
   #remote button{min-width:44px;padding:0 10px}
@@ -144,4 +151,4 @@ footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
   .race button{grid-template-columns:92px minmax(0,1fr) 66px;gap:12px}
 }
 @media (max-width:359px){#remote button{min-width:38px;padding:0 6px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu,#picture>*{transition:none!important}}

@@ -4,7 +4,8 @@ let bad=0; export const fail=(...x)=>{bad++;console.log(...x)};
 export const HERE=process.env.PROJECT||path.join(import.meta.dirname,'..'), url='file://'+HERE+'/app/index.html';
 export const ok=(n,c,x='')=>c?console.log('ok  ',n):fail('FAIL',n,JSON.stringify(x));
 export const watch=p=>{p.on('pageerror',e=>fail('ERR',e.stack.slice(0,300)));return p};
-export const browser=async()=>(await import('playwright')).chromium.launch();
+// ENGINE=firefox or webkit: another browser, for the page on the web. The TV has Chromium.
+export const browser=async()=>(await import('playwright'))[process.env.ENGINE||'chromium'].launch();
 export const tv=async b=>watch(await b.newPage({viewport:{width:1920,height:1080}}));
 // The menu, and some time for the TV's answers. That time starts when the menu is there: a busy machine needs longer to load the page.
 const shown=async(p,ms)=>{await p.waitForFunction(()=>document.body.classList.contains('open')&&document.querySelector('.focus')); await p.waitForTimeout(ms)};

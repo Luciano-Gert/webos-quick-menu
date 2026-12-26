@@ -19,11 +19,12 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Quick Menu","applicationCategory":"UtilitiesApplication","operatingSystem":"LG webOS (rooted)","url":"https://luciano-gert.github.io/webos-quick-menu/","downloadUrl":"https://github.com/Luciano-Gert/webos-quick-menu/releases/latest","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
-<a class="skip" href="#quick">Skip to what it does</a>
+<a class="skip" href="#speed">Skip to what it does</a>
 
 <header>
   <a class="brand" href="#top">Quick Menu</a>
   <nav aria-label="Page">
+    <a href="#speed">Speed</a>
     <a href="#quick">What it does</a>
     <a href="#tvs">TVs</a>
     <a href="#install">Install</a>
@@ -33,12 +34,13 @@
 
 <div id="tv">
   <div id="picture">
-    <video data-on="1 4" src="site/aurora.mp4" poster="site/aurora.jpg" muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+    <img data-on="1" src="site/dusk.jpg" alt="">
     <img data-on="2" data-src="site/nebula.jpg" alt="">
-    <img data-on="3" data-src="site/day.jpg" alt="">
+    <img data-on="3" data-src="site/dunes.jpg" alt="">
+    <img data-on="4" data-src="site/north.jpg" alt="">
   </div>
   <iframe id="menu" title="The quick menu, running on a make-believe TV" scrolling="no"></iframe>
-  <div id="splash" aria-hidden="true"></div>
+  <div id="splash" aria-hidden="true"><img alt=""><p>This is what you see between two inputs, instead of LG’s grey screen.</p></div>
   <button id="dark" type="button" hidden>The screen is off and the sound plays on.<br>Press anything to wake it.</button>
   <noscript><img class="still" src="quick-menu.png" alt="The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2"></noscript>
 </div>
@@ -46,19 +48,43 @@
 <main id="top">
   <section id="hero" data-scene="quick">
     <h1>Press Settings. It’s there.</h1>
-    <p class="lead">A fast quick menu and settings panel for rooted LG TVs, in pure black. It opens in about 0.3 seconds. LG’s takes about 1.6.</p>
-    <p class="actions"><a class="button solid" href="#install">Download and install</a><a class="button" href="#quick">See what it does</a></p>
+    <p class="lead">A fast quick menu and settings panel for rooted LG TVs, in pure black. It opens in about 0.3 seconds. LG’s takes about&nbsp;1.6.</p>
+    <p class="actions"><a class="button solid" href="#install">Download and install</a><a class="button" href="#speed">See how fast</a></p>
     <p class="quiet">This is the real menu, running in your browser. Use the remote below, your arrow keys, or click it.</p>
+  </section>
+
+  <section id="speed" data-scene="speed">
+    <h2>A fifth of the wait</h2>
+    <p>The same TV, the same press of the button. LG’s menu is still loading while this one is already in use.</p>
+    <p class="actions"><button type="button" class="button solid" id="both">Press Settings on both</button></p>
+    <h3>Opening the quick menu</h3>
+    <div class="race">
+      <button data-wait="310"><b>This menu</b><i></i><span>0.31 s</span></button>
+      <button data-wait="1640"><b>LG’s menu</b><i></i><span>1.64 s</span></button>
+    </div>
+    <h3>From there to the full settings</h3>
+    <div class="race">
+      <button data-wait="50" data-full><b>This menu</b><i></i><span>0.05 s</span></button>
+      <button data-wait="1710" data-full><b>LG’s menu</b><i></i><span>1.71 s</span></button>
+    </div>
+    <p class="quiet">Choose a line to feel that wait on its own: the menu on the TV opens after that long.</p>
+    <div class="lines">
+      <button data-do="again"><b>Open it again and again</b><span>Five times in a row, each as fast as on the TV.</span></button>
+      <div><b>Complete at once</b><span>Nothing loads piece by piece. The right view for each input is there from the first moment.</span></div>
+      <div><b>60 pictures a second</b><span>While you move through it, also over a PS5 game in 4K 120 Hz.</span></div>
+      <div><b>0.5 MB</b><span>LG’s quick settings take 32.2 MB. Closed, this menu asks the TV for nothing.</span></div>
+    </div>
+    <p class="quiet">Typical times on an LG C5 with an Apple TV in 4K 60 Hz, from the press of the button until everything is on the screen. <a href="https://github.com/Luciano-Gert/webos-quick-menu#speed">Every measurement is in the project</a>.</p>
   </section>
 
   <section id="quick" data-scene="quick">
     <h2>Everything you reach for, on one page</h2>
-    <p>No submenus to walk through. Choose a line and watch the remote do it on the TV.</p>
+    <p>No submenus: left and right change a setting right where it is. Choose a line and watch the remote do it.</p>
     <div class="lines">
       <button data-do="input"><b>Change input</b><span>Your devices with their logos. A dot means it is on.</span></button>
       <button data-do="brightness"><b>OLED brightness</b><span>In steps of 1, 2, 5 or 10, whichever you like.</span></button>
-      <button data-do="mode"><b>Picture mode</b><span>The list stays open, so you can compare modes on the picture.</span></button>
-      <button data-do="sound"><b>Sound mode</b><span>Every mode your TV has.</span></button>
+      <button data-do="mode"><b>Picture mode</b><span>Left and right go through the modes while you watch the picture.</span></button>
+      <button data-do="sound"><b>Sound mode</b><span>Changed in the same place, like everything here.</span></button>
       <button data-do="screenOff"><b>Screen off</b><span>The panel goes dark and the sound plays on.</span></button>
       <button data-do="sleep"><b>Sleep timer</b><span>Counts down next to the clock.</span></button>
       <button data-do="pin"><b>Add your own settings</b><span>Hold OK on a setting and it joins the quick menu. Room for three.</span></button>
@@ -107,11 +133,26 @@
     </div>
   </section>
 
+  <section id="around" data-scene="own">
+    <h2>Make it yours</h2>
+    <p>The menu has a page for itself, and the rest of the TV can match it.</p>
+    <div class="lines">
+      <button data-do="dim"><b>Menu brightness</b><span>Softer white for a dark room. The picture is not touched.</span></button>
+      <button data-do="shrink"><b>Shrink while adjusting</b><span>Only the row you are changing stays on the screen.</span></button>
+      <button data-do="side"><b>Left or right</b><span>And against the edge of the screen, if you prefer.</span></button>
+      <button data-do="language"><b>Language</b><span>Follows the TV, or pick one.</span></button>
+      <button data-do="splash"><b>Black screens between inputs</b><span>With the device’s logo, instead of LG’s grey one. webOS 26 only.</span></button>
+      <div><b>No input banner</b><span>LG’s “HDMI 1” banner stays away when you change inputs. webOS 26 only.</span></div>
+    </div>
+    <figure><img src="home.png" width="1280" height="600" loading="lazy" alt="Glasshouse Home with the time, the weather, four inputs with their logos, and a row of apps on black"><figcaption>A cleaner home screen, if you use <a href="https://github.com/rorygallagher2024/glasshouse">Glasshouse</a>.</figcaption></figure>
+    <figure class="phone"><img src="logo-page.png" width="1500" height="1770" loading="lazy" alt="The page for names and logos: a logo, a name and a size for each input"><figcaption><b>Your own logos</b>Open a page on your phone, then pick a logo or upload one, and set its name and size. This works on older TVs too.</figcaption></figure>
+  </section>
+
   <section id="looks" data-scene="looks">
-    <h2>Black first. Glass if you like.</h2>
-    <p>Black is real black: on an OLED those pixels are off. The themes let the picture through.</p>
+    <h2>Themes, if you want them</h2>
+    <p>Black is the menu as it is meant to be: on an OLED those pixels are off. For something lighter there are two themes that let the picture through.</p>
     <div class="look">
-      <h3>Black</h3><p>The original, and what you get if you change nothing.</p>
+      <h3>Black</h3><p>What you get if you change nothing.</p>
       <div class="chips"><button data-do="look:black">Black</button></div>
     </div>
     <div class="look">
@@ -125,38 +166,7 @@
     </div>
     <div class="lines">
       <button data-do="each"><b>A look for each input</b><span>One for all, the color of the device that is on, or your own choice.</span></button>
-      <button data-do="side"><b>Left or right</b><span>And against the edge of the screen, if you prefer.</span></button>
-      <button data-do="dim"><b>Menu brightness</b><span>Softer white for a dark room. The picture is not touched.</span></button>
-      <button data-do="shrink"><b>Shrink while adjusting</b><span>Only the row you are changing stays on the screen.</span></button>
-      <button data-do="language"><b>Language</b><span>Follows the TV, or pick one.</span></button>
     </div>
-  </section>
-
-  <section id="around" data-scene="quick">
-    <h2>The rest of the TV can match</h2>
-    <p>These extras come with the menu on webOS 26, and all of them are optional.</p>
-    <div class="lines">
-      <button data-do="splash"><b>Black screens between inputs</b><span>With the device’s logo, instead of LG’s grey one.</span></button>
-      <div><b>No input banner</b><span>LG’s “HDMI 1” banner stays away when you change inputs.</span></div>
-    </div>
-    <figure><img src="home.png" width="1280" height="600" loading="lazy" alt="Glasshouse Home with the time, the weather, four inputs with their logos, and a row of apps on black"><figcaption>A cleaner home screen, if you use <a href="https://github.com/rorygallagher2024/glasshouse">Glasshouse</a>.</figcaption></figure>
-    <figure class="phone"><img src="logo-page.png" width="1500" height="1770" loading="lazy" alt="The page for names and logos: a logo, a name and a size for each input"><figcaption><b>Your own logos</b>Open a page on your phone, then pick a logo or upload one, and set its name and size. This works on older TVs too.</figcaption></figure>
-  </section>
-
-  <section id="speed" data-scene="quick">
-    <h2>Feel the difference</h2>
-    <p>Choose a line. The menu on the TV opens after that long.</p>
-    <h3>Opening the quick menu</h3>
-    <div class="race">
-      <button data-wait="310"><b>This menu</b><i></i><span>0.31 s</span></button>
-      <button data-wait="1640"><b>LG’s menu</b><i></i><span>1.64 s</span></button>
-    </div>
-    <h3>From there to the full settings</h3>
-    <div class="race">
-      <button data-wait="50" data-full><b>This menu</b><i></i><span>0.05 s</span></button>
-      <button data-wait="1710" data-full><b>LG’s menu</b><i></i><span>1.71 s</span></button>
-    </div>
-    <p class="quiet">Typical times on an LG C5 with an Apple TV in 4K 60 Hz, from the press of the button until everything is on the screen. <a href="https://github.com/Luciano-Gert/webos-quick-menu#speed">Every measurement is in the project</a>.</p>
   </section>
 
   <section id="tvs" data-scene="quick">
@@ -228,7 +238,7 @@ cd webos-quick-menu-main &amp;&amp; sh install.sh</code><button type="button">Co
   <footer>
     <p><a href="https://github.com/Luciano-Gert/webos-quick-menu">Source code</a><a href="https://github.com/Luciano-Gert/webos-quick-menu/releases">All versions</a><a href="https://github.com/Luciano-Gert/webos-quick-menu/issues">Report a bug</a></p>
     <p class="quiet">Made by <a href="https://github.com/Luciano-Gert">Luciano-Gert</a>, with Glass by <a href="https://github.com/picu555">picu555</a> and the version for older TVs by <a href="https://github.com/theobch">theobch</a>. MIT license.</p>
-    <p class="quiet">An independent, unofficial project, not affiliated with LG or any of the brands shown. All logos and names belong to their owners and are only used to tell devices apart. On this page the devices, networks and signal are made up. Pictures: NASA, ESA, CSA, STScI.</p>
+    <p class="quiet">An independent, unofficial project, not affiliated with LG or any of the brands shown. All logos and names belong to their owners and are only used to tell devices apart. On this page the devices, networks and signal are made up. Pictures: Tim de Groot, Luca Zanon and Nelly Volkovich on Unsplash, and NASA, ESA, CSA, STScI.</p>
   </footer>
 </main>
 
@@ -241,6 +251,7 @@ cd webos-quick-menu-main &amp;&amp; sh install.sh</code><button type="button">Co
   <button type="button" data-key="Enter">OK</button>
   <button type="button" data-key="Escape">Back</button>
 </div>
+<script src="site/memory.js"></script>
 <script src="site/site.js"></script>
 </body>
 </html>

@@ -4,17 +4,13 @@
   var $ = function (q, from) { return (from || document).querySelector(q); }, all = function (q, from) { return [].slice.call((from || document).querySelectorAll(q)); };
   var frame = $('#menu'), tv = $('#tv'), splash = $('#splash'), dark = $('#dark'), page = document.documentElement;
   var small = matchMedia('(max-width:959px),(max-aspect-ratio:5/4)'), still = matchMedia('(prefers-reduced-motion:reduce)');
-  var w = null, doc = null, playing = '1';
+  var w = null, doc = null, between = false;   // between: the next change of input shows the black screen, one of the extras
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
 
   /* ---- the picture ---- */
   function show(n) {
-    playing = n;
     all('#picture>*').forEach(function (e) {
-      var on = e.dataset.on.split(' ').indexOf(n) >= 0;
-      if (on && e.dataset.src) { e.src = e.dataset.src; delete e.dataset.src; }
-      e.classList.toggle('on', on);
-      if (e.play) { if (on && !still.matches) e.play().catch(function () {}); else e.pause(); }
+      e.classList.toggle('on', e.dataset.on === n);
     });
   }
   // Picture settings are felt a little in the picture too. Roughly: a web page is no TV.
@@ -66,12 +62,15 @@
     w.demoCall = function (uri, p) {
       if (/turnOffScreen$/.test(uri)) { dark.hidden = false; return Promise.resolve({}); }
       if (/launch$/.test(uri) && /hdmi/.test(p.id) && p.id !== D.fg) {
-        // The black screen with the device's logo, one of the extras
-        var name = ['appletv', 'ps5', 'mac', 'switch'][p.id.slice(-1) - 1];
-        splash.innerHTML = '<img src="app/' + w.MENU_CONFIG.presets[name].logo + '" alt="">';
-        splash.classList.add('on');
+        // The menu goes away with a change of input, as on the TV. Here it comes back by itself: what it shows for the new one is the point.
+        var black = between;
+        between = false;
+        if (black) {
+          $('img', splash).src = 'app/' + w.MENU_CONFIG.presets[['appletv', 'ps5', 'mac', 'switch'][p.id.slice(-1) - 1]].logo;
+          splash.classList.add('on');
+        }
         setTimeout(function () { on(p.id); tell(); }, 60);
-        setTimeout(function () { splash.classList.remove('on'); }, 900);
+        setTimeout(function () { splash.classList.remove('on'); if (!w.Menu.isOpen()) w.Menu.open(); }, black ? 1900 : 420);
       }
       var r = call(uri, p);
       if (/setSystemSettings$/.test(uri)) tune();
@@ -90,7 +89,7 @@
     return { end: function () { over = true; }, ask: function (what) {
       if (over) return false;
       if (/s/i.test(what)) return true;
-      var e = $('#picture>.on'), ew = e.videoWidth || e.naturalWidth, eh = e.videoHeight || e.naturalHeight, tw = tv.clientWidth, th = tv.clientHeight;
+      var e = $('#picture>.on'), ew = e.naturalWidth, eh = e.naturalHeight, tw = tv.clientWidth, th = tv.clientHeight;
       var k = Math.max(tw / ew, th / eh) || 1, from = what === 'V' ? 208 : 0;   // the other half of the TV starts that much earlier
       var ox = ((tw - ew * k) / 2 - at.x) / at.s + from, oy = ((th - eh * k) / 2 - at.y) / at.s;
       try { g.drawImage(e, ox / 4, oy / 4, ew * k / at.s / 4, eh * k / at.s / 4); } catch (x) { return false; }
@@ -137,7 +136,7 @@
     function focus() { return $('.focus', doc); }
     function listed() { return $('.view:not([hidden])>.head>svg', panel()); }   // a list of values is open: it has a way back in its head
     function row(name) { return all('.row', panel()).filter(function (e) { var s = e.row && e.row.spec; return s && seen(e) && (s.k === name || s.name === name || s.act === name); })[0]; }
-    async function until(find) { for (var i = 0; i < 40; i++) { var e = find(); if (e) return e; await mark(50); } throw STOP; }
+    async function until(find) { for (var i = 0; i < 80; i++) { var e = find(); if (e) return e; await mark(50); } throw STOP; }
     async function to(find) {
       var goal = await until(find);
       for (var i = 0; i < 60; i++) {
@@ -150,7 +149,6 @@
     }
     async function open() {
       if (woken()) await mark(200);
-      while (splash.classList.contains('on')) await mark(60);
       if (!w.Menu.isOpen()) { await press('Settings'); await mark(260); }
     }
     async function quick() {
@@ -162,7 +160,8 @@
       if (w.DEMO.fg.slice(-1) === n) return;
       await quick();
       await to(function () { return all('.input', doc).filter(function (e) { return e.appId && e.appId.slice(-1) === n; })[0]; });
-      await press('Enter'); await mark(1250); await open(); await mark(200);
+      await press('Enter');
+      await until(function () { return w.DEMO.fg.slice(-1) === n && w.Menu.isOpen(); }); await mark(200);
     }
     async function goTo(id, inside) {
       await open();
@@ -174,29 +173,37 @@
     }
     async function choose(name, value) {
       var e = await to(function () { return row(name); });
-      if (String(e.row.value()) === value) return;
-      await press('Enter');
-      await to(function () { return all('.option', doc).filter(function (o) { return String(o.val) === value; })[0]; });
-      await press('Enter'); await mark(pace * 2); await press('Escape');
+      for (var i = 0; i < 40 && String(e.row.value()) !== value; i++) {
+        var v = e.row.values().map(String);
+        await press(v.indexOf(value) > v.indexOf(String(e.row.value())) ? 'ArrowRight' : 'ArrowLeft');
+      }
     }
+    // Always in place, with left and right, never in the list that OK opens: that is how the menu is meant to be used.
     // Along the values of a line, to the side where there is more room
     async function slide(name, times) {
       var e = await to(function () { return row(name); }), v = Number(e.row.value()), key = v > 50 || (name === 'blackStabilizer' && v >= 10) ? 'ArrowLeft' : 'ArrowRight';
       for (var i = 0; i < times; i++) await press(key);
     }
-    async function list(name, steps) { await to(function () { return row(name); }); await press('Enter'); for (var i = 0; i < steps; i++) { await press('ArrowDown'); await press('Enter'); await mark(pace * 3); } }
-    return { press: press, mark: mark, to: to, row: row, open: open, quick: quick, input: input, page: goTo, choose: choose, slide: slide, list: list, seen: seen };
+    async function turnTo(name, steps) {
+      var e = await to(function () { return row(name); }), v = e.row.values(), i = v.indexOf(e.row.value()), key = i + steps < v.length ? 'ArrowRight' : 'ArrowLeft';
+      for (var n = 0; n < Math.min(steps, v.length - 1); n++) { await mark(pace * 2); await press(key); }
+    }
+    return { press: press, mark: mark, to: to, row: row, open: open, quick: quick, input: input, page: goTo, choose: choose, slide: slide, turnTo: turnTo, seen: seen };
   }
 
-  var game = async function (h) { await h.input('2'); await h.quick(); }, film = async function (h) { await h.input('1'); await h.quick(); };
+  var game = async function (h) { await h.input('2'); await h.quick(); }, film = async function (h) {
+    await h.input('1');
+    if (w.DEMO.settings.picture.pictureMode.v === 'game') { await h.page('picture'); await h.choose('pictureMode', 'expert1'); }   // left there by a visitor
+    await h.quick();
+  };
   var menuPage = async function (h) { await h.page('menu'); };
   function network(h, like) { return function () { return all('.act-net', doc).filter(function (e) { return h.seen(e) && like.test(e.textContent); })[0]; }; }
   // What each line of the page does
   var DO = {
     input: async function (h) { var n = w.DEMO.fg.slice(-1); await h.input(n === '1' ? '3' : '1'); },
     brightness: async function (h) { await film(h); await h.slide('backlight', 8); },
-    mode: async function (h) { await film(h); await h.list('pictureMode', 2); },
-    sound: async function (h) { await film(h); await h.list('soundMode', 1); },
+    mode: async function (h) { await film(h); await h.choose('pictureMode', 'expert2'); await h.mark(400); await h.choose('pictureMode', 'filmMaker'); },
+    sound: async function (h) { await film(h); await h.turnTo('soundMode', 2); },
     screenOff: async function (h) { await film(h); await h.to(function () { return h.row('screenOff'); }); await h.press('Enter'); },
     sleep: async function (h) { await film(h); await h.choose('sleepTimer', '30'); },
     pin: async function (h) {
@@ -207,20 +214,20 @@
     },
     tvInfo: async function (h) { await h.page('menu'); var e = await h.to(function () { return h.row('tvInfo'); }); if (e.row.value() !== 'on') await h.press('Enter'); await h.mark(300); await h.quick(); },
     fps: game,
-    tones: async function (h) { await game(h); await h.list('tones', 1); },
+    tones: async function (h) { await game(h); await h.turnTo('tones', 2); },
     dark: async function (h) { await game(h); await h.slide('blackStabilizer', 5); },
-    genre: async function (h) { await game(h); await h.list('gameGenre', 1); },
-    delay: async function (h) { await game(h); await h.list('inputOptimization', 1); },
-    counter: async function (h) { await game(h); await h.list('fpsCounter', 1); },
+    genre: async function (h) { await game(h); await h.turnTo('gameGenre', 2); },
+    delay: async function (h) { await game(h); await h.turnTo('inputOptimization', 1); },
+    counter: async function (h) { await game(h); await h.turnTo('fpsCounter', 1); },
     page: async function (h, id) { await h.input(id === 'gaming' ? '2' : '1'); await h.page(id); },
     wifi: async function (h) { await h.page('network'); await h.to(network(h, /2\.4 GHz/)); },
     password: async function (h) { await h.page('network'); await h.to(network(h, /Neighbour/)); await h.press('Enter'); },
-    dns: async function (h) { await h.page('network'); await h.to(function () { return h.row('dns'); }); await h.press('Enter'); },
+    dns: async function (h) { await h.page('network'); await h.turnTo('dns', 1); },
     address: async function (h) { await h.page('network'); await h.to(function () { return h.row('fixed'); }); },
     wake: async function (h) { await h.page('network'); await h.to(function () { return h.row('wolwowlOnOff'); }); },
     look: async function (h, theme, style) { await menuPage(h); await h.choose('theme', theme); if (style) await h.choose('themeStyle', style); await h.to(function () { return h.row(style ? 'themeStyle' : 'theme'); }); },
     tint: async function (h, color) { await menuPage(h); await h.choose('theme', 'glass'); await h.choose('themeColor', color); },
-    each: async function (h) { await menuPage(h); await h.to(function () { return h.row('lookMode'); }); await h.press('Enter'); },
+    each: async function (h) { await menuPage(h); await h.turnTo('lookMode', 1); },
     side: async function (h) { await menuPage(h); var e = await h.to(function () { return h.row('side'); }); await h.press(e.row.value() === 'left' ? 'ArrowRight' : 'ArrowLeft'); },
     dim: async function (h) { await menuPage(h); await h.slide('menuBrightness', 8); },
     shrink: async function (h) {
@@ -228,11 +235,18 @@
       var e = await h.to(function () { return h.row('shrink'); }); if (e.row.value() !== 'on') await h.press('Enter');
       await h.input('1'); await h.page('picture'); await h.slide('contrast', 9);
     },
-    language: async function (h) { await menuPage(h); await h.to(function () { return h.row('language'); }); await h.press('Enter'); },
-    splash: async function (h) { await h.input(w.DEMO.fg.slice(-1) === '2' ? '1' : '2'); }
+    language: async function (h) { await menuPage(h); await h.turnTo('language', 1); await h.mark(1600); await h.choose('language', 'en'); },   // this page is in English
+    again: async function (h) {
+      await h.quick();
+      for (var i = 0; i < 5; i++) {
+        w.Menu.close(); await h.mark(420); light('Settings', true);
+        await h.mark(180); light('Settings', false); w.Menu.open(); await h.mark(520);
+      }
+    },
+    splash: async function (h) { between = true; try { await h.input(w.DEMO.fg.slice(-1) === '2' ? '1' : '2'); } finally { between = false; } }
   };
   // Where the menu goes when a part of the page comes up
-  var SCENES = { quick: async function (h) { await film(h); await h.to(function () { return $('.input.current', doc); }); }, gaming: game, settings: function (h) { return DO.page(h, 'picture'); }, network: function (h) { return h.page('network'); }, looks: async function (h) { await menuPage(h); await h.to(function () { return h.row('theme'); }); } };
+  var SCENES = { speed: both, own: menuPage, quick: async function (h) { await film(h); await h.to(function () { return $('.input.current', doc); }); }, gaming: game, settings: function (h) { return DO.page(h, 'picture'); }, network: function (h) { return h.page('network'); }, looks: async function (h) { await menuPage(h); await h.to(function () { return h.row('theme'); }); } };
 
   function calm() { turn++; all('.now').forEach(function (e) { e.classList.remove('now'); }); }
   async function run(what, speed) {
@@ -246,6 +260,7 @@
   /* ---- the page ---- */
   var again = 0;
   function start() {
+    if (frame.contentWindow.location.href === 'about:blank') return;   // the empty frame reports itself too
     w = frame.contentWindow; doc = w.document;
     if (!w.DEMO || !w.Menu) { w = null; if (again++ < 2) setTimeout(function () { frame.contentWindow.location.reload(); }, 800); return; }   // a file did not arrive
     room(); fit();
@@ -259,6 +274,7 @@
     w.addEventListener('keyup', function (e) { if (e.isTrusted && CODE[e.key]) light(e.key, false); }, true);
     w.addEventListener('wheel', function (e) { e.stopImmediatePropagation(); }, true);
     page.classList.add('ready');
+    all('#picture [data-src]').forEach(function (e) { e.src = e.dataset.src; delete e.dataset.src; });   // there when an input is changed
     watchScroll();
   }
   var touched = 0, scene = 'quick';
@@ -287,6 +303,7 @@
     }
     b = e.target.closest('[data-wait]');
     if (b && w) return race(b);
+    if (e.target.id === 'both' && w) { touched = Date.now(); return run(both, 90); }
     b = e.target.closest('.copy button');
     if (b) navigator.clipboard.writeText($('code', b.parentNode).textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }, function () { getSelection().selectAllChildren($('code', b.parentNode)); });
     b = e.target.closest('[data-tab]');
@@ -297,14 +314,21 @@
 
   // The TV waits as long as the measured time before it shows the menu. The menu needs a moment of its own to come in.
   all('.race button').forEach(function (b) { b.style.setProperty('--part', b.dataset.wait / 1800); });
+  function fill(b) { var ms = Number(b.dataset.wait); b.children[1].animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(' + ms / 1800 + ')' }], { duration: ms, pseudoElement: '::after' }); }
+  // One press for both menus: this one is on the TV while the line of LG's still grows
+  async function both(h) {
+    var two = [$('[data-wait="310"]'), $('[data-wait="1640"]')];
+    await h.quick(); w.Menu.close(); await h.mark(700);
+    light('Settings', true); setTimeout(function () { light('Settings', false); }, 120);
+    two.forEach(fill); await h.mark(180); w.Menu.open(); await h.mark(1500);
+  }
   function race(b) {
     var ms = Number(b.dataset.wait), full = 'full' in b.dataset; touched = Date.now();
     run(async function (h) {
       b.classList.add('now');
       if (!full) { await h.open(); w.Menu.close(); await h.mark(700); light('Settings', true); }
       else { await h.quick(); await h.to(function () { return $('.gear', doc); }); await h.mark(400); light('Enter', true); }
-      var part = 'scaleX(' + ms / 1800 + ')';
-      b.children[1].animate([{ transform: 'scaleX(0)' }, { transform: part }], { duration: ms, pseudoElement: '::after' });
+      fill(b);
       setTimeout(function () { light('Settings', false); light('Enter', false); }, 120);
       await h.mark(Math.max(0, ms - (full ? 40 : 130)));
       if (full) { send('keydown', 'Enter'); send('keyup', 'Enter'); } else w.Menu.open();
@@ -335,7 +359,6 @@
     });
   });
   addEventListener('resize', fitSoon);
-  still.addEventListener('change', function () { show(playing); });
 
   // The newest package, as Homebrew Channel is told about it
   fetch('tv.json').then(function (r) { return r.json(); }).then(function (t) {
@@ -343,8 +366,8 @@
     a.href = m.ipkUrl; a.textContent = 'Download version ' + m.version + ' (.ipk)';
   }).catch(function () {});
 
-  // Every visit starts with the menu as it is after installing it, in the language of this page
-  try { localStorage.removeItem('quickMenuSeen'); localStorage.quickMenu = JSON.stringify({ language: 'en' }); } catch (e) {}
+  // Every visit starts with the menu's own look, in the language of this page. It has been used for a while: it knows every input, and shows the right view at once. REMEMBER=1 node test/page.mjs writes that file.
+  try { localStorage.quickMenuSeen = JSON.stringify(window.SEEN || {}); localStorage.quickMenu = JSON.stringify({ language: 'en' }); } catch (e) {}
   show('1');
   frame.addEventListener('load', start);
   frame.src = 'app/index.html';
