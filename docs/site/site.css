@@ -4,7 +4,7 @@
 @font-face{font-family:Manrope;src:url(../app/fonts/Manrope-Regular.ttf);font-display:swap}
 @font-face{font-family:Manrope;font-weight:650;src:url(../app/fonts/Manrope-SemiBold.ttf);font-display:swap}
 :root{color-scheme:dark;--fg:#ece7df;--dim:#a8a49e;--line:#4a4744;--track:#2b2a28;
-  --panel:69.63vh;   /* what a menu can cover: 752 of the 1080 lines a TV has, on a TV as high as the window */
+  --panel:min(69.63vh,42vw);   /* what a menu can cover: 752 of the 1080 lines a TV has, on a TV as high as the window. In a window that is not wide the menu is smaller, as in site.js */
   --side:172px;   /* and the remote, beside it */
   --strip:calc(var(--panel) + var(--side));
   --pad:clamp(28px,4vw,72px)}
@@ -101,7 +101,7 @@ footer p{margin-bottom:16px}
 footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
 
 /* ---- the remote: beside the menu, and as one holds it ---- */
-#remote{position:absolute;z-index:1;left:calc(45.93vh + 24px);top:50%;transform:translateY(-50%);transition:left .16s ease-out;width:148px;padding:8px;border:1px solid var(--line);border-radius:40px;background:#000;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#remote{position:absolute;z-index:1;left:calc(var(--panel)*.66 + 24px);top:50%;transform:translateY(-50%);transition:left .16s ease-out;width:148px;padding:8px;border:1px solid var(--line);border-radius:40px;background:#000;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 html.full #remote{left:calc(var(--panel) + 12px)}
 #remote button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:30px;font-weight:650;font-size:15px;outline:3px solid transparent;outline-offset:-3px}
 #remote svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -114,8 +114,10 @@ html.full #remote{left:calc(var(--panel) + 12px)}
 #remote button.down{background:var(--fg)!important;color:#000}
 .closed #remote [data-key=Settings]{outline-color:var(--fg)}   /* the only button that does something then */
 
+@media (max-width:1240px){header nav a:not([href="#install"]):not([href^=http]){display:none}}
+
 /* ---- phones, and windows that are not wide enough: the TV stays on top ---- */
-@media (max-width:1099px),(max-aspect-ratio:3/2){
+@media (max-width:959px),(max-aspect-ratio:5/4){
   :root{--strip:0px;--pad:22px;--tv:46vh}
   @supports(height:1svh){:root{--tv:46svh}}
   html{scroll-padding-top:var(--tv)}
@@ -134,7 +136,7 @@ html.full #remote{left:calc(var(--panel) + 12px)}
   .race>div{grid-template-columns:92px minmax(0,1fr) 66px;gap:12px}
 }
 /* No room beside the menu: a bar at the bottom of the window */
-@media (max-width:699px),(max-height:449px),(max-width:1099px) and (max-height:639px){
+@media (max-width:699px),(max-height:449px),(max-width:959px) and (max-height:639px){
   :root{--side:0px}
   .written body::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:128px;background:linear-gradient(transparent,#000 42%);pointer-events:none}   /* so that nothing is read behind it */
   #remote,html.full #remote{position:fixed;left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;width:auto;padding:6px;border-radius:24px}

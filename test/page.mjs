@@ -59,9 +59,9 @@ await Promise.all([
     ok('the shade belongs to the picture',await p.evaluate(()=>getComputedStyle(document.querySelector('#picture'),'::after').backgroundImage.includes('gradient')&&['header','#hero'].every(q=>getComputedStyle(document.querySelector(q),'::before').content==='none')&&getComputedStyle(document.documentElement).overscrollBehaviorY==='none'));
     // Firefox squeezes a drawing without a size of its own
     for(const f of fs.readdirSync(path.join(HERE,'app/logos')).filter(f=>/svg$/.test(f))){const [,w,h,box]=/<svg[^>]* width="(\d+)" height="(\d+)" viewBox="([^"]+)"/.exec(fs.readFileSync(path.join(HERE,'app/logos',f),'utf8'))||[],v=(box||'').split(' '); ok('the size of the logo '+f,Math.abs(w/h-v[2]/v[3])<.001,[w,h,box])}
-    ok('its own files are there',[...html.matchAll(/(?:src|href|poster)="(?!https?:|#)([^"]+)"/g)].every(([,f])=>fs.existsSync(path.join(DOCS,f))));
+    ok('its own files are there',[...html.matchAll(/(?:src|href|poster)="(?!https?:|#)([^"]+)"/g)].every(([,f])=>fs.existsSync(path.join(DOCS,f.split('?')[0]))));
     await p.locator('[data-tab=old]').click(); ok('the steps for older TVs',await p.locator('#old').isVisible()&&!await p.locator('#new').isVisible());
-    for(const [w,h] of [[320,640],[390,844],[768,1024],[844,390],[1024,768],[1280,720],[1920,1080],[2560,1080]]){await p.setViewportSize({width:w,height:h}); await p.waitForTimeout(150);
+    for(const [w,h] of [[320,640],[390,844],[768,1024],[844,390],[1024,768],[1240,930],[1280,720],[1920,1080],[2560,1080]]){await p.setViewportSize({width:w,height:h}); await p.waitForTimeout(150);
       const s=await p.evaluate(()=>{const r=document.querySelector('#remote').getBoundingClientRect(),W=document.documentElement.clientWidth;return {wide:document.documentElement.scrollWidth-W,remote:r.left>=0&&r.right<=W,cut:[...document.querySelectorAll('main p,main h1,main h2,main h3,main b,main span,main li,main .button,header a')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>W+1||b.left<-1)}).map(e=>e.textContent.slice(0,30))}});
       ok(`fits ${w} x ${h}`,s.wide<=0&&s.remote&&!s.cut.length,s)}
     await p.close()})()
