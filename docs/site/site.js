@@ -1,10 +1,10 @@
 /* The page around the menu. The menu is the project's own, from app/, on the make-believe TV of app/demo.js: nothing of it is copied
-   here. This file gives that TV a room (pictures, a game, black screens), and a hand on the remote that shows what each line is about. */
+   here. This file gives that TV a room (pictures, a game, black screens), and takes the menu to what each part of the page is about. */
 (function () {
   var $ = function (q, from) { return (from || document).querySelector(q); }, all = function (q, from) { return [].slice.call((from || document).querySelectorAll(q)); };
-  var frame = $('#menu'), tv = $('#tv'), splash = $('#splash'), dark = $('#dark'), page = document.documentElement;
+  var frame = $('#menu'), tv = $('#tv'), dark = $('#dark'), page = document.documentElement;
   var small = matchMedia('(max-width:959px),(max-aspect-ratio:5/4)'), still = matchMedia('(prefers-reduced-motion:reduce)');
-  var w = null, doc = null, between = false;   // between: the next change of input shows the black screen, one of the extras
+  var w = null, doc = null, changed = 0;
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
 
   /* ---- the picture ---- */
@@ -63,14 +63,9 @@
       if (/turnOffScreen$/.test(uri)) { dark.hidden = false; return Promise.resolve({}); }
       if (/launch$/.test(uri) && /hdmi/.test(p.id) && p.id !== D.fg) {
         // The menu goes away with a change of input, as on the TV. Here it comes back by itself: what it shows for the new one is the point.
-        var black = between;
-        between = false;
-        if (black) {
-          $('img', splash).src = 'app/' + w.MENU_CONFIG.presets[['appletv', 'ps5', 'mac', 'switch'][p.id.slice(-1) - 1]].logo;
-          splash.classList.add('on');
-        }
+        changed = Date.now();
         setTimeout(function () { on(p.id); tell(); }, 60);
-        setTimeout(function () { splash.classList.remove('on'); if (!w.Menu.isOpen()) w.Menu.open(); }, black ? 1900 : 420);
+        setTimeout(function () { if (!w.Menu.isOpen()) w.Menu.open(); }, 420);
       }
       var r = call(uri, p);
       if (/setSystemSettings$/.test(uri)) tune();
@@ -122,20 +117,15 @@
   }
   function up(key) { light(key, false); if (key !== 'Settings') send('keyup', key); }
 
-  /* ---- the hand on it: walks to a place by pressing buttons, as a person would ---- */
-  var turn = 0, pace = 120, STOP = {};
+  /* ---- to a place in the menu, with its own keys but faster than anyone sees: no walking around ---- */
+  var turn = 0, STOP = {};
   function Hand(mine) {
     function mark(ms) { return wait(ms).then(function () { if (mine !== turn) throw STOP; }); }
-    async function press(key, held) {
-      down(key);
-      try { await mark(held || Math.min(70, pace)); } finally { up(key); }
-      await mark(pace);
-    }
-    function seen(e) { return !!e && e.offsetHeight > 0; }
+    async function press(key) { send('keydown', key); send('keyup', key); await mark(0); }
     function panel() { return $('.panel:not(.away)', doc); }
     function focus() { return $('.focus', doc); }
     function listed() { return $('.view:not([hidden])>.head>svg', panel()); }   // a list of values is open: it has a way back in its head
-    function row(name) { return all('.row', panel()).filter(function (e) { var s = e.row && e.row.spec; return s && seen(e) && (s.k === name || s.name === name || s.act === name); })[0]; }
+    function row(name) { return all('.row', panel()).filter(function (e) { return e.row && e.offsetHeight && e.row.spec.k === name; })[0]; }
     async function until(find) { for (var i = 0; i < 80; i++) { var e = find(); if (e) return e; await mark(50); } throw STOP; }
     async function to(find) {
       var goal = await until(find);
@@ -147,29 +137,24 @@
       }
       throw STOP;
     }
-    async function open() {
-      if (woken()) await mark(200);
-      if (!w.Menu.isOpen()) { await press('Settings'); await mark(260); }
-    }
     async function quick() {
-      await open();
+      woken();
+      if (!w.Menu.isOpen()) { w.Menu.open(); await mark(200); }
       for (var i = 0; i < 6 && (panel().id !== 'quick' || listed()); i++) await press('Escape');
     }
     async function input(n) {
-      await open();
-      if (w.DEMO.fg.slice(-1) === n) return;
       await quick();
-      await to(function () { return all('.input', doc).filter(function (e) { return e.appId && e.appId.slice(-1) === n; })[0]; });
-      await press('Enter');
-      await until(function () { return w.DEMO.fg.slice(-1) === n && w.Menu.isOpen(); }); await mark(200);
+      if (w.DEMO.fg.slice(-1) !== n) {
+        all('.input', doc).filter(function (e) { return e.appId && e.appId.slice(-1) === n; })[0].press();
+        await until(function () { return w.DEMO.fg.slice(-1) === n && w.Menu.isOpen(); }); await mark(200);
+      }
+      await to(function () { return $('.input.current', doc); });
     }
-    async function goTo(id, inside) {
-      await open();
-      var tabs = function () { return all('.tab', doc)[w.PAGES.map(function (p) { return p.id; }).indexOf(id)]; };
-      if (panel().id !== 'full') { await quick(); await to(function () { return $('.gear', doc); }); await press('Enter'); await mark(180); }
+    async function goTo(id) {
+      if (panel().id !== 'full') { await quick(); $('.gear', doc).press(); await mark(180); }
       for (var i = 0; i < 4 && !focus().classList.contains('tab'); i++) await press('Escape');
-      await to(tabs); await mark(120);
-      if (inside !== false) await press('ArrowRight');
+      await to(function () { return all('.tab', doc)[w.PAGES.map(function (p) { return p.id; }).indexOf(id)]; });
+      await mark(60); await press('ArrowRight');
     }
     async function choose(name, value) {
       var e = await to(function () { return row(name); });
@@ -178,80 +163,24 @@
         await press(v.indexOf(value) > v.indexOf(String(e.row.value())) ? 'ArrowRight' : 'ArrowLeft');
       }
     }
-    // Always in place, with left and right, never in the list that OK opens: that is how the menu is meant to be used.
-    // Along the values of a line, to the side where there is more room
-    async function slide(name, times) {
-      var e = await to(function () { return row(name); }), v = Number(e.row.value()), key = v > 50 || (name === 'blackStabilizer' && v >= 10) ? 'ArrowLeft' : 'ArrowRight';
-      for (var i = 0; i < times; i++) await press(key);
-    }
-    async function turnTo(name, steps) {
-      var e = await to(function () { return row(name); }), v = e.row.values(), i = v.indexOf(e.row.value()), key = i + steps < v.length ? 'ArrowRight' : 'ArrowLeft';
-      for (var n = 0; n < Math.min(steps, v.length - 1); n++) { await mark(pace * 2); await press(key); }
-    }
-    return { press: press, mark: mark, to: to, row: row, open: open, quick: quick, input: input, page: goTo, choose: choose, slide: slide, turnTo: turnTo, seen: seen };
+    return { mark: mark, to: to, row: row, quick: quick, input: input, page: goTo, choose: choose };
   }
 
-  var game = async function (h) { await h.input('2'); await h.quick(); }, film = async function (h) {
-    await h.input('1');
-    if (w.DEMO.settings.picture.pictureMode.v === 'game') { await h.page('picture'); await h.choose('pictureMode', 'expert1'); }   // left there by a visitor
-    await h.quick();
+  async function theme(h) { await h.page('menu'); await h.to(function () { return h.row('theme'); }); }
+  // What the menu shows beside each part of the page
+  var SCENES = {
+    quick: function (h) { return h.input('1'); },
+    speed: async function (h) { await h.input('1'); await both(h); },
+    gaming: function (h) { return h.input('2'); },
+    // For a moment after a change of input the menu only shows what it is sure of (QUIET in app/menu.js)
+    settings: async function (h) { await h.mark(Math.max(0, changed + 2400 - Date.now())); await h.page('picture'); },
+    looks: theme
   };
-  var menuPage = async function (h) { await h.page('menu'); };
-  function network(h, like) { return function () { return all('.act-net', doc).filter(function (e) { return h.seen(e) && like.test(e.textContent); })[0]; }; }
-  // What each line of the page does
-  var DO = {
-    input: async function (h) { var n = w.DEMO.fg.slice(-1); await h.input(n === '1' ? '3' : '1'); },
-    brightness: async function (h) { await film(h); await h.slide('backlight', 8); },
-    mode: async function (h) { await film(h); await h.choose('pictureMode', 'expert2'); await h.mark(400); await h.choose('pictureMode', 'filmMaker'); },
-    sound: async function (h) { await film(h); await h.turnTo('soundMode', 2); },
-    screenOff: async function (h) { await film(h); await h.to(function () { return h.row('screenOff'); }); await h.press('Enter'); },
-    sleep: async function (h) { await film(h); await h.choose('sleepTimer', '30'); },
-    pin: async function (h) {
-      await h.input('1'); await h.page('picture');
-      var e = await h.to(function () { return h.row('contrast'); });
-      if (!e.classList.contains('pinned')) await h.press('Enter', 760);
-      await h.mark(500); await h.quick(); await h.to(function () { return h.row('contrast'); });
-    },
-    tvInfo: async function (h) { await h.page('menu'); var e = await h.to(function () { return h.row('tvInfo'); }); if (e.row.value() !== 'on') await h.press('Enter'); await h.mark(300); await h.quick(); },
-    fps: game,
-    tones: async function (h) { await game(h); await h.turnTo('tones', 2); },
-    dark: async function (h) { await game(h); await h.slide('blackStabilizer', 5); },
-    genre: async function (h) { await game(h); await h.turnTo('gameGenre', 2); },
-    delay: async function (h) { await game(h); await h.turnTo('inputOptimization', 1); },
-    counter: async function (h) { await game(h); await h.turnTo('fpsCounter', 1); },
-    page: async function (h, id) { await h.input(id === 'gaming' ? '2' : '1'); await h.page(id); },
-    wifi: async function (h) { await h.page('network'); await h.to(network(h, /2\.4 GHz/)); },
-    password: async function (h) { await h.page('network'); await h.to(network(h, /Neighbour/)); await h.press('Enter'); },
-    dns: async function (h) { await h.page('network'); await h.turnTo('dns', 1); },
-    address: async function (h) { await h.page('network'); await h.to(function () { return h.row('fixed'); }); },
-    wake: async function (h) { await h.page('network'); await h.to(function () { return h.row('wolwowlOnOff'); }); },
-    look: async function (h, theme, style) { await menuPage(h); await h.choose('theme', theme); if (style) await h.choose('themeStyle', style); await h.to(function () { return h.row(style ? 'themeStyle' : 'theme'); }); },
-    tint: async function (h, color) { await menuPage(h); await h.choose('theme', 'glass'); await h.choose('themeColor', color); },
-    each: async function (h) { await menuPage(h); await h.turnTo('lookMode', 1); },
-    side: async function (h) { await menuPage(h); var e = await h.to(function () { return h.row('side'); }); await h.press(e.row.value() === 'left' ? 'ArrowRight' : 'ArrowLeft'); },
-    dim: async function (h) { await menuPage(h); await h.slide('menuBrightness', 8); },
-    shrink: async function (h) {
-      await menuPage(h);
-      var e = await h.to(function () { return h.row('shrink'); }); if (e.row.value() !== 'on') await h.press('Enter');
-      await h.input('1'); await h.page('picture'); await h.slide('contrast', 9);
-    },
-    language: async function (h) { await menuPage(h); await h.turnTo('language', 1); await h.mark(1600); await h.choose('language', 'en'); },   // this page is in English
-    again: async function (h) {
-      await h.quick();
-      for (var i = 0; i < 5; i++) {
-        w.Menu.close(); await h.mark(420); light('Settings', true);
-        await h.mark(180); light('Settings', false); w.Menu.open(); await h.mark(520);
-      }
-    },
-    splash: async function (h) { between = true; try { await h.input(w.DEMO.fg.slice(-1) === '2' ? '1' : '2'); } finally { between = false; } }
-  };
-  // Where the menu goes when a part of the page comes up
-  var SCENES = { speed: both, own: menuPage, quick: async function (h) { await film(h); await h.to(function () { return $('.input.current', doc); }); }, gaming: game, settings: function (h) { return DO.page(h, 'picture'); }, network: function (h) { return h.page('network'); }, looks: async function (h) { await menuPage(h); await h.to(function () { return h.row('theme'); }); } };
 
   function calm() { turn++; all('.now').forEach(function (e) { e.classList.remove('now'); }); }
-  async function run(what, speed) {
+  async function run(what) {
     calm();
-    var mine = turn; pace = still.matches ? 20 : speed; page.dataset.hand = 'busy';
+    var mine = turn; page.dataset.hand = 'busy';
     try { await what(Hand(mine)); } catch (e) { if (e !== STOP) throw e; if (mine === turn) page.dataset.hand = 'lost'; return false; }   // lost: something was not where it should be. test/page.mjs looks at this
     if (mine === turn) page.dataset.hand = 'done';
     return mine === turn;
@@ -287,7 +216,7 @@
         soon = setTimeout(function () {
           var next = x.target.dataset.scene;
           if (next === scene || Date.now() - touched < 2500) return;   // whoever is at the menu keeps it
-          scene = next; run(SCENES[next], 50);
+          scene = next; run(SCENES[next]);
         }, 260);
       });
     }, { rootMargin: small.matches ? '-60% 0px -39% 0px' : '-45% 0px -54% 0px' });
@@ -297,13 +226,11 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-do]');
     if (b && w) {
-      var p = b.dataset.do.split(':'); touched = Date.now();
-      run(function (h) { b.classList.add('now'); return DO[p[0]](h, p[1], p[2]); }, 120).then(function (done) { if (done) scene = ''; });
+      scene = 'looks';   // it is there already
+      run(async function (h) { b.classList.add('now'); await theme(h); await h.choose('theme', b.dataset.do); });
       return;
     }
-    b = e.target.closest('[data-wait]');
-    if (b && w) return race(b);
-    if (e.target.id === 'both' && w) { touched = Date.now(); return run(both, 90); }
+    if (e.target.id === 'both' && w) return run(SCENES.speed);
     b = e.target.closest('.copy button');
     if (b) navigator.clipboard.writeText($('code', b.parentNode).textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }, function () { getSelection().selectAllChildren($('code', b.parentNode)); });
     b = e.target.closest('[data-tab]');
@@ -312,27 +239,14 @@
   function tab(id) { all('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === id); $('#' + b.dataset.tab).hidden = b.dataset.tab !== id; }); }
   tab('new');
 
-  // The TV waits as long as the measured time before it shows the menu. The menu needs a moment of its own to come in.
-  all('.race button').forEach(function (b) { b.style.setProperty('--part', b.dataset.wait / 1800); });
+  all('.race>div').forEach(function (b) { b.style.setProperty('--part', b.dataset.wait / 1800); });
   function fill(b) { var ms = Number(b.dataset.wait); b.children[1].animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(' + ms / 1800 + ')' }], { duration: ms, pseudoElement: '::after' }); }
   // One press for both menus: this one is on the TV while the line of LG's still grows
   async function both(h) {
-    var two = [$('[data-wait="310"]'), $('[data-wait="1640"]')];
-    await h.quick(); w.Menu.close(); await h.mark(700);
+    w.Menu.close(); await h.mark(700);
     light('Settings', true); setTimeout(function () { light('Settings', false); }, 120);
-    two.forEach(fill); await h.mark(180); w.Menu.open(); await h.mark(1500);
-  }
-  function race(b) {
-    var ms = Number(b.dataset.wait), full = 'full' in b.dataset; touched = Date.now();
-    run(async function (h) {
-      b.classList.add('now');
-      if (!full) { await h.open(); w.Menu.close(); await h.mark(700); light('Settings', true); }
-      else { await h.quick(); await h.to(function () { return $('.gear', doc); }); await h.mark(400); light('Enter', true); }
-      fill(b);
-      setTimeout(function () { light('Settings', false); light('Enter', false); }, 120);
-      await h.mark(Math.max(0, ms - (full ? 40 : 130)));
-      if (full) { send('keydown', 'Enter'); send('keyup', 'Enter'); } else w.Menu.open();
-    }, 90);
+    [310, 1640].forEach(function (ms) { fill($('[data-wait="' + ms + '"]')); });
+    await h.mark(180); w.Menu.open(); await h.mark(1500);   // it needs a moment of its own to come in
   }
 
   // A pressed button of the remote, held for as long as the finger stays on it

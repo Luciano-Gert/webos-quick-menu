@@ -1,4 +1,4 @@
-// The project's page on the web, docs/index.html: every line on it is pressed, and has to end where it says.
+// The project's page on the web, docs/index.html: the menu beside each part, the remote, the themes, and what is written.
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import {HERE,ok,fail,browser,watch,done} from './setup.mjs';
 const DOCS=path.join(HERE,'docs'), TYPES={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',svg:'image/svg+xml'};
@@ -8,7 +8,7 @@ const url=`http://127.0.0.1:${server.address().port}/`, b=await browser();
 const open=async(size={width:1440,height:900},more={})=>{const p=await watch(await b.newPage({viewport:size,...more})); p.on('response',r=>{if(r.status()===404&&!/\/app\/mine\//.test(r.url()))fail('FAIL missing file',r.url())}); await p.goto(url); await p.waitForFunction(()=>document.documentElement.classList.contains('ready')); return p};
 if(process.env.REMEMBER){   // the menu's memory after a visit to every input, for docs/site/memory.js
   const p=await open(); await p.waitForTimeout(2500);
-  for(const n of [2,3,4,1]){await p.evaluate(n=>document.querySelector('#menu').contentDocument.querySelectorAll('.input')[n-1].press(),n); await p.waitForTimeout(3500)}
+  for(const n of [2,3,4,1]){await p.evaluate(n=>document.querySelector('#menu').contentDocument.querySelectorAll('.input')[n-1].press(),n); await p.waitForTimeout(3000);}
   await p.evaluate(()=>document.querySelector('#menu').contentWindow.Menu.close()); await p.waitForTimeout(500);
   const seen=JSON.parse(await p.evaluate(()=>localStorage.quickMenuSeen)); delete seen.region;   // a visitor's clock is their own
   fs.writeFileSync(path.join(DOCS,'site/memory.js'),'window.SEEN = '+JSON.stringify(seen)+';\n'); console.log(Object.keys(seen),Object.keys(seen.by),JSON.stringify(seen).length); process.exit();
@@ -20,14 +20,10 @@ const state=(p,h)=>p.evaluate(h=>{const w=document.querySelector('#menu').conten
     return {h,input:w.DEMO.fg.slice(-1),panel:panel.id,tab:(w.PAGES[[...d.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('current'))]||{}).id,on:f.row?(f.row.spec.k||f.row.spec.act||f.row.spec.name):f.className,list:!!panel.querySelector('.view:not([hidden])>.head>svg'),html:d.documentElement.className,own:JSON.parse(w.localStorage.quickMenu||'{}'),pic:Object.fromEntries(Object.entries(S.picture).map(([k,v])=>[k,v.v])),other:Object.fromEntries(Object.entries(S.other).map(([k,v])=>[k,v.v])),sound:S.sound.soundMode.v,sleep:!d.querySelector('.sleep').hidden,game:!d.querySelector('#hero').hidden,dark:!document.querySelector('#dark').hidden,field:!!d.querySelector('.field'),about:!d.querySelector('#about').hidden}},h);
 const SOUND=/"soundMode":\{"v":"(\w+)"/.exec(fs.readFileSync(path.join(HERE,'app/demo.js'),'utf8'))[1];
 const LINES={
-  first:{again:s=>s.panel==='quick',input:s=>s.input==='3',brightness:s=>s.pic.backlight===40&&s.panel==='quick',mode:s=>!s.list&&s.on==='pictureMode'&&s.pic.pictureMode==='filmMaker',sound:s=>!s.list&&s.sound!==SOUND,screenOff:s=>s.dark,sleep:s=>s.sleep,pin:s=>s.own.pins.includes('picture.contrast')&&s.panel==='quick'&&s.on==='contrast',tvInfo:s=>s.about&&s.panel==='quick'},
-  second:{fps:s=>s.game&&s.input==='2',tones:s=>!s.list&&s.pic.hdrDynamicToneMapping!=='HGIG',dark:s=>s.other.blackStabilizer!==10,genre:s=>!s.list&&s.other.gameGenre!=='Standard',delay:s=>s.other.inputOptimization!=='auto',counter:s=>s.other.fpsCounter!=='off',splash:s=>s.input==='1',...Object.fromEntries(['picture','sound','gaming','tone','motion','calibration','tv','info'].map(x=>['page:'+x,s=>s.panel==='full'&&s.tab===x&&!/tab/.test(s.on)]))},
-  third:{wifi:s=>s.tab==='network'&&s.on==='net',password:s=>s.tab==='network'&&s.field,dns:s=>!s.list&&s.on==='dns',address:s=>s.on==='fixed',wake:s=>s.on==='wolwowlOnOff',each:s=>!s.list&&s.own.lookMode==='each',side:s=>/at-right/.test(s.html),dim:s=>s.own.menuBrightness===60,language:s=>!s.list&&s.own.language==='en',shrink:s=>s.own.shrink==='on'&&s.pic.contrast<100},
-  looks:{...Object.fromEntries(['clear','smoke','fade','light','solid'].map(x=>['look:glass:'+x,s=>s.html.includes('theme-glass style-'+x)])),...Object.fromEntries(['silver','blue','green','red','violet'].map(x=>['tint:'+x,s=>s.html.includes('color-'+x)])),...Object.fromEntries(['liquid','frosted','clear'].map(x=>['look:liquid:'+x,s=>s.html.includes('theme-liquid style-'+x)])),'look:black':s=>s.html.includes('theme-black')}
-};
+  wide:{glass:s=>s.html.includes('theme-glass'),liquid:s=>s.html.includes('theme-liquid'),black:s=>s.html.includes('theme-black')}
+}; LINES.phone=LINES.wide;
 const named=Object.values(LINES).flatMap(Object.keys);
 await Promise.all([
-  // Half with a mouse on a wide window, half on a phone. Without extra motion the hand is quick.
   ...Object.entries(LINES).map(async([name,lines],i)=>{const p=await open(i%2?{width:390,height:844}:undefined,{reducedMotion:'reduce'});
     if(!i){const all=await p.evaluate(()=>[...document.querySelectorAll('[data-do]')].map(e=>e.dataset.do)); ok('every line of the page is tested here',all.every(x=>named.includes(x))&&named.every(x=>all.includes(x)),all.filter(x=>!named.includes(x)))}
     for(const [what,is] of Object.entries(lines)){let s={}; try{s=await does(p,what,is)}catch(e){s.h=e.message.slice(0,200)} ok(`${what}`,s.h==='done'&&is(s),{h:s.h,input:s.input,panel:s.panel,tab:s.tab,on:s.on,list:s.list,html:s.html,own:s.own})}
@@ -42,18 +38,15 @@ await Promise.all([
     await p.waitForTimeout(2600);
     ok('the games part brings the console',await go('gaming')==='done'&&await p.evaluate(()=>document.querySelector('#menu').contentWindow.DEMO.fg.endsWith('2')));
     a=await at(); await p.evaluate(()=>addEventListener('keydown',e=>{window.taken=e.defaultPrevented},{once:true})); await p.keyboard.press('ArrowDown'); ok('further down the arrow keys are left to the page',await at()===a&&await p.evaluate(()=>window.taken===false));
-    const black=()=>p.evaluate(()=>{window.seen=false;const s=document.querySelector('#splash');new MutationObserver(()=>{window.seen=window.seen||s.classList.contains('on')}).observe(s,{attributes:true})}), saw=()=>p.evaluate(()=>window.seen);
-    await black(); await p.locator('[data-do=fps]').click(); await hand(p); await p.evaluate(()=>{document.querySelector('#menu').contentDocument.querySelectorAll('.input')[0].press()}); await p.waitForTimeout(1000); ok('another input: no black screen, and the menu is back',!await saw()&&await isOpen()&&await p.evaluate(()=>document.querySelector('#menu').contentWindow.DEMO.fg.endsWith('1')));
-    await p.evaluate(()=>{document.documentElement.dataset.hand=''}); await p.locator('[data-do=splash]').click(); await hand(p); ok('only its own line shows the black screen',await saw()&&await isOpen()&&!await p.evaluate(()=>document.querySelector('#splash').classList.contains('on')));
-    ok('what the dark screens say is not behind the page',await p.evaluate(()=>{const s=document.querySelector('#splash'),d=document.querySelector('#dark'),edge=document.querySelector('main').getBoundingClientRect().left,right=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().right};d.hidden=false;const is=[...s.children].concat(d).every(e=>right(e)<=edge&&e.getBoundingClientRect().left>=0);d.hidden=true;return is}));
+    await p.evaluate(()=>{document.querySelector('#menu').contentDocument.querySelectorAll('.input')[0].press()}); await p.waitForTimeout(1000); ok('another input, and the menu is back',await isOpen()&&await p.evaluate(()=>document.querySelector('#menu').contentWindow.DEMO.fg.endsWith('1')));
+    ok('what the dark screen says is not behind the page',await p.evaluate(()=>{const d=document.querySelector('#dark'),edge=document.querySelector('main').getBoundingClientRect().left;d.hidden=false;const r=document.createRange();r.selectNodeContents(d);const b=r.getBoundingClientRect();d.hidden=true;return b.right<=edge&&b.left>=0}));
     await p.waitForTimeout(2600);
+    await go('quick'); await go('gaming');   // and from there at once, right after a change of input
     ok('the settings part opens the full panel',await go('settings')==='done'&&await p.evaluate(()=>document.querySelector('#menu').contentDocument.querySelector('.panel:not(.away)').id)==='full');
+    ok('and it is complete',await p.evaluate(()=>[...document.querySelector('#menu').contentDocument.querySelectorAll('.panel:not(.away) .row')].filter(e=>e.offsetHeight).length)>10);
     await go('speed'); await p.evaluate(()=>{document.documentElement.dataset.hand='';window.bars=[];document.querySelectorAll('.race i').forEach((e,i)=>{const animate=e.animate; e.animate=function(k,o){bars.push([i,o.duration]); return animate.apply(this,arguments)}})});
-    await p.locator('#both').click(); ok('one press for both menus',await hand(p)==='done'&&await isOpen()&&await p.evaluate(()=>bars.join(' '))==='0,310 1,1640');
-    for(const [i,ms,full] of [[0,310],[1,1640],[2,50,1],[3,1710,1]]){
-      const t=await p.evaluate(([i,full])=>new Promise(ok=>{const d=document.querySelector('#menu').contentDocument,e=document.querySelectorAll('[data-wait]')[i],there=()=>full?d.querySelector('.panel:not(.away)').id==='full':d.body.classList.contains('open'); let from=0,away=false;
-        const bar=e.children[1],animate=bar.animate; bar.animate=function(){from=performance.now(); return animate.apply(this,arguments)}; (function look(){if(from&&there())return ok(performance.now()-from+(full?0:120)); requestAnimationFrame(look)})(); e.click()}),[i,full]);
-      ok('the menu comes after '+ms+' ms',Math.abs(t-ms)<130,t); await p.waitForTimeout(300)}
+    const t=p.evaluate(()=>new Promise(ok=>{const d=document.querySelector('#menu').contentDocument; let shut=false; (function look(){const is=d.body.classList.contains('open'); shut=shut||!is; if(shut&&is&&window.pressed)return ok(performance.now()-pressed); requestAnimationFrame(look)})(); const e=document.querySelector('.race i'),animate=e.animate; e.animate=function(){window.pressed=performance.now(); return animate.apply(this,arguments)}; document.querySelector('#both').click()}));
+    const ms=await t; ok('one press for both menus',await hand(p)==='done'&&await isOpen()&&await p.evaluate(()=>bars.join(' '))==='0,310 1,1640'); ok('the menu comes as fast as on the TV',Math.abs(ms+120-310)<130,ms);
     await p.close()})(),
   // What is written, and every size of window
   (async()=>{const p=await open(), t=JSON.parse(fs.readFileSync(path.join(DOCS,'tv.json'),'utf8')).packages[0], html=fs.readFileSync(path.join(DOCS,'index.html'),'utf8');

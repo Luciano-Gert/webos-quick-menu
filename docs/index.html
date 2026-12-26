@@ -40,7 +40,6 @@
     <img data-on="4" data-src="site/north.jpg" alt="">
   </div>
   <iframe id="menu" title="The quick menu, running on a make-believe TV" scrolling="no"></iframe>
-  <div id="splash" aria-hidden="true"><img alt=""><p>This is what you see between two inputs, instead of LG’s grey screen.</p></div>
   <button id="dark" type="button" hidden>The screen is off and the sound plays on.<br>Press anything to wake it.</button>
   <noscript><img class="still" src="quick-menu.png" alt="The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2"></noscript>
 </div>
@@ -55,118 +54,46 @@
 
   <section id="speed" data-scene="speed">
     <h2>A fifth of the wait</h2>
-    <p>The same TV, the same press of the button. LG’s menu is still loading while this one is already in use.</p>
-    <p class="actions"><button type="button" class="button solid" id="both">Press Settings on both</button></p>
+    <p class="lead">The same TV, the same press of the button. It opens complete, and moves at 60 pictures a second, also over a PS5 game in 4K 120 Hz.</p>
     <h3>Opening the quick menu</h3>
     <div class="race">
-      <button data-wait="310"><b>This menu</b><i></i><span>0.31 s</span></button>
-      <button data-wait="1640"><b>LG’s menu</b><i></i><span>1.64 s</span></button>
+      <div data-wait="310"><b>This menu</b><i></i><span>0.31 s</span></div>
+      <div data-wait="1640"><b>LG’s menu</b><i></i><span>1.64 s</span></div>
     </div>
     <h3>From there to the full settings</h3>
     <div class="race">
-      <button data-wait="50" data-full><b>This menu</b><i></i><span>0.05 s</span></button>
-      <button data-wait="1710" data-full><b>LG’s menu</b><i></i><span>1.71 s</span></button>
+      <div data-wait="50"><b>This menu</b><i></i><span>0.05 s</span></div>
+      <div data-wait="1710"><b>LG’s menu</b><i></i><span>1.71 s</span></div>
     </div>
-    <p class="quiet">Choose a line to feel that wait on its own: the menu on the TV opens after that long.</p>
-    <div class="lines">
-      <button data-do="again"><b>Open it again and again</b><span>Five times in a row, each as fast as on the TV.</span></button>
-      <div><b>Complete at once</b><span>Nothing loads piece by piece. The right view for each input is there from the first moment.</span></div>
-      <div><b>60 pictures a second</b><span>While you move through it, also over a PS5 game in 4K 120 Hz.</span></div>
-      <div><b>0.5 MB</b><span>LG’s quick settings take 32.2 MB. Closed, this menu asks the TV for nothing.</span></div>
-    </div>
-    <p class="quiet">Typical times on an LG C5 with an Apple TV in 4K 60 Hz, from the press of the button until everything is on the screen. <a href="https://github.com/Luciano-Gert/webos-quick-menu#speed">Every measurement is in the project</a>.</p>
+    <p class="actions"><button type="button" class="button solid" id="both">Press Settings on both</button></p>
+    <p class="quiet">Typical times on an LG C5 with an Apple TV in 4K 60 Hz. <a href="https://github.com/Luciano-Gert/webos-quick-menu#speed">Every measurement is in the project</a>.</p>
   </section>
 
   <section id="quick" data-scene="quick">
     <h2>Everything you reach for, on one page</h2>
-    <p>No submenus: left and right change a setting right where it is. Choose a line and watch the remote do it.</p>
-    <div class="lines">
-      <button data-do="input"><b>Change input</b><span>Your devices with their logos. A dot means it is on.</span></button>
-      <button data-do="brightness"><b>OLED brightness</b><span>In steps of 1, 2, 5 or 10, whichever you like.</span></button>
-      <button data-do="mode"><b>Picture mode</b><span>Left and right go through the modes while you watch the picture.</span></button>
-      <button data-do="sound"><b>Sound mode</b><span>Changed in the same place, like everything here.</span></button>
-      <button data-do="screenOff"><b>Screen off</b><span>The panel goes dark and the sound plays on.</span></button>
-      <button data-do="sleep"><b>Sleep timer</b><span>Counts down next to the clock.</span></button>
-      <button data-do="pin"><b>Add your own settings</b><span>Hold OK on a setting and it joins the quick menu. Room for three.</span></button>
-      <button data-do="tvInfo"><b>TV info</b><span>webOS version, root status and IP address in one line, if you want it.</span></button>
-    </div>
-    <p class="quiet">What is playing is always at the bottom: resolution, refresh rate, HDR format, sound, VRR and low latency.</p>
+    <p class="lead">Your inputs with their logos, brightness, picture, sound, screen off and a sleep timer. Left and right change a setting right where it is. No submenus.</p>
   </section>
 
   <section id="gaming" data-scene="gaming">
     <h2>It knows when you’re playing</h2>
-    <p>In a game mode the menu changes by itself. The frames your console really makes come first, then what matters while you play.</p>
-    <div class="lines">
-      <button data-do="fps"><b>Real FPS and Hz</b><span>Live, with VRR.</span></button>
-      <button data-do="tones"><b>Tone mapping</b><span>HGIG, on or off.</span></button>
-      <button data-do="dark"><b>Dark areas</b><span>Lift the shadows without leaving the game.</span></button>
-      <button data-do="genre"><b>Game genre</b><span>LG’s presets for each kind of game.</span></button>
-      <button data-do="delay"><b>Input delay</b><span>Standard, or Boost for less.</span></button>
-      <button data-do="counter"><b>FPS counter</b><span>Turns LG’s own counter on.</span></button>
-    </div>
+    <p class="lead">Switch to your console and the menu changes by itself: the real FPS and Hz first, then what matters while you play.</p>
   </section>
 
   <section id="settings" data-scene="settings">
-    <h2>Your settings, beside the picture</h2>
-    <p>The gear opens the full panel. Every page is flat, and most settings have a line that says what they do.</p>
-    <div class="lines">
-      <button data-do="page:picture"><b>Picture</b><span>Mode, contrast, black level, color, sharpness, aspect ratio, energy saving.</span></button>
-      <button data-do="page:sound"><b>Sound</b><span>Mode, output, Bluetooth, balance, Dolby Atmos, lip sync, eARC.</span></button>
-      <button data-do="page:gaming"><b>Gaming</b><span>VRR, auto low latency, stabilizers, dark room mode, FreeSync.</span></button>
-      <button data-do="page:tone"><b>Tone and color</b><span>Peak brightness, dynamic contrast, gamma, color gamut, tint.</span></button>
-      <button data-do="page:motion"><b>Motion</b><span>TruMotion, judder, blur, noise reduction, smooth gradation.</span></button>
-      <button data-do="page:calibration"><b>Calibration</b><span>White balance with 2, 10 or 22 points, color management, copy to all inputs.</span></button>
-      <button data-do="page:tv"><b>TV</b><span>Screen shift, logo dimming, CEC, Deep Color, Quick Start, standby light.</span></button>
-      <button data-do="page:info"><b>Info</b><span>Signal, panel hours, model, webOS. Pixel cleaning, restart and LG’s own settings.</span></button>
-    </div>
-  </section>
-
-  <section id="network" data-scene="network">
-    <h2>Change the Wi-Fi without leaving the film</h2>
-    <p>LG’s network settings cover the whole screen. Here they are one more page of the menu.</p>
-    <div class="lines">
-      <button data-do="wifi"><b>Networks around you</b><span>With their signal, and a row for each band.</span></button>
-      <button data-do="password"><b>Type the password there</b><span>Hidden networks too.</span></button>
-      <button data-do="dns"><b>Choose the DNS</b><span>Automatic, a known one, or your own.</span></button>
-      <button data-do="address"><b>Keep the same address</b><span>Fix the IP address, or change it.</span></button>
-      <button data-do="wake"><b>Wake the TV</b><span>Let your phone or computer turn it on.</span></button>
-    </div>
-  </section>
-
-  <section id="around" data-scene="own">
-    <h2>Make it yours</h2>
-    <p>The menu has a page for itself, and the rest of the TV can match it.</p>
-    <div class="lines">
-      <button data-do="dim"><b>Menu brightness</b><span>Softer white for a dark room. The picture is not touched.</span></button>
-      <button data-do="shrink"><b>Shrink while adjusting</b><span>Only the row you are changing stays on the screen.</span></button>
-      <button data-do="side"><b>Left or right</b><span>And against the edge of the screen, if you prefer.</span></button>
-      <button data-do="language"><b>Language</b><span>Follows the TV, or pick one.</span></button>
-      <button data-do="splash"><b>Black screens between inputs</b><span>With the device’s logo, instead of LG’s grey one. webOS 26 only.</span></button>
-      <div><b>No input banner</b><span>LG’s “HDMI 1” banner stays away when you change inputs. webOS 26 only.</span></div>
-    </div>
-    <figure><img src="home.png" width="1280" height="600" loading="lazy" alt="Glasshouse Home with the time, the weather, four inputs with their logos, and a row of apps on black"><figcaption>A cleaner home screen, if you use <a href="https://github.com/rorygallagher2024/glasshouse">Glasshouse</a>.</figcaption></figure>
-    <figure class="phone"><img src="logo-page.png" width="1500" height="1770" loading="lazy" alt="The page for names and logos: a logo, a name and a size for each input"><figcaption><b>Your own logos</b>Open a page on your phone, then pick a logo or upload one, and set its name and size. This works on older TVs too.</figcaption></figure>
+    <h2>Every setting, beside the picture</h2>
+    <p class="lead">The gear opens the full panel, from white balance to Wi-Fi. The picture stays in sight, so you see what you change.</p>
   </section>
 
   <section id="looks" data-scene="looks">
-    <h2>Themes, if you want them</h2>
-    <p>Black is the menu as it is meant to be: on an OLED those pixels are off. For something lighter there are two themes that let the picture through.</p>
-    <div class="look">
-      <h3>Black</h3><p>What you get if you change nothing.</p>
-      <div class="chips"><button data-do="look:black">Black</button></div>
-    </div>
-    <div class="look">
-      <h3>Glass</h3><p>Five styles in six colors, as see-through as you want. By <a href="https://github.com/picu555">picu555</a>.</p>
-      <div class="chips"><button data-do="look:glass:clear">Clear</button><button data-do="look:glass:smoke">Smoke</button><button data-do="look:glass:fade">Fade</button><button data-do="look:glass:light">Light</button><button data-do="look:glass:solid">Solid</button></div>
-      <div class="chips"><button data-do="tint:silver">Silver</button><button data-do="tint:blue">Blue</button><button data-do="tint:green">Green</button><button data-do="tint:red">Red</button><button data-do="tint:violet">Violet</button></div>
-    </div>
-    <div class="look">
-      <h3>Liquid Glass</h3><p>Separate pieces that bend the picture at their edges. Liquid and Frosted are not recommended for gaming.</p>
-      <div class="chips"><button data-do="look:liquid:liquid">Liquid</button><button data-do="look:liquid:frosted">Frosted</button><button data-do="look:liquid:clear">Clear</button></div>
-    </div>
-    <div class="lines">
-      <button data-do="each"><b>A look for each input</b><span>One for all, the color of the device that is on, or your own choice.</span></button>
-    </div>
+    <h2>Black, because it’s an OLED</h2>
+    <p class="lead">Those pixels are off. If you like to see through your menu, there are two more themes.</p>
+    <div class="chips"><button data-do="black">Black</button><button data-do="glass">Glass</button><button data-do="liquid">Liquid Glass</button></div>
+  </section>
+
+  <section id="around" data-scene="quick">
+    <h2>Your devices, your logos</h2>
+    <p class="lead">Open a page on your phone, and pick or upload a logo for each input.</p>
+    <figure><img src="logo-page.png" width="1500" height="1770" loading="lazy" alt="The page for names and logos: a logo, a name and a size for each input"></figure>
   </section>
 
   <section id="tvs" data-scene="quick">
