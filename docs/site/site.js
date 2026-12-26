@@ -61,16 +61,12 @@
     };
     w.demoCall = function (uri, p) {
       if (/turnOffScreen$/.test(uri)) { dark.hidden = false; return Promise.resolve({}); }
-      if (/launch$/.test(uri) && /hdmi/.test(p.id) && p.id !== D.fg) {
-        // The menu goes away with a change of input, as on the TV. Here it comes back by itself: what it shows for the new one is the point.
-        changed = Date.now();
-        setTimeout(function () { on(p.id); tell(); }, 60);
-        setTimeout(function () { if (!w.Menu.isOpen()) w.Menu.open(); }, 420);
-      }
       var r = call(uri, p);
       if (/setSystemSettings$/.test(uri)) tune();
       return r;
     };
+    // Another input: on the TV the menu goes away with it. Here it stays, and follows as it does when the TV changes by itself.
+    turnTo = function (app) { changed = Date.now(); on(app); tell(); };
     w.Themes.below = function () { return { video: true, hdr: false }; };   // to a browser these pictures are ordinary ones
     w.demoPictures = glass;
     on(D.fg);
@@ -118,7 +114,8 @@
   function up(key) { light(key, false); if (key !== 'Settings') send('keyup', key); }
 
   /* ---- to a place in the menu, with its own keys but faster than anyone sees: no walking around ---- */
-  var turn = 0, STOP = {};
+  function pick() { if (this.appId === w.DEMO.fg) w.Menu.close(); else turnTo(this.appId); }
+  var turn = 0, turnTo, STOP = {};
   function Hand(mine) {
     function mark(ms) { return wait(ms).then(function () { if (mine !== turn) throw STOP; }); }
     async function press(key) { send('keydown', key); send('keyup', key); await mark(0); }
@@ -145,8 +142,7 @@
     async function input(n) {
       await quick();
       if (w.DEMO.fg.slice(-1) !== n) {
-        all('.input', doc).filter(function (e) { return e.appId && e.appId.slice(-1) === n; })[0].press();
-        await until(function () { return w.DEMO.fg.slice(-1) === n && w.Menu.isOpen(); }); await mark(200);
+        turnTo('com.webos.app.hdmi' + n); await mark(60);
       }
       await to(function () { return $('.input.current', doc); });
     }
@@ -170,7 +166,7 @@
   // What the menu shows beside each part of the page
   var SCENES = {
     quick: function (h) { return h.input('1'); },
-    speed: async function (h) { await h.input('1'); await both(h); },
+    speed: function (h) { return h.input('1'); },
     gaming: function (h) { return h.input('2'); },
     // For a moment after a change of input the menu only shows what it is sure of (QUIET in app/menu.js)
     settings: async function (h) { await h.mark(Math.max(0, changed + 2400 - Date.now())); await h.page('picture'); },
@@ -192,9 +188,9 @@
     if (frame.contentWindow.location.href === 'about:blank') return;   // the empty frame reports itself too
     w = frame.contentWindow; doc = w.document;
     if (!w.DEMO || !w.Menu) { w = null; if (again++ < 2) setTimeout(function () { frame.contentWindow.location.reload(); }, 800); return; }   // a file did not arrive
-    room(); fit();
+    room(); fit(); all('.input', doc).forEach(function (e) { e.press = pick; });
     new w.MutationObserver(function () {
-      fitSoon();
+      fitSoon(); all('.input', doc).forEach(function (e) { e.press = pick; });
       page.classList.toggle('closed', !w.Menu.isOpen());
       if (!w.Menu.isOpen() && document.activeElement === frame) frame.blur();
     }).observe(doc.documentElement, { attributes: true, subtree: true, childList: true, attributeFilter: ['class', 'hidden'] });
@@ -231,7 +227,7 @@
       run(async function (h) { b.classList.add('now'); await theme(h); await h.choose('theme', b.dataset.do); });
       return;
     }
-    if (e.target.id === 'both' && w) return run(SCENES.speed);
+    if (e.target.id === 'both' && w) return run(async function (h) { await h.input('1'); await both(h); });
     b = e.target.closest('.copy button');
     if (b) navigator.clipboard.writeText($('code', b.parentNode).textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }, function () { getSelection().selectAllChildren($('code', b.parentNode)); });
     b = e.target.closest('[data-tab]');
