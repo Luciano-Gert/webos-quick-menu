@@ -124,7 +124,6 @@
     function panel() { return $('.panel:not(.away)', doc); }
     function focus() { return $('.focus', doc); }
     function listed() { return $('.view:not([hidden])>.head>svg', panel()); }   // a list of values is open: it has a way back in its head
-    function row(name) { return all('.row', panel()).filter(function (e) { return e.row && e.offsetHeight && e.row.spec.k === name; })[0]; }
     async function until(find) { for (var i = 0; i < 80; i++) { var e = find(); if (e) return e; await mark(50); } throw STOP; }
     async function to(find) {
       var goal = await until(find);
@@ -154,17 +153,15 @@
       await to(function () { return all('.tab', doc)[w.PAGES.map(function (p) { return p.id; }).indexOf(id)]; });
       await mark(60); await press('ArrowRight');
     }
-    async function choose(name, value) {
-      var e = await to(function () { return row(name); });
-      for (var i = 0; i < 40 && String(e.row.value()) !== value; i++) {
-        var v = e.row.values().map(String);
-        await press(v.indexOf(value) > v.indexOf(String(e.row.value())) ? 'ArrowRight' : 'ArrowLeft');
-      }
-    }
-    return { mark: mark, to: to, row: row, quick: quick, input: input, page: goTo, choose: choose };
+    return { mark: mark, to: to, quick: quick, input: input, page: goTo };
   }
 
-  async function theme(h) { await h.page('menu'); await h.to(function () { return h.row('theme'); }); }
+  // Changed in the menu's own row, wherever it is: what is seen is the quick menu, in its new look
+  function theme(name) {
+    var r = all('.row', doc).filter(function (x) { return x.row && x.row.spec.c === 'menu' && x.row.spec.k === 'theme'; })[0].row;
+    r.update();
+    if (r.value() !== name) r.write(name);
+  }
   // What the menu shows beside each part of the page
   var SCENES = {
     quick: function (h) { return h.input('1'); },
@@ -172,7 +169,7 @@
     gaming: function (h) { return h.input('2'); },
     // For a moment after a change of input the menu only shows what it is sure of (QUIET in app/menu.js)
     settings: async function (h) { await h.mark(Math.max(0, changed + 2400 - Date.now())); await h.page('picture'); },
-    looks: theme
+    looks: function (h) { return h.quick(); }
   };
 
   function calm() { turn++; all('.now').forEach(function (e) { e.classList.remove('now'); }); }
@@ -190,6 +187,12 @@
     if (frame.contentWindow.location.href === 'about:blank') return;   // the empty frame reports itself too
     w = frame.contentWindow; doc = w.document;
     if (!w.DEMO || !w.Menu) { w = null; if (again++ < 2) setTimeout(function () { frame.contentWindow.location.reload(); }, 800); return; }   // a file did not arrive
+    // Liquid Glass as it will be in the next version: its files are in site/next until they are in app/
+    var head = doc.head, add = head.appendChild;
+    head.appendChild = function (e) {
+      ['src', 'href'].forEach(function (k) { var m = /(?:live|themes)\/((?:live|pieces)\.js|liquid\.css)$/.exec(e.getAttribute(k) || ''); if (m) e[k] = '../site/next/' + m[1]; });
+      return add.call(head, e);
+    };
     room(); fit(); all('.input', doc).forEach(function (e) { e.press = pick; });
     new w.MutationObserver(function () {
       fitSoon(); all('.input', doc).forEach(function (e) { e.press = pick; });
@@ -226,7 +229,7 @@
     var b = e.target.closest('[data-do]');
     if (b && w) {
       scene = 'looks';   // it is there already
-      run(async function (h) { b.classList.add('now'); await theme(h); await h.choose('theme', b.dataset.do); });
+      run(async function (h) { b.classList.add('now'); await h.quick(); theme(b.dataset.do); });
       return;
     }
     if (e.target.id === 'both' && w) return run(async function (h) { await h.input('1'); await both(h); });

@@ -1,0 +1,44 @@
+/* Liquid Glass: pieces of clear glass, which live/pieces.js puts below the groups of the menu. In Liquid and Frosted live/live.js draws
+   them from a copy of the video instead ("lit"): Liquid bends it at the edges, where the colors part. Clear is what is here. */
+.theme-liquid .open.on-home #scrim{opacity:.2}
+.theme-liquid .panel{background:none;border-color:transparent}
+.theme-liquid .panes{will-change:transform;   /* a layer of their own: what is selected on them does not draw them again */
+  z-index:-1}
+.theme-liquid .pane{background:rgba(13,15,21,var(--solid));box-shadow:0 10px 28px rgba(0,0,0,.24)}
+.theme-liquid .lit .pane{visibility:hidden}
+.theme-liquid .pane::before{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;padding:1.5px;opacity:var(--logo);background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 30%,rgba(255,255,255,.08) 68%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor}
+
+/* Selected: a white capsule with dark writing. "lit" draws it too, and there it glides. An input stays glass, for its logo */
+.theme-liquid .item{outline:0;border-radius:22px}
+.theme-liquid .row,.theme-liquid .option{border:solid transparent;border-width:4px 0;border-radius:26px;background-clip:padding-box}
+.theme-liquid .item.focus:not(.input):not(.field){--fg:#111318;--dim:#111318;--faint:#111318;--bars:rgba(16,18,23,.24);--mark:invert(1);background-color:rgba(250,250,252,var(--logo));color:#111318}
+.theme-liquid .input.focus,.theme-liquid .field.focus{background-color:rgba(255,255,255,.2);box-shadow:inset 0 0 0 3px var(--fg)}
+/* The pieces fill the panel, 20 px apart, each input is one, and what is selected keeps 12 px to the edge of its piece on every side: see pieces.js */
+.theme-liquid #quick{padding:0 11px}
+.theme-liquid #bar{height:56px;margin:0 -12px 0 0;padding:0 0 0 24px}
+.theme-liquid .top{position:relative;z-index:0;width:56px;height:56px;margin-left:20px}
+.theme-liquid .sleep{margin-right:0}
+.theme-liquid #inputs{margin:0 -12px -8px}
+.theme-liquid .input{width:calc(50% - 10px);height:132px;margin-top:20px;border-radius:34px}
+.theme-liquid .compact .input{width:calc(25% - 15px);height:84px}
+.theme-liquid #hero{height:92px;margin:0}
+.theme-liquid #quick .big .track{width:400px}
+.theme-liquid #quick .row{height:60px}
+.theme-liquid #quick .tight .row{height:52px}
+.theme-liquid #quick .row.big{height:84px;margin:4px 0 40px;padding-bottom:24px;border-width:0;border-radius:22px}
+.theme-liquid .rule{height:36px}
+.theme-liquid #line,.theme-liquid #about{margin-bottom:8px}
+.theme-liquid #quick .head{margin-top:11px}
+.theme-liquid #rail{padding:11px 0 11px 11px}
+.theme-liquid .body{padding:11px 11px 11px 23px}
+.theme-liquid .item.top.focus:not(.input):not(.field){background:none}   /* a round piece of its own */
+.theme-liquid .top.focus::before{content:'';position:absolute;z-index:-1;left:6px;top:6px;width:44px;height:44px;border-radius:22px;background:rgba(250,250,252,var(--logo))}
+.theme-liquid .lit .item.focus:not(.input):not(.field),.theme-liquid .lit .top.focus::before,.theme-liquid .lit .input.focus{background:none;box-shadow:none}
+.theme-liquid .solo .row.focus{background-color:transparent}
+
+.theme-liquid{--bars:rgba(255,255,255,.26)}
+.theme-liquid .track{background:var(--bars)}
+.theme-liquid .tag{color:var(--fg);border-color:transparent;background-color:rgba(12,13,17,.4)}
+.theme-liquid .field{background:rgba(0,0,0,.34)}
+.theme-liquid #tip{background:rgb(13,15,21);border-color:rgba(255,255,255,.4)}
+.theme-liquid #help.warn p:first-child{display:inline-block;max-width:100%;margin:0 -12px;padding:0 14px 0 12px;border-radius:14px;background:rgba(12,13,17,.78)}   /* red is hard to read on a bright picture */
