@@ -25,7 +25,7 @@
   function fit() {
     if (!doc) return;
     var W = tv.clientWidth, H = tv.clientHeight, beside = getComputedStyle($('#remote')).position === 'absolute';
-    if (small.matches && beside) W -= 112;   // as --side in site.css
+    if (small.matches && beside) W -= 132;   // as --side in site.css
     var p = $('.panel:not(.away)', doc), full = !!p && p.id === 'full';
     if (!small.matches) { var by = Math.min(H / 1080, W * .42 / 752); at = { s: by, x: 0, y: (H - 1080 * by) / 2 }; }
     else {   // the menu is higher than the room for it: the view follows what is selected
