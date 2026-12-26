@@ -4,7 +4,7 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 
 **[Try it in your browser](https://luciano-gert.github.io/webos-quick-menu/)**: the project's page runs the real menu, and shows everything it does.
 
-**Known to work on the LG C6, B6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG C1** with webOS 6 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
+**Known to work on the LG C6, B6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG B2** with webOS 8, **the LG C1** with webOS 6, **the LG BX** with webOS 5 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -82,7 +82,9 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 | **LG C5** (OLED55C5PSA) | 26 (11.2) |
 | **LG C2** (OLED65C21LA) | 26 (11.2) |
 | **LG G5** | 25 |
+| **LG B2** | 8.3 |
 | **LG C1** (OLED55C1PUB, OLED65C11LB) | 6.5, 6.4 |
+| **LG BX** (OLED55BX6LB) | 5.6 |
 | **LG B9** (OLED55B9SLA) | 4.10 |
 
 **Is yours not here?** It may still work, nobody has told us yet. [Send a report](#report-a-bug), also when everything works, and it goes on the list.
