@@ -212,6 +212,7 @@
       seen.forEach(function (x) {
         if (!x.isIntersecting) return;
         page.classList.toggle('below', x.target.id !== 'hero');
+        page.classList.toggle('written', /tvs|install/.test(x.target.id));   // the parts to read are on black
         clearTimeout(soon);
         soon = setTimeout(function () {
           var next = x.target.dataset.scene;

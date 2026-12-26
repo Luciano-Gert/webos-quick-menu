@@ -33,27 +33,28 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* The picture is bright in places, and the opening has to be read on it. This belongs to the picture, below the menu, so it has no edge and cannot be pulled away from it. */
 #picture::after{content:"";position:absolute;inset:0;transition:opacity .3s;background:linear-gradient(rgba(0,0,0,.6),transparent 150px),radial-gradient(95% 125% at 78% 88%,rgba(0,0,0,.74) 35%,rgba(0,0,0,.5) 65%,transparent);
   -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--strip) - 26vh),#000 calc(var(--strip) + 12vh));mask-image:linear-gradient(90deg,transparent calc(var(--strip) - 26vh),#000 calc(var(--strip) + 12vh))}
-.below #picture::after{opacity:0}
+.written #picture::after{opacity:0}
 #menu{position:absolute;left:0;top:0;width:752px;height:1080px;border:0;transform-origin:0 0;color-scheme:light}   /* as the menu's own page, or the browser paints it white */
 #dark{padding:20px calc(100vw - var(--strip) + 20px) 20px 20px}   /* in the middle of what is seen of the TV, not of the window */
 #dark{background:#000;color:var(--dim);text-align:center;z-index:2;font-size:15px}
 .still{position:absolute;left:0;top:0;height:100%;width:100%;object-fit:cover;object-position:left}
 
 /* ---- what is written, beside it ---- */
-header{position:fixed;z-index:4;right:0;top:0;left:var(--strip);height:72px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{position:absolute;z-index:4;right:0;top:0;left:var(--strip);height:72px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:24px}
 header a{text-decoration:none}
 header nav{display:flex;gap:clamp(14px,1.8vw,28px);font-size:15px;white-space:nowrap}
 header nav a{padding:10px 0}
 header nav a:hover{text-decoration:underline}
 .brand{font-size:22px;white-space:nowrap}
-.below header{background:#000}
 main{position:relative;margin-left:var(--strip);pointer-events:none}
 main>*{pointer-events:auto}
 section,footer{position:relative;background:#000;padding:clamp(80px,13vh,150px) var(--pad)}
 section>*,footer>*{max-width:1000px}
 section>p+p{margin-top:14px}
-section[data-scene]:not(#hero,#tvs,#install){min-height:92vh;display:flex;flex-direction:column;justify-content:center}   /* one thing at a time, beside the menu that shows it */
-h2+.lead{margin-top:0;color:var(--dim);max-width:44ch}
+section[data-scene]:not(#hero,#tvs,#install){background:none;min-height:100vh;display:flex;flex-direction:column;justify-content:center}   /* one thing at a time, on the picture, beside the menu that shows it */
+h2+.lead{margin-top:0;max-width:44ch}
+section:not(#tvs,#install) .quiet{color:var(--fg)}
+section:not(#tvs,#install) h2{font-size:clamp(36px,4.6vw,84px)}
 #hero{background:none;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:128px;pointer-events:none}
 #hero>*{position:relative;pointer-events:auto;max-width:11em}
 #hero>p{max-width:46ch}
@@ -98,7 +99,7 @@ footer p{margin-bottom:16px}
 footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
 
 /* ---- the remote ---- */
-.below body::after{content:"";position:fixed;z-index:4;left:var(--strip);right:0;bottom:0;height:128px;background:linear-gradient(transparent,#000 42%);pointer-events:none}   /* so that nothing is read behind it */
+.written body::after{content:"";position:fixed;z-index:4;left:var(--strip);right:0;bottom:0;height:128px;background:linear-gradient(transparent,#000 42%);pointer-events:none}   /* so that nothing is read behind it */
 #remote{position:fixed;z-index:5;bottom:22px;left:calc(var(--strip) + var(--pad));display:flex;gap:2px;padding:6px;border:1px solid var(--line);border-radius:24px;background:#000;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #remote button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:48px;padding:0 12px;border-radius:18px;font-weight:650;font-size:15px;outline:3px solid transparent;outline-offset:-3px}
 #remote svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
