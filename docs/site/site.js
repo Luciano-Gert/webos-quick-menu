@@ -24,10 +24,12 @@
   var at = { s: 1, x: 0, y: 0 };
   function fit() {
     if (!doc) return;
-    var W = tv.clientWidth, H = tv.clientHeight;
-    if (!small.matches) at = { s: H / 1080, x: 0, y: 0 };
+    var W = tv.clientWidth, H = tv.clientHeight, beside = getComputedStyle($('#remote')).position === 'absolute';
+    if (small.matches && beside) W -= 132;   // as --side in site.css
+    var p = $('.panel:not(.away)', doc), full = !!p && p.id === 'full';
+    if (!small.matches) { var by = Math.min(H / 1080, W * .42 / 752); at = { s: by, x: 0, y: (H - 1080 * by) / 2 }; }
     else {   // the menu is higher than the room for it: the view follows what is selected
-      var p = $('.panel:not(.away)', doc), wide = p && p.id === 'full' ? 752 : 520, s = Math.min(W / wide, H / 480), f = $('.focus', doc), b = f && f.getBoundingClientRect();
+      var wide = full ? 752 : 520, s = Math.min(W / wide, H / 480), f = $('.focus', doc), b = f && f.getBoundingClientRect();
       var y = b && b.height && w.Menu.isOpen() ? b.top + b.height / 2 - H / s / 2 : 0;
       at = { s: s, x: /at-right/.test(doc.documentElement.className) ? Math.min(0, W - 752 * s) : 0, y: -s * Math.max(0, Math.min(1080 - H / s, y)) };
     }
@@ -122,7 +124,6 @@
     function panel() { return $('.panel:not(.away)', doc); }
     function focus() { return $('.focus', doc); }
     function listed() { return $('.view:not([hidden])>.head>svg', panel()); }   // a list of values is open: it has a way back in its head
-    function row(name) { return all('.row', panel()).filter(function (e) { return e.row && e.offsetHeight && e.row.spec.k === name; })[0]; }
     async function until(find) { for (var i = 0; i < 80; i++) { var e = find(); if (e) return e; await mark(50); } throw STOP; }
     async function to(find) {
       var goal = await until(find);
@@ -152,17 +153,15 @@
       await to(function () { return all('.tab', doc)[w.PAGES.map(function (p) { return p.id; }).indexOf(id)]; });
       await mark(60); await press('ArrowRight');
     }
-    async function choose(name, value) {
-      var e = await to(function () { return row(name); });
-      for (var i = 0; i < 40 && String(e.row.value()) !== value; i++) {
-        var v = e.row.values().map(String);
-        await press(v.indexOf(value) > v.indexOf(String(e.row.value())) ? 'ArrowRight' : 'ArrowLeft');
-      }
-    }
-    return { mark: mark, to: to, row: row, quick: quick, input: input, page: goTo, choose: choose };
+    return { mark: mark, to: to, quick: quick, input: input, page: goTo };
   }
 
-  async function theme(h) { await h.page('menu'); await h.to(function () { return h.row('theme'); }); }
+  // Changed in the menu's own row, wherever it is: what is seen is the quick menu, in its new look
+  function theme(name) {
+    var r = all('.row', doc).filter(function (x) { return x.row && x.row.spec.c === 'menu' && x.row.spec.k === 'theme'; })[0].row;
+    r.update();
+    if (r.value() !== name) r.write(name);
+  }
   // What the menu shows beside each part of the page
   var SCENES = {
     quick: function (h) { return h.input('1'); },
@@ -170,7 +169,7 @@
     gaming: function (h) { return h.input('2'); },
     // For a moment after a change of input the menu only shows what it is sure of (QUIET in app/menu.js)
     settings: async function (h) { await h.mark(Math.max(0, changed + 2400 - Date.now())); await h.page('picture'); },
-    looks: theme
+    looks: function (h) { return h.quick(); }
   };
 
   function calm() { turn++; all('.now').forEach(function (e) { e.classList.remove('now'); }); }
@@ -224,7 +223,7 @@
     var b = e.target.closest('[data-do]');
     if (b && w) {
       scene = 'looks';   // it is there already
-      run(async function (h) { b.classList.add('now'); await theme(h); await h.choose('theme', b.dataset.do); });
+      run(async function (h) { b.classList.add('now'); await h.quick(); theme(b.dataset.do); });
       return;
     }
     if (e.target.id === 'both' && w) return run(async function (h) { await h.input('1'); await both(h); });

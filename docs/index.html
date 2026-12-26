@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="app/icon.png">
 <link rel="preload" href="app/fonts/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/site.css?7">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Quick Menu","applicationCategory":"UtilitiesApplication","operatingSystem":"LG webOS (rooted)","url":"https://luciano-gert.github.io/webos-quick-menu/","downloadUrl":"https://github.com/Luciano-Gert/webos-quick-menu/releases/latest","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
@@ -40,6 +40,17 @@
     <img data-on="4" data-src="site/north.jpg" alt="">
   </div>
   <iframe id="menu" title="The quick menu, running on a make-believe TV" scrolling="no"></iframe>
+  <div id="remote" role="group" aria-label="Remote">
+    <button type="button" data-key="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.8 1.17V21a2 2 0 11-4 0v-.09A1.65 1.65 0 007.2 19.7l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00-1.17-2.8H3a2 2 0 110-4h.09A1.65 1.65 0 004.3 7.2l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 002.8-1.17V3a2 2 0 114 0v.09a1.65 1.65 0 002.8 1.17l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 001.17 2.8H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>Settings</span></button>
+    <div class="ring">
+      <button type="button" data-key="ArrowUp" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>
+      <button type="button" data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+      <button type="button" data-key="Enter">OK</button>
+      <button type="button" data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+      <button type="button" data-key="ArrowDown" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
+    </div>
+    <button type="button" data-key="Escape">Back</button>
+  </div>
   <button id="dark" type="button" hidden>The screen is off and the sound plays on.<br>Press anything to wake it.</button>
   <noscript><img class="still" src="quick-menu.png" alt="The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2"></noscript>
 </div>
@@ -49,7 +60,7 @@
     <h1>Press Settings. It’s there.</h1>
     <p class="lead">A fast quick menu and settings panel for rooted LG TVs, in pure black. It opens in about 0.3 seconds. LG’s takes about&nbsp;1.6.</p>
     <p class="actions"><a class="button solid" href="#install">Download and install</a><a class="button" href="#speed">See how fast</a></p>
-    <p class="quiet">This is the real menu, running in your browser. Use the remote below, your arrow keys, or click it.</p>
+    <p class="quiet">This is the real menu, running in your browser. Use your arrow keys, the small remote, or click it.</p>
   </section>
 
   <section id="speed" data-scene="speed">
@@ -169,17 +180,7 @@ cd webos-quick-menu-main &amp;&amp; sh install.sh</code><button type="button">Co
     <p class="quiet">An independent, unofficial project, not affiliated with LG or any of the brands shown. All logos and names belong to their owners and are only used to tell devices apart. On this page the devices, networks and signal are made up. Nebula: NASA, ESA, CSA, STScI.</p>
   </footer>
 </main>
-
-<div id="remote" role="group" aria-label="Remote">
-  <button type="button" data-key="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.8 1.17V21a2 2 0 11-4 0v-.09A1.65 1.65 0 007.2 19.7l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00-1.17-2.8H3a2 2 0 110-4h.09A1.65 1.65 0 004.3 7.2l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 002.8-1.17V3a2 2 0 114 0v.09a1.65 1.65 0 002.8 1.17l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 001.17 2.8H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>Settings</span></button>
-  <button type="button" data-key="ArrowLeft" aria-label="Left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-  <button type="button" data-key="ArrowUp" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>
-  <button type="button" data-key="ArrowDown" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-  <button type="button" data-key="ArrowRight" aria-label="Right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
-  <button type="button" data-key="Enter">OK</button>
-  <button type="button" data-key="Escape">Back</button>
-</div>
-<script src="site/memory.js"></script>
-<script src="site/site.js"></script>
+<script src="site/memory.js?2"></script>
+<script src="site/site.js?9"></script>
 </body>
 </html>

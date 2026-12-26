@@ -17,10 +17,10 @@ const hand=async p=>{await p.waitForFunction(()=>/done|lost/.test(document.docum
 // Presses a line, and hands over what the menu looks like after it. The TV's answers may take a moment more.
 const does=async(p,what,is)=>{await p.evaluate(()=>{document.documentElement.dataset.hand=''}); await p.locator(`[data-do="${what}"]`).click(); const h=await hand(p); let s; for(let i=0;i<20;i++){await p.waitForTimeout(100); s=await state(p,h); if(is(s))break} return s};
 const state=(p,h)=>p.evaluate(h=>{const w=document.querySelector('#menu').contentWindow,d=w.document,f=d.querySelector('.focus'),panel=d.querySelector('.panel:not(.away)'),S=w.DEMO.settings;
-    return {h,input:w.DEMO.fg.slice(-1),panel:panel.id,tab:(w.PAGES[[...d.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('current'))]||{}).id,on:f.row?(f.row.spec.k||f.row.spec.act||f.row.spec.name):f.className,list:!!panel.querySelector('.view:not([hidden])>.head>svg'),html:d.documentElement.className,own:JSON.parse(w.localStorage.quickMenu||'{}'),pic:Object.fromEntries(Object.entries(S.picture).map(([k,v])=>[k,v.v])),other:Object.fromEntries(Object.entries(S.other).map(([k,v])=>[k,v.v])),sound:S.sound.soundMode.v,sleep:!d.querySelector('.sleep').hidden,game:!d.querySelector('#hero').hidden,dark:!document.querySelector('#dark').hidden,field:!!d.querySelector('.field'),about:!d.querySelector('#about').hidden}},h);
+    return {h,input:w.DEMO.fg.slice(-1),panel:panel.id,pieces:d.querySelectorAll('#quick .pane').length,tab:(w.PAGES[[...d.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('current'))]||{}).id,on:f.row?(f.row.spec.k||f.row.spec.act||f.row.spec.name):f.className,list:!!panel.querySelector('.view:not([hidden])>.head>svg'),html:d.documentElement.className,own:JSON.parse(w.localStorage.quickMenu||'{}'),pic:Object.fromEntries(Object.entries(S.picture).map(([k,v])=>[k,v.v])),other:Object.fromEntries(Object.entries(S.other).map(([k,v])=>[k,v.v])),sound:S.sound.soundMode.v,sleep:!d.querySelector('.sleep').hidden,game:!d.querySelector('#hero').hidden,dark:!document.querySelector('#dark').hidden,field:!!d.querySelector('.field'),about:!d.querySelector('#about').hidden}},h);
 const SOUND=/"soundMode":\{"v":"(\w+)"/.exec(fs.readFileSync(path.join(HERE,'app/demo.js'),'utf8'))[1];
 const LINES={
-  wide:{glass:s=>s.html.includes('theme-glass'),liquid:s=>s.html.includes('theme-liquid'),black:s=>s.html.includes('theme-black')}
+  wide:{glass:s=>s.html.includes('theme-glass')&&s.panel==='quick',liquid:s=>s.html.includes('theme-liquid')&&s.panel==='quick'&&s.own.theme==='liquid'&&s.pieces>8,black:s=>s.html.includes('theme-black')&&s.panel==='quick'}
 }; LINES.phone=LINES.wide;
 const named=Object.values(LINES).flatMap(Object.keys);
 await Promise.all([
@@ -59,9 +59,9 @@ await Promise.all([
     ok('the shade belongs to the picture',await p.evaluate(()=>getComputedStyle(document.querySelector('#picture'),'::after').backgroundImage.includes('gradient')&&['header','#hero'].every(q=>getComputedStyle(document.querySelector(q),'::before').content==='none')&&getComputedStyle(document.documentElement).overscrollBehaviorY==='none'));
     // Firefox squeezes a drawing without a size of its own
     for(const f of fs.readdirSync(path.join(HERE,'app/logos')).filter(f=>/svg$/.test(f))){const [,w,h,box]=/<svg[^>]* width="(\d+)" height="(\d+)" viewBox="([^"]+)"/.exec(fs.readFileSync(path.join(HERE,'app/logos',f),'utf8'))||[],v=(box||'').split(' '); ok('the size of the logo '+f,Math.abs(w/h-v[2]/v[3])<.001,[w,h,box])}
-    ok('its own files are there',[...html.matchAll(/(?:src|href|poster)="(?!https?:|#)([^"]+)"/g)].every(([,f])=>fs.existsSync(path.join(DOCS,f))));
+    ok('its own files are there',[...html.matchAll(/(?:src|href|poster)="(?!https?:|#)([^"]+)"/g)].every(([,f])=>fs.existsSync(path.join(DOCS,f.split('?')[0]))));
     await p.locator('[data-tab=old]').click(); ok('the steps for older TVs',await p.locator('#old').isVisible()&&!await p.locator('#new').isVisible());
-    for(const [w,h] of [[320,640],[390,844],[768,1024],[844,390],[1024,768],[1280,720],[1920,1080],[2560,1080]]){await p.setViewportSize({width:w,height:h}); await p.waitForTimeout(150);
+    for(const [w,h] of [[320,640],[390,844],[768,1024],[844,390],[1024,768],[1240,930],[1280,720],[1920,1080],[2560,1080]]){await p.setViewportSize({width:w,height:h}); await p.waitForTimeout(150);
       const s=await p.evaluate(()=>{const r=document.querySelector('#remote').getBoundingClientRect(),W=document.documentElement.clientWidth;return {wide:document.documentElement.scrollWidth-W,remote:r.left>=0&&r.right<=W,cut:[...document.querySelectorAll('main p,main h1,main h2,main h3,main b,main span,main li,main .button,header a')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.right>W+1||b.left<-1)}).map(e=>e.textContent.slice(0,30))}});
       ok(`fits ${w} x ${h}`,s.wide<=0&&s.remote&&!s.cut.length,s)}
     await p.close()})()
