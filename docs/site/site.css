@@ -4,7 +4,9 @@
 @font-face{font-family:Manrope;src:url(../app/fonts/Manrope-Regular.ttf);font-display:swap}
 @font-face{font-family:Manrope;font-weight:650;src:url(../app/fonts/Manrope-SemiBold.ttf);font-display:swap}
 :root{color-scheme:dark;--fg:#ece7df;--dim:#a8a49e;--line:#4a4744;--track:#2b2a28;
-  --strip:69.63vh;   /* what a menu can cover: 752 of the 1080 lines a TV has, on a TV as high as the window */
+  --panel:69.63vh;   /* what a menu can cover: 752 of the 1080 lines a TV has, on a TV as high as the window */
+  --side:172px;   /* and the remote, beside it */
+  --strip:calc(var(--panel) + var(--side));
   --pad:clamp(28px,4vw,72px)}
 *{box-sizing:border-box;margin:0;min-width:0}
 [hidden]{display:none!important}
@@ -35,7 +37,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   -webkit-mask-image:linear-gradient(90deg,transparent calc(var(--strip) - 26vh),#000 calc(var(--strip) + 12vh));mask-image:linear-gradient(90deg,transparent calc(var(--strip) - 26vh),#000 calc(var(--strip) + 12vh))}
 .written #picture::after{opacity:0}
 #menu{position:absolute;left:0;top:0;width:752px;height:1080px;border:0;transform-origin:0 0;color-scheme:light}   /* as the menu's own page, or the browser paints it white */
-#dark{padding:20px calc(100vw - var(--strip) + 20px) 20px 20px}   /* in the middle of what is seen of the TV, not of the window */
+#dark{padding:20px calc(100vw - var(--panel) + 20px) 20px 20px}   /* in the middle of what is seen of the TV, not of the window */
 #dark{background:#000;color:var(--dim);text-align:center;z-index:2;font-size:15px}
 .still{position:absolute;left:0;top:0;height:100%;width:100%;object-fit:cover;object-position:left}
 
@@ -55,7 +57,7 @@ section[data-scene]:not(#hero,#tvs,#install){background:none;min-height:100vh;di
 h2+.lead{margin-top:0;max-width:44ch}
 section:not(#tvs,#install) .quiet{color:var(--fg)}
 section:not(#tvs,#install) h2{font-size:clamp(36px,4.6vw,84px)}
-#hero{background:none;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:128px;pointer-events:none}
+#hero{background:none;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:max(72px,10vh);pointer-events:none}
 #hero>*{position:relative;pointer-events:auto;max-width:11em}
 #hero>p{max-width:46ch}
 #hero .quiet{color:var(--fg)}
@@ -98,18 +100,22 @@ footer{padding-bottom:140px}
 footer p{margin-bottom:16px}
 footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
 
-/* ---- the remote ---- */
-.written body::after{content:"";position:fixed;z-index:4;left:var(--strip);right:0;bottom:0;height:128px;background:linear-gradient(transparent,#000 42%);pointer-events:none}   /* so that nothing is read behind it */
-#remote{position:fixed;z-index:5;bottom:22px;left:calc(var(--strip) + var(--pad));display:flex;gap:2px;padding:6px;border:1px solid var(--line);border-radius:24px;background:#000;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-#remote button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:48px;height:48px;padding:0 12px;border-radius:18px;font-weight:650;font-size:15px;outline:3px solid transparent;outline-offset:-3px}
+/* ---- the remote: beside the menu, and as one holds it ---- */
+#remote{position:absolute;z-index:1;left:calc(45.93vh + 24px);top:50%;transform:translateY(-50%);transition:left .16s ease-out;width:148px;padding:8px;border:1px solid var(--line);border-radius:40px;background:#000;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+html.full #remote{left:calc(var(--panel) + 12px)}
+#remote button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:30px;font-weight:650;font-size:15px;outline:3px solid transparent;outline-offset:-3px}
 #remote svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ring{display:flex;flex-wrap:wrap;justify-content:center;width:130px;height:130px;margin:8px 0;border:1px solid var(--line);border-radius:50%}
+#remote .ring button{width:42px;height:42px;border-radius:50%}
+#remote .ring [data-key=ArrowUp],#remote .ring [data-key=ArrowDown]{margin:0 40px}
+#remote .ring [data-key=Enter]{background:var(--track)}
 #remote button:hover{outline-color:var(--line)}
 #remote button:focus-visible{outline-color:var(--fg)}
-#remote .down{background:var(--fg);color:#000}
+#remote button.down{background:var(--fg)!important;color:#000}
 .closed #remote [data-key=Settings]{outline-color:var(--fg)}   /* the only button that does something then */
 
 /* ---- phones, and windows that are not wide enough: the TV stays on top ---- */
-@media (max-width:959px),(max-aspect-ratio:5/4){
+@media (max-width:1099px),(max-aspect-ratio:3/2){
   :root{--strip:0px;--pad:22px;--tv:46vh}
   @supports(height:1svh){:root{--tv:46svh}}
   html{scroll-padding-top:var(--tv)}
@@ -123,11 +129,22 @@ footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
   #hero{min-height:0;padding-top:32px;padding-bottom:32px}
   #picture::after{display:none}
   #hero>*{max-width:none}
-  #remote{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));gap:0}
-  #remote button{min-width:44px;padding:0 10px}
-  #remote span{display:none}
-    .copy{flex-direction:column;align-items:stretch;padding:10px 14px 14px}
+  #remote,html.full #remote{left:auto;right:12px;transition:none}
+  .copy{flex-direction:column;align-items:stretch;padding:10px 14px 14px}
   .race>div{grid-template-columns:92px minmax(0,1fr) 66px;gap:12px}
 }
-@media (max-width:359px){#remote button{min-width:38px;padding:0 6px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu,#picture>*{transition:none!important}}
+/* No room beside the menu: a bar at the bottom of the window */
+@media (max-width:699px),(max-height:449px),(max-width:1099px) and (max-height:639px){
+  :root{--side:0px}
+  .written body::after{content:"";position:fixed;z-index:4;left:0;right:0;bottom:0;height:128px;background:linear-gradient(transparent,#000 42%);pointer-events:none}   /* so that nothing is read behind it */
+  #remote,html.full #remote{position:fixed;left:50%;right:auto;top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;width:auto;padding:6px;border-radius:24px}
+  #remote .ring{display:contents}
+  #remote button,#remote .ring button[data-key]{width:44px;height:48px;margin:0;border-radius:18px;background:none}
+  #remote [data-key=Settings]{order:-3}
+  #remote [data-key=ArrowLeft]{order:-2}
+  #remote [data-key=ArrowUp],#remote [data-key=ArrowDown]{order:-1}
+  #remote [data-key=Enter],#remote [data-key=Escape]{order:1}
+  #remote span{display:none}
+}
+@media (max-width:359px){#remote button,#remote .ring button[data-key]{width:38px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu,#remote,#picture>*{transition:none!important}}

@@ -3,7 +3,7 @@
 (function () {
   var $ = function (q, from) { return (from || document).querySelector(q); }, all = function (q, from) { return [].slice.call((from || document).querySelectorAll(q)); };
   var frame = $('#menu'), tv = $('#tv'), dark = $('#dark'), page = document.documentElement;
-  var small = matchMedia('(max-width:959px),(max-aspect-ratio:5/4)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+  var small = matchMedia('(max-width:1099px),(max-aspect-ratio:3/2)'), still = matchMedia('(prefers-reduced-motion:reduce)');
   var w = null, doc = null, changed = 0;
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
 
@@ -24,10 +24,13 @@
   var at = { s: 1, x: 0, y: 0 };
   function fit() {
     if (!doc) return;
-    var W = tv.clientWidth, H = tv.clientHeight;
+    var W = tv.clientWidth, H = tv.clientHeight, beside = getComputedStyle($('#remote')).position === 'absolute';
+    if (small.matches && beside) W -= 172;   // as --side in site.css
+    var p = $('.panel:not(.away)', doc), full = !!p && p.id === 'full';
+    page.classList.toggle('full', full);   // the remote makes room for it
     if (!small.matches) at = { s: H / 1080, x: 0, y: 0 };
     else {   // the menu is higher than the room for it: the view follows what is selected
-      var p = $('.panel:not(.away)', doc), wide = p && p.id === 'full' ? 752 : 520, s = Math.min(W / wide, H / 480), f = $('.focus', doc), b = f && f.getBoundingClientRect();
+      var wide = full ? 752 : 520, s = Math.min(W / wide, H / 480), f = $('.focus', doc), b = f && f.getBoundingClientRect();
       var y = b && b.height && w.Menu.isOpen() ? b.top + b.height / 2 - H / s / 2 : 0;
       at = { s: s, x: /at-right/.test(doc.documentElement.className) ? Math.min(0, W - 752 * s) : 0, y: -s * Math.max(0, Math.min(1080 - H / s, y)) };
     }
