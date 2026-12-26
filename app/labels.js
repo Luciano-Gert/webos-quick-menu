@@ -11,7 +11,9 @@
     use: function (lang, redraw) {
       var id = wanted = Languages.find(lang);
       function wear() { if (id === wanted) { T = TEXTS[id]; document.documentElement.lang = id; } }   // unless another was chosen meanwhile
-      if (TEXTS[id]) wear(); else Languages.load(id, function () { wear(); redraw(); });
+      if (TEXTS[id]) return wear();
+      T = T || TEXTS.en;   // until it is there, and if it never comes
+      Languages.load(id, function () { wear(); redraw(); });
     },
     name: function (id) { return pick('names', id) || spell(id); },
     short: function (id) { return (T.short || {})[id] || root.Labels.name(id); },
