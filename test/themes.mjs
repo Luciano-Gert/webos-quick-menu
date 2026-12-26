@@ -1,4 +1,4 @@
-// Every theme, in every combination, has exactly the size and the layout of the original: node test/themes.mjs   (needs playwright; SHOTS=folder saves pictures)
+// Every theme, in every combination, has exactly the size and the layout of the original, and Liquid Glass one layout of its own in all of its styles: node test/themes.mjs   (needs playwright; SHOTS=folder saves pictures)
 import fs from 'fs'; import path from 'path';
 import {LANGUAGES, ok, browser, tv, load, files, restart, HERE, done} from './setup.mjs';
 const b=await browser(), K=async(p,k,ms=60)=>{await p.keyboard.press(k);await p.waitForTimeout(ms)};
@@ -13,15 +13,15 @@ const measure=p=>p.evaluate(async()=>{
   const full=!document.querySelector('#full').classList.contains('away'), panel=document.querySelector(full?'#full':'#quick');
   const parts=()=>[...panel.querySelectorAll('.time,.sleep,.top,.input,.logo,.input .name,.dot,.row,.row>.icon,.row .name,.ctl,.value,.num,.track,.fill,.switch,.knob,.step,#hero,.fig b,.rule,#line,.tag,#about,.tab,.tab svg,.head,.head span,.option,.option .name,.clip,.scroll,#help,#help p,#tip')].filter(e=>e.offsetParent);
   const snap=()=>{const q=panel.getBoundingClientRect(), right=html.classList.contains('at-right'), at=html.classList.contains('attached')?24:0, x0=q.left+(right?0:at), y0=q.top+at;
-    return {panel:[Math.round(right?1920-q.right:q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height)].join(), parts:parts().map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return [e.className.baseVal||e.className||e.id,...[r.left-x0,r.top-y0,r.width,r.height].map(n=>Math.round(n*2)/2),c.fontSize,c.fontFamily,c.fontWeight].join(' ')})}};
+    return {cut:parts().filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).textOverflow==='ellipsis').map(e=>e.textContent), panel:[Math.round(right?1920-q.right:q.left),Math.round(q.top),Math.round(q.width),Math.round(q.height)].join(), parts:parts().map(e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return [e.className.baseVal||e.className||e.id,...[r.left-x0,r.top-y0,r.width,r.height].map(n=>Math.round(n*2)/2),c.fontSize,c.fontFamily,c.fontWeight].join(' ')})}};
   const still=document.createElement('style'); still.textContent='#stage{animation:none!important;transition:none!important}'; document.head.appendChild(still);   // changing sides lets it come in again
-  const wear=async o=>{Themes.apply(o); await Themes.ready(); await tick()}, bad=[], black=(await wear(looks[0]),snap()); let n=0;
+  const wear=async o=>{Themes.apply(o); await Themes.ready(); await tick()}, bad=[], black=(await wear(looks[0]),snap()); let n=0, liquid=null;
   for(const o of looks){ await wear(o); const s=snap(), name=[o.theme,o.themeStyle,o.themeColor,o.side,o.attached==='on'&&'edge'].filter(Boolean).join(' '), edge=html.classList.contains('attached'); n++;
     const want=black.panel.split(',').map(Number); if(edge){want[0]=0;want[1]=0;want[2]+=24;want[3]=1080} if(s.panel!==want.join())bad.push(name+': panel '+s.panel+' and not '+want);
     // Two pixels of border are inside the panel or not: the content does not move by that
-    // The one exception: in Liquid Glass, Wi-Fi and settings are pieces of their own, which end where the others do
-    if(o.theme==='liquid')s.parts=s.parts.map(x=>x.replace(/^(item top\b.*? )(\d+)( \d+ 64 64 )/,(m,a,n,z)=>a+(n-(/gear/.test(a)?25:29))+z));
-    s.parts.forEach((x,i)=>{if(x!==black.parts[i]&&bad.length<12){bad.push(name+': '+x+' | '+black.parts[i])}}); if(s.parts.length!==black.parts.length)bad.push(name+': other pieces'); }
+    // The one exception: Liquid Glass lies on pieces and has the room for them. The same things are in it, written the same, nothing cut that is not cut in Black, and its styles are all alike
+    let like=black; if(o.theme==='liquid'){ like=liquid=liquid||s; const kind=x=>x.replace(/( -?[\d.]+){4} (?=[\d.]+px)/,' '); s.parts.forEach((x,i)=>{if(kind(x)!==kind(black.parts[i]||''))bad.push(name+': not in Black: '+x)}); s.cut.filter(x=>!black.cut.includes(x)).forEach(x=>bad.push(name+': cut: '+x)); }
+    s.parts.forEach((x,i)=>{if(x!==like.parts[i]&&bad.length<12){bad.push(name+': '+x+' | '+like.parts[i])}}); if(s.parts.length!==black.parts.length)bad.push(name+': other pieces'); }
   await wear(looks[0]); return {n,pieces:black.parts.length,bad}; });
 let total=0; const pins=['picture.energySaving','picture.eyeComfortMode','other.darkMode'];
 await Promise.all([['film',{}],['fullest game',{tvInfo:'on',pins},game],['timer and network name',{},()=>{}, async p=>{await p.evaluate(()=>{DEMO.off=Date.now()+3*3600e3;Menu.close()});await p.waitForTimeout(400);await p.evaluate(()=>Menu.open());await p.waitForTimeout(700);await K(p,'ArrowUp');await K(p,'ArrowLeft',300);if(!await p.evaluate(()=>document.querySelector('#tip.shown')))ok('the name of the network is there',false)}],

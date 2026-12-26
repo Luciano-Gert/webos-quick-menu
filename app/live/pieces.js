@@ -1,30 +1,33 @@
 /* For themes that are made of pieces instead of one panel: a piece of glass below each group of the menu. themes.js loads this only
    for them. The pieces are read from the menu as it is laid out, so any row, pin or page gets its own. */
 (function (root) {
-  var $ = function (q) { return document.querySelector(q); }, SIDE = 12, PAD = 8, GAP = 8, ROUND = 32;
+  var $ = function (q) { return document.querySelector(q); }, INSET = 12, GAP = 20, ROUND = 34;   // what is selected keeps INSET to the edge of its piece, on every side; themes/liquid.css lays it out for that
   var on = false, list = [], drawn = {}, holders = {}, then = null;
   function shown(e) { return !e.hidden && e.offsetHeight > 0; }
   function around(group, side) {
     var a = group[0].getBoundingClientRect(), b = group[group.length - 1].getBoundingClientRect();
-    return { x: a.left - side, y: a.top, w: Math.max(a.right, b.right) - a.left + 2 * side, h: b.bottom - a.top };
+    return { pad: pad(group[0]), x: a.left - side, y: a.top, w: Math.max(a.right, b.right) - a.left + 2 * side, h: b.bottom - a.top };
   }
+  // An input is a piece itself, and a row is a little higher than what is drawn when it is selected
+  function pad(e) { return e.classList.contains('input') ? 0 : e.classList.contains('row') && !e.classList.contains('big') || e.classList.contains('option') || e.id === 'hero' || e.classList.contains('foot') ? 8 : INSET; }
   // Some air above and below, but never so much that two pieces touch.
   function air(out) {
-    var edges = out.map(function (p) { return [p.y, p.y + p.h]; });
-    out.forEach(function (p, i) {
-      var up = i ? Math.min(PAD, (edges[i][0] - edges[i - 1][1] - GAP) / 2) : PAD, down = i < out.length - 1 ? Math.min(PAD, (edges[i + 1][0] - edges[i][1] - GAP) / 2) : PAD;
-      p.y -= up; p.h += up + down;
+    out.reduce(function (a, b) {
+      var part = Math.min(1, Math.max(0, b.y - a.y - a.h - GAP) / (a.pad + b.pad));
+      a.down = a.pad * part; b.up = b.pad * part;
+      return b;
     });
+    out.forEach(function (p) { var up = p.up === undefined ? p.pad : p.up; p.y -= up; p.h += up + (p.down === undefined ? p.pad : p.down); });
     return out;
   }
   function quick() {
     var main = $('#main'), bar = $('#bar'), out = [], group = [];
     if (main.hidden) {   // the list of a setting's values
-      var p = air([around([$('#quick .head')].concat([].filter.call(document.querySelectorAll('#quick .option,#quick .field'), shown)), SIDE)])[0];
+      var p = air([around([$('#quick .head')].concat([].filter.call(document.querySelectorAll('#quick .option,#quick .field'), shown)), INSET)])[0];
       p.h = Math.min(p.h, $('#quick').getBoundingClientRect().bottom - p.y);
       return [p];
     }
-    function close() { if (group.length) out.push(around(group, SIDE)); group = []; }
+    function close() { if (group.length) out.push(around(group, INSET)); group = []; }
     [].forEach.call(main.children, function (e) {
       if (e === bar || !shown(e)) return;
       if (e.classList.contains('rule')) return close();
@@ -36,19 +39,16 @@
     close();
     if (!out.length) return [];   // nothing in it yet
     air(out);
-    // The clock and the icons: round, on the middle of the icons, and as high as there is room for
-    var tops = [].map.call(bar.querySelectorAll('.top'), function (e) {
-      var p = around([e], 0), mid = p.y + p.h / 2, h = 2 * Math.min(p.h / 2, out[0].y - GAP - mid);
-      return { x: p.x + (p.w - h) / 2, y: mid - h / 2, w: h, h: h };
-    }), clock = around([bar], SIDE);
-    clock.w = tops[0].x - GAP - clock.x; clock.y = tops[0].y; clock.h = tops[0].h;
-    return [clock].concat(tops, out);
+    var tops = [].map.call(bar.querySelectorAll('.top'), function (e) { return around([e], 0); }), clock = around([bar], INSET);
+    clock.w = tops[0].x - GAP - clock.x;
+    var inputs = [].filter.call(document.querySelectorAll('#inputs .input'), shown).map(function (e) { return around([e], 0); });
+    return [clock].concat(tops, inputs, out.slice(inputs.length ? 1 : 0));
   }
   function full() {
     var tabs = [].filter.call($('#rail').children, shown), row = $('#full .row.focus');
     if ($('#full').classList.contains('solo')) return row ? [around([row], 0)] : [];
-    var body = around([$('#full .body .area')], SIDE), rail = around(tabs.slice(0, -1), PAD), last = around(tabs.slice(-1), PAD), right = body.x + body.w;
-    [rail, last].forEach(function (p) { p.y -= PAD; p.h += 2 * PAD; });
+    var body = around([$('#full .body .area')], INSET), rail = around(tabs.slice(0, -1), INSET), last = around(tabs.slice(-1), INSET), right = body.x + body.w;
+    [rail, last].forEach(function (p) { p.y -= INSET; p.h += 2 * INSET; });
     body.x = rail.x + rail.w + GAP; body.w = right - body.x; body.y = rail.y; body.h = last.y + last.h - rail.y;
     return [rail, last, body];
   }
