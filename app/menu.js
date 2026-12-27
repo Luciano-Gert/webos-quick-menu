@@ -250,7 +250,6 @@
       var v = d.values.slice(), now = row.value();
       // The time that is left on a timer stands between the ones to choose from
       if (spec.k === 'sleepTimer' && Number(now) && v.indexOf(now) < 0) v.splice(v.filter(function (x) { return !(Number(x) > now); }).length, 0, now);
-      if (spec.only) v = v.filter(function (x) { return spec.only.indexOf(x) >= 0 || x === row.value(); });
       return v;
     };
 
