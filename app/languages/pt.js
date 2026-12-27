@@ -1,5 +1,12 @@
 TEXTS.pt = {
   names: {
+    ambient: "Luz ambiente", ambientHost: "Endereço WLED", ambientStatus: "Estado do controlador",
+    ambientHyperHDR: "Gerir HyperHDR", ambientPower: "Luzes", ambientMode: "Modo de luz",
+    ambientBrightness: "Brilho LED", ambientPreset: "Predefinição WLED", ambientColor: "Cor fixa",
+    ambientConnect: "Não configurado", ambientInvalid: "Introduz um IPv4 privado", ambientRefresh: "Verificar ligação",
+    ambientBusy: "A aplicar…", ambientReady: "Ligado", ambientError: "Falha na alteração",
+    ambientCustom: "Personalizado", ambientNoPreset: "Sem predefinição", ambientLive: "TV em direto",
+    ambientManual: "Manual",
     picture: 'Imagem', tone: 'Tons e cores', motion: 'Movimento e ruído', gaming: 'Jogos', sound: 'Som', tv: 'TV', menu: 'Este menu',
     calibration: 'Calibração', network: 'Rede', info: 'Informações', openLg: 'Abrir ajustes da LG', shrink: 'Encolher ao ajustar', tvInfo: 'Info da TV no menu rápido', rooted: 'Com root', notRooted: 'Sem root',
     whiteBalanceColorTemperature: 'Ponto branco', whiteBalanceMethod: 'Balanço de branco', wbPoint: 'Nível', wbRed: 'Vermelho', wbGreen: 'Verde', wbBlue: 'Azul', wbLuminance: 'Luminância',
@@ -26,6 +33,9 @@ TEXTS.pt = {
     darkAreas: 'Sombras', light: 'Brilho', delay: 'Latência', fpsShown: 'FPS na tela', tones: 'Tons HDR', lowLatency: 'Baixa latência'
   },
   help: {
+    ambientHost: "Introduz o IP local do WLED. Deixa vazio para desligar.", ambientStatus: "OK verifica novamente o controlador.", ambientHyperHDR: "Opcional: parar ou iniciar a saída LED da TV na porta 8090.",
+    ambientPower: "Liga ou desliga a fita LED.", ambientMode: "TV em direto aceita a captura; Manual ignora os dados em direto até voltares.", ambientBrightness: "Brilho WLED; a saída em direto pode usar brilho próprio.",
+    ambientPreset: "Escolhe um efeito ou predefinição WLED guardada.", ambientColor: "Escolhe uma cor fixa; muda para Manual.",
     pictureMode: 'O ponto de partida de tudo abaixo.', brightness: 'Alto deixa o preto cinza; baixo esconde detalhes.', colorTemperature: 'Negativo é mais quente, positivo é mais frio.',
     hdrDynamicToneMapping: 'HGIG deixa para o console calibrado. Ligado ajusta cada cena.', energySaving: 'Escurece a tela para economizar.', filmMakerMode: 'Entra sozinho quando o filme pede.',
     peakBrightness: 'Deixa pontos de luz mais brilhantes que o resto.', dynamicContrast: 'Muda o contraste a cada cena.', gamma: 'Valores altos escurecem os meios-tons.', colorGamut: 'Auto segue o que o aparelho envia.',

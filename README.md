@@ -225,6 +225,23 @@ In the full panel, hold OK on a setting until a dot shows next to its name. It i
 
 ![Contrast with its dot in the full panel, and in the quick menu below two other added settings](docs/add-settings.png)
 
+### Ambient lighting (WLED)
+
+In the full panel, open **Ambient lighting** and enter your WLED controller's private IPv4 address. No controller is contacted until you enter an address and visit this page (or pin a lighting setting).
+
+- **Lights:** turn the strip on or off.
+- **Lighting mode:** Live TV accepts the existing screen-capture stream; Manual temporarily ignores live packets so WLED effects can run.
+- **LED brightness:** adjusts WLED's brightness. A capture renderer configured to force maximum brightness can override it.
+- **WLED preset:** choose an existing named preset from the controller. Create or edit presets in WLED itself.
+- **Static color:** use a built-in solid color without changing the LED layout.
+- **Manage HyperHDR:** optional; for HyperHDR already running locally on the TV at port 8090, this switches the default instance's LED output off before manual effects or power-off, and on again for Live TV. It does not install, stop or restart the grabber.
+
+Hold OK on a lighting control to pin it in the quick menu. The menu does not poll the lights while hidden. It reads the controller when the lighting page is selected, or when the menu opens with a lighting pin, and checks the reported state after changes. The status row can retry a connection. Empty the address to disconnect it. Manual mode uses WLED's realtime override (cleared by selecting Live TV or by restarting WLED).
+
+Tested on the LG OLED55BX6LB (webOS 5.6.2, firmware 04.64.00) with WLED 0.15.4 and local HyperHDR, including settings persistence after a TV restart. The webOS 26 installer package can be built from the same source, but Ambient lighting still needs hardware testing on newer webOS versions.
+
+This integration is for WLED controllers, not a new capture engine. A working PicCap/HyperHDR or other realtime source is needed for live colors. An HTTP API reachable from the TV is required; WLED firmware and capture options can affect live brightness and whether power-off is respected without HyperHDR coordination.
+
 ### Menu options
 
 The full panel has a page for the menu itself, *This menu*:

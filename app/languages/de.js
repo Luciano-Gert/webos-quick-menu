@@ -1,6 +1,13 @@
 // The words of LG's own German menus where they are good German, so that people find what they know.
 TEXTS.de = {
   names: {
+    ambient: "Umgebungslicht", ambientHost: "WLED-Adresse", ambientStatus: "Gerätestatus",
+    ambientHyperHDR: "HyperHDR steuern", ambientPower: "Licht", ambientMode: "Lichtmodus",
+    ambientBrightness: "LED-Helligkeit", ambientPreset: "WLED-Preset", ambientColor: "Statische Farbe",
+    ambientConnect: "Nicht eingerichtet", ambientInvalid: "Private IPv4-Adresse eingeben", ambientRefresh: "Verbindung prüfen",
+    ambientBusy: "Wird angewendet…", ambientReady: "Verbunden", ambientError: "Änderung fehlgeschlagen",
+    ambientCustom: "Individuell", ambientNoPreset: "Kein Preset", ambientLive: "Live-TV",
+    ambientManual: "Manuell",
     picture: 'Bild', tone: 'Kontrast und Farbe', motion: 'Bewegung', gaming: 'Gaming', sound: 'Ton', tv: 'TV', menu: 'Dieses Menü',
     calibration: 'Kalibrierung', network: 'Netzwerk', info: 'Info', openLg: 'LG-Einstellungen öffnen', shrink: 'Beim Anpassen verkleinern', tvInfo: 'TV-Infos im Schnellmenü', rooted: 'Mit Root', notRooted: 'Ohne Root',
     whiteBalanceColorTemperature: 'Weißpunkt', whiteBalanceMethod: 'Weißabgleich', wbPoint: 'Stufe', wbRed: 'Rot', wbGreen: 'Grün', wbBlue: 'Blau', wbLuminance: 'Leuchtdichte',
@@ -28,6 +35,9 @@ TEXTS.de = {
     darkAreas: 'Schatten', light: 'Helligkeit', delay: 'Input-Lag', fpsShown: 'FPS-Zähler', tones: 'Tone Mapping', lowLatency: 'Low Latency'
   },
   help: {
+    ambientHost: "Lokale IP des WLED-Geräts eingeben. Leer lassen zum Trennen.", ambientStatus: "OK prüft die Verbindung erneut.", ambientHyperHDR: "Optional: LED-Ausgabe auf diesem TV an Port 8090 stoppen oder starten.",
+    ambientPower: "LED-Streifen ein- oder ausschalten.", ambientMode: "Live-TV nutzt die Aufnahme; Manuell ignoriert Live-Daten bis zur Rückkehr.", ambientBrightness: "WLED-Helligkeit; die Live-Ausgabe kann eine eigene Helligkeit nutzen.",
+    ambientPreset: "Gespeicherten WLED-Effekt oder Preset wählen.", ambientColor: "Statische Farbe wählen; wechselt zu Manuell.",
     pictureMode: 'Die Grundlage für alles Weitere.', brightness: 'Zu hoch macht Schwarz grau, zu niedrig schluckt Details.', colorTemperature: 'Negativ ist wärmer, positiv ist kühler.',
     hdrDynamicToneMapping: 'HGIG: Die Konsole regelt es. Ein: Jede Szene wird angepasst.', energySaving: 'Dunkelt das Bild ab, um Strom zu sparen.', filmMakerMode: 'Schaltet sich ein, wenn ein Film es vorgibt.',
     peakBrightness: 'Lässt kleine Lichter heller strahlen als den Rest.', dynamicContrast: 'Passt den Kontrast Szene für Szene an.', gamma: 'Höhere Werte dunkeln die Mitteltöne ab.', colorGamut: 'Auto richtet sich nach dem Signal des Geräts.',

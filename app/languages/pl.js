@@ -1,5 +1,12 @@
 TEXTS.pl = {
   names: {
+    ambient: "Podświetlenie", ambientHost: "Adres WLED", ambientStatus: "Stan sterownika",
+    ambientHyperHDR: "Steruj HyperHDR", ambientPower: "Światła", ambientMode: "Tryb oświetlenia",
+    ambientBrightness: "Jasność LED", ambientPreset: "Preset WLED", ambientColor: "Stały kolor",
+    ambientConnect: "Nie skonfigurowano", ambientInvalid: "Wpisz prywatny adres IPv4", ambientRefresh: "Sprawdź połączenie",
+    ambientBusy: "Stosowanie…", ambientReady: "Połączono", ambientError: "Zmiana nie powiodła się",
+    ambientCustom: "Własny", ambientNoPreset: "Brak presetu", ambientLive: "TV na żywo",
+    ambientManual: "Ręczny",
     picture: 'Obraz', tone: 'Tony i kolory', motion: 'Ruch i szum', gaming: 'Gry', sound: 'Dźwięk', tv: 'Telewizor', menu: 'To menu',
     calibration: 'Kalibracja', network: 'Sieć', info: 'Informacje', openLg: 'Otwórz ustawienia LG', shrink: 'Zmniejsz przy regulacji', tvInfo: 'Dane TV w szybkim menu', rooted: 'Z rootem', notRooted: 'Bez roota',
     whiteBalanceColorTemperature: 'Punkt bieli', whiteBalanceMethod: 'Balans bieli', wbPoint: 'Poziom', wbRed: 'Czerwony', wbGreen: 'Zielony', wbBlue: 'Niebieski', wbLuminance: 'Luminancja',
@@ -27,6 +34,9 @@ TEXTS.pl = {
     darkAreas: 'Cienie', light: 'Jasność', delay: 'Opóźnienie', fpsShown: 'Licznik FPS', tones: 'Tony HDR', lowLatency: 'ALLM'
   },
   help: {
+    ambientHost: "Wpisz lokalny adres IP WLED. Pozostaw puste, aby rozłączyć.", ambientStatus: "OK ponownie sprawdza sterownik.", ambientHyperHDR: "Opcjonalnie: zatrzymaj lub uruchom wyjście LED TV na porcie 8090.",
+    ambientPower: "Włącz lub wyłącz taśmę LED.", ambientMode: "TV na żywo przyjmuje obraz; Ręczny ignoruje dane na żywo do zmiany trybu.", ambientBrightness: "Jasność WLED; wyjście na żywo może mieć własną jasność.",
+    ambientPreset: "Wybierz zapisany efekt lub preset WLED.", ambientColor: "Wybierz stały kolor; przełącza na tryb Ręczny.",
     pictureMode: 'Punkt wyjścia dla wszystkich ustawień poniżej.', brightness: 'Za wysoko: szara czerń. Za nisko: brak szczegółów.', colorTemperature: 'Wartości ujemne są cieplejsze, dodatnie chłodniejsze.',
     hdrDynamicToneMapping: 'HGIG: decyduje konsola. Wł.: dopasowuje każdą scenę.', energySaving: 'Przyciemnia ekran, by zużywać mniej prądu.', filmMakerMode: 'Włącza się sam, gdy film tego wymaga.',
     peakBrightness: 'Małe jasne punkty świecą mocniej niż reszta.', dynamicContrast: 'Zmienia kontrast dla każdej sceny.', gamma: 'Wyższe wartości przyciemniają tony średnie.', colorGamut: 'Auto dopasowuje się do sygnału z urządzenia.',

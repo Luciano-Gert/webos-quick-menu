@@ -1,6 +1,13 @@
 // The spaces before : ; ? ! and inside « » are ones that do not break
 TEXTS.fr = {
   names: {
+    ambient: "Éclairage ambiant", ambientHost: "Adresse WLED", ambientStatus: "État du contrôleur",
+    ambientHyperHDR: "Gérer HyperHDR", ambientPower: "Lumières", ambientMode: "Mode éclairage",
+    ambientBrightness: "Luminosité LED", ambientPreset: "Préréglage WLED", ambientColor: "Couleur fixe",
+    ambientConnect: "Non configuré", ambientInvalid: "Saisir une IPv4 privée", ambientRefresh: "Vérifier la connexion",
+    ambientBusy: "Application…", ambientReady: "Connecté", ambientError: "Échec du changement",
+    ambientCustom: "Personnalisé", ambientNoPreset: "Aucun préréglage", ambientLive: "TV en direct",
+    ambientManual: "Manuel",
     picture: 'Image', tone: 'Tons et couleurs', motion: 'Mouvement et bruit', gaming: 'Jeux', sound: 'Son', tv: 'Téléviseur', menu: 'Ce menu',
     calibration: 'Calibrage', network: 'Réseau', info: 'Informations', openLg: 'Ouvrir les réglages LG', shrink: 'Réduire pendant le réglage', tvInfo: 'Infos TV dans le menu', rooted: 'Avec root', notRooted: 'Sans root',
     whiteBalanceColorTemperature: 'Point blanc', whiteBalanceMethod: 'Balance des blancs', wbPoint: 'Niveau', wbRed: 'Rouge', wbGreen: 'Vert', wbBlue: 'Bleu', wbLuminance: 'Luminance',
@@ -28,6 +35,9 @@ TEXTS.fr = {
     darkAreas: 'Ombres', light: 'Luminosité', delay: 'Latence', fpsShown: 'Compteur FPS', tones: 'Tone mapping', lowLatency: 'Faible latence'
   },
   help: {
+    ambientHost: "Saisir l’IP locale de WLED. Laisser vide pour déconnecter.", ambientStatus: "OK vérifie à nouveau le contrôleur.", ambientHyperHDR: "Facultatif : arrêter ou démarrer la sortie LED du TV sur le port 8090.",
+    ambientPower: "Allumer ou éteindre le ruban LED.", ambientMode: "TV en direct accepte la capture ; Manuel ignore les données en direct jusqu’au retour.", ambientBrightness: "Luminosité WLED ; la sortie en direct peut avoir sa propre luminosité.",
+    ambientPreset: "Choisir un effet ou préréglage WLED enregistré.", ambientColor: "Choisir une couleur fixe ; passe en mode Manuel.",
     pictureMode: 'Le point de départ de tout ce qui suit.', brightness: 'Trop haut : noir gris. Trop bas : détails perdus.', colorTemperature: 'Négatif : plus chaud. Positif : plus froid.',
     hdrDynamicToneMapping: 'HGIG : la console décide. Activé : réglé à chaque scène.', energySaving: 'Assombrit l’écran pour consommer moins.', filmMakerMode: 'S’active tout seul quand un film le demande.',
     peakBrightness: 'Rend les petits reflets plus brillants que le reste.', dynamicContrast: 'Change le contraste scène par scène.', gamma: 'Une valeur haute assombrit les tons moyens.', colorGamut: 'Auto suit ce que l’appareil envoie.',

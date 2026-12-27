@@ -1,5 +1,9 @@
 TEXTS.en = {
   names: {
+    ambient: 'Ambient lighting', ambientHost: 'WLED address', ambientStatus: 'Controller status', ambientHyperHDR: 'Manage HyperHDR',
+    ambientPower: 'Lights', ambientMode: 'Lighting mode', ambientBrightness: 'LED brightness', ambientPreset: 'WLED preset', ambientColor: 'Static color',
+    ambientConnect: 'Not configured', ambientInvalid: 'Enter a private IPv4 address', ambientRefresh: 'Check connection', ambientBusy: 'Applying…', ambientReady: 'Connected',
+    ambientError: 'Change failed', ambientCustom: 'Custom', ambientNoPreset: 'No preset', ambientLive: 'Live TV', ambientManual: 'Manual',
     picture: 'Picture', tone: 'Tone and color', motion: 'Motion and noise', gaming: 'Gaming', sound: 'Sound', tv: 'TV', menu: 'This menu',
     calibration: 'Calibration', network: 'Network', info: 'Info', openLg: 'Open LG settings', shrink: 'Shrink while adjusting', tvInfo: 'TV info in the quick menu', rooted: 'Rooted', notRooted: 'Not rooted',
     whiteBalanceColorTemperature: 'White point', whiteBalanceMethod: 'White balance', wbPoint: 'Level', wbRed: 'Red', wbGreen: 'Green', wbBlue: 'Blue', wbLuminance: 'Luminance',
@@ -30,6 +34,10 @@ TEXTS.en = {
     darkAreas: 'Dark areas', light: 'Brightness', delay: 'Input delay', fpsShown: 'FPS counter', tones: 'Tone mapping', lowLatency: 'Low latency'
   },
   help: {
+    ambientHost: 'Enter the local IP of your WLED controller. Leave empty to disconnect.', ambientStatus: 'OK checks the controller again.',
+    ambientHyperHDR: 'Optional: stop or start LED output on this TV at port 8090.', ambientPower: 'Turn the LED strip on or off.',
+    ambientMode: 'Live TV accepts capture; Manual ignores live data until you switch back.', ambientBrightness: 'WLED brightness; live output may use its own brightness.',
+    ambientPreset: 'Choose a saved WLED effect or lighting preset.', ambientColor: 'Choose a static color; switches to Manual.',
     pictureMode: 'The starting point for everything below.', brightness: 'Too high turns black grey; too low hides shadow detail.',
     colorTemperature: 'Negative is warmer, positive is cooler.',
     hdrDynamicToneMapping: 'HGIG leaves it to a calibrated console. On adjusts each scene.', energySaving: 'Dims the screen to save power.',
