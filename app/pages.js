@@ -51,7 +51,7 @@
       p('colorTemperature'), p('hdrDynamicToneMapping'), s('aspectRatio', 'arcPerApp', { app: true }),
       p('energySaving'), p('eyeComfortMode'), p('filmMakerMode')] },
     { id: 'sound', rows: [
-      s('sound', 'soundMode'), s('sound', 'soundOutput', { only: ['tv_speaker', 'external_arc', 'external_optical'] }), { act: 'bluetooth' },
+      s('sound', 'soundMode'), s('sound', 'soundOutput'), { act: 'bluetooth' },
       s('sound', 'audioBalance'), s('sound', 'autoVolume'), s('sound', 'supportATMOS'), s('sound', 'volumeControl'),
       s('sound', 'avSync'), s('sound', 'avSyncSpeaker'), s('sound', 'eArcSupport'), s('sound', 'soundOutputDigital'),
       audio(1), audio(2), audio(3), audio(4), s('sound', 'tvSetupConfiguration'), s('sound', 'tvPowerSound')] },
