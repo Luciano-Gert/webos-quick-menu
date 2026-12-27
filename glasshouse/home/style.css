@@ -1,5 +1,5 @@
-/* Hide the "Last watched" source block but keep the picture plate (needs showLastOn on) */
-#source{visibility:hidden!important}
+/* Hide the "Last watched" source block but keep the picture plate (needs showLastOn on); keep it visible in the IPTV guide */
+#stage:not(.guiding) #source{visibility:hidden!important}
 /* No status line ("Connected" / "Last watched" / "Nothing connected") on input tiles */
 .dev .st{display:none!important}
 /* Full app names: wrap to two lines instead of "..." */
