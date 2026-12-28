@@ -80,7 +80,7 @@ if [ "$1" = update ] || [ "$1" = updating ]; then
     luna-send -i luna://org.webosbrew.hbchannel.service/install "{\"id\":\"io.github.lucianogert.quickmenu\",\"ipkUrl\":\"$2\",\"ipkHash\":\"$3\",\"subscribe\":true}" > $RUN.log 2>&1 & L=$!
     # It is over when Homebrew Channel says so, or when the new version has been there for a while
     while [ $I -lt 300 ] && [ $THERE -lt 20 ] && ! grep -qE '"finished": *true|"returnValue": *false' $RUN.log; do sleep 1; I=$((I+1)); got && THERE=$((THERE+1)); done
-    kill $L 2>/dev/null
+    kill $L 2>/dev/null; got || sleep 5
   fi
   if got; then
     sh $PACK/install.sh $(cat $ROOT/state/parts) && [ "$(cat $ROOT/VERSION)" = "$WANT" ] && sh $ROOT/install.sh status | grep -q '^menu: on' && SAY=$5 && END=done
