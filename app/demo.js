@@ -33,7 +33,7 @@
       return { id: 'HDMI_' + n, port: n, appId: 'com.webos.app.hdmi' + n, label: (demo.names || ['Apple TV', 'PlayStation 5', 'Mac', 'Nintendo Switch'])[n - 1], hdmiSignalExist: n < 3 };
     });
     else if (method === 'getStatus' && /connectionmanager/.test(uri)) { r.wifi = wifi; r.wired = { state: 'disconnected' }; }
-    else if (method === 'getstatus') r.networkInfo = { signalBars: demo.bars };
+    else if (method === 'getstatus') { r.networkInfo = { signalBars: demo.bars }; if (demo.wifi.state === 'connected') Object.assign(r.networkInfo, { ssid: demo.wifi.ssid, displayName: demo.wifi.displayName || demo.wifi.ssid, profileId: 1 }); }
     else if (method === 'getinfo') r.wifiInfo = { macAddress: '00:11:22:33:44:55' };
     else if (method === 'findnetworks') { fail = !!demo.wifiOff; r.foundNetworks = nets; }
     else if (method === 'setstate') {   // like the TV: switched off reads as "disconnected", and on takes a while to connect

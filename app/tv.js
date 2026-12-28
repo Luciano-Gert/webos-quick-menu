@@ -174,7 +174,9 @@
     // Switched off and merely not connected look the same to the connection manager; the Wi-Fi service may tell them apart.
     status: function () {
       return Promise.all([call(CM + 'getStatus'), call(WIFI + 'getstatus').catch(function () { return {}; })]).then(function (r) {
-        r[0].bars = (r[1].networkInfo || {}).signalBars;
+        var n = r[1].networkInfo || {};
+        r[0].bars = n.signalBars;
+        if (n.ssid) r[0].used = { ssid: n.ssid, name: n.displayName || n.ssid, bars: n.signalBars || 0, profile: n.profileId, state: '', security: '', band: '', group: '' };
         // webOS 6 only gives the channel, as text. 6 GHz uses the same numbers again, but the TVs of that time do not have it.
         var w = r[0].wifi || {}, channel = Number(w.connectedChannel);
         if (!w.connectedFrequency && channel) w.connectedFrequency = (channel > 14 ? 5000 : 2407) + 5 * channel;

@@ -1030,6 +1030,8 @@
         desc.net.fixed = choice(['on', 'off']);
         desc.net.dns = choice(['auto'].concat(Object.keys(DNS), own.dns && own.dns[0] !== l.gateway ? own.dns[0] : []));
       }
+      // Known without a search: the network in use. A search replaces it by all there are.
+      if (r.used && l && l === st.wifi && l.ssid === r.used.ssid && (!nets.length || nets.alone)) { nets = [r.used]; nets.alone = true; }
       drawWifi(); updateAll();
     }
     function status() { return TV.net.status().then(take).catch(function () {}); }
