@@ -19,22 +19,19 @@
     var mine = '', word = '', help = 'updates', busy = false;
     function say(w, h) { word = w; help = h || 'updates'; menu.changed(); }
     function installed() { return TV.version().then(function (v) { mine = v; menu.changed(); return v; }); }
-    function failed() { busy = false; say(Labels.app('failed')); }
+    function failed() { busy = false; say(Labels.app('failed'), 'updateFailed'); }
     function update(to) {
       busy = true; say(Labels.app('working'), 'updating');
-      Promise.resolve(menu.save()).then(function () {
-        return TV.fetchPackage(to, function (percent) { say(Math.round(percent) + '%', 'updating'); });
-      }).then(function () {
-        say(Labels.app('working'), 'updating');
-        return TV.installPackage(Labels.app('done'), Labels.app('failed'));
-      }).then(function () { setTimeout(function () { busy = false; say(''); }, 120000); }).catch(failed);   // by then this page was replaced, or it did not work
+      Promise.resolve(menu.save()).then(function () { return TV.update(to, Labels.app('done'), Labels.app('failed')); })
+        .then(function (end) { if (end !== 'done') throw new Error(end); busy = false; mine = ''; say(''); return installed(); }).catch(failed);
     }
     return {
       read: function () { if (!mine) installed().catch(function () {}); },   // when its page comes up
-      show: function () { return menu.plain(word || mine); },
+      show: function () { return menu.plain(word || mine) || (TV.updates() ? '' : null); },   // there also when the version cannot be read
       help: function () { return Labels.help(help); },
       press: function (s, at) {
         if (busy) return;
+        if (at && at.el) at.el.classList.remove('fresh');   // found: the word "New" makes room for the answer
         busy = true; say(Labels.app('checking'));
         Promise.all([TV.newest().then(read), installed()]).then(function (r) {
           busy = false;

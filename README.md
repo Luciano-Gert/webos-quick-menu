@@ -305,7 +305,7 @@ An update keeps your logos and all of the menu's settings, and anything new in i
 | **Remove** | open the **Quick Menu** app and choose **Remove**. Install it again first if you took it off | `sh /var/lib/webos-quick-menu/install.sh remove` |
 | **See how it is doing** | open the **Quick Menu** app | `sh /var/lib/webos-quick-menu/install.sh status` |
 
-Uninstalling the Quick Menu app alone does not remove the menu. If the power goes out during an update on webOS 26, the TV goes back to the version before it, with your logos.
+Uninstalling the Quick Menu app alone does not remove the menu. If the TV is turned off or loses power during an update, nothing is lost: on webOS 26 it goes back to the version before, and on webOS 25 and below it finishes the update after the next start.
 
 ## Report a bug
 

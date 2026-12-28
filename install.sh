@@ -6,7 +6,7 @@
 #   sh install.sh menu home splash banner      only what you name
 #   sh install.sh page             the logo page without Glasshouse, until "page off" or 15 quiet minutes
 #   sh install.sh button           the Settings button opens the menu again, if it was given another job in Glasshouse
-#   sh install.sh update           an update with the parts that are there now, in the background: the menu's "Check for updates"
+#   sh install.sh update ...       downloads and installs a version with the parts that are there now: the menu's "Check for updates"
 #   sh install.sh remove           takes everything out again      sh install.sh status
 #   sh install.sh report           what a bug report needs: the TV, its software, and the log of the last installation
 #     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
@@ -59,14 +59,27 @@ report() {
 }
 [ "$1" = report ] && { report; exit 0; }
 [ "$(id -u)" = 0 ] || { echo "run this as root on the TV"; exit 1; }
-# Asked by the menu itself, which is replaced meanwhile: so this goes on alone, and a message of the TV says how it went ($2 or $3).
+# Asked by the menu itself: update <address> <checksum> <message when done> <message when not>. It goes on alone, because the menu may be
+# closed and is replaced meanwhile. Homebrew Channel downloads the app and compares its checksum, and the installation inside it does the rest.
 if [ "$1" = update ] || [ "$1" = updating ]; then
   [ -s $ROOT/state/parts ] || { echo "not installed"; exit 1; }
-  [ "$1" = update ] && { (setsid sh "$0" updating "$2" "$3" </dev/null >/dev/null 2>&1 &); echo started; exit 0; }
-  sleep 1; SAY=$3   # the menu gets its answer first
-  sh "$0" $(cat $ROOT/state/parts) && [ "$(cat $ROOT/VERSION)" = "$(cat "$HERE/VERSION")" ] && sh $ROOT/install.sh status | grep -q '^menu: on' && SAY=$2
-  [ -n "$SAY" ] && luna-send -w 3000 -n 1 luna://com.webos.notification/createToast "{\"sourceId\":\"io.github.lucianogert.quickmenu\",\"message\":\"$SAY\"}"
-  exit 0
+  RUN=/tmp/quick-menu-update; I=0; PACK=/media/developer/apps/usr/palm/applications/io.github.lucianogert.quickmenu/project
+  busy() { kill -0 "$(cat $RUN.pid 2>/dev/null)" 2>/dev/null; }
+  if [ "$1" = update ]; then
+    shift; busy || { rm -f $RUN.*; (setsid sh "$0" updating "$@" </dev/null >/dev/null 2>&1 &); }
+    while [ ! -s $RUN.end ] && [ $I -lt 400 ]; do sleep 1; I=$((I+1)); done
+    cat $RUN.end 2>/dev/null; exit 0
+  fi
+  busy && exit 0
+  echo $$ > $RUN.pid; SAY=$5; END=failed
+  luna-send -i luna://org.webosbrew.hbchannel.service/install "{\"id\":\"io.github.lucianogert.quickmenu\",\"ipkUrl\":\"$2\",\"ipkHash\":\"$3\",\"subscribe\":true}" > $RUN.log 2>&1 & L=$!
+  while [ $I -lt 300 ] && kill -0 $L 2>/dev/null && ! grep -qE '"finished": *true|"returnValue": *false' $RUN.log; do sleep 1; I=$((I+1)); done
+  kill $L 2>/dev/null
+  if grep -qE '"finished": *true' $RUN.log; then
+    sh $PACK/install.sh $(cat $ROOT/state/parts) && [ "$(cat $ROOT/VERSION)" = "$(cat $PACK/VERSION)" ] && sh $ROOT/install.sh status | grep -q '^menu: on' && SAY=$4 && END=done
+  else say "update: $(tail -n 1 $RUN.log)"; fi
+  luna-send -w 3000 -n 1 luna://com.webos.notification/createToast "{\"sourceId\":\"io.github.lucianogert.quickmenu\",\"message\":\"Quick Menu: $SAY\"}"
+  echo $END > $RUN.end; rm -f $RUN.pid; exit 0
 fi
 # Older TVs: LG's menu is part of the system there and not an app, so it is not replaced. The menu is added next to it: see webos5/.
 if [ ! -d $LGMENU ] && [ -d /usr/lib/qt5/qml/QuickSettings ] && [ -f "$HERE/webos5/install.sh" ]; then
@@ -124,7 +137,10 @@ case "$1" in
         menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
     [ -n "$PARTS" ] || PARTS=menu
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
-    case "$PARTS" in *home*) [ -f $G/lib/home.js ] || { echo "home needs Glasshouse, which is not installed"; exit 1; } ;; esac
+    case "$PARTS" in *home*) if [ ! -f $G/lib/home.js ]; then
+      want home || { echo "home needs Glasshouse, which is not installed"; exit 1; }
+      echo "Glasshouse is gone, so its home is left out"; PARTS="$(echo "$PARTS" | sed 's/home//') alone"   # an update goes on without it
+    fi ;; esac
     [ -d $LGMENU ] || { echo "not possible on this TV yet: LG's quick menu is not an app here, so there is nothing to replace"; exit 1; }
     mkdir -p $ROOT/state $ROOT/splash; back
     if [ "$HERE" != $ROOT ]; then

@@ -10,6 +10,7 @@ APPS=/media/developer/apps/usr/palm/applications
 DATA=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/50-quick-menu
 SCRIPT=$DATA/settings-key.js   # what the window manager runs for the button
 KEYS=/home/root/.config/lginputhook/keybinds.json
+CUT=$DATA/state/unfinished   # there while the app is replaced, with the folder it comes from: after a loss of power the hook goes on from there
 KEY=139   # the Settings button, as LG Input Hook names it
 HERE=$(cd "$(dirname "$0")" && pwd); MINE=$APPS/$ID/mine
 luna() { luna-send -w 25000 -n 1 "luna://$1" "$2" 2>&1; }
@@ -25,7 +26,8 @@ pack() {
     (cd "$T" && node "$HERE/ipk.js" app.ipk debian-binary control.tar.gz data.tar.gz) && echo "$T/app.ipk"
 }
 # Your logos and what the menu remembers are inside the app, and go with it when it is removed: $DATA/mine is their copy.
-keep() { [ -d $MINE ] || return 0; rm -rf $DATA/mine.new; mkdir -p $DATA && cp -R $MINE $DATA/mine.new && rm -rf $DATA/mine && mv $DATA/mine.new $DATA/mine; }
+# After an installation that was cut off, that copy is the good one.
+keep() { [ -d $MINE ] || return 0; [ -s $CUT ] && [ -d $DATA/mine ] && return 0; rm -rf $DATA/mine.new; mkdir -p $DATA && cp -R $MINE $DATA/mine.new && rm -rf $DATA/mine && mv $DATA/mine.new $DATA/mine; }
 # The TV answers before the app is really gone, and what is half gone must not be copied or installed over.
 take_off() { luna com.webos.appInstallService/dev/remove "{\"id\":\"$1\"}" >/dev/null; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do [ -d $APPS/$1 ] || break; sleep 1; done; sleep 1; }
 stop_bridge() { [ -e /tmp/qm-bridge.pid ] && kill "$(cat /tmp/qm-bridge.pid)" 2>/dev/null; rm -f /tmp/qm-bridge.pid; }
@@ -41,6 +43,7 @@ button() {
 install_app() {
   IPK=$(pack) || { echo "could not pack the app"; return 1; }
   keep || { echo "copy failed, is the TV's storage full?"; return 1; }
+  mkdir -p $DATA/state; (cd "$HERE/.." && pwd) > $CUT; sync
   take_off $ID
   # Whether it worked is seen from the list of apps, not from the progress it prints.
   luna-send -w 25000 -n 12 luna://com.webos.appInstallService/dev/install "{\"id\":\"$ID\",\"ipkUrl\":\"$IPK\",\"subscribe\":true}" >/dev/null 2>&1
@@ -57,7 +60,7 @@ case "${1:-on}" in
     # The first version of this script used the installer app's id. The installer app carries the project, that version did not.
     OLD=${ID%.panel}; [ -d $APPS/$OLD ] && [ ! -d $APPS/$OLD/project ] && take_off $OLD
     stop_bridge   # or it would load the menu again while that is being replaced. An update brings its own bridge
-    install_app || { [ -s $HOOK ] && QM_INSTALL=1 sh $HOOK; exit 1; }
+    install_app || { rm -f $CUT; [ -s $HOOK ] && QM_INSTALL=1 sh $HOOK; exit 1; }
     mkdir -p $DATA/state $MINE; [ -d $DATA/mine ] && cp -R $DATA/mine/. $MINE/
     # The rest lies as on webOS 26, so the logo page and the tools are the same ones.
     if [ "$(cd "$HERE/.." && pwd)" != $DATA ]; then
@@ -72,7 +75,14 @@ case "${1:-on}" in
 # webOS Quick Menu: bridge for the menu page. Undo: sh /var/lib/webos-quick-menu/install.sh off
 D=/var/lib/webos-quick-menu
 APP=/media/developer/apps/usr/palm/applications/io.github.lucianogert.quickmenu.panel
-[ -d "$APP" ] || exit 0
+# The power went out during an installation: once more, when the TV has started. If what it came from is gone, at least the logos are put back
+P=$(cat $D/state/unfinished 2>/dev/null)
+if [ -z "$QM_INSTALL" ] && [ -n "$P" ]; then
+  [ -s "$P/install.sh" ] && { (setsid sh -c 'sleep 20; sh "$0/install.sh" panel' "$P" </dev/null >/dev/null 2>&1 &); exit 0; }
+  [ -d "$APP" ] && mkdir -p "$APP/mine" && cp -R $D/mine/. "$APP/mine/"; rm -f $D/state/unfinished
+fi
+# Without the menu, the Settings button is LG's again
+[ -d "$APP" ] || { [ -f $D/settings-key.js ] && node $D/webos5/key.js off $D/settings-key.js; exit 0; }
 mkdir -p "$APP/mine"
 # residency close: a hidden overlay keeps the keyboard focus and freezes the app under it (Luma, for one). The bridge loads it again
 printf 'window.QM_BRIDGE={port:1843,token:"%s"};\nif (window.MENU_CONFIG) MENU_CONFIG.residency = "close";\n' "$(cat $D/token)" > "$APP/mine/bridge.js"
@@ -86,7 +96,8 @@ HOOKEOF
     QM_INSTALL=1 sh $HOOK
     echo panel > $DATA/state/parts
     echo "Your logos: sh $DATA/install.sh page"
-    button || { echo "The Settings button needs LG Input Hook: install it from Homebrew Channel, and open it once"; exit 1; }
+    button; B=$?; rm -f $CUT
+    [ $B = 0 ] || { echo "The Settings button needs LG Input Hook: install it from Homebrew Channel, and open it once"; exit 1; }
     node $DATA/tools/button.js; echo "on" ;;
   status)
     [ -f $DATA/state/parts ] || { echo "not installed"; exit 0; }
@@ -95,7 +106,7 @@ HOOKEOF
     node $DATA/tools/button.js ;;
   off|remove)
     sh "$HERE/../install.sh" page off; keep
-    node "$HERE/key.js" off $SCRIPT; hook off; stop_bridge; rm -f $HOOK $DATA/state/parts
+    node "$HERE/key.js" off $SCRIPT; hook off; stop_bridge; rm -f $HOOK $DATA/state/parts $CUT
     take_off $ID
     echo "Removed. $DATA is no longer used, it still has your logos."
     echo "off" ;;

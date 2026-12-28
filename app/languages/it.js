@@ -31,7 +31,7 @@ TEXTS.it = {
     darkAreas: 'Zone scure', light: 'Luminosità', delay: 'Ritardo input', fpsShown: 'Contatore FPS', tones: 'Tone mapping', lowLatency: 'Bassa latenza'
   },
   help: {
-    signal: 'Risoluzione, HDR e VRR in basso, FPS reali nei giochi.', updates: 'Controlla solo quando premi OK.', updateNow: 'Versione {n} disponibile. Impostazioni e loghi restano.', updating: 'Lascia aperto il menu finché non si chiude da solo.', ambient: 'Aggiunge una pagina per i LED dietro la TV (WLED).',
+    signal: 'Risoluzione, HDR e VRR in basso, FPS reali nei giochi.', updates: 'Controlla solo quando premi OK.', updateNow: 'Versione {n} disponibile. Impostazioni e loghi restano.', updating: 'Puoi chiudere il menu. Il TV avvisa quando ha finito.', updateFailed: 'Controlla Internet o usa Homebrew Channel.', ambient: 'Aggiunge una pagina per i LED dietro la TV (WLED).',
     netSearch: 'La ricerca può interrompere Dolby Atmos FlexConnect.', pointer: 'Off: solo i tasti del telecomando spostano la selezione.',
     ambientHost: 'L’indirizzo IP di WLED. Vuoto: scollegato.', ambientStatus: 'OK verifica nuovamente il controller.', ambientHyperHDR: 'Ferma e riavvia l’uscita LED di HyperHDR.',
     ambientPower: 'Accende o spegne la striscia LED.', ambientMode: 'Manuale ignora la cattura fino al ritorno.', ambientBrightness: 'La cattura può usare una luminosità propria.',

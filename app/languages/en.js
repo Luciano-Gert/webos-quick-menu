@@ -33,7 +33,7 @@ TEXTS.en = {
     darkAreas: 'Dark areas', light: 'Brightness', delay: 'Input delay', fpsShown: 'FPS counter', tones: 'Tone mapping', lowLatency: 'Low latency'
   },
   help: {
-    signal: 'Resolution, HDR and VRR below, real FPS in games.', updates: 'Nothing is checked until you press OK.', updateNow: 'Version {n} is available. Your settings and logos stay.', updating: 'Leave the menu open until it closes by itself.', ambient: 'Adds a page for LED lights behind the TV (WLED).',
+    signal: 'Resolution, HDR and VRR below, real FPS in games.', updates: 'Nothing is checked until you press OK.', updateNow: 'Version {n} is available. Your settings and logos stay.', updating: 'You can close the menu. The TV says when it is done.', updateFailed: 'Check the internet, or use Homebrew Channel.', ambient: 'Adds a page for LED lights behind the TV (WLED).',
     netSearch: 'The search can interrupt Dolby Atmos FlexConnect.', pointer: 'Off: only the buttons of the remote move the selection.',
     ambientHost: 'The IP address of the WLED controller. Empty: off.', ambientStatus: 'OK checks the controller again.', ambientHyperHDR: 'Stops and starts the LED output of HyperHDR on this TV.',
     ambientPower: 'Turn the LED strip on or off.', ambientMode: 'Manual ignores the capture until you go back to Live TV.', ambientBrightness: 'A capture can use a brightness of its own.',

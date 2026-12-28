@@ -30,7 +30,7 @@ TEXTS.tr = {
     darkAreas: 'Gölgeler', light: 'Parlaklık', delay: 'Gecikme', fpsShown: 'FPS sayacı', tones: 'Ton eşleme', lowLatency: 'Az gecikme'
   },
   help: {
-    signal: 'Altta çözünürlük, HDR, VRR; oyunlarda gerçek FPS.', updates: 'Yalnızca OK’a bastığınızda denetler.', updateNow: 'Sürüm {n} hazır. Ayarlarınız ve logolarınız kalır.', updating: 'Menü kendiliğinden kapanana kadar açık bırakın.', ambient: 'TV arkasındaki LED ışıkları için sayfa ekler (WLED).',
+    signal: 'Altta çözünürlük, HDR, VRR; oyunlarda gerçek FPS.', updates: 'Yalnızca OK’a bastığınızda denetler.', updateNow: 'Sürüm {n} hazır. Ayarlarınız ve logolarınız kalır.', updating: 'Menüyü kapatabilirsin. Bitince TV haber verir.', updateFailed: 'İnterneti denetle ya da Homebrew Channel kullan.', ambient: 'TV arkasındaki LED ışıkları için sayfa ekler (WLED).',
     netSearch: 'Arama, Dolby Atmos FlexConnect’i kesebilir.', pointer: 'Kapalı: seçimi yalnızca kumanda tuşları değiştirir.', ambientHost: 'WLED’in IP adresi. Boş: bağlı değil.',
     ambientStatus: 'OK denetleyiciyi yeniden kontrol eder.', ambientHyperHDR: 'HyperHDR’nin LED çıkışını durdurur ve başlatır.', ambientPower: 'LED şeridini açın veya kapatın.',
     ambientMode: 'Manuel, geri dönene kadar yakalamayı yok sayar.', ambientBrightness: 'Yakalama kendi parlaklığını kullanabilir.', ambientPreset: 'Kayıtlı WLED efekti veya ön ayarı seçin.',

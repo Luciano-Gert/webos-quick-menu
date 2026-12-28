@@ -284,7 +284,7 @@
   }
 
   function nextTo(name) { return decodeURI(location.pathname).replace(/[^\/]*$/, name); }
-  var CHANNEL = 'org.webosbrew.hbchannel.service/', HOME = '/var/lib/webos-quick-menu/', PACKAGE = '/media/developer/apps/usr/palm/applications/';
+  var CHANNEL = 'org.webosbrew.hbchannel.service/', HOME = '/var/lib/webos-quick-menu/';
   function asRoot(command, patience) { return call(CHANNEL + 'exec', { command: command }, null, patience, true); }
   function quoted(s) { return "'" + s.replace(/["\\\x00-\x1f]/g, ' ').replace(/'/g, "'\\''") + "'"; }
   // Small pictures of what is on screen: live/picture.py hands one over each time it is asked. take: gets them, ready: now it can be
@@ -362,26 +362,10 @@
         x.send();
       });
     },
-    // Homebrew Channel downloads the Quick Menu app, compares its checksum and installs it. It says how far it is, and when it is done.
-    fetchPackage: function (p, progress) {
-      return new Promise(function (ok, no) {
-        var line = null, silent = 0, params = { id: p.id, ipkUrl: p.url, ipkHash: p.hash, subscribe: true };
-        function end(f, x) { clearTimeout(silent); pending.delete(line); f(x); }
-        function wait() { clearTimeout(silent); silent = setTimeout(function () { end(no, new Error('no answer')); }, 90000); }
-        function heard(text) {
-          var r = {}; try { r = JSON.parse(text); } catch (e) {}
-          if (r.returnValue === false || r.errorText) return end(no, new Error(r.errorText));
-          if (r.finished) return end(ok);
-          wait(); if (r.progress !== undefined) progress(r.progress);
-        }
-        wait();
-        if (!Bridge) return root.demoListen(CHANNEL + 'install', params, function (r) { heard(JSON.stringify(r)); });
-        line = new Bridge(); pending.add(line); line.onservicecallback = heard;
-        line.call('luna://' + CHANNEL + 'install', JSON.stringify(params));
-      });
+    // The whole update, which goes on without this page. Answers "done" or "failed" if the page is still there then.
+    update: function (p, done, failed) {
+      return asRoot('sh ' + HOME + 'install.sh update ' + [p.url, p.hash, done, failed].map(quoted).join(' '), 420000).then(function (r) { return String(r.stdoutString || '').trim(); });
     },
-    // The installation in that app, which goes on without this page. done, failed: what the TV says at its end
-    installPackage: function (done, failed) { return asRoot("sh '" + PACKAGE + "io.github.lucianogert.quickmenu/project/install.sh' update " + quoted(done) + ' ' + quoted(failed), 15000); },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },
     hide: function () { if (sys && sys.hide) sys.hide(); },

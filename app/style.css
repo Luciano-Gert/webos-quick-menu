@@ -54,7 +54,7 @@ svg{flex:none;display:block}
 
 /* Groups are set apart by empty space, not by lines */
 .rule{flex:none;height:16px}
-.foot{margin-top:auto}
+.foot{height:28px;margin-top:auto}
 
 /* A row: its name, and its value changed in place */
 .row{display:flex;align-items:center;flex:none;height:64px;padding:0 24px;font-size:21px}

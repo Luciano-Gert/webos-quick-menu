@@ -30,7 +30,7 @@ TEXTS.pl = {
     darkAreas: 'Cienie', light: 'Jasność', delay: 'Opóźnienie', fpsShown: 'Licznik FPS', tones: 'Tony HDR', lowLatency: 'ALLM'
   },
   help: {
-    signal: 'Rozdzielczość, HDR i VRR na dole, FPS w grach.', updates: 'Sprawdza dopiero po naciśnięciu OK.', updateNow: 'Dostępna wersja {n}. Ustawienia i logo zostają.', updating: 'Zostaw menu otwarte, aż samo się zamknie.', ambient: 'Dodaje stronę dla diod LED za telewizorem (WLED).',
+    signal: 'Rozdzielczość, HDR i VRR na dole, FPS w grach.', updates: 'Sprawdza dopiero po naciśnięciu OK.', updateNow: 'Dostępna wersja {n}. Ustawienia i logo zostają.', updating: 'Możesz zamknąć menu. Telewizor powie, gdy skończy.', updateFailed: 'Sprawdź internet lub użyj Homebrew Channel.', ambient: 'Dodaje stronę dla diod LED za telewizorem (WLED).',
     netSearch: 'Szukanie może przerwać Dolby Atmos FlexConnect.', pointer: 'Wył.: wybór zmieniają tylko przyciski pilota.', ambientHost: 'Adres IP sterownika WLED. Pusty: rozłączony.',
     ambientStatus: 'OK ponownie sprawdza sterownik.', ambientHyperHDR: 'Zatrzymuje i uruchamia wyjście LED HyperHDR.', ambientPower: 'Włącz lub wyłącz taśmę LED.', ambientMode: 'Ręczny ignoruje obraz TV do zmiany trybu.',
     ambientBrightness: 'Obraz TV może mieć własną jasność.', ambientPreset: 'Wybierz zapisany efekt lub preset WLED.', ambientColor: 'Wybierz stały kolor; przełącza na tryb Ręczny.',
