@@ -251,7 +251,7 @@ You can also hold OK on a setting in the full panel. A dot next to its name show
 
 <img src="docs/arrange-phone.png" width="320" alt="The tab Quick menu on a phone: the inputs and settings, each with a minus, and a plus sign below them">
 
-To go back to how it was, choose *Original quick menu* in [This menu](#menu-options).
+To go back to how it was, choose *Original quick menu* in that tab.
 
 ### Ambient lighting
 
@@ -289,8 +289,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
 | **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
 | **Arrange the quick menu** | [move, remove and add](#make-it-yours) settings and inputs |
-| **Original quick menu** | undoes everything you moved, removed and added. Only there after you changed something |
-| **Selected when opened** | the input that is on, or your first setting |
+| **Start on** | what is already selected when the menu opens: the input that is on, or your first setting |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |

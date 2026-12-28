@@ -103,7 +103,9 @@
     // While arranging it is a plate that moves: see liquid.css
     if (!f || !f.offsetHeight || !lit || $('.arranging #main:not([hidden])')) { goal = drop = null; return; }
     var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 6 : is('big') ? 0 : is('row') || is('option') ? 4 : 0, side = is('top') ? 6 : 0;
-    goal = { x: b.left - o.left + side, y: b.top - o.top + less, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') ? .18 : is('field') ? 0 : 1, panel: panel.id };
+    // A list that scrolls is still on its way: what counts is where the row will be
+    var s = f.parentNode, still = s.y === undefined ? 0 : new WebKitCSSMatrix(getComputedStyle(s).transform).m42 + s.y;
+    goal = { x: b.left - o.left + side, y: b.top - o.top + less - still, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') ? .18 : is('field') ? 0 : 1, panel: panel.id };
     goal.r = Math.min(is('input') ? 34 : 22, goal.h / 2);   // an input is a piece itself; on a piece, its corners less the room to them
     if (!drop || drop.panel !== goal.panel) drop = Object.assign({}, goal);
     else if (Math.abs(drop.y - goal.y) + Math.abs(drop.x - goal.x) + Math.abs(drop.w - goal.w) + Math.abs(drop.h - goal.h) > .5 && !gliding) { before = 0; gliding = true; paint(); }

@@ -227,9 +227,6 @@
     screenOff: { show: function () { return ''; }, press: function () { close(TV.screenOff, 450); } },
     // asked before the page is hidden: a hidden page does not send
     reorder: { show: function () { return ''; }, press: function () { arrange(); } },
-    original: { show: function () { return own.quick ? '' : null; }, press: function (s, row) {
-      sure(row, 'original', 'resetNow', function () { delete own.quick; own.pins = []; saveOwn(); drawRows(); drawInputs(); closeList(); updateAll(); });
-    } },
     restart: { show: function () { return ''; }, press: function (s, row) { sure(row, 'restart', 'restartNow', function () { TV.restart().catch(function () {}); close(); }); } }
   };
   var seen = TV.recollect('quickMenuSeen');
