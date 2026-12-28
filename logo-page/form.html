@@ -19,14 +19,34 @@ button{border:1px solid #4a4744;border-radius:12px;background:none;color:inherit
 .picks .own{width:auto;padding:0 14px;font-size:14px}
 :focus-visible{outline:3px solid #ece7df;outline-offset:2px}
 .show{display:flex;align-items:center;gap:10px;color:inherit;font-size:16px;margin:16px 0 0}.show input{width:20px;height:20px;accent-color:#ece7df}
+nav{display:flex;gap:24px;margin:-8px 0 26px;border-bottom:1px solid #2b2a28}nav button{border:0;border-radius:0;padding:8px 0 11px;color:#a8a49e;font-size:17px}nav button[aria-selected=true]{color:inherit;box-shadow:0 1px 0 #ece7df}
+/* The quick menu, to arrange: everything wobbles and can be dragged */
+#menu{max-width:424px}#menu p{margin-bottom:18px}.seg{display:flex;padding:4px;border-radius:14px;background:#161514;margin-bottom:16px}.seg button{flex:1;border:0;padding:7px 0;color:#a8a49e}.seg button[aria-pressed=true]{background:#33312e;color:inherit;box-shadow:none}
+.group{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.rows{flex-direction:column;flex-wrap:nowrap;gap:5px}
+.it{position:relative;flex:none;height:46px;cursor:grab}.inputs .it{width:calc(50% - 4px);height:96px}.game .inputs .it{width:calc(25% - 6px);height:62px}
+.in{position:relative;height:100%;display:flex;align-items:center;padding:0 16px;border-radius:14px;background:#171615;font:19px Outfit,Manrope,sans-serif;animation:wobble .28s ease-in-out infinite alternate}
+.it:nth-child(2n) .in{animation-delay:-.17s;animation-duration:.29s}.it:nth-child(3n) .in{animation-delay:-.09s;animation-duration:.27s}
+.inputs .in{flex-direction:column;justify-content:center;gap:8px;padding:0 6px;font:15px Manrope,sans-serif;color:#a8a49e;animation-name:wobble-input}.inputs img{height:36px;max-width:90%;object-fit:contain;pointer-events:none}.inputs .name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.game .inputs .name{display:none}.game .inputs img{height:26px}
+@keyframes wobble{from{transform:rotate(-.3deg)}to{transform:rotate(.3deg)}}@keyframes wobble-input{from{transform:rotate(-.9deg)}to{transform:rotate(.9deg)}}
+.in svg,.choice svg{flex:none;width:24px;height:24px;margin-right:14px}.inputs svg{margin:0;width:32px;height:32px}.rows .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grip{flex:none;align-self:stretch;width:46px;margin-right:-16px;touch-action:none;background:linear-gradient(#a8a49e,#a8a49e) 50% calc(50% - 4px)/20px 2px no-repeat,linear-gradient(#a8a49e,#a8a49e) 50% calc(50% + 4px)/20px 2px no-repeat}
+.less{position:absolute;z-index:1;left:-8px;top:-8px;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:linear-gradient(#000,#000) 50% 50%/12px 3px no-repeat,#8d8984}.less::after{content:'';position:absolute;left:-8px;top:-8px;right:-8px;bottom:-8px}
+.lifted{z-index:2}.lifted .in{animation:none;background:#2b2a28;transform:scale(1.04);box-shadow:0 12px 30px rgba(0,0,0,.8)}
+.free{padding:0;border-width:2px;border-radius:14px;color:#a8a49e;display:grid;place-items:center;cursor:pointer}.free svg{width:24px;height:24px}
+#choices{position:fixed;z-index:5;left:0;top:0;right:0;bottom:0;overflow:auto;background:#000;padding:24px 20px}#choices>div{max-width:424px;margin:auto}#choices .back{display:flex;align-items:center;width:100%;border:0;padding:8px 0 14px;font:27px Outfit,Manrope,sans-serif}#choices .back svg{width:26px;height:26px;margin-right:12px}
+.choice{display:flex;align-items:center;width:100%;border:0;padding:12px 4px;font:19px Outfit,Manrope,sans-serif;text-align:left}.choice span{flex:1}.choice .more{margin:0;color:#a8a49e}.choice.gap{margin-top:18px}
+@media (prefers-reduced-motion:reduce){.in{animation:none}}
 footer{position:fixed;left:0;right:0;bottom:0;background:#000;border-top:1px solid #2b2a28;padding:16px 20px;display:flex;gap:16px;align-items:center;justify-content:center}
 #save{background:#ece7df;color:#000;border-color:#ece7df;padding:12px 28px}#save:disabled{opacity:.4;cursor:default}#said{color:#a8a49e;min-width:0}
-</style></head><body><main><h1 data-t="title"></h1><p data-t="intro"></p><dl id="tips"></dl><div id="list"></div></main>
+</style></head><body><main><nav role="tablist"><button role="tab" id="to-logos" data-t="title"></button><button role="tab" id="to-menu" data-t="order"></button></nav>
+<div id="logos"><h1 data-t="title"></h1><p data-t="intro"></p><dl id="tips"></dl><div id="list"></div></div>
+<div id="menu" hidden><h1 data-t="order"></h1><p data-t="drag"></p><div class="seg"><button id="see-tv" data-t="watching"></button><button id="see-game"></button></div><div class="group inputs"></div><div class="group rows"></div><button id="original"></button></div></main>
 <footer><button id="save" disabled data-t="save"></button><span id="said" role="status"></span></footer>
-<script src="/quick-menu/config.js"></script><script src="/quick-menu/languages.js"></script><script>Languages.write()</script>
+<script src="/quick-menu/config.js"></script><script src="/quick-menu/languages.js"></script><script>var TV = { recollect: function () { return {}; } };</script><script src="/quick-menu/labels.js"></script><script src="/quick-menu/pages.js"></script>
 <script>
 var W = Languages.part('logoPage');
 var KNOWN = MENU_CONFIG.presets;
+Labels.use();
 var state = {}, said = document.getElementById('said'), saveButton = document.getElementById('save');
 document.title = W.title; document.documentElement.lang = Languages.find();
 [].forEach.call(document.querySelectorAll('[data-t]'), function (e) { e.textContent = W[e.dataset.t]; });
@@ -55,10 +75,143 @@ function card(id, had, tv, typed) {   // typed: its name in Glasshouse
   pick.onchange = function () { var f = pick.files[0]; pick.value = ''; if (f) shrink(f).then(function (d) { s.image = s.src = d; s.preset = ''; s.h = 0; changed(); }, function () { said.textContent = W.bad; }); };
   name.oninput = function () { s.name = name.value.trim(); changed(); };
   size.oninput = function () { s.h = +size.value; changed(); };
-  show.onchange = function () { s.hidden = !show.checked; changed(); };
+  show.onchange = function () { s.hidden = !show.checked; changed(); Menu.shown(id, show.checked); };
+  s.show = function (is) { show.checked = is; s.hidden = !is; changed(); };
+  s.look = function () { return { src: tile.querySelector('img') && tile.querySelector('img').src, name: s.name || fallback() }; };
   document.getElementById('list').append(el('section', {}, [tile, el('label', { htmlFor: id + 'n', textContent: id.replace('_', ' ') + ' · ' + W.name }), name, el('label', { textContent: W.logo }), picks, pick, el('label', { htmlFor: id + 's', textContent: W.size }), size, el('label', { className: 'show' }, [show, W.show])]));
   draw();
 }
+/* ---- the quick menu: the same rows, names and rules as on the TV (pages.js) ---- */
+var Menu = (function () {
+  var own = {}, offered = [], before = '', view = 'tv', shown = [], undone = false, box = document.getElementById('menu'), groups = { inputs: box.querySelector('.inputs'), rows: box.querySelector('.rows') };
+  function specOf(id) {   // and the page it is on
+    var base = QUICK[view].indexOf(id) >= 0 && QUICK.rows.filter(function (s) { return specId(s) === id && (!s.view || s.view === view); })[0], found = null;
+    PAGES.forEach(function (p) { p.rows.forEach(function (s) { if (!found && specId(s) === id) found = { spec: base || s, page: p.id }; }); });
+    return found;
+  }
+  function onTv(id) { return !offered.length || offered.indexOf(id) >= 0; }
+  // Not here: what this TV does not have, and a page that is turned off. It stays in the list.
+  function visible(id) { var s = specOf(id); return !!s && (s.page !== 'ambient' || own.ambient === 'on') && (QUICK[view].indexOf(id) < 0 || onTv(id)); }
+  function ids(which) { return which === 'inputs' ? shown : QUICK.list(own, view); }
+  function keep(which, list) {
+    if (which === 'inputs') { Object.keys(state).forEach(function (id) { var is = list.indexOf(id) >= 0; if (is === state[id].hidden) state[id].show(is); }); shown = list; }
+    own.quick = Object.assign({}, own.quick); own.quick[which === 'inputs' ? which : view] = list;
+    undone = false; saveButton.disabled = false; said.textContent = '';
+  }
+  function icon(name, cls) { var d = el('div', { innerHTML: ICON[name] || ICON.menu }).firstChild; if (cls) d.setAttribute('class', cls); return d; }
+  function item(which, id) {
+    var e = el('div', { className: 'it', tabIndex: 0 }), less = el('button', { type: 'button', className: 'less' }), look = which === 'inputs' ? state[id].look() : null, s = look ? null : specOf(id), k = s && (s.spec.icon || s.spec.k || s.spec.act), name = look ? look.name : Labels.name(s.spec.name || s.spec.k || s.spec.act);
+    e.ref = id; less.setAttribute('aria-label', '– ' + name);
+    less.onclick = function () { glide(which, function () { keep(which, ids(which).filter(function (x) { return x !== id; })); }); };
+    e.append(el('div', { className: 'in' }, [look ? look.src ? el('img', { src: look.src, alt: '' }) : icon('hdmi') : icon(ICON[k] ? k : s.page), el('span', { className: 'name', textContent: name })].concat(look ? [] : el('i', { className: 'grip' }), less)));
+    e.onkeydown = function (k) { var d = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[k.key], all = items(which), to = all[all.indexOf(e) + d]; if (d && k.target === e) { k.preventDefault(); if (to) { insert(which, e, to); e.focus(); } } };
+    return e;
+  }
+  function items(which) { return [].slice.call(groups[which].querySelectorAll('.it')); }
+  function draw(which) {
+    var g = groups[which], have = {}, list = ids(which).filter(which === 'inputs' ? function (id) { return state[id]; } : visible), most = which === 'inputs' ? Object.keys(state).length : QUICK.most[view];
+    items(which).forEach(function (e) { have[e.ref] = e; });
+    g.replaceChildren.apply(g, list.map(function (id) { return have[id] || item(which, id); }));
+    if (list.length < most) { var f = el('button', { type: 'button', className: 'free it', onclick: function () { choose(which); } }, [icon('plus')]); f.setAttribute('aria-label', Labels.name('add')); g.append(f); }
+  }
+  // Everything goes from where it was to its new place
+  function glide(which, change, not) {
+    var was = items(which).map(function (e) { return { e: e, x: e.offsetLeft, y: e.offsetTop }; });
+    change(); draw(which);
+    was.forEach(function (w) { var x = w.x - w.e.offsetLeft, y = w.y - w.e.offsetTop; if (w.e !== not && w.e.parentNode && (x || y)) w.e.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+  }
+  function insert(which, e, to, not) {
+    var list = ids(which).slice(), at = list.indexOf(to.ref);
+    list.splice(list.indexOf(e.ref), 1); list.splice(at, 0, e.ref);
+    glide(which, function () { keep(which, list); }, not);
+  }
+  // With a finger on the grip at once, elsewhere after a moment, because that can also be the start of scrolling. With a mouse always at once.
+  function drags(which) {
+    groups[which].addEventListener('pointerdown', function (d) {
+      var e = d.target.closest('.it'), on = false, x = d.clientX, y = d.clientY, last = d, l0, t0, timer = 0, turn = 0;
+      if (!e || !e.ref || d.button || d.target.closest('.less')) return;
+      function start() { on = true; l0 = e.offsetLeft; t0 = e.offsetTop - scrollY; e.classList.add('lifted'); turn = requestAnimationFrame(roll); }
+      function roll() {   // near the edge of the screen the page moves along
+        var by = last.clientY < 70 ? -8 : last.clientY > innerHeight - 130 ? 8 : 0, was = scrollY;
+        if (by) { scrollBy(0, by); if (scrollY !== was) place(); }
+        turn = requestAnimationFrame(roll);
+      }
+      function place() {
+        var tile = which === 'inputs', l = tile ? l0 + last.clientX - x : l0, t = t0 + scrollY + last.clientY - y, w = e.offsetWidth, h = e.offsetHeight, all = items(which).filter(function (s) { return s.ref; }), me = all.indexOf(e);
+        var to = all.filter(function (s, i) {
+          var cx = l + w / 2, cy = t + h / 2, mid = s.offsetTop + s.offsetHeight / 2;
+          return s !== e && (tile ? cx > s.offsetLeft && cx < s.offsetLeft + s.offsetWidth && cy > s.offsetTop && cy < s.offsetTop + s.offsetHeight : i > me ? t + h > mid : t < mid);
+        });
+        to = tile || !to.length || all.indexOf(to[0]) < me ? to[0] : to[to.length - 1];
+        if (to) insert(which, e, to, e);
+        e.style.transform = 'translate(' + (l - e.offsetLeft) + 'px,' + (t - e.offsetTop) + 'px)';
+      }
+      function move(m) { last = m; if (on) place(); else if (d.pointerType !== 'touch' && Math.abs(m.clientX - x) + Math.abs(m.clientY - y) > 4) { start(); place(); } }
+      function still(m) { if (on) m.preventDefault(); }
+      function end() {
+        clearTimeout(timer); cancelAnimationFrame(turn);
+        removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); removeEventListener('touchmove', still, { passive: false });
+        var from = e.style.transform; e.style.transform = ''; e.classList.remove('lifted');
+        if (from) e.animate([{ transform: from }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+      addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end); addEventListener('touchmove', still, { passive: false });
+      if (d.pointerType === 'touch') { if (d.target.closest('.grip')) start(); else timer = setTimeout(start, 220); }
+    });
+  }
+  drags('inputs'); drags('rows');
+  groups.inputs.parentNode.addEventListener('contextmenu', function (e) { if (e.target.closest('.it')) e.preventDefault(); });
+
+  // Behind the plus: first what belongs there and was taken out, then the pages with all other settings
+  function choose(which) {
+    var sheet = el('div', { id: 'choices' }), list = el('div'), has = ids(which);
+    function close() { sheet.remove(); }
+    function show(title, back) { list.replaceChildren(el('button', { type: 'button', className: 'back', onclick: back }, [icon('back'), title])); sheet.scrollTop = 0; }
+    function add(name, press, i, more) { var e = el('button', { type: 'button', className: 'choice', onclick: press }, [].concat(i ? icon(i) : [], el('span', { textContent: name }), more ? icon('next', 'more') : [])); list.append(e); return e; }
+    function put(id) { return function () { close(); glide(which, function () { keep(which, which === 'inputs' ? has.concat(id) : QUICK.plus(view, has, id)); }); }; }
+    // Some rows are only for games, or only for the others, and some for one input: then its name is behind theirs
+    function ports(s) { return Object.keys(state).filter(function (id) { return !s.when || s.when({ pictureMode: view === 'game' ? 'game' : 'cinema', input: id.replace('_', '').toLowerCase() }); }); }
+    function rows(p) { return p.rows.filter(function (s) { return QUICK.fits(s) && has.indexOf(specId(s)) < 0 && onTv(specId(s)) && ports(s).length; }); }
+    function first() {
+      show(Labels.name('add'), close);
+      if (which === 'inputs') return Object.keys(state).forEach(function (id) { if (has.indexOf(id) < 0) add(state[id].look().name, put(id), 'hdmi'); });
+      QUICK[view].forEach(function (id) { var s = specOf(id); if (has.indexOf(id) < 0 && visible(id)) add(Labels.name(s.spec.k || s.spec.act), put(id), s.spec.icon || s.spec.k || s.spec.act); });
+      var gone = list.children.length > 1;
+      PAGES.forEach(function (p) { if ((p.id !== 'ambient' || own.ambient === 'on') && rows(p).length) { add(Labels.name(p.id), function () { second(p); }, p.id, true).classList.toggle('gap', gone); gone = false; } });
+    }
+    function second(p) { show(Labels.name(p.id), first); rows(p).forEach(function (s) { var on = ports(s); add(Labels.name(s.name || s.k || s.act) + (on.length === 1 ? ' · ' + state[on[0]].look().name : ''), put(specId(s))); }); }
+    sheet.append(list); document.body.append(sheet); first();
+  }
+  function see(v) {
+    view = v; box.classList.toggle('game', v === 'game');
+    ['tv', 'game'].forEach(function (x) { document.getElementById('see-' + x).setAttribute('aria-pressed', String(x === v)); });
+    groups.inputs.replaceChildren(); groups.rows.replaceChildren(); draw('inputs'); draw('rows');
+  }
+  function what() { return JSON.stringify(own.quick || null) + undone; }
+  document.getElementById('see-tv').onclick = function () { see('tv'); };
+  document.getElementById('see-game').onclick = function () { see('game'); };
+  document.getElementById('see-game').textContent = Labels.name('gaming');
+  var original = document.getElementById('original'); original.textContent = Labels.name('original');
+  original.onclick = function () { keep('inputs', Object.keys(state)); delete own.quick; own.pins = []; undone = true; see(view); };
+  return {
+    take: function (m) {
+      own = { quick: m.quick, pins: m.pins, ambient: m.ambient }; offered = m.offered;
+      shown = QUICK.mine(own, 'inputs') || Object.keys(state).filter(function (id) { return !state[id].hidden; });
+      before = what();
+    },
+    see: function () { see(view); },
+    // Changed with the checkbox of an input
+    shown: function (id, is) { shown = shown.filter(function (x) { return x !== id; }).concat(is ? id : []); if (own.quick && own.quick.inputs) own.quick = Object.assign({}, own.quick, { inputs: shown }); },
+    changes: function () { return what() === before ? undefined : { lists: own.quick }; },
+    saved: function () { undone = false; before = what(); }
+  };
+})();
+function tab(name) {
+  ['logos', 'menu'].forEach(function (x) { document.getElementById(x).hidden = x !== name; document.getElementById('to-' + x).setAttribute('aria-selected', String(x === name)); });
+  if (name === 'menu') Menu.see();
+  scrollTo(0, 0);
+}
+document.getElementById('to-logos').onclick = function () { tab('logos'); }; document.getElementById('to-menu').onclick = function () { tab('menu'); };
+tab('logos');
 // Any picture becomes a small PNG here, without its empty borders: nothing else is ever sent to the TV.
 function shrink(f) {
   return new Promise(function (ok, no) {
@@ -81,13 +234,16 @@ function shrink(f) {
 var key = /[?&]k=([^&]+)/.exec(location.search), api = '/api/quick-menu/inputs' + (key ? '?k=' + key[1] : '');
 fetch(api).then(function (r) { return r.json(); }).then(function (r) {
   if (!r.ok) throw W[r.error] || r.error;
-  ['HDMI_1', 'HDMI_2', 'HDMI_3', 'HDMI_4'].forEach(function (id) { card(id, r.inputs[id] || {}, r.tv[id], (r.typed || {})[id]); });
+  var ids = ['HDMI_1', 'HDMI_2', 'HDMI_3', 'HDMI_4'], listed = QUICK.mine(r.menu, 'inputs');
+  if (listed) ids.forEach(function (id) { if (r.inputs[id] || listed.indexOf(id) < 0) r.inputs[id] = Object.assign({}, r.inputs[id], { hidden: listed.indexOf(id) < 0 }); });
+  ids.forEach(function (id) { card(id, r.inputs[id] || {}, r.tv[id], (r.typed || {})[id]); });
+  Menu.take(r.menu);
 }).catch(function (e) { said.textContent = typeof e === 'string' ? e : W.gone; });
 saveButton.onclick = function () {
   var inputs = {}; Object.keys(state).forEach(function (id) { var s = state[id]; if (s.set) inputs[id] = { name: s.name, h: s.h, hidden: s.hidden, preset: s.preset, image: s.preset ? undefined : s.image || undefined, keep: !s.preset && !s.image }; });
   saveButton.disabled = true; said.textContent = W.saving;
-  fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inputs: inputs }) }).then(function (r) { return r.json(); }).then(function (r) {
-    if (r.ok) { Object.keys(state).forEach(function (id) { state[id].image = null; }); said.textContent = W.saved; } else { said.textContent = W.fail + (W[r.error] || r.error); saveButton.disabled = false; }
+  fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ inputs: inputs, quick: Menu.changes() }) }).then(function (r) { return r.json(); }).then(function (r) {
+    if (r.ok) { Object.keys(state).forEach(function (id) { state[id].image = null; }); Menu.saved(); said.textContent = W.saved; } else { said.textContent = W.fail + (W[r.error] || r.error); saveButton.disabled = false; }
   }, function () { said.textContent = W.gone; saveButton.disabled = false; });
 };
 </script></body></html>

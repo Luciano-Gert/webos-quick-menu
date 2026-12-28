@@ -1,5 +1,6 @@
 TEXTS.en = {
   names: {
+    reorder: 'Arrange the quick menu', original: 'Original quick menu', add: 'Add', done: 'Done', newNote: 'New: make it yours',
     signal: 'Signal and FPS', opening: 'Opening time', measure: 'Measure this TV', close: 'Close', updates: 'Check for updates', ambient: 'Ambient lighting', netSearch: 'Search for networks', pointer: 'Pointer in this menu',
     ambientPower: 'LED strip', ambientHost: 'WLED address', ambientStatus: 'Controller status', ambientHyperHDR: 'Manage HyperHDR', ambientMode: 'Lighting mode', ambientBrightness: 'LED brightness', ambientPreset: 'WLED preset',
     ambientColor: 'Static color', ambientConnect: 'Not configured', ambientInvalid: 'Enter a private IPv4 address', ambientBusy: 'Applying…', ambientError: 'Change failed', ambientNoPreset: 'No preset',
@@ -33,6 +34,7 @@ TEXTS.en = {
     darkAreas: 'Dark areas', light: 'Brightness', delay: 'Input delay', fpsShown: 'FPS counter', tones: 'Tone mapping', lowLatency: 'Low latency'
   },
   help: {
+    reorder: 'Move, remove and add settings and inputs.', original: 'Undoes everything you moved, removed and added.', menuFull: 'The quick menu is full. Remove something first.', pickUp: 'OK: pick up  ·  Hold OK: remove', carry: 'Arrows: move  ·  OK: put down', putIn: 'OK: add something here', newNote: 'Hold OK on a setting to move it. You can also remove it, and add others.',
     signal: 'Resolution, HDR and VRR below, real FPS in games.', opening: 'From the button to the first picture, this time.', measure: 'A log of this TV and of the menu’s speed. Nothing is sent.', measuring: 'This takes about ten seconds.', measured: 'Scan it: your phone shows the log, to read and save.', updates: 'Nothing is checked until you press OK.', updateNow: 'Version {n} is available. Your settings and logos stay.', updating: 'You can close the menu. The TV says when it is done.', updateFailed: 'Check the internet, or use Homebrew Channel.', ambient: 'Adds a page for LED lights behind the TV (WLED).',
     netSearch: 'The search can interrupt Dolby Atmos FlexConnect.', pointer: 'Off: only the buttons of the remote move the selection.',
     ambientHost: 'The IP address of the WLED controller. Empty: off.', ambientStatus: 'OK checks the controller again.', ambientHyperHDR: 'Stops and starts the LED output of HyperHDR on this TV.',
@@ -113,6 +115,7 @@ TEXTS.en = {
   },
   // The page for the logos, on a phone or computer
   logoPage: {
+    order: 'Quick menu', watching: 'Watching', drag: 'Drag to move. Minus removes, plus adds.',
     title: 'Input logos', intro: 'Choose the name and the logo of each input. To use a picture of your own:',
     save: 'Save to the TV', name: 'Name', logo: 'Logo', size: 'Size', own: 'Upload picture', show: 'Show in the menu', plain: 'No logo', saving: 'Saving…', saved: 'Saved. The menu has the new logos now.',
     bad: 'That picture could not be opened.', fail: 'Not saved: ', gone: 'The TV did not answer. Is it on?', code: 'Open the address exactly as the TV shows it, with the number at the end.',

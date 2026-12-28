@@ -52,10 +52,14 @@ exports.splash = function (id, preset) {
   });
 };
 
-// What the menu has recognised so far: a device that is off has no name.
-function seen() {
-  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'app/mine/memory.js'), 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')).quickMenuSeen.is || {}; } catch (e) { return {}; }
-}
+// What the menu remembers: its settings (quickMenu), and what it saw last (quickMenuSeen)
+exports.memory = function () {
+  var m = {};
+  try { m = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/mine/memory.js'), 'utf8').replace(/^[^{]*/, '').replace(/;\s*$/, '')); } catch (e) {}
+  return { own: m.quickMenu || {}, seen: m.quickMenuSeen || {} };
+};
+// What it has recognised so far: a device that is off has no name.
+function seen() { return exports.memory().seen.is || {}; }
 // Glasshouse saved something. Only new names count.
 if (require.main === module && process.argv[2] === 'names') console.log(exports.takeNames() ? 'changed' : 'same');
 // When the TV starts: the logo of a device that was recognised after the installation.

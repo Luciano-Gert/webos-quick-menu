@@ -1,5 +1,6 @@
 TEXTS.pt = {
   names: {
+    reorder: 'Organizar o menu rápido', original: 'Menu rápido original', add: 'Adicionar', done: 'Pronto', newNote: 'Novo: do seu jeito',
     signal: 'Sinal e FPS', opening: 'Tempo de abertura', measure: 'Medir esta TV', close: 'Fechar', updates: 'Buscar atualizações', ambient: 'Luz ambiente', netSearch: 'Procurar redes', pointer: 'Cursor neste menu',
     ambientPower: 'Fita de LED', ambientHost: 'Endereço WLED', ambientStatus: 'Estado do controlador', ambientHyperHDR: 'Gerenciar HyperHDR', ambientMode: 'Modo de luz', ambientBrightness: 'Brilho dos LEDs',
     ambientPreset: 'Preset do WLED', ambientColor: 'Cor fixa', ambientConnect: 'Não configurado', ambientInvalid: 'Digite um IPv4 privado', ambientBusy: 'Aplicando…', ambientError: 'A mudança falhou', ambientNoPreset: 'Nenhum preset',
@@ -29,6 +30,7 @@ TEXTS.pt = {
     darkAreas: 'Sombras', light: 'Brilho', delay: 'Latência', fpsShown: 'FPS na tela', tones: 'Tons HDR', lowLatency: 'Baixa latência'
   },
   help: {
+    reorder: 'Mova, tire e adicione ajustes e entradas.', original: 'Desfaz tudo o que você moveu, tirou e adicionou.', menuFull: 'O menu rápido está cheio. Tire algo dele primeiro.', pickUp: 'OK: pegar  ·  Segure OK: tirar', carry: 'Setas: mover  ·  OK: soltar', putIn: 'OK: adicionar algo aqui', newNote: 'Segure OK em um ajuste para movê-lo. Você também pode tirá-lo e adicionar outros.',
     signal: 'Resolução, HDR e VRR embaixo, FPS real nos jogos.', opening: 'Do botão até a primeira imagem, desta vez.', measure: 'Registro da TV e da velocidade do menu. Nada é enviado.', measuring: 'Leva cerca de dez segundos.', measured: 'Escaneie: o celular mostra o registro.', updates: 'Só verifica quando você aperta OK.', updateNow: 'Versão {n} disponível. Suas configurações e logos ficam.', updating: 'Pode fechar o menu. A TV avisa quando terminar.', updateFailed: 'Verifique a internet ou use o Homebrew Channel.', ambient: 'Cria uma página para luzes LED atrás da TV (WLED).',
     netSearch: 'A busca pode interromper o Dolby Atmos FlexConnect.', pointer: 'Desligado: só os botões do controle movem a seleção.', ambientHost: 'O endereço IP do WLED. Vazio: desconectado.',
     ambientStatus: 'OK verifica o controlador de novo.', ambientHyperHDR: 'Para e inicia a saída de LED do HyperHDR nesta TV.', ambientPower: 'Liga ou desliga a fita de LED.', ambientMode: 'Manual ignora a captura até voltar para TV ao vivo.',
@@ -90,10 +92,11 @@ TEXTS.pt = {
   },
   // The page for the logos, on a phone or computer
   logoPage: {
+    order: 'Menu rápido', watching: 'Assistindo', drag: 'Arraste para mover. O menos tira, o mais adiciona.',
     title: 'Logos das entradas', intro: 'Escolha o nome e o logo de cada entrada. Para usar uma imagem sua:',
     save: 'Salvar na TV', name: 'Nome', logo: 'Logo', size: 'Tamanho', own: 'Enviar imagem', show: 'Mostrar no menu', plain: 'Sem logo', saving: 'Salvando…', saved: 'Salvo. O menu já está com os novos logos.',
     bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', code: 'Abra o endereço exatamente como a TV mostra, com o número no final.',
-    'This picture cannot be used.': 'Esta imagem não pode ser usada.', 'At least one input has to stay visible.': 'Pelo menos uma entrada precisa ficar visível.',
+    'This picture cannot be used.': 'Esta imagem não pode ser usada.',
     tips: [['Formato', 'SVG ou PNG com fundo transparente. JPG e WebP funcionam, mas o fundo aparece como uma caixa.'], ['Tamanho', 'Pelo menos 400 × 120 pixels. SVG fica nítido em qualquer tamanho. Imagens maiores são reduzidas aqui, sem limite de arquivo.'], ['Proporção', 'Quadrada até 3 vezes mais larga que alta. Logos muito largos ficam pequenos no menu de jogos.'], ['Cores', 'O menu é preto: use a versão branca ou colorida do logo, não a preta.'], ['Bordas', 'Espaços vazios em volta são cortados sozinhos. Ajuste o resto em Tamanho.'], ['Tela preta', 'Ao trocar de entrada, imagens suas mostram uma tela preta sem logo.']]
   }
 };

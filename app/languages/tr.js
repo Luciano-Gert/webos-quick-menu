@@ -1,5 +1,6 @@
 TEXTS.tr = {
   names: {
+    reorder: 'Hızlı menüyü düzenle', original: 'İlk hızlı menü', add: 'Ekle', done: 'Bitti', newNote: 'Yeni: size göre',
     signal: 'Sinyal ve FPS', opening: 'Açılma süresi', measure: 'Bu TV’yi ölç', close: 'Kapat', updates: 'Güncellemeleri denetle', ambient: 'Ortam aydınlatması', netSearch: 'Ağ ara', pointer: 'Bu menüde imleç',
     ambientPower: 'LED şerit', ambientHost: 'WLED adresi', ambientStatus: 'Denetleyici durumu', ambientHyperHDR: 'HyperHDR yönetimi', ambientMode: 'Işık modu', ambientBrightness: 'LED parlaklığı', ambientPreset: 'WLED ön ayarı',
     ambientColor: 'Sabit renk', ambientConnect: 'Ayarlanmamış', ambientInvalid: 'Özel IPv4 adresi girin', ambientBusy: 'Uygulanıyor…', ambientError: 'Değişiklik başarısız', ambientNoPreset: 'Ön ayar yok',
@@ -30,6 +31,7 @@ TEXTS.tr = {
     darkAreas: 'Gölgeler', light: 'Parlaklık', delay: 'Gecikme', fpsShown: 'FPS sayacı', tones: 'Ton eşleme', lowLatency: 'Az gecikme'
   },
   help: {
+    reorder: 'Ayarları ve girişleri taşıyın, kaldırın, ekleyin.', original: 'Taşınan, kaldırılan ve eklenen her şeyi geri alır.', menuFull: 'Hızlı menü dolu. Önce oradan bir şey kaldırın.', pickUp: 'OK: al  ·  OK’ye basılı tut: kaldır', carry: 'Oklar: taşı  ·  OK: bırak', putIn: 'OK: buraya bir şey ekle', newNote: 'Taşımak için bir ayarda OK’ye basılı tutun. Kaldırabilir ve başkalarını ekleyebilirsiniz.',
     signal: 'Altta çözünürlük, HDR, VRR; oyunlarda gerçek FPS.', opening: 'Tuştan ilk görüntüye kadar, bu sefer.', measure: 'TV ve menü hızı kaydı. Hiçbir şey gönderilmez.', measuring: 'Yaklaşık on saniye sürer.', measured: 'Tarayın: telefon kaydı gösterir.', updates: 'Yalnızca OK’a bastığınızda denetler.', updateNow: 'Sürüm {n} hazır. Ayarlarınız ve logolarınız kalır.', updating: 'Menüyü kapatabilirsin. Bitince TV haber verir.', updateFailed: 'İnterneti denetle ya da Homebrew Channel kullan.', ambient: 'TV arkasındaki LED ışıkları için sayfa ekler (WLED).',
     netSearch: 'Arama, Dolby Atmos FlexConnect’i kesebilir.', pointer: 'Kapalı: seçimi yalnızca kumanda tuşları değiştirir.', ambientHost: 'WLED’in IP adresi. Boş: bağlı değil.',
     ambientStatus: 'OK denetleyiciyi yeniden kontrol eder.', ambientHyperHDR: 'HyperHDR’nin LED çıkışını durdurur ve başlatır.', ambientPower: 'LED şeridini açın veya kapatın.',
@@ -93,10 +95,11 @@ TEXTS.tr = {
   },
   // The page for the logos, on a phone or computer
   logoPage: {
+    order: 'Hızlı menü', watching: 'İzleme', drag: 'Taşımak için sürükleyin. Eksi kaldırır, artı ekler.',
     title: 'Giriş logoları', intro: 'Her girişin adını ve logosunu seçin. Kendi resminizi kullanmak için:',
     save: 'TV’ye kaydet', name: 'Ad', logo: 'Logo', size: 'Boyut', own: 'Resim yükle', show: 'Menüde göster', plain: 'Logo yok', saving: 'Kaydediliyor…', saved: 'Kaydedildi. Menüde artık yeni logolar var.',
     bad: 'Bu resim açılamadı.', fail: 'Kaydedilmedi: ', gone: 'TV yanıt vermedi. Açık mı?', code: 'Adresi, sonundaki numarayla birlikte tam olarak TV’nin gösterdiği gibi açın.',
-    'This picture cannot be used.': 'Bu resim kullanılamaz.', 'At least one input has to stay visible.': 'En az bir giriş görünür kalmalıdır.',
+    'This picture cannot be used.': 'Bu resim kullanılamaz.',
     tips: [['Biçim', 'SVG veya saydam arka planlı PNG. JPG ve WebP de çalışır, ama arka planları kutu gibi görünür.'], ['Boyut', 'En az 400 × 120 piksel. SVG her boyutta nettir. Büyük resimler burada küçültülür, bu yüzden sınır yoktur.'], ['Oran', 'Kareden, yüksekliğinin 3 katı genişliğe kadar. Çok geniş logolar oyun görünümünde küçük kalır.'], ['Renkler', 'Menü siyahtır: logonun siyah değil, beyaz veya renkli sürümünü kullanın.'], ['Kenarlar', 'Çevredeki boşluk kendiliğinden kesilir. Kalanını “Boyut” ile ayarlayın.'], ['Siyah ekran', 'Kendi resminizi kullanınca giriş değişirken ekran logosuz, siyah kalır.']]
   }
 };

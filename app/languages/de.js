@@ -1,6 +1,7 @@
 // The words of LG's own German menus where they are good German, so that people find what they know.
 TEXTS.de = {
   names: {
+    reorder: 'Schnellmenü anordnen', original: 'Schnellmenü zurücksetzen', add: 'Hinzufügen', done: 'Fertig', newNote: 'Neu: ganz nach Wunsch',
     signal: 'Signal und FPS', opening: 'Öffnungszeit', measure: 'TV messen', close: 'Schließen', updates: 'Nach Updates suchen', ambient: 'Umgebungslicht', netSearch: 'Netzwerke suchen', pointer: 'Zeiger in diesem Menü',
     ambientPower: 'LED-Streifen', ambientHost: 'WLED-Adresse', ambientStatus: 'Gerätestatus', ambientHyperHDR: 'HyperHDR steuern', ambientMode: 'Lichtmodus', ambientBrightness: 'LED-Helligkeit', ambientPreset: 'WLED-Preset',
     ambientColor: 'Statische Farbe', ambientConnect: 'Nicht eingerichtet', ambientInvalid: 'Private IPv4-Adresse eingeben', ambientBusy: 'Wird angewendet…', ambientError: 'Änderung fehlgeschlagen', ambientNoPreset: 'Kein Preset',
@@ -31,6 +32,7 @@ TEXTS.de = {
     darkAreas: 'Schatten', light: 'Helligkeit', delay: 'Input-Lag', fpsShown: 'FPS-Zähler', tones: 'Tone Mapping', lowLatency: 'Low Latency'
   },
   help: {
+    reorder: 'Einstellungen und Eingänge ordnen, entfernen, ergänzen.', original: 'Es wird wieder so, wie es am Anfang war.', menuFull: 'Das Schnellmenü ist voll. Erst dort etwas entfernen.', pickUp: 'OK: aufnehmen  ·  OK halten: entfernen', carry: 'Pfeile: bewegen  ·  OK: ablegen', putIn: 'OK: hier etwas hinzufügen', newNote: 'Halte OK auf einer Einstellung, um sie zu verschieben. Du kannst sie auch entfernen und andere hinzufügen.',
     signal: 'Auflösung, HDR und VRR unten, echte FPS in Spielen.', opening: 'Von der Taste bis zum ersten Bild, dieses Mal.', measure: 'Protokoll zu TV und Menütempo. Nichts wird gesendet.', measuring: 'Das dauert etwa zehn Sekunden.', measured: 'Scannen: Das Handy zeigt das Protokoll.', updates: 'Gesucht wird nur, wenn du OK drückst.', updateNow: 'Version {n} ist da. Einstellungen und Logos bleiben.', updating: 'Du kannst das Menü schließen. Der TV meldet, wenn es fertig ist.', updateFailed: 'Internet prüfen oder Homebrew Channel nutzen.', ambient: 'Eine eigene Seite für LEDs hinter dem TV (WLED).',
     netSearch: 'Die Suche kann Dolby Atmos FlexConnect unterbrechen.', pointer: 'Aus: Nur die Tasten der Fernbedienung wählen aus.', ambientHost: 'Die IP-Adresse des WLED-Geräts. Leer: getrennt.',
     ambientStatus: 'OK prüft die Verbindung erneut.', ambientHyperHDR: 'Stoppt und startet die LED-Ausgabe von HyperHDR.', ambientPower: 'LED-Streifen ein- oder ausschalten.', ambientMode: 'Manuell ignoriert die Aufnahme bis zur Rückkehr.',
@@ -92,10 +94,11 @@ TEXTS.de = {
   },
   // The page for the logos, on a phone or computer
   logoPage: {
+    order: 'Schnellmenü', watching: 'Fernsehen', drag: 'Ziehen verschiebt. Minus entfernt, Plus fügt hinzu.',
     title: 'Logos der Eingänge', intro: 'Wähle Name und Logo für jeden Eingang. So klappt es mit einem eigenen Bild:',
     save: 'Auf dem TV speichern', name: 'Name', logo: 'Logo', size: 'Größe', own: 'Bild hochladen', show: 'Im Menü anzeigen', plain: 'Kein Logo', saving: 'Wird gespeichert…', saved: 'Gespeichert. Das Menü zeigt jetzt die neuen Logos.',
     bad: 'Dieses Bild konnte nicht geöffnet werden.', fail: 'Nicht gespeichert: ', gone: 'Der TV hat nicht geantwortet. Ist er eingeschaltet?', code: 'Öffne die Adresse genau so, wie der TV sie anzeigt, mit der Nummer am Ende.',
-    'This picture cannot be used.': 'Dieses Bild kann nicht verwendet werden.', 'At least one input has to stay visible.': 'Mindestens ein Eingang muss sichtbar bleiben.',
+    'This picture cannot be used.': 'Dieses Bild kann nicht verwendet werden.',
     tips: [['Format', 'SVG oder PNG mit transparentem Hintergrund. JPG und WebP gehen auch, aber ihr Hintergrund ist als Kasten zu sehen.'], ['Größe', 'Mindestens 400 × 120 Pixel. SVG ist in jeder Größe scharf. Größere Bilder werden hier verkleinert, es gibt also keine Obergrenze.'], ['Form', 'Quadratisch bis dreimal so breit wie hoch. Sehr breite Logos werden in der Gaming-Ansicht klein.'], ['Farben', 'Das Menü ist schwarz: Nimm die weiße oder farbige Version eines Logos, nicht die schwarze.'], ['Ränder', 'Leerer Rand wird automatisch abgeschnitten. Den Rest stellst du mit „Größe“ ein.'], ['Schwarzer Bildschirm', 'Bei eigenen Bildern bleibt der Bildschirm beim Wechsel des Eingangs schwarz, ohne Logo.']]
   }
 };

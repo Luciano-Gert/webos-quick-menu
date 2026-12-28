@@ -33,13 +33,13 @@ One take on the real TV, at real speed. Only retouched to hide personal details 
 
 ### Quick menu
 
-Inputs with their logos, OLED brightness, picture mode, sound, screen off and a sleep timer that counts down next to the clock, plus up to three settings [you choose](#add-your-own-settings). It opens with the right view for each input at once. A dot on an input means that its device is on.
+Inputs with their logos, OLED brightness, picture mode, sound, screen off and a sleep timer that counts down next to the clock, and you can [move, remove and add](#make-it-yours) all of it. It opens with the right view for each input at once. A dot on an input means that its device is on.
 
 ![The quick menu on an Apple TV, and the gaming view on a PlayStation 5 at 119 FPS](docs/quick-menu.png)
 
 ### Gaming view
 
-It appears by itself when the TV is in a game mode: real FPS and Hz with VRR, picture mode, tone mapping, dark areas, brightness, game genre, input delay and FPS counter, as far as your TV has them. *Screen off* is on the *TV* page of the full panel, and [can be added](#add-your-own-settings).
+It appears by itself when the TV is in a game mode: real FPS and Hz with VRR, picture mode, tone mapping, dark areas, brightness, game genre, input delay and FPS counter, as far as your TV has them. *Screen off* is on the *TV* page of the full panel, and [can be added](#make-it-yours).
 
 ### Full panel
 
@@ -227,16 +227,29 @@ If you installed LG Input Hook only for this menu, you can take it off after upd
 | **Up, down** | move between the rows, and from the last one on to the first. The gear is one press up from the top inputs |
 | **Left, right** | change the selected setting. Hold to go through long sliders faster |
 | **OK** | turns a switch on or off, or opens the list of all the choices |
-| **Hold OK** | adds a setting to the quick menu, or takes it out |
+| **Hold OK** | in the quick menu: [move, remove and add](#make-it-yours) settings and inputs. In the full panel: adds a setting to the quick menu, or takes it out |
 | **Back** | one step back, then closes |
 
 The Magic Remote's pointer works too: click the arrows or any point of a slider, and click outside the menu to close it. Left alone, the menu closes by itself after about two minutes.
 
-### Add your own settings
+### Make it yours
 
-In the full panel, hold OK on a setting until a dot shows next to its name. It is now in the quick menu. To take it out, hold OK on it again. There is room for three; a fourth takes the place of the oldest.
+Hold OK on a setting in the quick menu, and everything starts to wobble. Now each setting and input can be moved, removed or added:
+
+- **Move:** press OK to pick one up, the arrows to carry it, and OK to put it down.
+- **Remove:** hold OK on it. It disappears, and a plus sign shows where there is room for another one.
+- **Add:** press OK on the plus sign and choose from all the settings your TV has.
+- **Done:** press Back.
+
+With the Magic Remote, drag them, and click the minus to remove one. The gaming view has its own settings, so what you change there stays there. The inputs are the same in both.
+
+You can also hold OK on a setting in the full panel. A dot next to its name shows that it is now in the quick menu. To take it out, hold OK on it again. When the quick menu is full, remove something first: it has room for eight settings, and for eleven in the gaming view.
 
 ![Contrast with its dot in the full panel, and in the quick menu below two other added settings](docs/add-settings.png)
+
+**On your phone or computer:** the page for [your own logos](#your-own-logos) has a second tab, *Quick menu*. Drag things where you want them, then save. The menu shows it the next time you open it.
+
+To go back to how it was, choose *Original quick menu* in [This menu](#menu-options).
 
 ### Ambient lighting
 
@@ -255,7 +268,7 @@ It is off unless you want it: turn on **Ambient lighting** in *This menu*, and i
 | **Static color** | one color for the whole strip |
 | **Manage HyperHDR** | for HyperHDR on this TV: stops its LED output for *Manual* and when the strip is off, and starts it again for *Live TV* |
 
-The quick menu stays as it is. To have one of these there, hold OK on it, as with [any other setting](#add-your-own-settings). LED brightness then sits right below OLED brightness.
+The quick menu stays as it is. To have one of these there, hold OK on it, as with [any other setting](#make-it-yours). LED brightness then sits right below OLED brightness.
 
 ### Menu options
 
@@ -273,6 +286,8 @@ The full panel has a page for the menu itself, *This menu*:
 | **Language** | the TV's own by default, or English, German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
 | **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
+| **Arrange the quick menu** | [move, remove and add](#make-it-yours) settings and inputs |
+| **Original quick menu** | undoes everything you moved, removed and added. Only there after you changed something |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |

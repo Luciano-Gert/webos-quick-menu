@@ -187,9 +187,9 @@
     if (frame.contentWindow.location.href === 'about:blank') return;   // the empty frame reports itself too
     w = frame.contentWindow; doc = w.document;
     if (!w.DEMO || !w.Menu) { w = null; if (again++ < 2) setTimeout(function () { frame.contentWindow.location.reload(); }, 800); return; }   // a file did not arrive
-    room(); fit(); all('.input', doc).forEach(function (e) { e.press = pick; });
+    room(); fit(); all('.input:not(.free)', doc).forEach(function (e) { e.press = pick; });
     new w.MutationObserver(function () {
-      fitSoon(); all('.input', doc).forEach(function (e) { e.press = pick; });
+      fitSoon(); all('.input:not(.free)', doc).forEach(function (e) { e.press = pick; });
       page.classList.toggle('closed', !w.Menu.isOpen());
       if (!w.Menu.isOpen() && document.activeElement === frame) frame.blur();
     }).observe(doc.documentElement, { attributes: true, subtree: true, childList: true, attributeFilter: ['class', 'hidden'] });

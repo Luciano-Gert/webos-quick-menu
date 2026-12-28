@@ -100,7 +100,8 @@
   var drop = null, goal = null, gliding = false, before = 0;
   function aim() {
     var panel = $('.panel:not(.away)'), f = panel.querySelector('.focus');
-    if (!f || !f.offsetHeight || !lit) { goal = drop = null; return; }
+    // While arranging it is a plate that moves: see liquid.css
+    if (!f || !f.offsetHeight || !lit || $('.arranging #main:not([hidden])')) { goal = drop = null; return; }
     var b = f.getBoundingClientRect(), o = canvas.getBoundingClientRect(), is = function (c) { return f.classList.contains(c); }, less = is('top') ? 6 : is('big') ? 0 : is('row') || is('option') ? 4 : 0, side = is('top') ? 6 : 0;
     goal = { x: b.left - o.left + side, y: b.top - o.top + less, w: b.width - 2 * side, h: b.height - 2 * less, white: is('input') ? .18 : is('field') ? 0 : 1, panel: panel.id };
     goal.r = Math.min(is('input') ? 34 : 22, goal.h / 2);   // an input is a piece itself; on a piece, its corners less the room to them

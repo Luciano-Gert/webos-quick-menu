@@ -26,16 +26,31 @@ function clean(id, want, had) {
   } else if (want.keep && had && had.logo) o.logo = had.logo;
   return o;
 }
+// What is in the quick menu: what was sent from here last, unless the menu took that over already and may have been arranged there since
+function arranged() {
+  var m = inputs.memory(), sent = inputs.saved().quick, own = m.own, late = sent && sent.at !== own.quickAt;
+  return { quick: late ? sent.lists : own.quick, pins: late && !sent.lists ? [] : own.pins || [], ambient: own.ambient, offered: m.seen.offered || [] };
+}
+// Lists of names of settings, and nothing else. None at all: as it came.
+function lists(want) {
+  var out = {};
+  if (!want) return undefined;
+  [['tv', /^[a-zA-Z]+\.\w{1,60}$/], ['game', /^[a-zA-Z]+\.\w{1,60}$/], ['inputs', /^HDMI_[1-4]$/]].forEach(function (l) {
+    if (Array.isArray(want[l[0]])) out[l[0]] = want[l[0]].filter(function (id, i, all) { return typeof id === 'string' && l[1].test(id) && all.indexOf(id) === i; }).slice(0, 20);
+  });
+  return out;
+}
 function save(body, cb) {
   var had = inputs.saved(), next = {};
   try {
     inputs.IDS.forEach(function (id) { if (body.inputs && body.inputs[id]) next[id] = clean(id, body.inputs[id], had[id]); });
-    if (inputs.IDS.every(function (id) { return next[id] && next[id].hidden; })) throw new Error('At least one input has to stay visible.');
-    Object.keys(next).forEach(function (id) {
+    inputs.IDS.forEach(function (id) {
       var o = next[id];
+      if (!o) return;
       if (o.png) { inputs.write(path.join(MINE, id + '.png'), o.png); delete o.png; }
       if (o.preset || o.logo) inputs.splash(id, o.preset);
     });
+    if (body.quick) next.quick = { at: Date.now(), lists: lists(body.quick.lists) }; else if (had.quick) next.quick = had.quick;
     inputs.save(next);
   } catch (e) { return cb({ ok: false, error: e.message }); }
   if (!fs.existsSync(path.join(ROOT, 'quick-menu.sh'))) {   // older TVs: closed, it is loaded again by itself (webos5/bridge.js)
@@ -51,7 +66,7 @@ function save(body, cb) {
 exports.handle = function (req, res, p, ctx) {
   var m;
   if (p === '/quick-menu' || p === '/quick-menu/') return file(res, path.join(__dirname, 'form.html'));
-  if ((m = /^\/quick-menu\/(config\.js|languages\.js|languages\/[a-z]+\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
+  if ((m = /^\/quick-menu\/((?:config|languages|labels|pages)\.js|languages\/[a-z]+\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
   if (!ctx.allowed) return answer(res, 401, { ok: false, error: 'code' });
   if ((m = /^\/quick-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
   // The log that "Measure this TV" has written: to read, to copy, and as a file
@@ -62,7 +77,7 @@ exports.handle = function (req, res, p, ctx) {
       answer(res, 200, String(html).replace('LOG', function () { return log.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }), TYPES['.html']);
     });
   });
-  if (p === '/api/quick-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names, typed: inputs.typed() }); });
+  if (p === '/api/quick-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names, typed: inputs.typed(), menu: arranged() }); });
   if (p === '/api/quick-menu/inputs' && req.method === 'POST') return ctx.body(req, res, function (b) { save(b, function (r) { answer(res, r.ok ? 200 : 400, r); }); }, 2500000);
   answer(res, 404, { ok: false, error: 'not found' });
 };

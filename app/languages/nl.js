@@ -1,5 +1,6 @@
 TEXTS.nl = {
   names: {
+    reorder: 'Snelmenu indelen', original: 'Oorspronkelijk snelmenu', add: 'Toevoegen', done: 'Klaar', newNote: 'Nieuw: zoals jij wilt',
     signal: 'Signaal en FPS', opening: 'Openingstijd', measure: 'Deze tv meten', close: 'Sluiten', updates: 'Zoeken naar updates', ambient: 'Sfeerverlichting', netSearch: 'Netwerken zoeken', pointer: 'Aanwijzer in dit menu',
     ambientPower: 'Ledstrip', ambientHost: 'WLED-adres', ambientStatus: 'Controllerstatus', ambientHyperHDR: 'HyperHDR beheren', ambientMode: 'Lichtmodus', ambientBrightness: 'LED-helderheid', ambientPreset: 'WLED-preset',
     ambientColor: 'Vaste kleur', ambientConnect: 'Niet ingesteld', ambientInvalid: 'Voer een privé-IPv4-adres in', ambientBusy: 'Toepassen…', ambientError: 'Wijziging mislukt', ambientNoPreset: 'Geen preset',
@@ -30,6 +31,7 @@ TEXTS.nl = {
     darkAreas: 'Schaduwen', light: 'Helderheid', delay: 'Vertraging', fpsShown: 'FPS-teller', tones: 'Tone mapping', lowLatency: 'Lage latentie'
   },
   help: {
+    reorder: 'Verplaats, verwijder en voeg instellingen en ingangen toe.', original: 'Maakt alles wat je hebt veranderd ongedaan.', menuFull: 'Het snelmenu is vol. Haal er eerst iets uit.', pickUp: 'OK: oppakken  ·  OK vasthouden: weg', carry: 'Pijlen: verplaatsen  ·  OK: neerzetten', putIn: 'OK: hier iets toevoegen', newNote: 'Houd OK ingedrukt op een instelling om die te verplaatsen. Je kunt die ook weghalen en andere toevoegen.',
     signal: 'Resolutie, HDR en VRR onderaan, echte FPS in games.', opening: 'Van de knop tot het eerste beeld, deze keer.', measure: 'Log van de tv en de menusnelheid. Niets wordt verstuurd.', measuring: 'Dit duurt ongeveer tien seconden.', measured: 'Scan de code: je telefoon toont de log.', updates: 'Er wordt pas gezocht als je op OK drukt.', updateNow: 'Versie {n} is er. Je instellingen en logo’s blijven.', updating: 'Je kunt het menu sluiten. De tv meldt wanneer het klaar is.', updateFailed: 'Controleer internet of gebruik Homebrew Channel.', ambient: 'Voegt een pagina toe voor leds achter de tv (WLED).',
     netSearch: 'Het zoeken kan Dolby Atmos FlexConnect onderbreken.', pointer: 'Uit: alleen de knoppen verplaatsen de selectie.', ambientHost: 'Het IP-adres van WLED. Leeg: ontkoppeld.',
     ambientStatus: 'OK controleert de controller opnieuw.', ambientHyperHDR: 'Stopt en start de LED-uitvoer van HyperHDR.', ambientPower: 'Schakel de LED-strip in of uit.', ambientMode: 'Handmatig negeert de beeldopname tot je terugschakelt.',
@@ -92,10 +94,11 @@ TEXTS.nl = {
   },
   // The page for the logos, on a phone or computer
   logoPage: {
+    order: 'Snelmenu', watching: 'Kijken', drag: 'Sleep om te verplaatsen. Min verwijdert, plus voegt toe.',
     title: 'Logo’s van de ingangen', intro: 'Kies de naam en het logo van elke ingang. Zo gebruik je een eigen afbeelding:',
     save: 'Opslaan op de tv', name: 'Naam', logo: 'Logo', size: 'Grootte', own: 'Afbeelding uploaden', show: 'In het menu tonen', plain: 'Geen logo', saving: 'Opslaan…', saved: 'Opgeslagen. Het menu heeft de nieuwe logo’s al.',
     bad: 'Deze afbeelding kon niet worden geopend.', fail: 'Niet opgeslagen: ', gone: 'De tv antwoordde niet. Staat hij aan?', code: 'Open het adres precies zoals de tv het toont, met het nummer aan het eind.',
-    'This picture cannot be used.': 'Deze afbeelding kan niet worden gebruikt.', 'At least one input has to stay visible.': 'Minstens één ingang moet zichtbaar blijven.',
+    'This picture cannot be used.': 'Deze afbeelding kan niet worden gebruikt.',
     tips: [['Formaat', 'SVG, of PNG met een transparante achtergrond. JPG en WebP werken ook, maar hun achtergrond is als een vlak te zien.'], ['Grootte', 'Minstens 400 × 120 pixels. SVG is scherp op elke grootte. Grotere afbeeldingen worden hier verkleind, dus er is geen limiet.'], ['Vorm', 'Vierkant tot 3 keer zo breed als hoog. Heel brede logo’s worden klein in de gameweergave.'], ['Kleuren', 'Het menu is zwart: neem de witte of gekleurde versie van een logo, niet de zwarte.'], ['Randen', 'Lege ruimte eromheen wordt vanzelf weggesneden. Stel de rest bij met ‘Grootte’.'], ['Zwart scherm', 'Met een eigen afbeelding blijft het scherm zwart als je van ingang wisselt, zonder logo.']]
   }
 };

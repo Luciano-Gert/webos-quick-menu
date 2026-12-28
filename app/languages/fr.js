@@ -1,6 +1,7 @@
 // The spaces before : ; ? ! and inside « » are ones that do not break
 TEXTS.fr = {
   names: {
+    reorder: 'Organiser le menu rapide', original: 'Menu rapide d’origine', add: 'Ajouter', done: 'Terminé', newNote: 'Nouveau : à votre goût',
     signal: 'Signal et FPS', opening: 'Temps d’ouverture', measure: 'Mesurer ce TV', close: 'Fermer', updates: 'Mises à jour', ambient: 'Éclairage ambiant', netSearch: 'Chercher des réseaux', pointer: 'Pointeur dans ce menu',
     ambientPower: 'Ruban LED', ambientHost: 'Adresse WLED', ambientStatus: 'État du contrôleur', ambientHyperHDR: 'Gérer HyperHDR', ambientMode: 'Mode éclairage', ambientBrightness: 'Luminosité LED', ambientPreset: 'Préréglage WLED',
     ambientColor: 'Couleur fixe', ambientConnect: 'Non configuré', ambientInvalid: 'Saisir une IPv4 privée', ambientBusy: 'Application…', ambientError: 'Échec du changement', ambientNoPreset: 'Aucun préréglage',
@@ -31,6 +32,7 @@ TEXTS.fr = {
     darkAreas: 'Ombres', light: 'Luminosité', delay: 'Latence', fpsShown: 'Compteur FPS', tones: 'Tone mapping', lowLatency: 'Faible latence'
   },
   help: {
+    reorder: 'Déplacez, retirez et ajoutez réglages et entrées.', original: 'Annule tout ce qui a été déplacé, retiré ou ajouté.', menuFull: 'Menu rapide plein : retirez d’abord un élément.', pickUp: 'OK : prendre  ·  Maintenir OK : retirer', carry: 'Flèches : déplacer  ·  OK : poser', putIn: 'OK : ajouter un élément ici', newNote: 'Maintenez OK sur un réglage pour le déplacer. Vous pouvez aussi le retirer et en ajouter d’autres.',
     signal: 'Résolution, HDR et VRR en bas, vrais FPS en jeu.', opening: 'De la touche à la première image, cette fois.', measure: 'Journal du TV et de la vitesse du menu. Rien n’est envoyé.', measuring: 'Cela prend environ dix secondes.', measured: 'Scannez-le : le téléphone affiche le journal.', updates: 'Rien n’est vérifié sans appuyer sur OK.', updateNow: 'Version {n} disponible. Réglages et logos gardés.', updating: 'Vous pouvez fermer le menu. Le téléviseur vous préviendra.', updateFailed: 'Vérifiez Internet ou utilisez Homebrew Channel.', ambient: 'Ajoute une page pour les LED derrière la TV (WLED).',
     netSearch: 'La recherche peut interrompre Dolby Atmos FlexConnect.', pointer: 'Désactivé : seules les touches déplacent la sélection.',
     ambientHost: 'L’adresse IP de WLED. Vide : déconnecté.', ambientStatus: 'OK vérifie à nouveau le contrôleur.', ambientHyperHDR: 'Arrête et relance la sortie LED de HyperHDR.',
@@ -93,10 +95,11 @@ TEXTS.fr = {
   },
   // The page for the logos, on a phone or computer
   logoPage: {
+    order: 'Menu rapide', watching: 'Télévision', drag: 'Glissez pour déplacer. Moins retire, plus ajoute.',
     title: 'Logos des entrées', intro: 'Choisissez le nom et le logo de chaque entrée. Pour utiliser votre propre image :',
     save: 'Enregistrer sur le TV', name: 'Nom', logo: 'Logo', size: 'Taille', own: 'Importer une image', show: 'Afficher dans le menu', plain: 'Sans logo', saving: 'Enregistrement…', saved: 'Enregistré. Le menu a déjà les nouveaux logos.',
     bad: 'Impossible d’ouvrir cette image.', fail: 'Non enregistré : ', gone: 'Le téléviseur n’a pas répondu. Est-il allumé ?', code: 'Ouvrez l’adresse exactement comme le téléviseur l’affiche, avec le numéro à la fin.',
-    'This picture cannot be used.': 'Cette image ne peut pas être utilisée.', 'At least one input has to stay visible.': 'Au moins une entrée doit rester visible.',
+    'This picture cannot be used.': 'Cette image ne peut pas être utilisée.',
     tips: [['Format', 'SVG, ou PNG avec un fond transparent. JPG et WebP fonctionnent, mais leur fond apparaît comme un cadre.'], ['Taille', 'Au moins 400 × 120 pixels. SVG est net à toutes les tailles. Les images plus grandes sont réduites ici, il n’y a donc pas de limite.'], ['Forme', 'Du carré jusqu’à 3 fois plus large que haut. Les logos très larges sont petits dans la vue de jeu.'], ['Couleurs', 'Le menu est noir : prenez la version blanche ou en couleur du logo, pas la noire.'], ['Bords', 'Le vide autour est coupé tout seul. Ajustez le reste avec « Taille ».'], ['Écran noir', 'Avec votre propre image, l’écran reste noir au changement d’entrée, sans logo.']]
   }
 };

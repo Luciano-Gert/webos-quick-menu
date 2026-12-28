@@ -39,5 +39,15 @@
 .theme-liquid .track{background:var(--bars)}
 .theme-liquid .tag{color:var(--fg);border-color:transparent;background-color:rgba(12,13,17,.4)}
 .theme-liquid .field{background:rgba(0,0,0,.34)}
-.theme-liquid #tip{background:rgb(13,15,21);border-color:rgba(255,255,255,.4)}
+.theme-liquid #tip,.theme-liquid #note{background:rgb(13,15,21);border-color:rgba(255,255,255,.4)}
 .theme-liquid #help.warn p:first-child{display:inline-block;max-width:100%;margin:0 -12px;padding:0 14px 0 12px;border-radius:14px;background:rgba(12,13,17,.78)}   /* red is hard to read on a bright picture */
+
+/* Arranging: one sheet of glass, and everything on it is a plate */
+.theme-liquid{--plate:rgba(13,15,21,.46);--plate-held:rgba(250,250,252,var(--logo));--tile-held:rgba(13,15,21,.7)}
+.theme-liquid #quick.arranging{padding:0 23px}
+.theme-liquid .arranging #bar{margin:8px 0 0;padding:0}
+.theme-liquid .arranging #inputs{margin:0 0 -8px}
+.theme-liquid .arranging .done{margin-right:0;background:var(--plate)}
+.theme-liquid .arranging #main .input.focus{box-shadow:inset 0 0 0 3px var(--fg)}
+.theme-liquid .arranging #main .free:not(.focus){box-shadow:inset 0 0 0 2px var(--bars)}
+.theme-liquid .arranging #main .row.focus{background-color:var(--plate-held)}

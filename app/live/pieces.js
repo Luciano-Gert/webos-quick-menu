@@ -27,6 +27,7 @@
       p.h = Math.min(p.h, $('#quick').getBoundingClientRect().bottom - p.y);
       return [p];
     }
+    if ($('#quick').classList.contains('arranging')) return [around([$('#quick')], 0)];   // one sheet: what is moved about on it moves no glass
     function close() { if (group.length) out.push(around(group, INSET)); group = []; }
     [].forEach.call(main.children, function (e) {
       if (e === bar || !shown(e)) return;

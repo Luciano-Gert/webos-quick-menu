@@ -43,13 +43,22 @@
 /* The signal keeps its colors, except where they could not be read */
 .theme-glass .tag{background-color:rgba(12,13,17,.45)}
 .style-light .tag,.colored .tag{color:var(--fg);border-color:transparent;background-color:var(--plate)}
-.theme-glass #tip{background:rgb(var(--ground));border-color:var(--edge)}
+.theme-glass #tip,.theme-glass #note{background:rgb(var(--ground));border-color:var(--edge)}
 .theme-glass .solo{box-shadow:none}
 .theme-glass .solo::before{display:none}
 .theme-glass .solo .row.focus{background:var(--pick)}
 
 /* In Fade only what is selected has a plate */
 .theme-glass.style-fade .row:not(.focus),.theme-glass.style-fade .option:not(.focus),.theme-glass.style-fade .tab.current:not(.focus),.theme-glass.style-fade .input{background-color:transparent}
+
+/* Arranging: there everything has a plate, in Fade too */
+.theme-glass{--plate-held:var(--pick);--tile-held:var(--now)}
+.theme-glass.style-fade .arranging .input{background-color:var(--plate)}
+.style-light{--tile-held:rgba(36,38,47,.95)}
+.colored:not(.style-light){--tile-held:rgba(12,13,17,.75)}
+.theme-glass .arranging #main .row.focus{background-color:var(--pick)}
+.theme-glass .arranging .done{background:var(--plate)}
+.theme-glass .arranging #main .free:not(.focus){box-shadow:inset 0 0 0 2px var(--groove)}
 
 /* A color, over any of the styles */
 .color-silver{--ground:64,69,81;--deep:46,50,60;--bar:#e4e6eb;--pick:#e4e6eb;--picked:#1c1e23}

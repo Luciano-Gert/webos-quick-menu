@@ -1,5 +1,6 @@
 TEXTS.es = {
   names: {
+    reorder: 'Ordenar el menú rápido', original: 'Menú rápido original', add: 'Añadir', done: 'Listo', newNote: 'Nuevo: a tu gusto',
     signal: 'Señal y FPS', opening: 'Tiempo de apertura', measure: 'Medir este TV', close: 'Cerrar', updates: 'Buscar actualizaciones', ambient: 'Luz ambiental', netSearch: 'Buscar redes', pointer: 'Puntero en este menú',
     ambientPower: 'Tira LED', ambientHost: 'Dirección WLED', ambientStatus: 'Estado del controlador', ambientHyperHDR: 'Controlar HyperHDR', ambientMode: 'Modo de luz', ambientBrightness: 'Brillo LED',
     ambientPreset: 'Preajuste WLED', ambientColor: 'Color fijo', ambientConnect: 'Sin configurar', ambientInvalid: 'Introduce una IPv4 privada', ambientBusy: 'Aplicando…', ambientError: 'Error al cambiar',
@@ -31,6 +32,7 @@ TEXTS.es = {
     darkAreas: 'Sombras', light: 'Brillo', delay: 'Latencia', fpsShown: 'Contador FPS', tones: 'Mapeo de tonos', lowLatency: 'Baja latencia'
   },
   help: {
+    reorder: 'Mueve, quita y añade ajustes y entradas.', original: 'Deshace todo lo que moviste, quitaste y añadiste.', menuFull: 'El menú rápido está lleno. Quita algo de él primero.', pickUp: 'OK: coger  ·  Mantén OK: quitar', carry: 'Flechas: mover  ·  OK: soltar', putIn: 'OK: añadir algo aquí', newNote: 'Mantén OK en un ajuste para moverlo. También puedes quitarlo y añadir otros.',
     signal: 'Resolución, HDR y VRR abajo, FPS reales al jugar.', opening: 'Desde el botón hasta la primera imagen, esta vez.', measure: 'Registro del TV y la velocidad del menú. No se envía nada.', measuring: 'Tarda unos diez segundos.', measured: 'Escanéalo: el móvil muestra el registro.', updates: 'Solo busca cuando pulsas OK.', updateNow: 'Versión {n} disponible. Tus ajustes y logos se conservan.', updating: 'Puedes cerrar el menú. El televisor avisa al terminar.', updateFailed: 'Revisa internet o usa Homebrew Channel.', ambient: 'Añade una página para luces LED tras la TV (WLED).',
     netSearch: 'La búsqueda puede interrumpir Dolby Atmos FlexConnect.', pointer: 'Apagado: solo los botones del mando mueven la selección.',
     ambientHost: 'La dirección IP de WLED. Vacía: desconectado.', ambientStatus: 'OK vuelve a comprobar el controlador.', ambientHyperHDR: 'Detiene e inicia la salida LED de HyperHDR.',
@@ -94,10 +96,11 @@ TEXTS.es = {
   },
   // The page for the logos, on a phone or computer
   logoPage: {
+    order: 'Menú rápido', watching: 'Ver', drag: 'Arrastra para mover. El menos quita, el más añade.',
     title: 'Logos de las entradas', intro: 'Elige el nombre y el logo de cada entrada. Para usar una imagen tuya:',
     save: 'Guardar en la TV', name: 'Nombre', logo: 'Logo', size: 'Tamaño', own: 'Subir imagen', show: 'Mostrar en el menú', plain: 'Sin logo', saving: 'Guardando…', saved: 'Guardado. El menú ya tiene los nuevos logos.',
     bad: 'No se pudo abrir esa imagen.', fail: 'No se guardó: ', gone: 'La TV no respondió. ¿Está encendida?', code: 'Abre la dirección tal como la muestra la TV, con el número al final.',
-    'This picture cannot be used.': 'Esta imagen no se puede usar.', 'At least one input has to stay visible.': 'Al menos una entrada debe quedar visible.',
+    'This picture cannot be used.': 'Esta imagen no se puede usar.',
     tips: [['Formato', 'SVG, o PNG con fondo transparente. JPG y WebP funcionan, pero su fondo se ve como un recuadro.'], ['Tamaño', 'Al menos 400 × 120 píxeles. SVG es nítido a cualquier tamaño. Las imágenes más grandes se reducen aquí, así que no hay límite.'], ['Forma', 'Desde cuadrada hasta 3 veces más ancha que alta. Los logos muy anchos quedan pequeños en la vista de juego.'], ['Colores', 'El menú es negro: usa la versión blanca o en color del logo, no la negra.'], ['Bordes', 'El espacio vacío de alrededor se recorta solo. Ajusta el resto con «Tamaño».'], ['Pantalla negra', 'Con una imagen tuya, al cambiar de entrada la pantalla queda negra, sin logo.']]
   }
 };
