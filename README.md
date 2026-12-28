@@ -10,7 +10,7 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 
 One take on the real TV, at real speed. Only retouched to hide personal details and LG's HDR notice, to lighten the PlayStation's HDR picture, and to put back the logo between the inputs, which the TV's recorder sees as black.
 
-**[Why](#why) · [What it does](#what-it-does) · [Will it work on my TV?](#will-it-work-on-my-tv) · [Install](#install) · [webOS 25 and below](#older-tvs) · [Using it](#using-it) · [Your own logos](#your-own-logos) · [Update or remove](#update-or-remove) · [Report a bug](#report-a-bug) · [Extras](#extras) · [Speed](#speed)**
+**[Why](#why) · [What it does](#what-it-does) · [Will it work on my TV?](#will-it-work-on-my-tv) · [The Settings button](#the-settings-button) · [Install](#install) · [webOS 25 and below](#older-tvs) · [Using it](#using-it) · [Your own logos](#your-own-logos) · [Update or remove](#update-or-remove) · [Report a bug](#report-a-bug) · [Extras](#extras) · [Speed](#speed)**
 
 ## Why
 
@@ -18,7 +18,7 @@ One take on the real TV, at real speed. Only retouched to hide personal details 
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer, without submenus.
 - **You see what is playing.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are at the bottom.
 - **Black, made for OLED.** The background is real black: those pixels are off. There are also [themes](#themes).
-- **One job: your TV.** The menu controls the TV and what belongs to it, such as the LED strip behind it. It is not a remote for the rest of your home. Extras are off until you turn them on, and nothing is added to the quick menu unless you pin it.
+- **One job: your TV.** The menu controls the TV and what belongs to it, such as the LED strip behind it. It is not a remote for the rest of your home. What not everyone needs, such as those lights, is off until you turn it on, and nothing is added to the quick menu unless you pin it.
 
 **I already have Glasshouse. Why would I need this?** [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. But its page is something you open on your phone or computer. This menu is for the couch: one button, change it, gone, and the picture never leaves the screen.
 
@@ -36,11 +36,11 @@ Inputs with their logos, OLED brightness, picture mode, sound, screen off and a 
 
 ### Gaming view
 
-On webOS 26 it appears by itself when the TV is in a game mode: real FPS and Hz with VRR, picture mode, tone mapping, dark areas, brightness, game genre, input delay and FPS counter. *Screen off* is not in it: while you play it is on the *TV* page, and holding OK there adds it.
+It appears by itself when the TV is in a game mode: real FPS and Hz with VRR, picture mode, tone mapping, dark areas, brightness, game genre, input delay and FPS counter, as far as your TV has them. *Screen off* is on the *TV* page of the full panel, and [can be added](#add-your-own-settings).
 
 ### Full panel
 
-One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, TV, the menu itself and info. Up and down change the page, right or OK goes into it. Most settings have a line below that says what they do. LG's own settings are still there, under *Info > Open LG settings*.
+One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, TV, the menu itself and info, and [ambient lighting](#ambient-lighting) once you turn it on. Up and down change the page, right or OK goes into it. Most settings have a line below that says what they do. LG's own settings are still there, under *Info > Open LG settings*.
 
 ![The full panel: picture, gaming and calibration](docs/full-panel.png)
 
@@ -99,18 +99,32 @@ This depends on the webOS version, not on the year of the TV: the C2 is from 202
 | | webOS 26 (11.x) | webOS 25 and below (10.x and below) |
 |---|---|---|
 | **How to install** | [with the remote](#with-the-remote) or [with SSH](#with-ssh) | the same |
-| **Settings button** | opens this menu, in the place of LG's | opens this menu, installed next to LG's |
+| **[Settings button](#the-settings-button)** | opens this menu, in the place of LG's | opens this menu, before LG's is asked |
 | **Quick menu** | inputs, brightness, picture, sound, screen off, sleep timer | the same |
 | **Full panel** | all the pages | all the pages, with the settings your TV has |
 | **Your own logos** | yes | yes |
 | **[Themes](#themes)** | yes | not tested yet |
 | **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization and HDMI Deep Color, for each HDMI input |
-| **Real FPS and Hz in games** | yes | from webOS 5, with *Signal and FPS* in *This menu* turned on |
-| **Resolution, HDR and VRR at the bottom** | yes | the same |
+| **Real FPS and Hz in games,** and resolution, HDR and VRR at the bottom | yes | from webOS 5, with *Signal and FPS* turned on in [This menu](#menu-options) |
+| **[Ambient lighting](#ambient-lighting)** | yes, once you turn it on | the same |
 | **Opening** | stays loaded, see [Speed](#speed) | loaded again out of sight after each use, ready for the next one |
 | **[Extras](#extras):** black screens, no banner, Glasshouse Home | yes | no |
 
 The settings differ between TVs, so a TV that is not on the list can miss some, also if Glasshouse runs on it.
+
+### The Settings button
+
+Only one menu can answer the Settings button. This one comes before LG's. If you also have Glasshouse and gave the button a job there, that job stays until you change it.
+
+**On webOS 26,** LG's menu is an app. This menu lies in its place, so the TV opens it as if it were LG's.
+
+![webOS 26. Without Glasshouse: the TV opens LG's quick settings, and this menu is laid on top of them. With Glasshouse: this menu opens, unless Glasshouse changed what the button opens; the Quick Menu app undoes that](docs/settings-button-26.png)
+
+**On webOS 25 and below,** LG's menu is built into the system. The TV asks its button scripts one after the other, and this menu's comes before LG's. After you close the menu, it is loaded again out of sight, ready for the next press. Holding the button still opens LG's settings.
+
+![webOS 25 and below. Without Glasshouse: this menu takes the press, and LG's is never asked. With Glasshouse: Glasshouse is asked first, and passes the press on when it has no job for the button](docs/settings-button-older.png)
+
+**To take the button back from Glasshouse,** open the **Quick Menu** app on the TV. Its first choice is then **Settings button**: press OK there. Glasshouse can change it again at any time.
 
 ### Is it safe?
 
@@ -139,9 +153,7 @@ On webOS 26 this needs Homebrew Channel 0.8.0 or newer: older versions refuse th
 
 The app is only the installer, the menu works without it. With the Glasshouse option you can uninstall it right away. Otherwise keep it: that is where you change your logos.
 
-<a id="settings-button"></a>
-
-**If Glasshouse gave the Settings button another job,** that stays as you chose it. The Quick Menu app then shows **Settings button** as its first choice: press OK there, and the button opens this menu. Glasshouse can change it again at any time.
+**The button opens something else?** See [The Settings button](#the-settings-button).
 
 ### Connect over SSH
 
@@ -187,13 +199,13 @@ On webOS 25 and below this installs the menu, and the rest of this part is only 
 
 ### Older TVs (webOS 25 and below)
 
-LG's quick menu is part of the system there and not an app, so it cannot be replaced. Here this menu is an app of its own, next to LG's, and the Settings button of your remote opens it instead of LG's menu. Holding the button still opens LG's settings.
+LG's quick menu is part of the system there and not an app, so it cannot be replaced. Here this menu is an app of its own, next to LG's, and [gets the Settings button first](#the-settings-button).
 
 ![The quick menu, the picture page and the gaming page on an LG B9 from 2019](docs/older-tvs.png)
 
 | What you see | What to do |
 |---|---|
-| **The Settings button still opens LG's menu** | open the **Quick Menu** app. If its first choice is **Settings button**, [Glasshouse has it](#settings-button): press OK there. If not, restart the TV |
+| **The Settings button still opens LG's menu** | open the **Quick Menu** app. If its first choice is **Settings button**, [Glasshouse has it](#the-settings-button): press OK there. If not, restart the TV |
 | **"The Settings button needs LG Input Hook"** | this TV does not let the menu have the button by itself, or Home Chooser is installed, which would stop working. Install **LG Input Hook** ([lginputhook](https://github.com/Simon34545/lginputhook)) from Homebrew Channel and open it once. You do not have to set anything in it |
 | **"logos from the TV: none"** | this is normal on some TVs. Dolby and ISF are shown as words instead of logos |
 | **"Not possible on this TV"** | the installer does not know this TV, and changed nothing. Please [send a report](#report-a-bug) |
@@ -253,7 +265,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Menu brightness** | how bright the white of the menu is, from 30 to 100. For dark rooms: the picture is not touched |
 | **Shrink while adjusting** | leaves only the row you are changing on the screen |
 | **TV info in the quick menu** | the webOS version, root status and IP address in one line below the signal. Off unless you turn it on |
-| **Signal and FPS** | on webOS 5 to 25: resolution, HDR and VRR below the settings, and the real FPS in the gaming view. Off unless you turn it on. webOS 26 always has them |
+| **Signal and FPS** | only on webOS 5 to 25: resolution, HDR and VRR below the settings, and the real FPS in the gaming view. Off unless you turn it on. webOS 26 always has them |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
 | **Language** | the TV's own by default, or English, German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
@@ -358,7 +370,7 @@ While Liquid or Frosted is open, the TV's processor is at about 35% with the App
 
 | On the TV | This menu | LG's quick settings |
 |---|---|---|
-| App | **0.5 MB**, 27 files | 32.2 MB, 443 files |
+| App | **0.7 MB**, 40 files | 32.2 MB, 443 files |
 
 LG's number is without the separate apps it opens for the full settings and the network. The whole project, with the black screens and the tools, takes 4 MB.
 

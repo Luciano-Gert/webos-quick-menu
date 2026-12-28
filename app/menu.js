@@ -53,7 +53,7 @@
   /* ---- what is known about the TV: vals and desc by category and key ---- */
   var vals = {}, desc = {}, ctx = { input: '', signal: '', pictureMode: '', app: '' }, inputs = [], cards = {};
   // Settings that are not in the TV's settings service: this menu's own, the network and the lights behind the TV.
-  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); if (k === 'signal') { live = { video: null, vrr: 'off', fps: 0, audio: '' }; startLive(); } if (k === 'signal') { endLive(); live.video = null; live.vrr = 'off'; live.audio = ''; live.fps = 0; startLive(); } if (k === 'ambient') { showStrip(); drawPins(); } }, net: function (k, v) { Net.write(k, v); }, ambient: 1 };   // the last one: see ambilight.js
+  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); if (k === 'signal') { live = { video: null, vrr: 'off', fps: 0, audio: '' }; startLive(); } if (k === 'ambient') { showStrip(); drawPins(); } }, net: function (k, v) { Net.write(k, v); }, ambient: 1 };   // the last one: see ambilight.js
   // Nothing is changed from a remembered value: every key has to be read since the menu opened, because the
   // input, or another remote, may have changed it. known: key -> the opening it was last read in.
   var known = {}, session = 0;
@@ -488,7 +488,6 @@
   function hz() { return live.video ? Math.round(live.video.frameRate || 0) : 0; }
   function startLive() {
     endLive();
-    if (TV.older && own.signal !== 'on') return;   // came later there, so it is switched on by hand
     if (TV.older && own.signal !== 'on') return;   // came later there, so it is switched on by hand
     stopLive = TV.live(function (x) {
       if (x.video !== undefined) seenTv.video = x.video;
