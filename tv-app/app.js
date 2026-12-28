@@ -4,7 +4,7 @@
   'use strict';
   var W = Languages.part('installer');
   function $(id) { return document.getElementById(id); }
-  var DIR = decodeURI(location.pathname).replace(/[^\/]*$/, '') + 'project', HOME = '/var/lib/webos-quick-menu/install.sh', GUIDE = 'github.com/Luciano-Gert/webos-quick-menu#older-tvs';
+  var DIR = decodeURI(location.pathname).replace(/[^\/]*$/, '') + 'project', HOME = '/var/lib/webos-quick-menu/install.sh';
   var tv = {}, busy = false, page = false, sure = false, alive = 0;
 
   function ask(uri, params, then) {
@@ -17,15 +17,15 @@
   }
   // Homebrew Channel calls it an error when the last part of a command says no, and on a TV without the menu it does: so "true" ends it.
   function check(then) {
-    run("id -u; [ -d /usr/palm/applications/com.webos.app.quicksettings ] && echo fits; [ -f /var/lib/tvweb/lib/home.js ] && echo glasshouse; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status; true', function (ok, out, err) {
+    run("id -u; [ -d /usr/palm/applications/com.webos.app.quicksettings ] && echo fits; [ -d /usr/lib/qt5/qml/QuickSettings ] && echo older; [ -f /var/lib/tvweb/lib/home.js ] && echo glasshouse; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status; true', function (ok, out, err) {
       function line(name) { return (new RegExp('^' + name + ': (.*)$', 'm').exec(out) || [])[1] || ''; }
-      tv = { root: /^0\n/.test(out), why: err || 'id ' + out.split('\n')[0], fits: /^fits$/m.test(out), glasshouse: /^glasshouse$/m.test(out), parts: line('parts').trim(), version: line('version'), mine: line('mine'), menu: line('menu') };
+      tv = { root: /^0\n/.test(out), why: err || 'id ' + out.split('\n')[0], fits: /^fits$/m.test(out), older: /^older$/m.test(out), button: line('button'), glasshouse: /^glasshouse$/m.test(out), parts: line('parts').trim(), version: line('version'), mine: line('mine'), menu: line('menu') };
       then();
     });
   }
   function install(what) {
     return function () {
-      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts && !(/menu/.test(tv.parts) && /^off/.test(tv.menu)) ? W.done : failure(out, err); });
+      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts && !(/menu/.test(tv.parts) && /^off/.test(tv.menu)) ? tv.button ? W.on : W.done : failure(out, err); });
     };
   }
   // Runs one command, looks at the TV again, and says how it went.
@@ -44,13 +44,16 @@
   function options() {
     var report = { name: W.report, text: W.reportText, press: openReport };
     if (!tv.root) return [report];
-    if (!tv.fits) return [{ name: W.guide, text: W.unfitText, press: openGuide }, report];
+    if (!tv.fits && !tv.older) return [report];
+    if (!tv.parts && !tv.fits) return [{ name: W.install, text: W.olderText + W.safe, press: install('menu') }, report];
     if (!tv.parts) return [
       { name: W.full, text: tv.glasshouse ? W.fullText + W.safe : W.needs, off: !tv.glasshouse, press: install('all') },
       { name: W.alone, text: W.aloneText + W.safe, press: install('no-glasshouse') },
       report
     ];
-    return [
+    return (tv.button ? [{ name: W.button, text: W.buttonText, press: function () {
+      work('sh ' + HOME + ' button', function (ok, out, err) { return tv.button ? failure(out, err) : W.done; });
+    } }] : []).concat([
       { name: W.logos, text: W.logosText, press: openPage },
       { name: W.update, text: W.updateText + '\n\n' + tv.version + ' → ' + tv.mine, off: tv.version === tv.mine, press: install(tv.parts) },
       { name: W.remove, text: W.removeText, press: function () {
@@ -58,7 +61,7 @@
         work('sh ' + HOME + ' remove', function (ok, out, err) { return tv.parts ? failure(out, err) : W.removed; });
       } },
       report
-    ];
+    ]);
   }
   function draw() {
     var list = $('list'); list.innerHTML = '';
@@ -71,8 +74,9 @@
       list.appendChild(b);
     });
     var first = list.querySelector('button:not(.off)'); if (first) first.focus();
-    say(!tv.root ? W.failed : !tv.fits ? W.unfit : tv.parts ? W.on + ' · ' + W.version + tv.version : W.none);
+    say(!tv.root ? W.failed : !tv.fits && !tv.older ? W.unfit : tv.parts ? W.on + ' · ' + W.version + tv.version : W.none);
     if (!tv.root) { $('title').textContent = 'Homebrew Channel'; $('text').textContent = (/^Denied method/.test(tv.why) ? W.denied : W.root) + '\n\n(' + tv.why.slice(0, 200) + ')'; }
+    else if (!tv.fits && !tv.older) { $('title').textContent = W.unfit; $('text').textContent = W.unfitText; }
   }
 
   function openPage() {
@@ -89,7 +93,6 @@
       drawCode(url, 348);
     });
   }
-  function openGuide() { $('text').textContent = W.guideScan; $('url').textContent = GUIDE; drawCode('https://' + GUIDE, 348); }
   function drawCode(url, size) {
     var c = $('code'), g = c.getContext('2d'), m = qr(url), z = Math.floor(size / (m.length + 8));   // four empty squares around it, as phones expect
     c.width = c.height = z * (m.length + 8); c.hidden = false;

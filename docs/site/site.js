@@ -229,11 +229,7 @@
     if (e.target.id === 'both' && w) return run(async function (h) { await h.input('1'); await both(h); });
     b = e.target.closest('.copy button');
     if (b) navigator.clipboard.writeText($('code', b.parentNode).textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }, function () { getSelection().selectAllChildren($('code', b.parentNode)); });
-    b = e.target.closest('[data-tab]');
-    if (b) tab(b.dataset.tab);
   });
-  function tab(id) { all('[data-tab]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tab === id); $('#' + b.dataset.tab).hidden = b.dataset.tab !== id; }); }
-  tab('new');
 
   all('.race>div').forEach(function (b) { b.style.setProperty('--part', b.dataset.wait / 1800); });
   function fill(b) { var ms = Number(b.dataset.wait); b.children[1].animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(' + ms / 1800 + ')' }], { duration: ms, pseudoElement: '::after' }); }

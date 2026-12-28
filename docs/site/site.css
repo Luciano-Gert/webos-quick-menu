@@ -91,7 +91,6 @@ td{color:var(--dim)}
 ol{padding-left:1.4em;margin-top:22px;max-width:66ch}
 li{padding-left:8px;margin-bottom:18px}
 li::marker{font-family:Outfit,sans-serif;color:var(--dim)}
-.tabs{margin:28px 0 30px}
 .copy{display:flex;align-items:flex-start;gap:12px;margin-top:12px;padding:8px 8px 8px 18px;border:1px solid var(--line);border-radius:16px}
 .copy code{flex:1;padding:9px 0;font:16px/1.55 Manrope,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
 .copy button{min-height:44px;padding:0 18px;border-radius:10px;background:var(--fg);color:#000;font-weight:650;min-width:88px;text-align:center}

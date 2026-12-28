@@ -16,5 +16,5 @@ window.MENU_CONFIG = {
   // inputs: { HDMI_1: { name: 'Projector', logo: 'logos/box.svg', h: 48, hidden: false } },   // when there is no logo page
   // lang: 'en',              // one of languages.js; defaults to the TV's language
   // brightnessStep: 5,
-  // residency: 'hide'        // 'hide' keeps the page loaded between openings, 'close' does not
+  // residency: 'hide'        // 'hide' keeps the page between openings, 'close' does not: older TVs then load a new one
 };

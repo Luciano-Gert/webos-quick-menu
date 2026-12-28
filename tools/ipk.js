@@ -11,7 +11,7 @@ fs.cpSync(path.join(ROOT, 'tv-app'), app, { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'app/icon.png'), path.join(app, 'icon.png'));
 fs.writeFileSync(path.join(app, 'appinfo.json'), JSON.stringify(info, null, 2));
 // Only what the project itself has in git, without what the TV does not need
-for (const f of execFileSync('git', ['ls-files', 'app', 'glasshouse', 'logo-page', 'tools', 'tweaks', 'splash/presets', 'install.sh', 'quick-menu.sh', 'LICENSE', 'VERSION'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n'))
+for (const f of execFileSync('git', ['ls-files', 'app', 'glasshouse', 'logo-page', 'tools', 'tweaks', 'webos5', 'splash/presets', 'install.sh', 'quick-menu.sh', 'LICENSE', 'VERSION'], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n'))
   if (!/^tools\/(ipk|speed)\.js$/.test(f)) { const to = path.join(app, 'project', f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to); }
 fs.mkdirSync(pkg, { recursive: true });
 fs.writeFileSync(path.join(pkg, 'packageinfo.json'), JSON.stringify({ app: id, id, loc_name: info.title, package_format_version: 2, vendor: info.vendor, version }));
@@ -20,7 +20,7 @@ fs.writeFileSync(path.join(T, 'control/control'), `Package: ${id}\nVersion: ${ve
 const tar = d => execFileSync('tar', ['--format', 'ustar', '--uid', '0', '--gid', '0', '--uname', 'root', '--gname', 'root', '-czf', '-', ...fs.readdirSync(path.join(T, d))], { cwd: path.join(T, d), maxBuffer: 1e8, env: { ...process.env, COPYFILE_DISABLE: '1' } });
 fs.writeFileSync(path.join(T, 'debian-binary'), '2.0\n'); for (const d of ['control', 'data']) fs.writeFileSync(path.join(T, d + '.tar.gz'), tar(d));
 fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
-execFileSync(process.execPath, ['--no-deprecation', path.join(ROOT, 'webos5/ipk.js'), path.join(ROOT, 'dist', name), ...['debian-binary', 'control.tar.gz', 'data.tar.gz'].map(f => path.join(T, f))]);
+execFileSync(process.execPath, [path.join(ROOT, 'webos5/ipk.js'), path.join(ROOT, 'dist', name), ...['debian-binary', 'control.tar.gz', 'data.tar.gz'].map(f => path.join(T, f))]);
 const ipk = fs.readFileSync(path.join(ROOT, 'dist', name)); fs.rmSync(T, { recursive: true });
 
 const iconUri = 'https://raw.githubusercontent.com/Luciano-Gert/webos-quick-menu/main/app/icon.png', text = 'A fast, black quick menu for the Settings button of your remote. Open the app after installing it.';

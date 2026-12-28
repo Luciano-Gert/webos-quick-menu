@@ -5,6 +5,7 @@
 #   sh install.sh no-glasshouse    the same without the home: Glasshouse is not needed, and not touched if it is there
 #   sh install.sh menu home splash banner      only what you name
 #   sh install.sh page             the logo page without Glasshouse, until "page off" or 15 quiet minutes
+#   sh install.sh button           the Settings button opens the menu again, if it was given another job in Glasshouse
 #   sh install.sh remove           takes everything out again      sh install.sh status
 #   sh install.sh report           what a bug report needs: the TV, its software, and the log of the last installation
 #     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
@@ -50,7 +51,9 @@ report() {
   echo "Quick Menu $(cat "$HERE/VERSION"), uid $(id -u), node $(node -v 2>&1 | head -n 1), Homebrew Channel $(cat $A 2>/dev/null | pick version)"
   echo "TV $(echo "$I" | pick modelName | cut -d. -f1), webOS $(echo "$I" | pick sdkVersion), firmware $(echo "$I" | pick firmwareVersion)"
   echo "LG menu: $([ -d $LGMENU ] && echo app || echo "no app") $(ask com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.quicksettings"}' | pick type) $(ls -d /usr/lib/qt*/qml/QuickSettings 2>/dev/null), key filters $(ask com.webos.service.config/getConfigs '{"configNames":["com.webos.surfacemanager.keyFilters"]}' | grep -o '"handler"' | wc -l)"
-  echo "Glasshouse $([ -f $G/lib/home.js ] && echo yes || echo no), installed: $(cat $ROOT/state/parts 2>/dev/null | tr '\n' ' ')$(cat $ROOT/VERSION 2>/dev/null), mounted $(cut -d' ' -f2 /proc/mounts | grep '^/usr/palm/applications' | grep -c 'quicksettings$\|_splash\|SimpleBanner')"
+  B=$([ -f $ROOT/settings-key.js ] && echo "own script" || echo "not changed here"); [ -n "$(node "$HERE/tools/button.js" 2>/dev/null)" ] && B="set in Glasshouse"
+  echo "Glasshouse $([ -f $G/lib/home.js ] && echo yes || echo no), Settings button: $B, installed: $(cat $ROOT/state/parts 2>/dev/null | tr '\n' ' ')$(cat $ROOT/VERSION 2>/dev/null), mounted $(cut -d' ' -f2 /proc/mounts | grep '^/usr/palm/applications' | grep -c 'quicksettings$\|_splash\|SimpleBanner')"
+  [ -s /tmp/qm-bridge.log ] && { echo "Bridge:"; tail -n 5 /tmp/qm-bridge.log; }
   echo "Last installation:"; cat $LAST 2>/dev/null || echo "none since the TV was turned on"
 }
 [ "$1" = report ] && { report; exit 0; }
@@ -58,8 +61,8 @@ report() {
 # Older TVs: LG's menu is part of the system there and not an app, so it is not replaced. The menu is added next to it: see webos5/.
 if [ ! -d $LGMENU ] && [ -d /usr/lib/qt5/qml/QuickSettings ] && [ -f "$HERE/webos5/install.sh" ]; then
   case "$1" in
-    page) ;;   # the logo page is the same, further down
-    ''|on|menu|all|no-glasshouse)
+    page|button) ;;   # the same on every TV, further down
+    ''|on|menu|panel|all|no-glasshouse)
       logged "webos5/install.sh $*" sh "$HERE/webos5/install.sh" "$@" ;;
     *) exec sh "$HERE/webos5/install.sh" "$@" ;;
   esac
@@ -87,6 +90,7 @@ case "$1" in
       [ -f $G/lib/routes.js ] && [ "$(md5sum < $G/lib/routes.js)" != "$(cat $ROOT/state/seen 2>/dev/null)" ] && { sleep 20; glasshouse; }
     done ;;
   refresh) want home && glasshouse ;;   # after new logos
+  button) node $ROOT/tools/button.js take ;;
   page)
     HOW=$2; set -- "$2" $(cat $ROOT/state/page 2>/dev/null)   # what is asked, address, process
     [ -n "$3" ] && grep -q alone.js /proc/$3/cmdline 2>/dev/null && { [ "$1" = off ] || { echo "$2"; exit 0; }; kill $3; }
@@ -97,7 +101,7 @@ case "$1" in
     sed 's/ [0-9]*$//' $ROOT/state/page ;;
   status)
     [ -f $ROOT/state/parts ] || { echo "not installed"; exit 0; }
-    echo "version: $(cat $ROOT/VERSION)"; echo "parts: $(tr '\n' ' ' < $ROOT/state/parts)"; echo "menu: $(sh $ROOT/quick-menu.sh status)"; tail -n 5 $LOG ;;
+    echo "version: $(cat $ROOT/VERSION)"; echo "parts: $(tr '\n' ' ' < $ROOT/state/parts)"; echo "menu: $(sh $ROOT/quick-menu.sh status)"; node $ROOT/tools/button.js; tail -n 5 $LOG ;;
   remove)
     [ -d $ROOT ] || { echo "not installed"; exit 0; }
     glasshouse off; sh $ROOT/tweaks/splash.sh off; sh $ROOT/tweaks/banner.sh off; echo "menu: $(sh $ROOT/quick-menu.sh off)"
@@ -107,7 +111,7 @@ case "$1" in
     [ -n "$LOGGED" ] || { export LOGGED=1; logged "install.sh $*" sh "$0" "$@"; }
     PARTS=; for a in "$@"; do case $a in
         all|no-glasshouse) PARTS="menu splash banner"; if [ $a = all ] && [ -f $G/lib/home.js ]; then PARTS="$PARTS home"; else PARTS="$PARTS alone"; fi ;;
-        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
+        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
     [ -n "$PARTS" ] || PARTS=menu
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
     case "$PARTS" in *home*) [ -f $G/lib/home.js ] || { echo "home needs Glasshouse, which is not installed"; exit 1; } ;; esac
@@ -130,5 +134,6 @@ case "$1" in
     mkdir -p "$(dirname $HOOK)"   # a TV not restarted since it was rooted does not have it yet
     printf '#!/bin/sh\n# webOS Quick Menu. Undo: sh %s/install.sh remove\n(setsid sh %s/install.sh boot </dev/null >/dev/null 2>&1 &)\n' $ROOT $ROOT > $HOOK; chmod 755 $HOOK
     NEW=1; apply
-    if [ -f $G/lib/routes.js ] && ! want alone; then echo "Your logos: open Glasshouse's address with /quick-menu at the end"; else echo "Your logos: sh $ROOT/install.sh page"; fi ;;
+    if [ -f $G/lib/routes.js ] && ! want alone; then echo "Your logos: open Glasshouse's address with /quick-menu at the end"; else echo "Your logos: sh $ROOT/install.sh page"; fi
+    node $ROOT/tools/button.js 2>/dev/null; true ;;
 esac

@@ -52,7 +52,8 @@ TEXTS.es = {
     off: 'Apagado', on: 'Encendido', low: 'Bajo', medium: 'Medio', high: 'Alto', min: 'Mínimo', med: 'Medio', max: 'Máximo', user: 'Usuario', standard: 'Estándar', light: 'Leve', strong: 'Fuerte',
     slow: 'Lenta', fast: 'Rápida', 'very slow': 'Muy lenta', small: 'Pequeño', large: 'Grande', level1: 'Nivel 1', level2: 'Nivel 2', native: 'Nativo', dynamic: 'Dinámico', detail: 'Detalle', highlight: 'Brillo',
     passThrough: 'Sin cambios', topLeft: 'Arriba, izq.', topRight: 'Arriba, der.', bottomLeft: 'Abajo, izq.', bottomRight: 'Abajo, der.', stand: 'Soporte', wall_mount: 'Pared',
-    tv_speaker: 'Altavoces TV', external_optical: 'Óptica', headphone: 'Auriculares', tv_speaker_headphone: 'TV + auriculares'
+    tv_speaker: 'Altavoces TV', external_optical: 'Óptica', headphone: 'Auriculares', tv_speaker_headphone: 'TV + auriculares',
+    tv_external_speaker: 'TV + óptica', lineout: 'Salida de línea', mobile_phone: 'Teléfono'
   },
   by: {
     pictureMode: { personalized: 'Personalizado', vivid: 'Vivo', standard: 'Estándar', normal: 'Estándar', cinema: 'Cine', cinemaBright: 'Cine en casa', cinemaHome: 'Cine en casa', sports: 'Deportes', game: 'Optimizar juegos', photo: 'Foto', expert1: 'ISF Claro', expert2: 'ISF Oscuro' },
@@ -76,8 +77,9 @@ TEXTS.es = {
     logos: 'Tus logos', logosText: 'Cambia el nombre y el logo de cada entrada desde el teléfono o la computadora. Pulsa OK para abrir la página.', scan: 'Apunta la cámara del teléfono al código, o abre esta dirección en la misma red. La página funciona mientras esta pantalla esté abierta.',
     remove: 'Quitar', removeText: 'Recupera el menú de LG y deshace todo lo demás. Hazlo antes de desinstalar esta app.', sure: 'Pulsa OK otra vez para quitarlo', removed: 'Quitado. El menú de LG ha vuelto.',
     report: 'Informar de un problema', reportText: 'Muestra un código para tu teléfono con lo que necesitamos para arreglarlo: el modelo de la TV, las versiones y el registro de la última instalación.', send: 'Apunta la cámara del teléfono al código. Abre en GitHub un informe ya rellenado, que puedes revisar antes de enviarlo. ¿No tienes GitHub? Envía una foto de esta pantalla.',
-    unfit: 'En esta TV, solo por SSH', unfitText: 'En esta TV el menú rápido de LG es parte del sistema y no una app, así que esta app no puede reemplazarlo. No se ha cambiado nada.\n\nPara estas TV hay una versión con menos funciones, que se instala por SSH desde una computadora. Pulsa OK para ver dónde está la guía.',
-    guide: 'Cómo instalarlo', guideScan: 'Apunta la cámara del teléfono al código, o abre esta dirección en la computadora. La guía está en inglés y muestra cada paso.'
+    install: 'Instalar', olderText: 'El menú rápido y el panel completo. El menú de LG sigue en la TV, pero el botón de ajustes del control remoto abre este en su lugar.',
+    button: 'Botón de ajustes', buttonText: 'En Glasshouse, el botón de ajustes tiene otra función. Pulsa OK y volverá a abrir este menú.\n\nPuedes cambiarlo en Glasshouse cuando quieras.',
+    unfit: 'No es posible en esta TV', unfitText: 'Esta app no conoce el menú rápido de esta TV, así que no puede reemplazarlo. Necesita webOS 4 o posterior. No se ha cambiado nada.\n\nPulsa OK para decirnos qué TV es.'
   },
   // The page for the logos, on a phone or computer
   logoPage: {

@@ -95,7 +95,7 @@ This depends on the webOS version, not on the year of the TV: the C2 is from 202
 
 | | webOS 26 (11.x) | webOS 25 and below (10.x and below) |
 |---|---|---|
-| **How to install** | [with the remote](#webos-26-with-the-remote) or [with SSH](#webos-26-with-ssh) | [with SSH](#older-tvs) |
+| **How to install** | [with the remote](#with-the-remote) or [with SSH](#with-ssh) | the same |
 | **Settings button** | opens this menu, in the place of LG's | opens this menu, installed next to LG's |
 | **Quick menu** | inputs, brightness, picture, sound, screen off, sleep timer | the same |
 | **Full panel** | all the pages | all the pages, with the settings your TV has |
@@ -104,7 +104,7 @@ This depends on the webOS version, not on the year of the TV: the C2 is from 202
 | **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization and HDMI Deep Color, for each HDMI input |
 | **Real FPS and Hz in games** | yes | no, the TV does not give them |
 | **Resolution, HDR and VRR at the bottom** | yes | no |
-| **Opening** | stays loaded, see [Speed](#speed) | loads when you open it |
+| **Opening** | stays loaded, see [Speed](#speed) | loaded again out of sight after each use, ready for the next one |
 | **[Extras](#extras):** black screens, no banner, Glasshouse Home | yes | no |
 
 The settings differ between TVs, so a TV that is not on the list can miss some, also if Glasshouse runs on it.
@@ -119,25 +119,30 @@ It is still a rooted TV and you do this at your own risk.
 
 ## Install
 
-Your TV has to be rooted, with Homebrew Channel. On webOS 26 install [with the remote](#webos-26-with-the-remote), the easy way, or [with SSH](#webos-26-with-ssh). On webOS 25 and below, [with SSH](#older-tvs).
+Your TV has to be rooted, with Homebrew Channel. Then all you need is the remote, on every webOS version.
 
-### webOS 26, with the remote
+### With the remote
 
-This needs Homebrew Channel 0.8.0 or newer: older versions refuse the app on webOS 26, with `Denied method call "exec"`, even if their *Root status* is ok. Update it first and restart the TV.
+On webOS 26 this needs Homebrew Channel 0.8.0 or newer: older versions refuse the app there, with `Denied method call "exec"`, even if their *Root status* is ok. Update it first and restart the TV.
 
 1. On the TV, open **Homebrew Channel**, go to its settings (the gear) and choose **Add repository**.
 2. Type this address: `https://luciano-gert.github.io/webos-quick-menu/tv.json`
 3. Go back to the list, open **Quick Menu** and install it. It is at the very top or the very bottom, not in alphabetical order.
 4. Open the new **Quick Menu** app and choose:
-   - **Install without Glasshouse:** the menu, the black screens and no input banner. Glasshouse is not needed, and not touched if you have it.
-   - **Install with Glasshouse:** the same, plus the Glasshouse Home design.
+   - **On webOS 26, Install without Glasshouse:** the menu, the black screens and no input banner. Glasshouse is not needed, and not touched if you have it.
+   - **On webOS 26, Install with Glasshouse:** the same, plus the Glasshouse Home design.
+   - **On webOS 25 and below, Install:** the menu, with or without Glasshouse on the TV. [More about these TVs](#older-tvs).
 5. Press the Settings button of your remote.
 
-The app is only the installer, the menu works without it. With Glasshouse you can uninstall it right away. Without Glasshouse keep it: that is where you change your logos. On webOS 25 and below it shows you the way to the [SSH guide](#older-tvs), and changes nothing.
+The app is only the installer, the menu works without it. With the Glasshouse option you can uninstall it right away. Otherwise keep it: that is where you change your logos.
+
+<a id="settings-button"></a>
+
+**If Glasshouse gave the Settings button another job,** that stays as you chose it. The Quick Menu app then shows **Settings button** as its first choice: press OK there, and the button opens this menu. Glasshouse can change it again at any time.
 
 ### Connect over SSH
 
-SSH lets you type commands on the TV from a computer on the same network. webOS 25 and below needs it to install the menu, on webOS 26 it is optional.
+SSH lets you type commands on the TV from a computer on the same network. You do not need it for this menu, it is another way to install it.
 
 1. In Homebrew Channel's settings (the gear), turn on the **SSH server**, and restart the TV.
 2. Find the TV's IP address, in LG's settings under the network connection.
@@ -151,7 +156,7 @@ SSH lets you type commands on the TV from a computer on the same network. webOS 
 
 You can turn the SSH server off again when you are done. The menu does not need it.
 
-### webOS 26, with SSH
+### With SSH
 
 [Connect](#connect-over-ssh), then paste this:
 
@@ -159,6 +164,8 @@ You can turn the SSH server off again when you are done. The menu does not need 
 cd /tmp && curl -L https://github.com/Luciano-Gert/webos-quick-menu/archive/refs/heads/main.tar.gz | tar xz
 cd webos-quick-menu-main && sh install.sh all
 ```
+
+On webOS 25 and below this installs the menu, and the rest of this part is only for webOS 26.
 
 | Instead of `all` | |
 |---|---|
@@ -177,30 +184,20 @@ cd webos-quick-menu-main && sh install.sh all
 
 ### Older TVs (webOS 25 and below)
 
-For webOS 25 and below. LG's quick menu is part of the system there and not an app, so it cannot be replaced. Here this menu is an app of its own, next to LG's, and the Settings button of your remote opens it instead of LG's menu.
+LG's quick menu is part of the system there and not an app, so it cannot be replaced. Here this menu is an app of its own, next to LG's, and the Settings button of your remote opens it instead of LG's menu. Holding the button still opens LG's settings.
 
 ![The quick menu, the picture page and the gaming page on an LG B9 from 2019](docs/older-tvs.png)
 
-1. On the TV, open **Homebrew Channel**, install **LG Input Hook** ([lginputhook](https://github.com/Simon34545/lginputhook)) and open it once. This free app gives the Settings button its new job, and only starts working after it was opened. You do not have to set anything in it.
-2. [Connect over SSH](#connect-over-ssh), then paste this:
-
-   ```sh
-   cd /tmp && curl -L https://github.com/Luciano-Gert/webos-quick-menu/archive/refs/heads/main.tar.gz | tar xz
-   cd webos-quick-menu-main && sh install.sh
-   ```
-
-   This can take a minute. It ends with `on`.
-3. Press the Settings button of your remote.
-
 | What you see | What to do |
 |---|---|
-| **The Settings button still opens LG's menu** | open LG Input Hook once, then try again. If that does not help, restart the TV |
-| **"DeprecationWarning: Buffer()"** | this is normal. The installation worked if it ends with `on` |
-| **"The Settings button needs LG Input Hook"** | the menu is installed, but that app is missing: do step 1 |
+| **The Settings button still opens LG's menu** | open the **Quick Menu** app. If its first choice is **Settings button**, [Glasshouse has it](#settings-button): press OK there. If not, restart the TV |
+| **"The Settings button needs LG Input Hook"** | this TV does not let the menu have the button by itself, or Home Chooser is installed, which would stop working. Install **LG Input Hook** ([lginputhook](https://github.com/Simon34545/lginputhook)) from Homebrew Channel and open it once. You do not have to set anything in it |
 | **"logos from the TV: none"** | this is normal on some TVs. Dolby and ISF are shown as words instead of logos |
-| **"not possible on this TV yet"** | the installer does not know this TV, and changed nothing. Please [send a report](#report-a-bug) |
+| **"Not possible on this TV"** | the installer does not know this TV, and changed nothing. Please [send a report](#report-a-bug) |
 
-**How it works:** LG refuses its settings to an app that is not part of the system. So a small service (`webos5/bridge.js`), started with the TV, passes the menu's calls on: only from the TV itself, and only to the services the menu uses. Its key is in a file of the menu, so it does not protect against a harmful app that is already on your TV.
+**How it works:** LG refuses its settings to an app that is not part of the system. So a small service (`webos5/bridge.js`), started with the TV, passes the menu's calls on: only from the TV itself, and only to the services the menu uses. Its key is in a file of the menu, so it does not protect against a harmful app that is already on your TV. The same service keeps the menu loaded, and a small script in the TV's own list of button scripts (`webos5/key.js`) opens it. Both ways were found by [Glasshouse](https://github.com/rorygallagher2024/glasshouse), thank you!
+
+If you installed LG Input Hook only for this menu, you can take it off after updating.
 
 [theobch](https://github.com/theobch) made this version and tests it on the B9.
 
@@ -254,8 +251,8 @@ Your devices are recognised by the name you gave them in Glasshouse, or else by 
 | Your TV | How to open the page |
 |---|---|
 | **webOS 26, with the Glasshouse option** | open Glasshouse's address with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. It uses Glasshouse's password if you have set one |
-| **webOS 26, without it** | open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code |
-| **webOS 25 and below** | [connect over SSH](#connect-over-ssh) and run `sh /var/lib/webos-quick-menu/install.sh page`. It prints the address. This also works on webOS 26 |
+| **All others** | open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code |
+| **With SSH, on any TV** | run `sh /var/lib/webos-quick-menu/install.sh page`. It prints the address |
 
 Pick a logo or upload one, set the name and the size, and save. The menu shows it the next time you open it, and the Glasshouse home after a few seconds. The home keeps the names set in Glasshouse. The page also says which pictures work best.
 
@@ -267,7 +264,7 @@ Without Glasshouse the page only runs while you need it, and only opens with the
 
 An update keeps your logos and the menu's settings.
 
-| | webOS 26, with the remote | With SSH, on any TV |
+| | With the remote | With SSH |
 |---|---|---|
 | **Update** | install the **Quick Menu** app again, open it and choose **Update** | run the same install command again |
 | **Remove** | open the **Quick Menu** app and choose **Remove**. Install it again first if you took it off | `sh /var/lib/webos-quick-menu/install.sh remove` |

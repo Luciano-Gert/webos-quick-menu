@@ -9,12 +9,10 @@
   "largeIcon": "icon.png",
   "visible": false,
   "transparent": true,
-  "handlesRelaunch": true,
   "noSplashOnLaunch": true,
   "spinnerOnLaunch": false,
   "disableBackHistoryAPI": true,
   "resolution": "1920x1080",
   "defaultWindowType": "overlay",
-  "locationHint": "west",
-  "keepAlive": true
+  "locationHint": "west"
 }

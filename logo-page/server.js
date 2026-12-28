@@ -38,7 +38,10 @@ function save(body, cb) {
     });
     inputs.save(next);
   } catch (e) { return cb({ ok: false, error: e.message }); }
-  if (!fs.existsSync(path.join(ROOT, 'quick-menu.sh'))) return cb({ ok: true, reloaded: true });   // older TVs: the menu is loaded at every opening
+  if (!fs.existsSync(path.join(ROOT, 'quick-menu.sh'))) {   // older TVs: closed, it is loaded again by itself (webos5/bridge.js)
+    child.spawn('luna-send', ['-n', '1', 'luna://com.webos.applicationManager/closeByAppId', '{"id":"io.github.lucianogert.quickmenu.panel"}'], { stdio: 'ignore' }).on('error', function () {});
+    return cb({ ok: true, reloaded: true });
+  }
   child.execFile('sh', [path.join(ROOT, 'quick-menu.sh'), 'reload'], { timeout: 15000 }, function (e) {
     cb({ ok: true, reloaded: !e });
     // The home has the logos inside its page: Glasshouse restarts for them, after this answer is out.

@@ -1,7 +1,7 @@
 /* Older TVs only. A web app that is not part of the system is refused by LG's settings service, so the page asks
    this small root service instead, over loopback. It only passes calls to the services the menu uses,
-   and writes the one file with what the menu remembers.
-   usage: node bridge.js <token-file> <memory-file>   (listens on 127.0.0.1:1843) */
+   and writes the one file with what the menu remembers. With the menu's id it also keeps the menu loaded, see below.
+   usage: node bridge.js <token-file> <memory-file> [app]   (listens on 127.0.0.1:1843) */
 'use strict';
 var http = require('http'), fs = require('fs'), spawn = require('child_process').spawn, url = require('url');
 var TOKEN = fs.readFileSync(process.argv[2], 'utf8').trim(), PORT = 1843, MEMORY = process.argv[3], START = 'window.MENU_MEMORY = ';
@@ -25,12 +25,76 @@ function remember(text) {
   text = JSON.stringify({ quickMenu: m.quickMenu, quickMenuSeen: m.quickMenuSeen }).replace(/[<\u2028\u2029]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); });
   fs.writeFileSync(MEMORY + '.new', START + text + ';\n'); fs.renameSync(MEMORY + '.new', MEMORY);
 }
+// Everything started here ends with the bridge.
+var running = [];
+function send(args) {
+  var p = spawn('luna-send', args, { stdio: ['ignore', 'pipe', 'ignore'] });
+  running.push(p); p.on('close', function () { running.splice(running.indexOf(p), 1); });
+  return p;
+}
+process.on('SIGTERM', function () { running.forEach(function (p) { p.kill(); }); process.exit(0); });
+
+/* Loading the menu takes an older TV a second or more, and a hidden menu would keep the buttons of the remote. So the menu closes
+   for good, and is loaded again out of sight a moment later: the next press finds it ready. Glasshouse opens its bars this way, on
+   webOS 4 to 10 (lib/settingsbar.js and lib/barpress.js, MIT, Rory Gallagher), and the times below are the ones it found.
+   - Short of memory, a TV closes such an app first. If that goes on, it is left alone for longer each time.
+   - A press can get lost while the menu is still loading. The button's script tells of each press, and the menu of each one it got:
+     what is missing is sent again, with the same number. */
+var APP = process.argv[4], AFTER_START = 5000, AFTER_CLOSE = 1200, AGAIN = [700, 1500, 2500];
+var there = null, since = 0, used = false, drops = 0, refused = 0, plan = null, look = null, got = 0, lost = null;
+function ask(method, params, then) {
+  var p = send(['-w', '5000', '-n', '1', 'luna://com.webos.applicationManager/' + method, JSON.stringify(params)]), text = '';
+  p.stdout.on('data', function (d) { text += d; });
+  p.on('close', function () { var r = {}; try { r = JSON.parse(text); } catch (e) {} if (then) then(r); });
+}
+function seconds() { return process.hrtime()[0]; }   // the TV's clock jumps when it is set
+function later(ms) { clearTimeout(plan); plan = setTimeout(load, ms); }
+function load() {
+  if (there !== false) return;
+  ask('launch', { id: APP, preload: 'full', params: { preload: 'full' } }, function (r) {
+    if (!r.returnValue) return later(10000 * Math.min(6, ++refused));
+    refused = 0;
+    if (there === false) { clearTimeout(plan); plan = setTimeout(dropped, 3000); }   // it can be gone before it was ever seen
+  });
+}
+function dropped() { drops++; again(); }
+function again() { later(drops < 2 ? AFTER_CLOSE : Math.min(30000, 5000 * Math.pow(2, drops - 2))); }
+function watch() {
+  var p = send(['-i', 'luna://com.webos.applicationManager/running', '{"subscribe":true}']);
+  p.stdout.on('data', function () { clearTimeout(look); look = setTimeout(check, 50); });   // any word means that something changed
+  p.on('close', function () { setTimeout(watch, 5000); });
+}
+function check() {
+  ask('running', {}, function (r) {
+    if (!Array.isArray(r.running)) return;
+    var now = r.running.some(function (a) { return a.id === APP; }), first = there === null;
+    if (now === there) return;
+    if (now) { there = true; since = seconds(); return clearTimeout(plan); }
+    there = false;
+    if (first) return later(AFTER_START);
+    if (!used && seconds() - since < 30) return dropped();
+    used = false; drops = 0; again();
+  });
+}
+function pressed(n) {
+  used = true; drops = 0;
+  if (n <= got) return;   // the menu can be faster than the button's script
+  if (lost) clearTimeout(lost);
+  (function wait(i) {
+    if (i < AGAIN.length) lost = setTimeout(function () { ask('launch', { id: APP, params: { press: n } }); wait(i + 1); }, AGAIN[i] - (AGAIN[i - 1] || 0));
+    else console.log('press ' + n + ' never reached the menu');
+  })(0);
+}
+function arrived(n) { used = true; if (n >= got) { got = n; clearTimeout(lost); } }
+if (APP) watch();
+
 function reply(res, code, text) { res.writeHead(code, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); res.end(text); }
 
 http.createServer(function (req, res) {
   var q = url.parse(req.url, true);
   if (req.method === 'OPTIONS') return reply(res, 204, '');
-  if (req.method !== 'POST' || (q.pathname !== '/luna' && q.pathname !== '/memory') || q.query.t !== TOKEN) return reply(res, 403, 'no');
+  if (req.method !== 'POST' || ['/luna', '/memory', '/press', '/arrived'].indexOf(q.pathname) < 0 || q.query.t !== TOKEN) return reply(res, 403, 'no');
+  if (q.pathname === '/press' || q.pathname === '/arrived') { (q.pathname === '/press' ? pressed : arrived)(+q.query.n || 0); return reply(res, 200, 'ok'); }
   var body = ''; req.setEncoding('utf8');
   req.on('data', function (c) { body += c; if (body.length > 65536) req.destroy(); });
   req.on('end', function () {
@@ -43,7 +107,7 @@ http.createServer(function (req, res) {
     // -n 1: one answer then exit. A subscription keeps answering until the page hangs up (-i is interactive: no limit).
     // Connecting to a network takes the TV longer than its other answers, so the page can ask for up to a minute.
     var args = m.subscribe ? ['-i', uri, payload] : ['-w', String(Math.min(60000, Math.max(5000, +m.wait || 0))), '-n', '1', uri, payload];
-    var p = spawn('luna-send', args, { stdio: ['ignore', 'pipe', 'ignore'] });
+    var p = send(args);
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
     p.stdout.pipe(res);
     p.on('close', function () { res.end(); });

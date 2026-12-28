@@ -61,7 +61,8 @@ TEXTS.en = {
     light: 'Light', strong: 'Strong', slow: 'Slow', fast: 'Fast', 'very slow': 'Very slow', small: 'Small', large: 'Large', level1: 'Level 1', level2: 'Level 2', original: 'Original',
     native: 'Native', dynamic: 'Dynamic', detail: 'Detail', highlight: 'Brightness', '16x9': '16:9', '4x3': '4:3', '4k': '4K', pcm: 'PCM', passThrough: 'Pass through', bitstream: 'Bitstream',
     topLeft: 'Top left', topRight: 'Top right', bottomLeft: 'Bottom left', bottomRight: 'Bottom right', stand: 'Stand', wall_mount: 'Wall',
-    tv_speaker: 'TV speakers', external_arc: 'HDMI ARC', external_optical: 'Optical', bt_soundbar: 'Bluetooth', headphone: 'Headphones', tv_speaker_headphone: 'TV + headphones', tv_speaker_bluetooth: 'TV + Bluetooth'
+    tv_speaker: 'TV speakers', external_arc: 'HDMI ARC', external_optical: 'Optical', bt_soundbar: 'Bluetooth', headphone: 'Headphones', tv_speaker_headphone: 'TV + headphones', tv_speaker_bluetooth: 'TV + Bluetooth',
+    tv_external_speaker: 'TV + optical', tv_speaker_external_arc: 'TV + HDMI ARC', wow_cast: 'WOWCAST', tv_speaker_wow_cast: 'TV + WOWCAST', wisa_speaker: 'WiSA', soundbar: 'LG Sound Sync', lineout: 'Line out', mobile_phone: 'Phone'
   },
   // Where a value means something else for one setting
   by: {
@@ -96,8 +97,9 @@ TEXTS.en = {
     logos: 'Your logos', logosText: 'Change the name and the logo of each input from your phone or computer. Press OK to open the page.', scan: 'Point your phone\'s camera at the code, or open this address on the same network. The page works while this screen is open.',
     remove: 'Remove', removeText: 'Brings LG\'s menu back and undoes everything else. Do this before you uninstall this app.', sure: 'Press OK again to remove', removed: 'Removed. LG\'s menu is back.',
     report: 'Report a problem', reportText: 'Shows a code for your phone with what we need to fix it: the TV\'s model, the versions and the log of the last installation.', send: 'Point your phone\'s camera at the code. It opens a filled-in report on GitHub, and you check it before you send it. No GitHub? Send a photo of this screen.',
-    unfit: 'Only over SSH on this TV', unfitText: 'On this TV, LG\'s quick menu is part of the system and not an app, so this app cannot replace it. Nothing was changed.\n\nFor such TVs there is a version with fewer features, installed over SSH from a computer. Press OK to see where the guide is.',
-    guide: 'How to install it', guideScan: 'Point your phone\'s camera at the code, or open this address on your computer. The guide shows every step.'
+    install: 'Install', olderText: 'The quick menu and the full panel. LG\'s menu stays on the TV, but the Settings button of your remote opens this one instead.',
+    button: 'Settings button', buttonText: 'In Glasshouse, the Settings button has another job. Press OK, and it opens this menu again.\n\nYou can change that in Glasshouse at any time.',
+    unfit: 'Not possible on this TV', unfitText: 'This app does not know the quick menu of this TV, so it cannot replace it. It needs webOS 4 or newer. Nothing was changed.\n\nPress OK to tell us which TV it is.'
   },
   // The page for the logos, on a phone or computer
   logoPage: {

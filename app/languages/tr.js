@@ -52,7 +52,8 @@ TEXTS.tr = {
     off: 'Kapalı', on: 'Açık', auto: 'Otomatik', low: 'Düşük', medium: 'Orta', high: 'Yüksek', min: 'En az', med: 'Orta', max: 'En çok', user: 'Kullanıcı', standard: 'Standart', light: 'Hafif', strong: 'Güçlü',
     slow: 'Yavaş', fast: 'Hızlı', 'very slow': 'Çok yavaş', small: 'Küçük', large: 'Büyük', level1: 'Seviye 1', level2: 'Seviye 2', original: 'Orijinal', native: 'Doğal', dynamic: 'Dinamik', detail: 'Ayrıntı', highlight: 'Parlaklık',
     passThrough: 'Doğrudan', topLeft: 'Sol üst', topRight: 'Sağ üst', bottomLeft: 'Sol alt', bottomRight: 'Sağ alt', stand: 'Ayaklık', wall_mount: 'Duvar',
-    tv_speaker: 'TV hoparlörü', external_optical: 'Optik', headphone: 'Kulaklık', tv_speaker_headphone: 'TV + kulaklık'
+    tv_speaker: 'TV hoparlörü', external_optical: 'Optik', headphone: 'Kulaklık', tv_speaker_headphone: 'TV + kulaklık',
+    tv_external_speaker: 'TV + optik', lineout: 'Hat çıkışı', mobile_phone: 'Telefon'
   },
   by: {
     pictureMode: { personalized: 'Kişisel', vivid: 'Canlı', standard: 'Standart', normal: 'Standart', eco: 'Eko', cinema: 'Sinema', cinemaBright: 'Ev sineması', cinemaHome: 'Ev sineması', sports: 'Spor', game: 'Oyun iyileştirici', photo: 'Fotoğraf', expert1: 'ISF Aydınlık', expert2: 'ISF Karanlık', creator: 'Yaratıcı' },
@@ -76,8 +77,9 @@ TEXTS.tr = {
     logos: 'Logolarınız', logosText: 'Her girişin adını ve logosunu telefonunuzdan veya bilgisayarınızdan değiştirin. Sayfayı açmak için OK’ye basın.', scan: 'Telefonunuzun kamerasını koda tutun veya aynı ağda bu adresi açın. Sayfa, bu ekran açık olduğu sürece çalışır.',
     remove: 'Kaldır', removeText: 'LG’nin menüsünü geri getirir ve diğer her şeyi geri alır. Bu uygulamayı silmeden önce bunu yapın.', sure: 'Kaldırmak için yeniden OK’ye basın', removed: 'Kaldırıldı. LG’nin menüsü geri geldi.',
     report: 'Sorun bildir', reportText: 'Telefonunuz için, sorunu çözmemize gereken bilgileri içeren bir kod gösterir: TV modeli, sürümler ve son yüklemenin günlüğü.', send: 'Telefonunuzun kamerasını koda tutun. GitHub’da doldurulmuş bir bildirim açılır; göndermeden önce kontrol edebilirsiniz. GitHub’ınız yok mu? Bu ekranın fotoğrafını gönderin.',
-    unfit: 'Bu TV’de yalnızca SSH ile', unfitText: 'Bu TV’de LG’nin hızlı menüsü bir uygulama değil, sistemin parçasıdır; bu yüzden bu uygulama onun yerini alamaz. Hiçbir şey değiştirilmedi.\n\nBöyle TV’ler için daha az özellikli, bilgisayardan SSH ile yüklenen bir sürüm var. Kılavuzun yerini görmek için OK’ye basın.',
-    guide: 'Nasıl yüklenir', guideScan: 'Telefonunuzun kamerasını koda tutun veya bu adresi bilgisayarınızda açın. Kılavuz İngilizcedir ve her adımı gösterir.'
+    install: 'Yükle', olderText: 'Hızlı menü ve tam panel. LG’nin menüsü TV’de kalır, ancak kumandadaki ayarlar düğmesi onun yerine bu menüyü açar.',
+    button: 'Ayarlar düğmesi', buttonText: 'Glasshouse’ta ayarlar düğmesinin başka bir görevi var. OK’ye basın, yeniden bu menüyü açsın.\n\nBunu Glasshouse’ta istediğiniz zaman değiştirebilirsiniz.',
+    unfit: 'Bu TV’de mümkün değil', unfitText: 'Bu uygulama bu TV’nin hızlı menüsünü tanımıyor, bu yüzden onun yerini alamaz. webOS 4 veya daha yenisi gerekir. Hiçbir şey değiştirilmedi.\n\nHangi TV olduğunu bize bildirmek için OK’ye basın.'
   },
   // The page for the logos, on a phone or computer
   logoPage: {

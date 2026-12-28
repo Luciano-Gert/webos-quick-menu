@@ -1297,7 +1297,7 @@
       if (cfg.residency !== 'close') TV.hide();
       var asked = action ? action().catch(function () {}) : Promise.resolve();
       arrive(); rest(); keep('quickMenuSeen', seen); file();
-      if (cfg.residency === 'close') Promise.race([asked, wait(1500)]).then(TV.close);   // a closed page takes its calls with it
+      if (cfg.residency === 'close') Promise.race([asked, wait(1500)]).then(function () { if (!opened) { over = true; TV.close(); } });   // a closed page takes its calls with it
     }, delay || SLIDE_OUT + 20);
   }
   function leaveTo(appId) {
@@ -1364,12 +1364,19 @@
   });
   document.addEventListener('wheel', function (e) { if (opened) move(0, e.deltaY > 0 ? 1 : -1); });
 
-  // The Settings button launches the app again while it is loaded: it opens or closes the menu.
-  document.addEventListener('webOSRelaunch', function (e) {
-    var p = (e && e.detail) || {};
-    if (p.preload) return;
+  // The Settings button launches the app, also while it is loaded: it opens or closes the menu. On older TVs each press has a
+  // number, and can come twice. One that comes when the page is already going away is left to the next page.
+  var last = 0, at = 0, over = false;
+  function pressed(p) {
+    var again = p.press ? p.press === last : cfg.residency === 'close' && Date.now() - at < 300;
+    if (p.preload || over || again) return;
+    last = p.press || 0; at = Date.now();
+    TV.arrived(last);
     if (opened) close(); else open(p.view);
-  });
+  }
+  document.addEventListener('webOSRelaunch', function (e) { pressed((e && e.detail) || {}); });
+  // Something else came up over it, such as the home: the next press has to open the menu, not close it
+  if (cfg.residency === 'close') document.addEventListener('visibilitychange', function () { if (document.hidden) close(); });
 
   inputs = seen.inputs || []; region = seen.region || {};
   recall(seen.app); drawPins(); drawInputs(); drawClock();
@@ -1378,5 +1385,6 @@
   window.Menu = { open: open, close: close, isOpen: function () { return opened; } };
   follow();
   var asked = TV.launchParams();
-  if (!asked.preload) open(asked.view);
+  if (asked.preload) logosReady().then(function () { loaded = true; });   // out of sight: the first opening has nothing to wait for
+  else pressed(asked);
 })();

@@ -52,7 +52,8 @@ TEXTS.it = {
     low: 'Basso', medium: 'Medio', high: 'Alto', min: 'Minimo', med: 'Medio', max: 'Massimo', user: 'Utente', normal: 'Normale', light: 'Leggero', strong: 'Forte',
     slow: 'Lenta', fast: 'Veloce', 'very slow': 'Molto lenta', small: 'Piccola', large: 'Grande', level1: 'Livello 1', level2: 'Livello 2', original: 'Originale', native: 'Nativo', dynamic: 'Dinamico', detail: 'Dettagli', highlight: 'Luminosità',
     passThrough: 'Pass-through', topLeft: 'In alto a sin.', topRight: 'In alto a des.', bottomLeft: 'In basso a sin.', bottomRight: 'In basso a des.', stand: 'Piedistallo', wall_mount: 'Parete',
-    tv_speaker: 'Altoparlanti TV', external_optical: 'Ottica', headphone: 'Cuffie', tv_speaker_headphone: 'TV + cuffie'
+    tv_speaker: 'Altoparlanti TV', external_optical: 'Ottica', headphone: 'Cuffie', tv_speaker_headphone: 'TV + cuffie',
+    tv_external_speaker: 'TV + ottica', lineout: 'Uscita linea', mobile_phone: 'Telefono'
   },
   by: {
     pictureMode: { personalized: 'Personalizzata', vivid: 'Vivido', cinemaBright: 'Cinema Home', sports: 'Sport', game: 'Ottimizza giochi', photo: 'Foto', expert1: 'ISF Chiaro', expert2: 'ISF Scuro' },
@@ -76,8 +77,9 @@ TEXTS.it = {
     logos: 'I tuoi loghi', logosText: 'Cambia nome e logo di ogni ingresso dal telefono o dal computer. Premi OK per aprire la pagina.', scan: 'Inquadra il codice con la fotocamera del telefono, o apri questo indirizzo sulla stessa rete. La pagina funziona finché questa schermata è aperta.',
     remove: 'Rimuovi', removeText: 'Ripristina il menu di LG e annulla tutto il resto. Fallo prima di disinstallare questa app.', sure: 'Premi di nuovo OK per rimuovere', removed: 'Rimosso. Il menu di LG è tornato.',
     report: 'Segnala un problema', reportText: 'Mostra un codice per il telefono con ciò che ci serve per risolverlo: il modello della TV, le versioni e il registro dell’ultima installazione.', send: 'Inquadra il codice con la fotocamera del telefono. Apre su GitHub una segnalazione già compilata, che puoi controllare prima di inviarla. Non hai GitHub? Manda una foto di questa schermata.',
-    unfit: 'Su questa TV solo tramite SSH', unfitText: 'Su questa TV il menu rapido di LG fa parte del sistema e non è un’app, quindi questa app non può sostituirlo. Non è stato cambiato nulla.\n\nPer queste TV c’è una versione con meno funzioni, che si installa da un computer tramite SSH. Premi OK per vedere dove si trova la guida.',
-    guide: 'Come si installa', guideScan: 'Inquadra il codice con la fotocamera del telefono, o apri questo indirizzo sul computer. La guida è in inglese e mostra ogni passaggio.'
+    install: 'Installa', olderText: 'Il menu rapido e il pannello completo. Il menu di LG resta sulla TV, ma il tasto Impostazioni del telecomando apre questo al suo posto.',
+    button: 'Tasto Impostazioni', buttonText: 'In Glasshouse il tasto Impostazioni ha un’altra funzione. Premi OK e aprirà di nuovo questo menu.\n\nPuoi cambiarlo in Glasshouse quando vuoi.',
+    unfit: 'Non possibile su questa TV', unfitText: 'Questa app non conosce il menu rapido di questa TV, quindi non può sostituirlo. Serve webOS 4 o successivo. Non è stato modificato nulla.\n\nPremi OK per dirci quale TV è.'
   },
   // The page for the logos, on a phone or computer
   logoPage: {

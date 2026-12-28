@@ -17,4 +17,8 @@ for(const l of LANGUAGES){ const letters=[...new Set(JSON.stringify(TEXTS[l])+NA
 ok('and a missing one would be noticed',(await others('400 40px Outfit','ЖЯ')).length===1);
 // A language file that is missing or damaged: the menu opens, in English
 { const q=await tv(b); await q.addInitScript(()=>{localStorage.quickMenu='{"language":"it"}'}); await q.route('**/languages/it.js',r=>r.abort()); await load(q,400); ok('without its file: in English',(await q.innerText('#main')).includes('Sleep timer'),await q.innerText('#main')); await q.close(); }
+// Every sound output that the TV offers can be chosen, and has a name
+{ const OUT=['tv_speaker','external_arc','external_optical','bt_soundbar','tv_external_speaker','tv_speaker_external_arc','wow_cast','tv_speaker_wow_cast','wisa_speaker','soundbar','lineout','headphone','tv_speaker_headphone','tv_speaker_bluetooth','mobile_phone'], q=await tv(b);
+  await q.addInitScript(a=>{let D;Object.defineProperty(window,'DEMO',{get:()=>D,set:v=>{D=v;D.settings.sound.soundOutput.a=a}})},OUT); await load(q,900); await q.evaluate(()=>Menu.close()); await q.evaluate(()=>Menu.open('full')); await q.waitForTimeout(900); await q.keyboard.press('ArrowDown'); await q.waitForTimeout(500);
+  const got=await q.evaluate(()=>{const r=[...document.querySelectorAll('.row')].map(e=>e.row).find(r=>r&&r.spec.k==='soundOutput'&&r.values().length>3);return r&&r.values()}); ok('all sound outputs of the TV',JSON.stringify(got)===JSON.stringify(OUT),got); ok('each with a name',OUT.every(o=>TEXTS.en.values[o]),OUT.filter(o=>!TEXTS.en.values[o])); await q.close(); }
 await b.close(); done('LANGUAGES');

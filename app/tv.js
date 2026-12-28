@@ -298,6 +298,19 @@
       return asRoot("cd '" + nextTo('mine') + "' && echo " + btoa(unescape(encodeURIComponent(text))) + ' | base64 -d > memory.new && mv memory.new memory.js');
     },
     screenOff: function () { return call('com.webos.service.tvpower/power/turnOffScreen'); },
+    // Older TVs: tells the bridge that a press of the Settings button got here. Without the bridge, after the TV lost its root for
+    // example, the menu cannot do anything: LG's settings open instead.
+    arrived: function (press) {
+      if (!Via) return;
+      var x = new XMLHttpRequest();
+      x.open('POST', 'http://127.0.0.1:' + Via.port + '/arrived?t=' + Via.token + '&n=' + press);
+      x.onerror = function () {
+        var b = new Bridge(); pending.add(b);
+        b.onservicecallback = function () { root.close(); };
+        b.call('luna://' + APPS + 'launch', '{"id":"com.palm.app.settings"}');
+      };
+      x.send();
+    },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },
     hide: function () { if (sys && sys.hide) sys.hide(); },

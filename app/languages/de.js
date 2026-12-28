@@ -52,7 +52,8 @@ TEXTS.de = {
     off: 'Aus', on: 'Ein', low: 'Niedrig', medium: 'Mittel', high: 'Hoch', min: 'Minimal', med: 'Mittel', max: 'Maximal', user: 'Benutzer', light: 'Leicht', strong: 'Stark',
     slow: 'Langsam', fast: 'Schnell', 'very slow': 'Sehr langsam', small: 'Klein', large: 'Groß', level1: 'Stufe 1', level2: 'Stufe 2', native: 'Nativ', dynamic: 'Dynamisch', detail: 'Details', highlight: 'Helligkeit',
     passThrough: 'Passthrough', topLeft: 'Oben links', topRight: 'Oben rechts', bottomLeft: 'Unten links', bottomRight: 'Unten rechts', stand: 'Standfuß', wall_mount: 'Wand',
-    tv_speaker: 'TV-Lautsprecher', external_optical: 'Optisch', headphone: 'Kopfhörer', tv_speaker_headphone: 'TV + Kopfhörer'
+    tv_speaker: 'TV-Lautsprecher', external_optical: 'Optisch', headphone: 'Kopfhörer', tv_speaker_headphone: 'TV + Kopfhörer',
+    tv_external_speaker: 'TV + optisch', mobile_phone: 'Handy'
   },
   by: {
     pictureMode: { personalized: 'Personalisiert', vivid: 'Lebhaft', eco: 'Sparmodus', cinema: 'Kino', cinemaBright: 'Kino-Home', cinemaHome: 'Kino-Home', sports: 'Sport', game: 'Spiele-Optimierer', photo: 'Foto', expert1: 'ISF Hell', expert2: 'ISF Dunkel' },
@@ -76,8 +77,9 @@ TEXTS.de = {
     logos: 'Deine Logos', logosText: 'Ändere Name und Logo jedes Eingangs mit dem Handy oder Computer. Drücke OK, um die Seite zu öffnen.', scan: 'Richte die Handykamera auf den Code oder öffne diese Adresse im selben Netzwerk. Die Seite funktioniert, solange diese Ansicht geöffnet ist.',
     remove: 'Entfernen', removeText: 'Holt das Menü von LG zurück und macht auch alles andere rückgängig. Tu das, bevor du diese App deinstallierst.', sure: 'Zum Entfernen noch einmal OK drücken', removed: 'Entfernt. Das Menü von LG ist zurück.',
     report: 'Problem melden', reportText: 'Zeigt einen Code für dein Handy mit allem, was wir zur Behebung brauchen: TV-Modell, Versionen und das Protokoll der letzten Installation.', send: 'Richte die Handykamera auf den Code. Er öffnet eine ausgefüllte Meldung auf GitHub, die du vor dem Absenden prüfen kannst. Kein GitHub? Schick ein Foto von diesem Bildschirm.',
-    unfit: 'Auf diesem TV nur per SSH', unfitText: 'Auf diesem TV ist das Schnellmenü von LG Teil des Systems und keine App. Deshalb kann diese App es nicht ersetzen. Es wurde nichts geändert.\n\nFür solche TVs gibt es eine Version mit weniger Funktionen, die vom Computer aus per SSH installiert wird. Drücke OK, um zur Anleitung zu kommen.',
-    guide: 'So wird es installiert', guideScan: 'Richte die Handykamera auf den Code oder öffne diese Adresse am Computer. Die Anleitung ist auf Englisch und zeigt jeden Schritt.'
+    install: 'Installieren', olderText: 'Das Schnellmenü und die komplette Einstellungsansicht. Das Menü von LG bleibt auf dem TV, aber die Einstellungstaste der Fernbedienung öffnet stattdessen dieses hier.',
+    button: 'Einstellungstaste', buttonText: 'In Glasshouse hat die Einstellungstaste eine andere Aufgabe. Drücke OK, dann öffnet sie wieder dieses Menü.\n\nIn Glasshouse kannst du das jederzeit ändern.',
+    unfit: 'Auf diesem TV nicht möglich', unfitText: 'Diese App kennt das Schnellmenü dieses TVs nicht und kann es deshalb nicht ersetzen. Sie braucht webOS 4 oder neuer. Es wurde nichts geändert.\n\nDrücke OK, um uns zu sagen, welcher TV es ist.'
   },
   // The page for the logos, on a phone or computer
   logoPage: {

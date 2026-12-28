@@ -52,7 +52,8 @@ TEXTS.nl = {
     off: 'Uit', on: 'Aan', low: 'Laag', medium: 'Gemiddeld', high: 'Hoog', min: 'Minimaal', med: 'Gemiddeld', max: 'Maximaal', user: 'Gebruiker', standard: 'Standaard', normal: 'Normaal', light: 'Licht', strong: 'Sterk',
     slow: 'Langzaam', fast: 'Snel', 'very slow': 'Heel langzaam', small: 'Klein', large: 'Groot', level1: 'Niveau 1', level2: 'Niveau 2', original: 'Origineel', native: 'Native', dynamic: 'Dynamisch', detail: 'Details', highlight: 'Helderheid',
     passThrough: 'Doorgeven', topLeft: 'Linksboven', topRight: 'Rechtsboven', bottomLeft: 'Linksonder', bottomRight: 'Rechtsonder', stand: 'Op voet', wall_mount: 'Muur',
-    tv_speaker: 'Tv-luidsprekers', external_optical: 'Optisch', headphone: 'Koptelefoon', tv_speaker_headphone: 'Tv + koptelefoon', tv_speaker_bluetooth: 'Tv + Bluetooth'
+    tv_speaker: 'Tv-luidsprekers', external_optical: 'Optisch', headphone: 'Koptelefoon', tv_speaker_headphone: 'Tv + koptelefoon', tv_speaker_bluetooth: 'Tv + Bluetooth',
+    tv_external_speaker: 'Tv + optisch', tv_speaker_external_arc: 'Tv + HDMI ARC', tv_speaker_wow_cast: 'Tv + WOWCAST', lineout: 'Lijnuitgang', mobile_phone: 'Telefoon'
   },
   by: {
     pictureMode: { personalized: 'Gepersonaliseerd', vivid: 'Levendig', standard: 'Standaard', normal: 'Standaard', cinema: 'Bioscoop', cinemaBright: 'Thuisbioscoop', cinemaHome: 'Thuisbioscoop', sports: 'Sport', photo: 'Foto', expert1: 'ISF Licht', expert2: 'ISF Donker' },
@@ -76,8 +77,9 @@ TEXTS.nl = {
     logos: 'Je logo’s', logosText: 'Verander de naam en het logo van elke ingang vanaf je telefoon of computer. Druk op OK om de pagina te openen.', scan: 'Richt de camera van je telefoon op de code, of open dit adres in hetzelfde netwerk. De pagina werkt zolang dit scherm open is.',
     remove: 'Verwijderen', removeText: 'Zet het menu van LG terug en maakt al het andere ongedaan. Doe dit voordat je deze app verwijdert.', sure: 'Druk nog een keer op OK om te verwijderen', removed: 'Verwijderd. Het menu van LG is terug.',
     report: 'Een probleem melden', reportText: 'Toont een code voor je telefoon met wat we nodig hebben om het op te lossen: het model van de tv, de versies en het logboek van de laatste installatie.', send: 'Richt de camera van je telefoon op de code. Die opent een ingevulde melding op GitHub, die je kunt nakijken voordat je hem verstuurt. Geen GitHub? Stuur een foto van dit scherm.',
-    unfit: 'Op deze tv alleen via SSH', unfitText: 'Op deze tv hoort het snelmenu van LG bij het systeem en is het geen app, dus deze app kan het niet vervangen. Er is niets veranderd.\n\nVoor zulke tv’s is er een versie met minder functies, die je vanaf een computer via SSH installeert. Druk op OK om te zien waar de handleiding staat.',
-    guide: 'Zo installeer je het', guideScan: 'Richt de camera van je telefoon op de code, of open dit adres op je computer. De handleiding is in het Engels en laat elke stap zien.'
+    install: 'Installeren', olderText: 'Het snelmenu en het volledige paneel. Het menu van LG blijft op de tv, maar de instellingenknop van de afstandsbediening opent in plaats daarvan dit menu.',
+    button: 'Instellingenknop', buttonText: 'In Glasshouse heeft de instellingenknop een andere taak. Druk op OK, dan opent hij weer dit menu.\n\nJe kunt dat in Glasshouse altijd weer wijzigen.',
+    unfit: 'Niet mogelijk op deze tv', unfitText: 'Deze app kent het snelmenu van deze tv niet en kan het dus niet vervangen. Er is webOS 4 of nieuwer nodig. Er is niets gewijzigd.\n\nDruk op OK om ons te laten weten welke tv het is.'
   },
   // The page for the logos, on a phone or computer
   logoPage: {
