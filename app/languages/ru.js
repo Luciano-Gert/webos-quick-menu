@@ -20,7 +20,7 @@ TEXTS.ru = {
     filmMakerMode: 'Автозапуск Filmmaker', peakBrightness: 'Пиковая яркость', dynamicContrast: 'Динамический контраст', expressionEnhancer: 'Усиление выразительности',
     gamma: 'Гамма', gammaLevel: 'Настройка гаммы', nearBlackDetail: 'Детали в тенях', colorGamut: 'Цветовой охват', tint: 'Оттенок', dynamicColor: 'Динамический цвет',
     skinColor: 'Оттенки кожи', grassColor: 'Цвет травы', skyColor: 'Цвет неба', truMotionJudder: 'Устранение дрожания', truMotionBlur: 'Устранение размытия',
-    realCinema: 'Настоящее кино', superResolution: 'Сверхразрешение', noiseReduction: 'Шумоподавление', mpegNoiseReduction: 'Подавление шума MPEG',
+    realCinema: 'Настоящее кино', localDimming: 'Локальное затемнение', videoRange: 'Диапазон видео', dolbyPrecisionDetail: 'Точная детализация', superResolution: 'Сверхразрешение', noiseReduction: 'Шумоподавление', mpegNoiseReduction: 'Подавление шума MPEG',
     smoothGradation: 'Плавные градиенты', arcPerApp: 'Формат экрана', justScan: 'Без обрезки',
     soundMode: 'Режим звука', soundOutput: 'Вывод звука', audioBalance: 'Баланс', autoVolume: 'Автогромкость', tvSetupConfiguration: 'Установка ТВ', volumeControl: 'Шаг громкости',
     soundOutputDigital: 'Цифровой выход', inputAudioFormat: 'Формат звука HDMI', avSync: 'Синхронизация звука', avSyncSpeaker: 'Задержка звука', tvPowerSound: 'Звук включения',
@@ -42,6 +42,7 @@ TEXTS.ru = {
     filmMakerMode: 'Включает режим, если фильм его поддерживает.', peakBrightness: 'Делает небольшие блики ярче остальной картинки.',
     dynamicContrast: 'Меняет контрастность для каждой сцены.', gamma: 'Чем выше значение, тем темнее средние тона.', colorGamut: 'В режиме «Авто» охват задаёт источник сигнала.',
     truMotionMode: 'Сглаживает движение. Для кино можно отключить.', truMotionJudder: 'Сглаживает медленные повороты камеры.', truMotionBlur: 'Убирает размытие при быстром движении.',
+    localDimming: 'Приглушает подсветку за тёмными участками.', videoRange: 'Как у устройства, иначе чёрный станет серым.', motionPro: 'Движение чётче, но экран темнее и может мерцать.', dolbyPrecisionDetail: 'Усиливает мелкие текстуры в Dolby Vision.',
     motionProOLED: 'Движение чётче, но экран темнее и может мерцать.', realCinema: 'Показывает фильмы с частотой 24 кадра/с без рывков.',
     smoothGradation: 'Скрывает полосы на небе и цветовых переходах.', justScan: 'Показывает все пиксели, не обрезая края.',
     supportATMOS: 'Для динамиков телевизора.', autoVolume: 'Сглаживает перепады громкости.', soundOutputDigital: 'Формат звука для саундбара или ресивера.',
@@ -62,7 +63,7 @@ TEXTS.ru = {
     theme: 'Чёрная тема гасит пиксели OLED, стекло прозрачно.', themeStyle: 'Вариант оформления темы.', slowLook: 'Возможны задержки из-за перерисовки видео.', blur: 'Степень размытия изображения за меню.', bend: 'Как сильно края меню искажают изображение.',
     themeColor: 'Цвет всего меню.', transparency: 'Насколько хорошо видно изображение за меню.', side: 'С какой стороны экрана появляется меню.', attached: 'Убирает отступ от края экрана.', menuBrightness: 'Яркость белого цвета в меню.', brightnessStep: 'Изменение яркости OLED за одно нажатие.'
   },
-  short: { ambientMode: 'Режим LED',
+  short: { localDimming: 'Затемнение', videoRange: 'Диапазон', dolbyPrecisionDetail: 'Детализация', ambientMode: 'Режим LED',
     colorGamut: 'Охват', fpsCounter: 'FPS', colorTemperature: 'Температура', wolwowlOnOff: 'Вкл. по сети', eyeComfortMode: 'Меньше синего', energySaving: 'Экономия', filmMakerMode: 'Авто Filmmaker',
     peakBrightness: 'Пик яркости', dynamicContrast: 'Дин. контраст', expressionEnhancer: 'Усиление', gammaLevel: 'Гамма', dynamicColor: 'Дин. цвет', hdrDynamicToneMapping: 'Тоны HDR',
     truMotionJudder: 'Дрожание', truMotionBlur: 'Размытие', superResolution: 'Сверхразр.', noiseReduction: 'Шумы', mpegNoiseReduction: 'Шумы MPEG', smoothGradation: 'Градиенты', arcPerApp: 'Формат',
@@ -80,6 +81,7 @@ TEXTS.ru = {
     tv_external_speaker: 'ТВ + оптика', tv_speaker_external_arc: 'ТВ + HDMI ARC', tv_speaker_wow_cast: 'ТВ + WOWCAST', lineout: 'Линейный выход', mobile_phone: 'Телефон'
   },
   by: {
+    blackLevel: { low: 'Ограниченный', high: 'Полный' },
     ambientMode: { live: 'Цвета экрана', manual: 'Вручную' }, ambientColor: { custom: 'Свой', warm: 'Тёплый белый', neutral: 'Белый', red: 'Красный', green: 'Зелёный', blue: 'Синий', purple: 'Фиолетовый' },
     pictureMode: { personalized: 'Свой', vivid: 'Яркий', standard: 'Стандарт', normal: 'Стандарт', eco: 'Эко', cinema: 'Кино', cinemaBright: 'Кино дома', cinemaHome: 'Кино дома', sports: 'Спорт', game: 'Игры', photo: 'Фото', creator: 'Авторский', expert1: 'ISF День', expert2: 'ISF Ночь' },
     soundMode: { personalized: 'Свой', movie: 'Кино', news: 'Чёткий голос Pro', newsHigh: 'Чёткий голос Pro+', sports: 'Спорт', music: 'Музыка', game: 'Игры', custom: 'Настраиваемый', customEq: 'Свой эквалайзер' },
@@ -106,7 +108,7 @@ TEXTS.ru = {
     update: 'Обновить', updateText: 'Установит версию меню из этого приложения. Логотипы и настройки меню сохранятся.',
     logos: 'Ваши логотипы', logosText: 'Измените название и логотип каждого входа с телефона или компьютера. Нажмите OK, чтобы открыть страницу.', scan: 'Наведите камеру телефона на код или откройте адрес в той же сети. Страница доступна, пока открыт этот экран.',
     remove: 'Удалить', removeText: 'Вернёт меню LG и отменит остальные изменения. Выполните этот шаг перед удалением приложения.', sure: 'Для удаления нажмите OK ещё раз', removed: 'Меню удалено. Меню LG восстановлено.',
-    report: 'Сообщить о проблеме', reportText: 'На экране появится код для телефона. В отчёт войдут модель ТВ, версии ПО и журнал последней установки.', send: 'Наведите камеру телефона на код. На GitHub откроется готовый отчёт. Проверьте его перед отправкой. Нет аккаунта на GitHub? Пришлите фото этого экрана.',
+    report: 'Сообщить о проблеме', reportText: 'На экране появится код для телефона. В отчёт войдут модель ТВ, версии ПО, настройки, которых ещё нет в меню, и журнал последней установки.', send: 'Наведите камеру телефона на код. На GitHub откроется готовый отчёт. Проверьте его перед отправкой. Нет аккаунта на GitHub? Пришлите фото этого экрана.',
     install: 'Установить', olderText: 'Быстрое меню и полная панель настроек. Меню LG останется на ТВ, но кнопка настроек на пульте будет открывать это меню.',
     button: 'Кнопка настроек', buttonText: 'В Glasshouse для кнопки настроек выбрано другое действие. Нажмите OK, и она снова будет открывать это меню.\n\nИзменить это в Glasshouse можно в любой момент.',
     unfit: 'На этом ТВ невозможно', unfitText: 'Приложение не знает быстрое меню этого ТВ и не может его заменить. Нужна webOS 4 или новее. Ничего не изменено.\n\nНажмите OK, чтобы сообщить нам модель ТВ.'

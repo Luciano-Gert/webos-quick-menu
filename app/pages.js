@@ -62,11 +62,11 @@
       o('gameOptimization'), o('inputOptimization'), o('enableALLM'), o('gameGenre'), o('blackStabilizer'), o('whiteStabilizer'),
       o('darkMode'), o('fpsCounter'), o('qmsVrr'), o('enableQFT'), o('freesync')]) },
     { id: 'tone', perInput: true, rows: [
-      p('peakBrightness'), p('dynamicContrast'), p('expressionEnhancer'), p('gamma'), p('gammaLevel'), p('nearBlackDetail'),
+      p('peakBrightness'), p('localDimming'), p('dynamicContrast'), p('expressionEnhancer'), p('gamma'), p('gammaLevel'), p('nearBlackDetail'), p('blackLevel', { name: 'videoRange' }),   // LG calls it blackLevel, and the black level "brightness"
       p('colorGamut'), p('tint'), p('dynamicColor'), p('skinColor'), p('grassColor'), p('skyColor')] },
     { id: 'motion', perInput: true, rows: [
-      p('truMotionMode', { app: true }), p('truMotionJudder'), p('truMotionBlur'), p('motionProOLED'), p('realCinema'),
-      p('superResolution'), p('noiseReduction'), p('mpegNoiseReduction'), p('smoothGradation'), s('aspectRatio', 'justScan', { app: true })] },
+      p('truMotionMode', { app: true }), p('truMotionJudder'), p('truMotionBlur'), p('motionProOLED'), p('motionPro'), p('realCinema'),
+      p('superResolution'), p('dolbyPrecisionDetail'), p('noiseReduction'), p('mpegNoiseReduction'), p('smoothGradation'), s('aspectRatio', 'justScan', { app: true })] },
     { id: 'calibration', perInput: true, rows: [
       p('whiteBalanceColorTemperature'), p('whiteBalanceMethod'),
       p('wbPoint', { needs: WB, map: function (v) { return { k: pointKey(v), name: code(v) ? 'wbStep' : 'wbPoint' }; } }),

@@ -19,7 +19,7 @@ TEXTS.en = {
     filmMakerMode: 'Filmmaker auto start', peakBrightness: 'Peak brightness', dynamicContrast: 'Dynamic contrast', expressionEnhancer: 'Expression enhancer',
     gamma: 'Gamma', gammaLevel: 'Gamma adjustment', nearBlackDetail: 'Near black detail', colorGamut: 'Color gamut', tint: 'Tint', dynamicColor: 'Dynamic color',
     skinColor: 'Skin tones', grassColor: 'Grass', skyColor: 'Sky', truMotionMode: 'TruMotion', truMotionJudder: 'De-judder', truMotionBlur: 'De-blur',
-    motionProOLED: 'OLED Motion', realCinema: 'Real Cinema', superResolution: 'Super resolution', noiseReduction: 'Noise reduction',
+    motionProOLED: 'OLED Motion', realCinema: 'Real Cinema', localDimming: 'Local dimming', videoRange: 'Video range', dolbyPrecisionDetail: 'Precision detail', motionPro: 'Motion Pro', superResolution: 'Super resolution', noiseReduction: 'Noise reduction',
     mpegNoiseReduction: 'MPEG noise', smoothGradation: 'Smooth gradation', arcPerApp: 'Aspect ratio', justScan: 'Just Scan',
     soundMode: 'Sound mode', soundOutput: 'Output', audioBalance: 'Balance', autoVolume: 'Automatic volume', supportATMOS: 'Dolby Atmos',
     tvSetupConfiguration: 'TV placement', volumeControl: 'Volume step', eArcSupport: 'eARC', soundOutputDigital: 'Digital output', inputAudioFormat: 'Input audio',
@@ -44,6 +44,7 @@ TEXTS.en = {
     filmMakerMode: 'Switches by itself when a film asks for it.', peakBrightness: 'Lets small highlights go brighter than the rest.',
     dynamicContrast: 'Changes contrast scene by scene.', gamma: 'Higher values darken the mid-tones.', colorGamut: 'Auto follows what the device sends.',
     truMotionMode: 'Smooths motion. Off keeps films looking like films.', truMotionJudder: 'Smooths slow pans.', truMotionBlur: 'Clears fast motion.',
+    localDimming: 'Dims the light behind dark parts, for deeper black.', videoRange: 'What your device sends. The wrong one makes black gray.', motionPro: 'Clearer motion, but a dimmer picture that can flicker.', dolbyPrecisionDetail: 'Sharpens fine texture in Dolby Vision.',
     motionProOLED: 'Clearer motion, but a dimmer picture that can flicker.', realCinema: 'Plays 24 fps films at an even pace.',
     smoothGradation: 'Hides bands in skies and gradients.', justScan: 'Shows every pixel, without cropping the edges.',
     supportATMOS: 'For the TV speakers.', autoVolume: 'Evens out loud and quiet content.', soundOutputDigital: 'What is sent to a soundbar or receiver.',
@@ -74,6 +75,7 @@ TEXTS.en = {
   },
   // Where a value means something else for one setting
   by: {
+    blackLevel: { low: 'Limited', high: 'Full' },
     ambientMode: { live: 'Live TV', manual: 'Manual' }, ambientColor: { custom: 'Custom', warm: 'Warm white', neutral: 'White', red: 'Red', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pictureMode: {
       personalized: 'Personalized', vivid: 'Vivid', standard: 'Standard', normal: 'Standard', eco: 'Eco', cinema: 'Cinema', cinemaBright: 'Cinema Home', cinemaHome: 'Cinema Home',
@@ -105,7 +107,7 @@ TEXTS.en = {
     update: 'Update', updateText: 'Installs the version that came with this app. Your logos and the menu\'s settings stay.',
     logos: 'Your logos', logosText: 'Change the name and the logo of each input from your phone or computer. Press OK to open the page.', scan: 'Point your phone\'s camera at the code, or open this address on the same network. The page works while this screen is open.',
     remove: 'Remove', removeText: 'Brings LG\'s menu back and undoes everything else. Do this before you uninstall this app.', sure: 'Press OK again to remove', removed: 'Removed. LG\'s menu is back.',
-    report: 'Report a problem', reportText: 'Shows a code for your phone with what we need to fix it: the TV\'s model, the versions and the log of the last installation.', send: 'Point your phone\'s camera at the code. It opens a filled-in report on GitHub, and you check it before you send it. No GitHub? Send a photo of this screen.',
+    report: 'Report a problem', reportText: 'Shows a code for your phone with what we need to fix it: the TV\'s model, the versions, the settings this menu does not have yet and the log of the last installation.', send: 'Point your phone\'s camera at the code. It opens a filled-in report on GitHub, and you check it before you send it. No GitHub? Send a photo of this screen.',
     install: 'Install', olderText: 'The quick menu and the full panel. LG\'s menu stays on the TV, but the Settings button of your remote opens this one instead.',
     button: 'Settings button', buttonText: 'In Glasshouse, the Settings button has another job. Press OK, and it opens this menu again.\n\nYou can change that in Glasshouse at any time.',
     unfit: 'Not possible on this TV', unfitText: 'This app does not know the quick menu of this TV, so it cannot replace it. It needs webOS 4 or newer. Nothing was changed.\n\nPress OK to tell us which TV it is.'

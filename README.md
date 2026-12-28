@@ -96,12 +96,14 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 
 This depends on the webOS version, not on the year of the TV: the C2 is from 2022 and has webOS 26. The version is in LG's settings, under *Support > TV Information*.
 
+The menu has the settings people change most, not everything LG has. One that your TV does not have is not shown. For the rest, *Info > Open LG settings* opens LG's own menu. **Is one missing that you use?** [Send a report](#report-a-bug): it lists the settings your TV has and this menu does not, so it can be added.
+
 | | webOS 26 (11.x) | webOS 25 and below (10.x and below) |
 |---|---|---|
 | **How to install** | [with the remote](#with-the-remote) or [with SSH](#with-ssh) | the same |
 | **[Settings button](#the-settings-button)** | opens this menu, in the place of LG's | opens this menu, before LG's is asked |
 | **Quick menu** | inputs, brightness, picture, sound, screen off, sleep timer | the same |
-| **Full panel** | all the pages | all the pages, with the settings your TV has |
+| **Full panel** | all the pages | all the pages |
 | **Your own logos** | yes | yes |
 | **[Themes](#themes)** | yes | not tested yet |
 | **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization and HDMI Deep Color, for each HDMI input |
@@ -309,7 +311,7 @@ Uninstalling the Quick Menu app alone does not remove the menu. If the TV is tur
 
 ## Report a bug
 
-Reports go to this project's [Issues](https://github.com/Luciano-Gert/webos-quick-menu/issues), for which you need a GitHub account. A report has the TV's model, the versions and the log of the last installation, and no addresses, serial numbers or network names.
+Reports go to this project's [Issues](https://github.com/Luciano-Gert/webos-quick-menu/issues), for which you need a GitHub account. A report has the TV's model, the versions, the names of the settings this menu does not have yet and the log of the last installation, and no addresses, serial numbers or network names.
 
 - **With the remote:** open the **Quick Menu** app on the TV, choose **Report a problem** and point your phone's camera at the code. GitHub opens with the report filled in. Add what went wrong and send it: nothing is sent before that.
 - **With SSH, on any TV:** `sh /var/lib/webos-quick-menu/install.sh report` prints the report. If the installation failed, run `sh install.sh report` in the unpacked project. [Open an issue](https://github.com/Luciano-Gert/webos-quick-menu/issues/new/choose) and paste it.

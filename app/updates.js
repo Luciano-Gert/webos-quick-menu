@@ -11,8 +11,8 @@
   // What the project's address for Homebrew Channel says about the newest version. Anything else than our own package is no answer.
   function read(text) {
     var m = JSON.parse(text).packages[0].manifest, hash = (m.ipkHash || {}).sha256;
-    if (!/^\d+(\.\d+){1,2}$/.test(m.version) || !PACKAGE.test(m.ipkUrl) || !/^[0-9a-f]{64}$/.test(hash)) throw new Error('not a version of this menu');
-    return { id: m.id, version: m.version, url: m.ipkUrl, hash: hash };
+    if (!/^\d+(\.\d+){1,2}$/.test(m.version) || !PACKAGE.test(m.ipkUrl) || /\.\./.test(m.ipkUrl) || !/^[0-9a-f]{64}$/.test(hash)) throw new Error('not a version of this menu');
+    return { version: m.version, url: m.ipkUrl, hash: hash };
   }
   // menu: changed (draws again), ask (Cancel or go on), save (into the file, now)
   function row(menu) {

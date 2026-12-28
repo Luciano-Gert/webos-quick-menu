@@ -84,7 +84,26 @@
   function get(category, keys, app) {
     var left = category === 'time' && keys.indexOf('sleepTimer') >= 0 ? sleepLeft() : null;
     return Promise.all([ask('getSystemSettings', category, keys, app, 'settings'), left]).then(function (r) {
-      return { values: Object.assign(r[0].settings || {}, r[1]), dimension: r[0].dimension || {} };
+      var v = Object.assign(r[0].settings || {}, r[1]), out = { values: v, dimension: r[0].dimension || {} };
+      if (!each(v.blackLevel)) return out;
+      return colorSystem().catch(function () {}).then(function (now) {
+        if (v.blackLevel[now] === undefined) delete v.blackLevel; else v.blackLevel = v.blackLevel[now];
+        return out;
+      });
+    });
+  }
+  // Some TVs (C2, B8) keep a video range for each color system, and want all of them back when one changes. Glasshouse found that.
+  function each(v) { return !!v && typeof v === 'object'; }
+  function colorSystem() { return ask('getSystemSettings', 'dimensionInfo', ['colorSystem']).then(function (r) { return (r.settings || {}).colorSystem; }); }
+  function videoRange(category, key, value) {
+    return ask('getSystemSettings', category, [key]).then(function (r) {
+      var all = r.settings[key];
+      if (!each(all)) return store(category, key, value);
+      return colorSystem().then(function (now) {
+        if (!now) throw new Error('no color system');
+        all = Object.assign({}, all); all[now] = value;
+        return store(category, key, all);
+      });
     });
   }
   /* The sleep timer has a value among the settings, but that turns nothing off: this service counts, and knows what is left.
@@ -113,6 +132,7 @@
   }
   function set(category, key, value, app) {
     if (key === 'sleepTimer') return call(SLEEP + 'add', { sleepTimeMinute: Number(value) || 0 }).catch(function () { return store(category, key, value, app); });
+    if (key === 'blackLevel') return videoRange(category, key, value);
     return store(category, key, value, app);
   }
   function store(category, key, value, app) {
@@ -364,7 +384,7 @@
     },
     // The whole update, which goes on without this page. Answers "done" or "failed" if the page is still there then.
     update: function (p, done, failed) {
-      return asRoot('sh ' + HOME + 'install.sh update ' + [p.url, p.hash, done, failed].map(quoted).join(' '), 420000).then(function (r) { return String(r.stdoutString || '').trim(); });
+      return asRoot('sh ' + HOME + 'install.sh update ' + [p.url, p.hash, p.version, done, failed].map(quoted).join(' '), 420000).then(function (r) { return String(r.stdoutString || '').trim(); });
     },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },

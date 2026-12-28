@@ -1,7 +1,7 @@
 // Every language: complete, nothing in it that the menu does not know, and all its letters in our fonts.   node test/languages.mjs
 import {HERE, NAMES, LANGUAGES, TEXTS, ok, browser, tv, load, done} from './setup.mjs'; import fs from 'fs';
 // The same everywhere: brands, standards and numbers. Whatever else is left out would show up in English.
-const SAME=/^names\.(bluetooth|wifi|dns|hours|hz|truMotionMode|motionProOLED|realCinema|justScan|supportATMOS|eArcSupport|freesync|simplinkEnable|uhdDeepColor|quickStartMode)$/;
+const SAME=/^names\.(bluetooth|wifi|dns|hours|hz|truMotionMode|motionProOLED|motionPro|realCinema|justScan|supportATMOS|eArcSupport|freesync|simplinkEnable|uhdDeepColor|quickStartMode)$/;
 const flat=(o,at='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'&&!Array.isArray(v)?flat(v,at+k+'.'):[at+k]), EN=flat(TEXTS.en), known=new Set([...EN,'min','logoPage.This picture cannot be used.','logoPage.At least one input has to stay visible.']);
 ok('a file for each language in the list, and no other',fs.readdirSync(HERE+'/app/languages').sort().join()===LANGUAGES.map(l=>l+'.js').sort().join());
 for(const l of LANGUAGES){ const has=flat(TEXTS[l]);

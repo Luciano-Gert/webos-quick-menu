@@ -45,10 +45,13 @@ install_app() {
   keep || { echo "copy failed, is the TV's storage full?"; return 1; }
   mkdir -p $DATA/state; (cd "$HERE/.." && pwd) > $CUT; sync
   take_off $ID
-  # Whether it worked is seen from the list of apps, not from the progress it prints.
-  luna-send -w 25000 -n 12 luna://com.webos.appInstallService/dev/install "{\"id\":\"$ID\",\"ipkUrl\":\"$IPK\",\"subscribe\":true}" >/dev/null 2>&1
-  DONE=; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-    [ -s "$APPS/$ID/index.html" ] && luna com.webos.applicationManager/dev/listApps '{}' | grep -q "\"id\": *\"$ID\"" && { DONE=1; break; }; sleep 1
+  # Whether it worked is seen from the list of apps, not from the progress it prints. The menu is gone now, so a failure gets a second try.
+  DONE=; for TRY in 1 2; do
+    luna-send -w 25000 -n 12 luna://com.webos.appInstallService/dev/install "{\"id\":\"$ID\",\"ipkUrl\":\"$IPK\",\"subscribe\":true}" >/dev/null 2>&1
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+      [ -s "$APPS/$ID/index.html" ] && luna com.webos.applicationManager/dev/listApps '{}' | grep -q "\"id\": *\"$ID\"" && { DONE=1; break; }; sleep 1
+    done
+    [ -n "$DONE" ] && break
   done
   rm -rf "$(dirname "$IPK")"; [ -n "$DONE" ] || { echo "installation failed"; return 1; }
 }

@@ -113,10 +113,16 @@
     function show(out) {
       busy = false; say(was);
       var lines = out.replace(/[^\x20-\x7e\n]/g, '?').trim().split('\n'), url;
+      // The settings that are missing in the menu can be many: a name less
+      function fewer(most) {
+        var i = lines.findIndex(function (l) { return /^Not in the menu/.test(l) && l.length > most; });
+        return i >= 0 && (lines[i] = lines[i].replace(/ \S+( \.\.\.)?$/, ' ...'));
+      }
+      while (fewer(400));
       // What is too long for a code loses the beginning of the log
       while ((url = 'https://github.com/Luciano-Gert/webos-quick-menu/issues/new?title=' + encodeURIComponent('[TV] ' + (/^TV (.*), firmware/m.exec(out) || [0, 'installation'])[1]) + '&body=' + encodeURIComponent('What went wrong?\n\n\n\n```\n' + lines.join('\n') + '\n```')).replace(/%20/g, '+').length > 1200 && lines.length > 6) lines.splice(5, 1);
       $('text').textContent = W.send; drawCode(url.replace(/%20/g, '+').slice(0, 1270), 500); document.querySelector('aside').className = 'report';
-      do $('log').textContent = lines.join('\n'); while ($('log').getBoundingClientRect().bottom > 1030 && lines.length > 6 && lines.splice(5, 1));
+      do $('log').textContent = lines.join('\n'); while ($('log').getBoundingClientRect().bottom > 1030 && (lines.length > 6 ? lines.splice(5, 1) : fewer(60)));
     }
   }
   function closePage() {
