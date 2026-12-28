@@ -27,7 +27,12 @@ for(const [flag,yes,no] of [['brightnessActive',['picture','contrast'],['picture
 for(const [now,all,want] of [['off',['off','user'],true],['user',['off','user'],false],['off',['off','high'],false]]){ const p=await open(`s=>{s.picture.dynamicColor={v:'${now}',a:${JSON.stringify(all)}}}`), r=off(await grey(p,'calibration')); ok(`dynamic color ${now} of ${all}: colours ${want?'off':'on'}`,['colorManagementColorSystem','cmsSaturation','cmsHue','cmsLuminance'].every(k=>r.includes(k)===want)&&!r.includes('whiteBalanceMethod'),r); await p.close(); }
 
 // Game Optimizer is on or off for each input
-for(const [on,want] of [['on',false],['off',true]]){ const p=await open(`s=>{s.other.gameMode={v:{hdmi1:'${on}',hdmi2:'on'},a:[]};s.other.gameInput={v:'hdmi1',a:[]}}`), r=await grey(p,'gaming'), now=await more(p,'gaming'); ok('Game Optimizer '+on+' for this input',want?now.includes('blackStabilizer')&&now.includes('gameOptimization')&&!now.includes('qmsVrr'):!now.length,r); await p.close(); }
+for(const [on,want] of [['on',false],['off',true]]){ const p=await open(`s=>{s.other.gameMode={v:{hdmi1:'${on}',hdmi2:'on'},a:[]}}`), r=await grey(p,'gaming'), now=await more(p,'gaming'); ok('Game Optimizer '+on+' for this input',want?now.includes('blackStabilizer')&&now.includes('gameOptimization')&&!now.includes('qmsVrr'):!now.length,r); await p.close(); }
+
+{ const p=await open(`s=>{s.other.gameMode={v:{hdmi1:'on',hdmi2:'off'},a:[]}}`); ok('off for another input: nothing changes',!(await more(p,'gaming')).length); await p.close(); }
+// In a game the picture page has the sliders of Game Optimizer
+{ const SLIDERS=['gameAdjustContrast','gameBlackLevel','gameColorDepth','gameSharpness'], game=async(set,name,want)=>{ const p=await open(`s=>{s.picture.pictureMode.v='game';${SLIDERS.map(k=>`s.other.${k}=s.other.${k}||{v:'50',r:[0,100]}`).join(';')};${set}}`), r=await grey(p,'picture'); ok(name,SLIDERS.every(k=>r.some(x=>x[0]===k&&x[1]===want)),r); await p.close() };
+  await game('','game sliders can be used',false); await game("s.picture.isfMode={v:{game:'day'},a:[]}",'locked: game sliders too',true); await game("s.other.oledCareMode={v:'on',a:['on','off']}",'OLED care: game sliders off',true); await game("s.other.oledCareMode={v:'off',a:['on','off']}",'without it they are not',false); }
 
 // Older TVs have other menus: only what the TV says counts there
 { const p=await open(`s=>{s.sound.soundOutput.v='external_optical';s.picture.isfMode={v:{${mode}:'day'},a:[]}}`,true); const r=off(await grey(p,'sound')); ok('older TV: as it says',!r.includes('autoVolume')&&!off(await grey(p,'picture')).includes('contrast')&&await p.evaluate(()=>TV.older),r); await p.close(); }

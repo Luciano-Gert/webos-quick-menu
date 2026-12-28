@@ -55,7 +55,7 @@
   }
 
   /* LG's menus switch off more than the TV says itself: a row can be of no use while the TV calls it active. These are their
-     conditions, read from the menus of webOS 26. needs: what has to be known for it, of the same category. Older TVs have
+     conditions, read from the menus of webOS 26. needs: what has to be known for it, of the same category; "all" has the others. Older TVs have
      other menus, so there only what is marked with "always" counts. */
   var LIMITS = {};
   function limit(category, keys, needs, off, always) {
@@ -88,9 +88,10 @@
     return ((d.dynamicColor || {}).values || []).indexOf('user') >= 0 && v.dynamicColor !== 'user';
   });
 
-  // Game Optimizer is on or off for each input, and all of its settings with it.
+  // Game Optimizer is on or off for each input, and all of its settings with it. gameInput is not a setting: see read in menu.js.
   limit('other', ['gameOptimization', 'inputOptimization', 'enableALLM', 'gameGenre', 'blackStabilizer', 'whiteStabilizer', 'darkMode', 'fpsCounter', 'enableQFT', 'freesync',
-    'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['gameMode', 'gameInput'], function (v) { return (v.gameMode || {})[v.gameInput] === 'off'; });
+    'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['gameMode'], function (v) { return (v.gameMode || {})[v.gameInput] === 'off'; });
+  limit('other', ['gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['oledCareMode'], function (v, d, all) { return v.oledCareMode === 'on' || locked(all.picture || {}); });
 
   // Most used first; the last one sits at the bottom of the rail.
   root.PAGES = [

@@ -329,7 +329,7 @@
       var v = row.value(), show = !!d && v !== undefined && (d.visible || spec.k === 'wbPoint') && (!spec.when || spec.when(ctx));
       row.el.hidden = !show;
       if (!show) return;
-      row.el.classList.toggle('off', !d.active || limited.some(function (l) { return l.off(vals[spec.c], desc[spec.c]); }));
+      row.el.classList.toggle('off', !d.active || limited.some(function (l) { return l.off(vals[spec.c], desc[spec.c], vals); }));
       var k = d.max !== undefined ? 'number' : d.values.length === 2 && d.values.every(function (x) { return /^(on|off|true|false)$/.test(String(x)); }) ? 'switch' : 'choice';
       if (k !== kind) build(k);
       row.el.classList.toggle('both', k === 'number' && d.min < 0);   // here, because the key in use can change
@@ -935,6 +935,7 @@
         if (guarded(g.c)) return;   // the input changed in the meantime
         var v = r[0].values, dim = r[0].dimension;
         Object.keys(v).forEach(function (k) { if (TV.busy(g.c, k === 'sleepEnds' ? 'sleepTimer' : k, asked)) delete v[k]; });
+        if (dim.gameInput) v.gameInput = String(dim.gameInput).split('_')[0];   // the TV names it beside its answer, not in it
         put(vals, g.c, v); put(desc, g.c, r[1]);
         if (g.c === 'time') drawSleep();
         if (mine === session) g.keys.forEach(function (k) { known[g.c + '.' + k] = mine; });
@@ -1246,7 +1247,7 @@
       var c = r.spec.c, k = r.spec.k && r.key();
       if (!k || local[c] || (vals[c] || {})[k] === undefined || !(desc[c] || {})[k]) return;
       (v[c] = v[c] || {})[k] = vals[c][k]; (d[c] = d[c] || {})[k] = desc[c][k];
-      r.spec.reads.forEach(function (n) { if (vals[c][n] !== undefined) v[c][n] = vals[c][n]; });   // what decides which key that is, and whether it counts
+      r.spec.reads.concat('gameInput').forEach(function (n) { if (vals[c][n] !== undefined) v[c][n] = vals[c][n]; });   // what decides which key that is, and whether it counts
     });
     // A timer that ran then says nothing about now
     if (v.time && vals.time.sleepEnds !== undefined) v.time.sleepTimer = 'off';
