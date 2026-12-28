@@ -19,7 +19,7 @@ want() { grep -qx "$1" $ROOT/state/parts 2>/dev/null; }
 # Up to 1.5.2 there was an option that added lines to Glasshouse's files: a design for its home, and our logo page. They stay as they
 # are, and are no longer updated. Glasshouse keeps the logo page in its memory, so after an update of ours it has to read it again.
 kept() {
-  grep -qs WEBOS-QUICK-MENU $G/assets/home.html && say "Your Glasshouse Home design stays, but Quick Menu no longer updates it. If a Glasshouse update changes it, see https://rorygallagher2024.github.io/glasshouse"
+  grep -qs WEBOS-QUICK-MENU $G/assets/home.html && say "Your Glasshouse Home design stays, but Quick Menu no longer updates it. If a Glasshouse update changes it, see https://rorygallagher2024.github.io/glasshouse/dashboard/inputs/"
   grep -qs "$ROOT/logo-page" $G/lib/routes.js && $G/tvwebctl restart >/dev/null 2>&1
 }
 glasshouse() {   # they go out when the menu is removed

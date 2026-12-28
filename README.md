@@ -136,7 +136,7 @@ Only one menu can answer the Settings button. This one comes before LG's. If you
 
 - **None of LG's files are changed.** On webOS 26 the menu is laid over LG's while the TV runs. On webOS 25 and below it is an app of its own. [Removing it](#update-or-remove) brings LG's menu back.
 - **Your TV's settings are read, never reset.** If something does not fit your TV when it starts, LG's menu comes back by itself (webOS 26).
-- **None of Glasshouse's files are changed.** Up to version 1.5.2 there was an option for that, the Glasshouse Home design. If you have it, it stays, but it is no longer updated. A Glasshouse update can change it or take it away: then see [Glasshouse's guide](https://rorygallagher2024.github.io/glasshouse/).
+- **None of Glasshouse's files are changed.** Up to version 1.5.2 there was an option for that, the Glasshouse Home design. If you have it, it stays, but it is no longer updated. A Glasshouse update can change it or take it away: then set the names and pictures of your inputs [in Glasshouse itself](https://rorygallagher2024.github.io/glasshouse/dashboard/inputs/).
 
 It is still a rooted TV and you do this at your own risk.
 
@@ -241,13 +241,15 @@ Hold OK on a setting in the quick menu, and everything starts to wobble. Now eac
 - **Add:** press OK on the plus sign and choose from all the settings your TV has.
 - **Done:** press Back.
 
+![The quick menu while it is arranged: Sleep timer is picked up, everything has a minus, and a plus sign shows the free place. Next to it, the settings of the Picture page to choose from](docs/arrange.png)
+
 With the Magic Remote, drag them, and click the minus to remove one. The gaming view has its own settings, so what you change there stays there. The inputs are the same in both.
 
 You can also hold OK on a setting in the full panel. A dot next to its name shows that it is now in the quick menu. To take it out, hold OK on it again. When the quick menu is full, remove something first: it has room for eight settings, and for eleven in the gaming view.
 
-![Contrast with its dot in the full panel, and in the quick menu below two other added settings](docs/add-settings.png)
-
 **On your phone or computer:** the page for [your own logos](#your-own-logos) has a second tab, *Quick menu*. Drag things where you want them, then save. The menu shows it the next time you open it.
+
+<img src="docs/arrange-phone.png" width="320" alt="The tab Quick menu on a phone: the inputs and settings, each with a minus, and a plus sign below them">
 
 To go back to how it was, choose *Original quick menu* in [This menu](#menu-options).
 
