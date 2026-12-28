@@ -185,7 +185,8 @@
   vals.menu = own;
   desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
-  Themes.below = function () { return { video: /hdmi/.test(ctx.app), hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
+  // busy: a 4K game above 60 Hz, which leaves the TV little time for the menu
+  Themes.below = function () { return { video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   function applyOwn() {
     var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own, tone()), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
     function grey(c, dark) { return 'rgb(' + c.map(function (x) { return Math.round(dark ? x : x * k); }).join(',') + ')'; }

@@ -22,8 +22,11 @@
     'n=mat3(1.6605,-.1246,-.0182,-.5876,1.1329,-.1006,-.0728,-.0083,1.1187)*n;n=max(n,0.);float m=max(max(n.r,n.g),max(n.b,.0001));o=pow(n*((1.-exp(-1.6*m))/m),vec3(.4545));}' +
     'else o=vec3(l+1.7927*k.y,l-.2132*k.x-.5329*k.y,l+2.1124*k.x);}' +
     'if(how.y>.5){vec4 i=texture2D(s,u);o=i.bgr+o*(1.-i.a);}gl_FragColor=vec4(clamp(o,0.,1.),1.);}';
-  var BLUR = HEAD + 'uniform sampler2D t;uniform vec2 d;void main(){vec4 s=texture2D(t,u)*.1964;' +
-    's+=(texture2D(t,u+d*1.41)+texture2D(t,u-d*1.41))*.2969;s+=(texture2D(t,u+d*3.29)+texture2D(t,u-d*3.29))*.0945;s+=(texture2D(t,u+d*5.18)+texture2D(t,u-d*5.18))*.0104;gl_FragColor=s;}';
+  // A softer copy, in two steps: along, then across. d: how soft, in the direction of the step. And the whole picture in a few points, in one.
+  var BLUR = HEAD + 'uniform sampler2D t;uniform vec2 d;void main(){vec4 s=texture2D(t,u);float w=1.;' +
+    'for(int i=1;i<13;i++){float x=float(i)*.2167,g=exp(-.5*x*x);s+=(texture2D(t,u+d*x)+texture2D(t,u-d*x))*g;w+=2.*g;}gl_FragColor=s/w;}';
+  var WIDE_BLUR = HEAD + 'uniform sampler2D t;uniform vec2 d;void main(){vec4 s=vec4(0.);float w=0.;' +
+    'for(int i=0;i<8;i++)for(int j=0;j<8;j++){vec2 x=(vec2(float(i),float(j))-3.5)*.72;float g=exp(-.5*dot(x,x));s+=texture2D(t,u+d*x)*g;w+=g;}gl_FragColor=s/w;}';
   // One piece. The edge is curved: there it bends what is behind it and catches the light, from the top left and a little from the
   // other side. What is too bright to read on is brought down, more so with more darkness; black stays a little above black.
   var GLASS = HEAD + 'uniform sampler2D sharp,soft,wide;uniform vec4 box;uniform vec4 look;uniform vec3 kind;uniform float from;const vec2 R=vec2(960.,1080.);' +   // look: blur bend cap brightness; kind: radius, selected, white; from: where the drawing starts in the picture
@@ -70,8 +73,8 @@
     }
     gl = gl || canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
     if (!gl || gl.isContextLost()) return false;
-    P = { mix: program(MIX), blur: program(BLUR), glass: program(GLASS) };
-    T = { y: texture(), c: texture(), s: texture(), sharp: texture(240, 270), soft: texture(120, 135), half: texture(120, 135), wide: texture(30, 34), spare: texture(30, 34) };
+    P = { mix: program(MIX), blur: program(BLUR), wide: program(WIDE_BLUR), glass: program(GLASS) };
+    T = { y: texture(), c: texture(), s: texture(), sharp: texture(240, 270), soft: texture(120, 135), half: texture(120, 135), wide: texture(30, 34) };
     haveUi = haveVideo = false;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -80,18 +83,17 @@
     return true;
   }
   function bind(list) { list.forEach(function (x, i) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x[1].t); gl.uniform1i(x[0], i); }); }
-  function into(t, w, h) { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.f : null); gl.viewport(0, 0, w || t.w, h || t.h); }
+  // Emptied first, or the TV would read back what is about to be drawn over
+  function into(t, w, h) { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.f : null); gl.viewport(0, 0, w || t.w, h || t.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
   function quad(p, x, y, w, h) { gl.uniform4f(p.at.q, x, y, w, h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-  function blur(from, to, x, y) { into(to); bind([[P.blur.at.t, from]]); gl.uniform2f(P.blur.at.d, x / to.w, y / to.h); quad(P.blur, 0, 0, 1, 1); }
-  // A picture has come: put together and blurred once, whatever is drawn from it.
+  function blur(p, from, to, x, y) { gl.useProgram(p.p); into(to); bind([[p.at.t, from]]); gl.uniform2f(p.at.d, x / to.w, y / to.h); quad(p, 0, 0, 1, 1); }
+  // Put together and blurred once for a picture, whatever is drawn from it.
   function prepare() {
     gl.disable(gl.BLEND);
     gl.useProgram(P.mix.p); into(T.sharp); bind([[P.mix.at.y, T.y], [P.mix.at.c, T.c], [P.mix.at.s, T.s]]);
     gl.uniform3f(P.mix.at.how, haveVideo ? 1 : 0, haveUi ? 1 : 0, below().hdr ? 1 : 0); quad(P.mix, 0, 0, 1, 1);
-    gl.useProgram(P.blur.p);
-    var k = .3 + own.blur / (bends() ? 35 : 25);
-    [.45, .8, 1.3].forEach(function (x, i) { blur(i ? T.soft : T.sharp, T.half, k * x, 0); blur(T.half, T.soft, 0, k * x); });   // wider each time: no pattern shows
-    blur(T.soft, T.spare, 1, 0); blur(T.spare, T.wide, 0, 1);
+    var k = .93 + own.blur / (bends() ? 11.3 : 8.1);
+    blur(P.blur, T.sharp, T.half, k, 0); blur(P.blur, T.half, T.soft, 0, k); blur(P.wide, T.soft, T.wide, 1.944, 1.944);
   }
   // The selection: a drop that glides from one place to the next. White, only an input stays glass and lights up. As in liquid.css.
   var drop = null, goal = null, gliding = false, before = 0;
@@ -118,16 +120,17 @@
   }
 
   // Once for every picture of the menu, however much has changed: a new one of the video, the selection, a piece.
-  var waiting = 0;
+  var waiting = 0, fresh = false;   // fresh: a picture has come that is not prepared yet. Two may come before the next drawing
   function paint() { if (!waiting) waiting = requestAnimationFrame(draw); }
   // The pieces, and what is selected on them.
   function draw(now) {
     waiting = 0;
     if (!P || !lit) return gliding = false;
+    if (fresh) { fresh = false; prepare(); }
     if (gliding) glide(now);
     if (gliding) paint();
     var o = canvas.getBoundingClientRect(), at = $('.panel:not(.away)').getBoundingClientRect(), g = P.glass, a = g.at;
-    into(null, WIDE, HIGH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    into(null, WIDE, HIGH);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(g.p); bind([[a.sharp, T.sharp], [a.soft, T.soft], [a.wide, T.wide]]);
     gl.uniform4f(a.look, bends() ? Math.min(1, own.blur / 30) : 1, bends() ? own.bend * .95 : 0, .2 + .3 * own.transparency / 100, own.menuBrightness / 100);
@@ -145,6 +148,8 @@
 
   /* ---- the pictures ---- */
   var PACE = 16;   // ms from one picture to the next, 60 a second. The next is asked for once the last has come, so a slower TV gets fewer
+  // A 4K game above 60 Hz leaves the TV little of its memory's time. More than it can show there only makes it uneven.
+  function pace() { return below().busy ? 25 : PACE; }
   var eye = null, askedAt = 0, tried = 0, flat = 0, asked = false, ready = false, looked = false, seenUi = null;
   function ask(what) { return !!eye && eye.ask(right() ? what.toUpperCase() : what); }
   function connect() {
@@ -153,7 +158,7 @@
     eye = TV.pictures(take, begin, function () { eye = null; asked = false; dim(); if (seenUi) seenUi(); });
   }
   function next() { if (awake && own && !asked) { asked = ask('v'); askedAt = Date.now(); } }
-  function show() { prepare(); light(); paint(); }
+  function show() { fresh = true; light(); paint(); }
   function upload(t, format, w, h, data) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.texImage2D(gl.TEXTURE_2D, 0, format, w, h, 0, format, gl.UNSIGNED_BYTE, data); }
   // One colour all over is no picture: nothing plays there, or the TV keeps it to itself.
   function plain(d) { for (var i = 97, a = d[i]; i < d.length; i += 487) if (Math.abs(d[i] - a) > 2) return false; return true; }
@@ -172,7 +177,7 @@
     }
     haveVideo = !none || (had && flat < 12);   // a cut to black in a film is over sooner
     if (!haveVideo && !haveUi) dim(); else if (!none || had !== haveVideo || !lit) show();
-    if (ready) setTimeout(next, haveVideo ? Math.max(0, PACE - (Date.now() - askedAt)) : 400);   // no video: look now and then
+    if (ready) setTimeout(next, haveVideo ? Math.max(0, pace() - (Date.now() - askedAt)) : 400);   // no video: look now and then
   }
   // The interface as it is, a home screen for example. The menu must not be on it yet.
   function lookAtUi() {
@@ -204,7 +209,7 @@
       if (there && !awake) awake = ready = true;
       if (!awake) return;
       connect();
-      if (lit && same) { prepare(); paint(); } else begin();
+      if (lit && same) show(); else begin();
     },
     // Another style: nothing stays behind, neither here nor on the TV
     off: function () {

@@ -104,7 +104,7 @@
     // Themes that will be needed: another input has another look, and is not to wait for it.
     load: function (ids) { ids.forEach(sheet); },
     colors: function (id) { return find(id).colors || []; },
-    below: function () { return { video: true, hdr: false }; },   // menu.js knows
+    below: function () { return { video: true, hdr: false, busy: false }; },   // menu.js knows
     // For the live copy, if there is one. open: a promise when there is something to wait for before the menu may be seen
     open: function () { return call('open'); }, settled: function () { call('settled'); }, close: function () { call('close'); },
     waiting: function () { return !!(coming && coming.wait) || pending > 0; },
