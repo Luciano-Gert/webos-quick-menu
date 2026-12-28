@@ -1,38 +1,35 @@
 #!/bin/sh
 # Installs on the TV itself. Run it as root, from the unpacked project:
-#   sh install.sh                  the menu, and its logo page if Glasshouse is there
+#   sh install.sh                  the menu
 #   sh install.sh all              everything below as well
-#   sh install.sh no-glasshouse    the same without the home: Glasshouse is not needed, and not touched if it is there
-#   sh install.sh menu home splash banner      only what you name
-#   sh install.sh page             the logo page without Glasshouse, until "page off" or 15 quiet minutes
+#   sh install.sh menu splash banner           only what you name
+#   sh install.sh page             the logo page, until "page off" or 15 quiet minutes
 #   sh install.sh button           the Settings button opens the menu again, if it was given another job in Glasshouse
 #   sh install.sh update ...       downloads and installs a version with the parts that are there now: the menu's "Check for updates"
 #   sh install.sh remove           takes everything out again      sh install.sh status
 #   sh install.sh measure          a log of memory, storage, processes, apps and how fast the menu opens, for a phone to pick up
 #   sh install.sh report           what a bug report needs: the TV, its software, and the log of the last installation
-#     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
+#     splash  black screen with a logo when changing inputs
 #     banner  hides LG's "HDMI 1" banner when changing inputs
 exec </dev/null   # luna-send says nothing when its input is a closed pipe, as with "ssh tv sh install.sh"
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-quick-menu; HOOK=/var/lib/webosbrew/init.d/94-quick-menu
 G=/var/lib/tvweb; LOG=$ROOT/state/log; LAST=/tmp/webos-quick-menu.log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
 say() { echo "$*"; [ -d $ROOT/state ] && echo "$(date '+%F %T') $*" >> $LOG; }
 want() { grep -qx "$1" $ROOT/state/parts 2>/dev/null; }
-glasshouse() {   # brings Glasshouse in line with the chosen parts
-  [ -f $G/lib/routes.js ] || return 0
-  P=; { want menu || want home; } && P=page; want home && P="$P home"; { [ "$1" = off ] || want alone; } && P=
-  R=$(node $ROOT/glasshouse/patch.js $P 2>&1); echo "$R" | grep '^note' | while read -r l; do say "$l"; done
-  case "$R" in *changed) $G/tvwebctl restart >/dev/null 2>&1; say "Glasshouse updated";; *same) [ -z "$NEW" ] || $G/tvwebctl restart >/dev/null 2>&1;; *) say "Glasshouse not changed: $R";; esac
-  md5sum < $G/lib/routes.js > $ROOT/state/seen
+glasshouse() {   # up to 1.5.2 there were lines of ours in Glasshouse's files: they go out, once
+  [ -f "$1/tools/glasshouse.js" ] && grep -qs WEBOS-QUICK-MENU $G/assets/home.html $G/assets/ui.html $G/lib/home.js $G/lib/routes.js || return 0
+  R=$(node "$1/tools/glasshouse.js" 2>&1)
+  case "$R" in *changed) $G/tvwebctl restart >/dev/null 2>&1; say "Glasshouse: our lines are out";; *) say "Glasshouse not changed: $R";; esac
 }
 apply() {
   want menu && say "menu: $(sh $ROOT/quick-menu.sh on 2>&1)"
   want splash && say "$(sh $ROOT/tweaks/splash.sh on 2>&1)"
   want banner && { say "banner: $(sh $ROOT/tweaks/banner.sh 2>&1)"; (setsid sh $ROOT/tweaks/banner.sh refresh </dev/null >/dev/null 2>&1 &); }
-  glasshouse; (setsid sh $ROOT/install.sh watch </dev/null >/dev/null 2>&1 &)
+  glasshouse $ROOT; (setsid sh $ROOT/install.sh watch </dev/null >/dev/null 2>&1 &)
 }
 tidy() { rm -rf "${ROOT:?}/new"; rm -rf "${ROOT:?}/old"; }
 # An update keeps the version in use in "old" until it is done, and "new" goes away first. Both there: it was cut off,
-# by a power failure for example. Then that version comes back, with your logos.
+# by a power failure for example. Then that version comes back, with your logos. (glasshouse: versions up to 1.5.2 have it.)
 back() {
   [ -d $ROOT/old ] && [ -d $ROOT/new ] && {
     for d in app glasshouse logo-page tools tweaks; do [ -d $ROOT/old/$d ] && rm -rf "${ROOT:?}/$d" && mv $ROOT/old/$d $ROOT/; done
@@ -117,12 +114,9 @@ case "$1" in
       [ "$(node $ROOT/tools/inputs.js names 2>/dev/null)" = changed ] && want menu && sh $ROOT/quick-menu.sh reload >/dev/null 2>&1; return 0
     }
     names
-    # A Glasshouse update brings its own files back. Looks once a minute, and lets the update finish first.
     while sleep 60; [ -f $ROOT/state/parts ] && [ "$(cat $ROOT/state/watch)" = $$ ]; do
       names
-      [ -f $G/lib/routes.js ] && [ "$(md5sum < $G/lib/routes.js)" != "$(cat $ROOT/state/seen 2>/dev/null)" ] && { sleep 20; glasshouse; }
     done ;;
-  refresh) want home && glasshouse ;;   # after new logos
   button) node $ROOT/tools/button.js take ;;
   page)
     HOW=$2; set -- "$2" $(cat $ROOT/state/page 2>/dev/null)   # what is asked, address, process
@@ -141,31 +135,29 @@ case "$1" in
     echo "version: $(cat $ROOT/VERSION)"; echo "parts: $(tr '\n' ' ' < $ROOT/state/parts)"; echo "menu: $(sh $ROOT/quick-menu.sh status)"; node $ROOT/tools/button.js; tail -n 5 $LOG ;;
   remove)
     [ -d $ROOT ] || { echo "not installed"; exit 0; }
-    glasshouse off; sh $ROOT/tweaks/splash.sh off; sh $ROOT/tweaks/banner.sh off; echo "menu: $(sh $ROOT/quick-menu.sh off)"
+    glasshouse "$HERE"; sh $ROOT/tweaks/splash.sh off; sh $ROOT/tweaks/banner.sh off; echo "menu: $(sh $ROOT/quick-menu.sh off)"
     rm -f $HOOK $ROOT/state/parts
     echo "Removed. $ROOT is no longer used, it still has your logos. Restart the TV before deleting it." ;;
   *)
     [ -n "$LOGGED" ] || { export LOGGED=1; logged "install.sh $*" sh "$0" "$@"; }
-    PARTS=; for a in "$@"; do case $a in
-        all|no-glasshouse) PARTS="menu splash banner"; if [ $a = all ] && [ -f $G/lib/home.js ]; then PARTS="$PARTS home"; else PARTS="$PARTS alone"; fi ;;
-        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
-    [ -n "$PARTS" ] || PARTS=menu
+    PARTS=; GONE=; for a in "$@"; do case $a in
+        all|no-glasshouse) PARTS="menu splash banner" ;;
+        menu|splash|banner) PARTS="$PARTS $a" ;;
+        home|alone) GONE=1 ;;   # parts of the versions up to 1.5.2, an update from there still names them
+        *) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
+    [ -n "$PARTS" ] || { [ -z "$GONE" ] || { echo "the Glasshouse Home design is no longer part of this"; exit 1; }; PARTS=menu; }
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
-    case "$PARTS" in *home*) if [ ! -f $G/lib/home.js ]; then
-      want home || { echo "home needs Glasshouse, which is not installed"; exit 1; }
-      echo "Glasshouse is gone, so its home is left out"; PARTS="$(echo "$PARTS" | sed 's/home//') alone"   # an update goes on without it
-    fi ;; esac
     [ -d $LGMENU ] || { echo "not possible on this TV yet: LG's quick menu is not an app here, so there is nothing to replace"; exit 1; }
     mkdir -p $ROOT/state $ROOT/splash; back
     if [ "$HERE" != $ROOT ]; then
       # Everything is copied before anything in use is touched. Your logos (app/mine) stay.
-      mkdir -p $ROOT/new $ROOT/app/mine && cp -R "$HERE/app" "$HERE/glasshouse" "$HERE/logo-page" "$HERE/tools" "$HERE/tweaks" "$HERE/splash/presets" "$HERE/quick-menu.sh" "$HERE/install.sh" "$HERE/LICENSE" $ROOT/new/ &&
+      mkdir -p $ROOT/new $ROOT/app/mine && cp -R "$HERE/app" "$HERE/logo-page" "$HERE/tools" "$HERE/tweaks" "$HERE/splash/presets" "$HERE/quick-menu.sh" "$HERE/install.sh" "$HERE/LICENSE" $ROOT/new/ &&
         mkdir -p $ROOT/new/app/mine && cp -R $ROOT/app/mine/. $ROOT/new/app/mine/ && sync || { back; echo "copy failed, is the TV's storage full?"; exit 1; }
       grep -q " $LGMENU " /proc/mounts && sh "$HERE/quick-menu.sh" off >/dev/null
       cp -R $ROOT/app/mine/. $ROOT/new/app/mine/   # what was changed in the menu during the copy above
       mkdir $ROOT/old; mv $ROOT/app $ROOT/glasshouse $ROOT/logo-page $ROOT/tools $ROOT/tweaks $ROOT/splash/presets $ROOT/old/ 2>/dev/null
       mv $ROOT/new/presets $ROOT/splash/ && mv $ROOT/new/* $ROOT/ && sync || { back; [ -f $ROOT/state/parts ] && apply; echo "the new version could not be put in place"; exit 1; }
-      tidy; cp "$HERE/VERSION" $ROOT/
+      tidy; rm -f $ROOT/state/seen; cp "$HERE/VERSION" $ROOT/
     fi
     mkdir -p $ROOT/app/mine; chmod -R a+rX $ROOT/app $ROOT/splash
     echo $PARTS | tr ' ' '\n' > $ROOT/state/parts
@@ -174,8 +166,8 @@ case "$1" in
     want menu || sh $ROOT/quick-menu.sh off >/dev/null
     mkdir -p "$(dirname $HOOK)"   # a TV not restarted since it was rooted does not have it yet
     printf '#!/bin/sh\n# webOS Quick Menu. Undo: sh %s/install.sh remove\n(setsid sh %s/install.sh boot </dev/null >/dev/null 2>&1 &)\n' $ROOT $ROOT > $HOOK; chmod 755 $HOOK
-    NEW=1; apply
-    if [ -f $G/lib/routes.js ] && ! want alone; then echo "Your logos: open Glasshouse's address with /quick-menu at the end"; else echo "Your logos: sh $ROOT/install.sh page"; fi
+    apply
+    echo "Your logos: sh $ROOT/install.sh page"
     ! want menu || echo "Updates: in the menu itself, the gear > Info > Check for updates"
     node $ROOT/tools/button.js 2>/dev/null; true ;;
 esac

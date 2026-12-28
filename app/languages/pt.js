@@ -78,8 +78,7 @@ TEXTS.pt = {
   // The app that installs the menu
   installer: {
     checking: 'Verificando…', working: 'Só um momento…', none: 'Ainda não está instalado', on: 'Instalado', version: 'versão ', root: 'O Homebrew Channel não tem acesso root nesta TV. Abra o Homebrew Channel, confira nas configurações dele se "Root status" está ok e reinicie a TV.', denied: 'O Homebrew Channel não deu acesso a este app. No webOS 26 isso acontece com versões anteriores à 0.8.0, mesmo com "Root status" ok. Atualize o Homebrew Channel para a 0.8.0 ou mais nova e reinicie a TV.', failed: 'Não funcionou',
-    full: 'Instalar com Glasshouse', fullText: 'O menu rápido e o painel completo, o visual da tela inicial do Glasshouse, telas pretas com o logo ao trocar de entrada, e sem o aviso de entrada da LG.', needs: 'O Glasshouse não está instalado nesta TV. Escolha a opção sem ele.',
-    alone: 'Instalar sem Glasshouse', aloneText: 'O menu rápido e o painel completo, telas pretas com o logo ao trocar de entrada, e sem o aviso de entrada da LG.\n\nNão precisa do Glasshouse. Se ele estiver instalado, não é alterado.',
+    allText: 'O menu rápido e o painel completo, telas pretas com o logo ao trocar de entrada, e sem o aviso de entrada da LG.',
     safe: '\n\nSuas configurações da TV não mudam, e nada da LG é apagado. Depois, aperte o botão de configurações do controle.', done: 'Pronto. Aperte o botão de configurações do controle.', fresh: 'Novo', next: 'Agora dá para atualizar no próprio menu: a engrenagem > {info} > {updates}.',
     update: 'Atualizar', updateText: 'Instala a versão deste aplicativo. Seus logos e as configurações do menu ficam.',
     logos: 'Seus logos', logosText: 'Troque o nome e o logo de cada entrada pelo celular ou computador. Aperte OK para abrir a página.', scan: 'Aponte a câmera do celular para o código, ou abra este endereço na mesma rede. A página funciona enquanto esta tela estiver aberta.',
@@ -93,7 +92,7 @@ TEXTS.pt = {
   logoPage: {
     title: 'Logos das entradas', intro: 'Escolha o nome e o logo de cada entrada. Para usar uma imagem sua:',
     save: 'Salvar na TV', name: 'Nome', logo: 'Logo', size: 'Tamanho', own: 'Enviar imagem', show: 'Mostrar no menu', plain: 'Sem logo', saving: 'Salvando…', saved: 'Salvo. O menu já está com os novos logos.',
-    bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', password: 'Abra o Glasshouse primeiro e entre com a sua senha. Depois volte aqui.', code: 'Abra o endereço exatamente como a TV mostra, com o número no final.',
+    bad: 'Essa imagem não pôde ser aberta.', fail: 'Não salvou: ', gone: 'A TV não respondeu. Ela está ligada?', code: 'Abra o endereço exatamente como a TV mostra, com o número no final.',
     'This picture cannot be used.': 'Esta imagem não pode ser usada.', 'At least one input has to stay visible.': 'Pelo menos uma entrada precisa ficar visível.',
     tips: [['Formato', 'SVG ou PNG com fundo transparente. JPG e WebP funcionam, mas o fundo aparece como uma caixa.'], ['Tamanho', 'Pelo menos 400 × 120 pixels. SVG fica nítido em qualquer tamanho. Imagens maiores são reduzidas aqui, sem limite de arquivo.'], ['Proporção', 'Quadrada até 3 vezes mais larga que alta. Logos muito largos ficam pequenos no menu de jogos.'], ['Cores', 'O menu é preto: use a versão branca ou colorida do logo, não a preta.'], ['Bordas', 'Espaços vazios em volta são cortados sozinhos. Ajuste o resto em Tamanho.'], ['Tela preta', 'Ao trocar de entrada, imagens suas mostram uma tela preta sem logo.']]
   }

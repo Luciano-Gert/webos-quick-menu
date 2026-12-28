@@ -1,4 +1,4 @@
-/* The logo page. With Glasshouse it is part of Glasshouse's own server, which checks the password; without: alone.js.
+/* The logo page. alone.js is the server around it, and knows who may in.
    Written for old TVs as well: no modern syntax. */
 'use strict';
 var fs = require('fs'), path = require('path'), child = require('child_process'), inputs = require('../tools/inputs.js');
@@ -44,8 +44,6 @@ function save(body, cb) {
   }
   child.execFile('sh', [path.join(ROOT, 'quick-menu.sh'), 'reload'], { timeout: 15000 }, function (e) {
     cb({ ok: true, reloaded: !e });
-    // The home has the logos inside its page: Glasshouse restarts for them, after this answer is out.
-    setTimeout(function () { child.spawn('sh', [path.join(ROOT, 'install.sh'), 'refresh'], { detached: true, stdio: 'ignore' }).on('error', function () {}).unref(); }, 500);
   });
 }
 
@@ -54,7 +52,7 @@ exports.handle = function (req, res, p, ctx) {
   var m;
   if (p === '/quick-menu' || p === '/quick-menu/') return file(res, path.join(__dirname, 'form.html'));
   if ((m = /^\/quick-menu\/(config\.js|languages\.js|languages\/[a-z]+\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
-  if (!ctx.allowed) return answer(res, 401, { ok: false, error: ctx.refused || 'password' });
+  if (!ctx.allowed) return answer(res, 401, { ok: false, error: 'code' });
   if ((m = /^\/quick-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
   // The log that "Measure this TV" has written: to read, to copy, and as a file
   if (p === '/log' || p === '/quick-menu-log.txt') return fs.readFile(path.join(ROOT, 'state/measure.txt'), 'utf8', function (e, log) {

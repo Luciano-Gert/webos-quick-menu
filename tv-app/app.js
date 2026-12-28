@@ -17,9 +17,9 @@
   }
   // Homebrew Channel calls it an error when the last part of a command says no, and on a TV without the menu it does: so "true" ends it.
   function check(then) {
-    run("id -u; [ -d /usr/palm/applications/com.webos.app.quicksettings ] && echo fits; [ -d /usr/lib/qt5/qml/QuickSettings ] && echo older; [ -f /var/lib/tvweb/lib/home.js ] && echo glasshouse; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status; true', function (ok, out, err) {
+    run("id -u; [ -d /usr/palm/applications/com.webos.app.quicksettings ] && echo fits; [ -d /usr/lib/qt5/qml/QuickSettings ] && echo older; cat '" + DIR + "/VERSION' | sed 's/^/mine: /'; [ -f " + HOME + " ] && sh " + HOME + ' status; true', function (ok, out, err) {
       function line(name) { return (new RegExp('^' + name + ': (.*)$', 'm').exec(out) || [])[1] || ''; }
-      tv = { root: /^0\n/.test(out), why: err || 'id ' + out.split('\n')[0], fits: /^fits$/m.test(out), older: /^older$/m.test(out), button: line('button'), glasshouse: /^glasshouse$/m.test(out), parts: line('parts').trim(), version: line('version'), mine: line('mine'), menu: line('menu') };
+      tv = { root: /^0\n/.test(out), why: err || 'id ' + out.split('\n')[0], fits: /^fits$/m.test(out), older: /^older$/m.test(out), button: line('button'), parts: line('parts').trim(), version: line('version'), mine: line('mine'), menu: line('menu') };
       then();
     });
   }
@@ -47,8 +47,7 @@
     if (!tv.fits && !tv.older) return [report];
     if (!tv.parts && !tv.fits) return [{ name: W.install, text: W.olderText + W.safe, press: install('menu') }, report];
     if (!tv.parts) return [
-      { name: W.full, text: tv.glasshouse ? W.fullText + W.safe : W.needs, off: !tv.glasshouse, press: install('all') },
-      { name: W.alone, text: W.aloneText + W.safe, press: install('no-glasshouse') },
+      { name: W.install, text: W.allText + W.safe, press: install('all') },
       report
     ];
     return (tv.button ? [{ name: W.button, text: W.buttonText, press: function () {

@@ -31,7 +31,6 @@ body:
         - { label: Picture and sound settings }
         - { label: Gaming view with FPS and Hz }
         - { label: Logo page }
-        - { label: Glasshouse Home design }
         - { label: Black logo screen }
         - { label: Hidden input banner }
         - { label: Still there after restarting the TV }

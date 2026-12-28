@@ -82,8 +82,7 @@ TEXTS.it = {
   // The app that installs the menu
   installer: {
     checking: 'Controllo…', working: 'Un momento…', none: 'Non ancora installato', on: 'Installato', version: 'versione ', root: 'Homebrew Channel non ha accesso root su questa TV. Apri Homebrew Channel, controlla nelle sue impostazioni che «Root status» sia ok e riavvia la TV.', denied: 'Homebrew Channel non ha dato accesso a questa app. Su webOS 26 succede con le versioni precedenti alla 0.8.0, anche se «Root status» è ok. Aggiorna Homebrew Channel alla 0.8.0 o successiva e riavvia la TV.', failed: 'Non ha funzionato',
-    full: 'Installa con Glasshouse', fullText: 'Il menu rapido e il pannello completo, il nuovo aspetto della home di Glasshouse, schermate nere con il logo quando cambi ingresso e niente più avviso di LG con il nome dell’ingresso.', needs: 'Glasshouse non è installato su questa TV. Scegli l’opzione senza.',
-    alone: 'Installa senza Glasshouse', aloneText: 'Il menu rapido e il pannello completo, schermate nere con il logo quando cambi ingresso e niente più avviso di LG con il nome dell’ingresso.\n\nGlasshouse non serve. Se c’è, non viene modificato.',
+    allText: 'Il menu rapido e il pannello completo, schermate nere con il logo quando cambi ingresso e niente più avviso di LG con il nome dell’ingresso.',
     safe: '\n\nLe impostazioni della TV restano come sono e non viene cancellato nulla di LG. Alla fine premi il tasto Impostazioni del telecomando.', done: 'Fatto. Premi il tasto Impostazioni del telecomando.', fresh: 'Nuovo', next: 'Ora puoi aggiornare dal menu stesso: l\'ingranaggio > {info} > {updates}.',
     update: 'Aggiorna', updateText: 'Installa la versione contenuta in questa app. I tuoi loghi e le impostazioni del menu restano.',
     logos: 'I tuoi loghi', logosText: 'Cambia nome e logo di ogni ingresso dal telefono o dal computer. Premi OK per aprire la pagina.', scan: 'Inquadra il codice con la fotocamera del telefono, o apri questo indirizzo sulla stessa rete. La pagina funziona finché questa schermata è aperta.',
@@ -97,7 +96,7 @@ TEXTS.it = {
   logoPage: {
     title: 'Loghi degli ingressi', intro: 'Scegli il nome e il logo di ogni ingresso. Per usare un’immagine tua:',
     save: 'Salva sulla TV', name: 'Nome', logo: 'Logo', size: 'Dimensione', own: 'Carica immagine', show: 'Mostra nel menu', plain: 'Nessun logo', saving: 'Salvataggio…', saved: 'Salvato. Il menu ha già i nuovi loghi.',
-    bad: 'Impossibile aprire questa immagine.', fail: 'Non salvato: ', gone: 'La TV non ha risposto. È accesa?', password: 'Apri prima Glasshouse e accedi con la tua password, poi torna qui.', code: 'Apri l’indirizzo esattamente come lo mostra la TV, con il numero alla fine.',
+    bad: 'Impossibile aprire questa immagine.', fail: 'Non salvato: ', gone: 'La TV non ha risposto. È accesa?', code: 'Apri l’indirizzo esattamente come lo mostra la TV, con il numero alla fine.',
     'This picture cannot be used.': 'Questa immagine non si può usare.', 'At least one input has to stay visible.': 'Almeno un ingresso deve restare visibile.',
     tips: [['Formato', 'SVG, oppure PNG con sfondo trasparente. JPG e WebP funzionano, ma lo sfondo si vede come un riquadro.'], ['Dimensione', 'Almeno 400 × 120 pixel. SVG è nitido a qualsiasi dimensione. Le immagini più grandi vengono ridotte qui, quindi non c’è un limite.'], ['Forma', 'Da quadrata fino a 3 volte più larga che alta. I loghi molto larghi diventano piccoli nella vista di gioco.'], ['Colori', 'Il menu è nero: usa la versione bianca o a colori del logo, non quella nera.'], ['Bordi', 'Lo spazio vuoto intorno viene tagliato da solo. Regola il resto con «Dimensione».'], ['Schermata nera', 'Con un’immagine tua, quando cambi ingresso lo schermo resta nero, senza logo.']]
   }

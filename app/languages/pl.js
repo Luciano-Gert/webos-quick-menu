@@ -80,8 +80,7 @@ TEXTS.pl = {
   // The app that installs the menu
   installer: {
     checking: 'Sprawdzanie…', working: 'Chwileczkę…', none: 'Jeszcze nie zainstalowano', on: 'Zainstalowano', version: 'wersja ', root: 'Homebrew Channel nie ma dostępu root na tym telewizorze. Otwórz Homebrew Channel, sprawdź w jego ustawieniach, czy „Root status” ma wartość ok, i uruchom telewizor ponownie.', denied: 'Homebrew Channel nie wpuścił tej aplikacji. W webOS 26 zdarza się to w wersjach starszych niż 0.8.0, nawet gdy „Root status” ma wartość ok. Zaktualizuj Homebrew Channel do wersji 0.8.0 lub nowszej i uruchom telewizor ponownie.', failed: 'Nie udało się',
-    full: 'Zainstaluj z Glasshouse', fullText: 'Szybkie menu i pełny panel, nowy wygląd ekranu głównego Glasshouse, czarny ekran z logo przy zmianie wejścia i koniec z komunikatem LG o nazwie wejścia.', needs: 'Na tym telewizorze nie ma Glasshouse. Wybierz opcję bez niego.',
-    alone: 'Zainstaluj bez Glasshouse', aloneText: 'Szybkie menu i pełny panel, czarny ekran z logo przy zmianie wejścia i koniec z komunikatem LG o nazwie wejścia.\n\nGlasshouse nie jest potrzebny. Jeśli go masz, nic się w nim nie zmieni.',
+    allText: 'Szybkie menu i pełny panel, czarny ekran z logo przy zmianie wejścia i koniec z komunikatem LG o nazwie wejścia.',
     safe: '\n\nUstawienia telewizora się nie zmienią i nic z plików LG nie zostanie usunięte. Potem naciśnij przycisk ustawień na pilocie.', done: 'Gotowe. Naciśnij przycisk ustawień na pilocie.', fresh: 'Nowe', next: 'Teraz można aktualizować w samym menu: koło zębate > {info} > {updates}.',
     update: 'Aktualizuj', updateText: 'Instaluje wersję dołączoną do tej aplikacji. Twoje logo i ustawienia menu zostają.',
     logos: 'Twoje logo', logosText: 'Zmień nazwę i logo każdego wejścia z telefonu lub komputera. Naciśnij OK, aby otworzyć stronę.', scan: 'Skieruj aparat telefonu na kod albo otwórz ten adres w tej samej sieci. Strona działa, dopóki ten ekran jest otwarty.',
@@ -95,7 +94,7 @@ TEXTS.pl = {
   logoPage: {
     title: 'Logo wejść', intro: 'Wybierz nazwę i logo każdego wejścia. Aby użyć własnego obrazu:',
     save: 'Zapisz na telewizorze', name: 'Nazwa', logo: 'Logo', size: 'Rozmiar', own: 'Prześlij obraz', show: 'Pokazuj w menu', plain: 'Bez logo', saving: 'Zapisywanie…', saved: 'Zapisano. Menu ma już nowe logo.',
-    bad: 'Nie udało się otworzyć tego obrazu.', fail: 'Nie zapisano: ', gone: 'Telewizor nie odpowiada. Czy jest włączony?', password: 'Najpierw otwórz Glasshouse i zaloguj się swoim hasłem, a potem wróć tutaj.', code: 'Otwórz adres dokładnie tak, jak pokazuje go telewizor, z numerem na końcu.',
+    bad: 'Nie udało się otworzyć tego obrazu.', fail: 'Nie zapisano: ', gone: 'Telewizor nie odpowiada. Czy jest włączony?', code: 'Otwórz adres dokładnie tak, jak pokazuje go telewizor, z numerem na końcu.',
     'This picture cannot be used.': 'Tego obrazu nie można użyć.', 'At least one input has to stay visible.': 'Co najmniej jedno wejście musi pozostać widoczne.',
     tips: [['Format', 'SVG albo PNG z przezroczystym tłem. JPG i WebP też działają, ale ich tło widać jako prostokąt.'], ['Rozmiar', 'Co najmniej 400 × 120 pikseli. SVG jest ostry w każdym rozmiarze. Większe obrazy są tu zmniejszane, więc nie ma limitu.'], ['Kształt', 'Od kwadratu do 3 razy szerszego niż wyższego. Bardzo szerokie logo są małe w widoku gry.'], ['Kolory', 'Menu jest czarne: użyj białej lub kolorowej wersji logo, nie czarnej.'], ['Marginesy', 'Puste miejsce wokół jest obcinane samo. Resztę dopasuj suwakiem „Rozmiar”.'], ['Czarny ekran', 'Przy własnym obrazie ekran podczas zmiany wejścia zostaje czarny, bez logo.']]
   }

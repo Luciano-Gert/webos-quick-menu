@@ -8,7 +8,7 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 
 **It runs on webOS 26** (the TV shows it as 11.x) **and on older TVs**, down to an LG B9 from 2019 with webOS 4.10. [Will it work on my TV?](#will-it-work-on-my-tv) has the list, and what each version gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
-![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
+![The menu on an Apple TV, the full panel, and a change to a PlayStation 5 with its gaming view](docs/tour.gif)
 
 One take on the real TV, at real speed. Only retouched to hide personal details and LG's HDR notice, to lighten the PlayStation's HDR picture, and to put back the logo between the inputs, which the TV's recorder sees as black.
 
@@ -23,7 +23,7 @@ One take on the real TV, at real speed. Only retouched to hide personal details 
 - **Updates from the menu.** It looks for a new version when you ask it to, and installs it in place. See [Update or remove](#update-or-remove).
 - **One job: your TV.** The menu controls the TV and what belongs to it, such as the LED strip behind it. It is not a remote for the rest of your home. What not everyone needs, such as those lights, is off until you turn it on, and nothing is added to the quick menu unless you pin it.
 
-**I already have Glasshouse. Why would I need this?** [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. But its page is something you open on your phone or computer. This menu is for the couch: one button, change it, gone, and the picture never leaves the screen.
+**I already have Glasshouse. Why would I need this?** [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. It has a menu on the TV too, Glasshouse Settings, so it comes down to which one you like more. This one has its own look, with [themes](#themes), [your own logos](#your-own-logos) for each input, and [ambient lighting](#ambient-lighting). You can keep both: this one on the Settings button, and Glasshouse's on another button.
 
 ## What it does
 
@@ -114,7 +114,7 @@ The menu has the settings people change most, not everything LG has. One that yo
 | **Real FPS and Hz in games,** and resolution, HDR and VRR at the bottom | yes | from webOS 5, with *Signal and FPS* turned on in [This menu](#menu-options) |
 | **[Ambient lighting](#ambient-lighting)** | yes, once you turn it on | the same |
 | **Opening** | stays loaded, see [Speed](#speed) | loaded again out of sight after each use, ready for the next one |
-| **[Extras](#extras):** black screens, no banner, Glasshouse Home | yes | no |
+| **[Extras](#extras):** black screens, no banner | yes | no |
 
 The settings differ between TVs, so a TV that is not on the list can miss some, also if Glasshouse runs on it.
 
@@ -136,7 +136,7 @@ Only one menu can answer the Settings button. This one comes before LG's. If you
 
 - **None of LG's files are changed.** On webOS 26 the menu is laid over LG's while the TV runs. On webOS 25 and below it is an app of its own. [Removing it](#update-or-remove) brings LG's menu back.
 - **Your TV's settings are read, never reset.** If something does not fit your TV when it starts, LG's menu comes back by itself (webOS 26).
-- **With the Glasshouse option,** Glasshouse's files get a few marked lines. Removing takes them out, and after a Glasshouse update they are put back by themselves.
+- **None of Glasshouse's files are changed.** Up to version 1.5.2 there was an option that added a few marked lines to its files. An update takes them out.
 
 It is still a rooted TV and you do this at your own risk.
 
@@ -151,13 +151,10 @@ On webOS 26 this needs Homebrew Channel 0.8.0 or newer: older versions refuse th
 1. On the TV, open **Homebrew Channel**, go to its settings (the gear) and choose **Add repository**.
 2. Type this address: `https://luciano-gert.github.io/webos-quick-menu/tv.json`
 3. Go back to the list, open **Quick Menu** and install it. It is at the very top or the very bottom, not in alphabetical order.
-4. Open the new **Quick Menu** app and choose:
-   - **On webOS 26, Install without Glasshouse:** the menu, the black screens and no input banner. Glasshouse is not needed, and not touched if you have it.
-   - **On webOS 26, Install with Glasshouse:** the same, plus the Glasshouse Home design.
-   - **On webOS 25 and below, Install:** the menu, with or without Glasshouse on the TV. [More about these TVs](#older-tvs).
+4. Open the new **Quick Menu** app and choose **Install**. On webOS 26 you get the menu, the black screens and no input banner, on webOS 25 and below the menu ([more about these TVs](#older-tvs)).
 5. Press the Settings button of your remote.
 
-The app is only the installer, the menu works without it. With the Glasshouse option you can uninstall it right away. Otherwise keep it: that is where you change your logos.
+The app is only the installer, the menu works without it. But keep it: that is where you change your logos.
 
 **The button opens something else?** See [The Settings button](#the-settings-button).
 
@@ -191,13 +188,11 @@ On webOS 25 and below this installs the menu, and the rest of this part is only 
 | Instead of `all` | |
 |---|---|
 | nothing | only the menu |
-| `no-glasshouse` | everything except the home; Glasshouse is left alone |
-| `menu home splash banner` | only the parts you name |
+| `menu splash banner` | only the parts you name |
 
 | Part | What it is | Needs |
 |---|---|---|
 | `menu` | the quick menu and the full panel | |
-| `home` | the Glasshouse Home design | Glasshouse |
 | `splash` | black screen with a logo when changing inputs | |
 | `banner` | hides LG's input banner | the same version of LG's file as the tested TV, otherwise it is skipped |
 
@@ -291,15 +286,14 @@ On webOS 26, leave the input banner hidden, because LG's banner appears right wh
 
 Your devices are recognised by the name you gave them in Glasshouse, or else by the one the TV gives them. Some are only recognised while they are turned on, and a computer often not at all. You can choose the logo and name of each one yourself, on a page you open on your phone or computer:
 
-| Your TV | How to open the page |
+| | How to open the page |
 |---|---|
-| **webOS 26, with the Glasshouse option** | open Glasshouse's address with `/quick-menu` at the end, for example `http://192.168.1.50:8080/quick-menu`. It uses Glasshouse's password if you have set one |
-| **All others** | open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code |
-| **With SSH, on any TV** | run `sh /var/lib/webos-quick-menu/install.sh page`. It prints the address |
+| **With the remote** | open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code |
+| **With SSH** | run `sh /var/lib/webos-quick-menu/install.sh page`. It prints the address |
 
-Pick a logo or upload one, set the name and the size, and save. The menu shows it the next time you open it, and the Glasshouse home after a few seconds. The home keeps the names set in Glasshouse. The page also says which pictures work best.
+Pick a logo or upload one, set the name and the size, and save. The menu shows it the next time you open it. The page also says which pictures work best.
 
-Without Glasshouse the page only runs while you need it, and only opens with the number in its address.
+The page only runs while you need it, and only opens with the number in its address.
 
 ![The page to change names and logos](docs/logo-page.png)
 
@@ -332,19 +326,6 @@ These come with the menu on webOS 26, and all of them are optional.
 
 - **Black screens between inputs**, with the device's logo, instead of LG's grey one. With a picture of your own as the logo, the screen stays black.
 - **No input banner.** LG's "HDMI 1" banner is hidden when you change inputs. After a full restart, the input the TV starts on can still show it until about 30 seconds after you first leave that input.
-- **A cleaner Glasshouse Home**, if you use Glasshouse.
-
-### What changes in Glasshouse Home
-
-![Glasshouse Home with this design](docs/home.png)
-
-- **Inputs:** the same logos as in the menu, with the names lined up in one column and without the "Connected" line.
-- **Selection:** only the border moves, no grey boxes.
-- **Preview:** the live picture inside an input fades in once it plays, instead of showing a black box first.
-- **Apps:** full names, closer to their icons, and a **Settings tile** that opens this menu's full panel.
-- **Signal and picture mode** in two lines. The "Last watched" block and the weather credit are hidden. Leave Glasshouse's *Last watched* option on, because the signal info needs it.
-
-`remove` takes all of this out again. The white app icons in the picture are not part of it: you can upload your own in Glasshouse.
 
 ## Speed
 

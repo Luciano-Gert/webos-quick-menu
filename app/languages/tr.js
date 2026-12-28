@@ -81,8 +81,7 @@ TEXTS.tr = {
   // The app that installs the menu
   installer: {
     checking: 'Denetleniyor…', working: 'Bir dakika…', none: 'Henüz yüklü değil', on: 'Yüklü', version: 'sürüm ', root: 'Homebrew Channel’ın bu TV’de root erişimi yok. Homebrew Channel’ı açın, ayarlarında “Root status” değerinin ok olduğunu kontrol edin ve TV’yi yeniden başlatın.', denied: 'Homebrew Channel bu uygulamaya izin vermedi. webOS 26’da bu, “Root status” ok olsa bile 0.8.0’dan eski sürümlerde olur. Homebrew Channel’ı 0.8.0 veya daha yeni bir sürüme güncelleyin ve TV’yi yeniden başlatın.', failed: 'İşe yaramadı',
-    full: 'Glasshouse ile yükle', fullText: 'Hızlı menü ve tam panel, Glasshouse ana ekranının yeni görünümü, giriş değiştirirken logolu siyah ekran ve artık LG’nin giriş adı bildirimi yok.', needs: 'Bu TV’de Glasshouse yüklü değil. Onsuz olan seçeneği seçin.',
-    alone: 'Glasshouse olmadan yükle', aloneText: 'Hızlı menü ve tam panel, giriş değiştirirken logolu siyah ekran ve artık LG’nin giriş adı bildirimi yok.\n\nGlasshouse gerekmez. Yüklüyse de değiştirilmez.',
+    allText: 'Hızlı menü ve tam panel, giriş değiştirirken logolu siyah ekran ve artık LG’nin giriş adı bildirimi yok.',
     safe: '\n\nTV’nizin ayarları olduğu gibi kalır ve LG’ye ait hiçbir şey silinmez. Ardından kumandadaki ayarlar düğmesine basın.', done: 'Tamam. Kumandadaki ayarlar düğmesine basın.', fresh: 'Yeni', next: 'Artık menünün içinden güncelleyebilirsin: dişli > {info} > {updates}.',
     update: 'Güncelle', updateText: 'Bu uygulamayla gelen sürümü yükler. Logolarınız ve menünün ayarları kalır.',
     logos: 'Logolarınız', logosText: 'Her girişin adını ve logosunu telefonunuzdan veya bilgisayarınızdan değiştirin. Sayfayı açmak için OK’ye basın.', scan: 'Telefonunuzun kamerasını koda tutun veya aynı ağda bu adresi açın. Sayfa, bu ekran açık olduğu sürece çalışır.',
@@ -96,7 +95,7 @@ TEXTS.tr = {
   logoPage: {
     title: 'Giriş logoları', intro: 'Her girişin adını ve logosunu seçin. Kendi resminizi kullanmak için:',
     save: 'TV’ye kaydet', name: 'Ad', logo: 'Logo', size: 'Boyut', own: 'Resim yükle', show: 'Menüde göster', plain: 'Logo yok', saving: 'Kaydediliyor…', saved: 'Kaydedildi. Menüde artık yeni logolar var.',
-    bad: 'Bu resim açılamadı.', fail: 'Kaydedilmedi: ', gone: 'TV yanıt vermedi. Açık mı?', password: 'Önce Glasshouse’u açıp parolanızla giriş yapın, sonra buraya dönün.', code: 'Adresi, sonundaki numarayla birlikte tam olarak TV’nin gösterdiği gibi açın.',
+    bad: 'Bu resim açılamadı.', fail: 'Kaydedilmedi: ', gone: 'TV yanıt vermedi. Açık mı?', code: 'Adresi, sonundaki numarayla birlikte tam olarak TV’nin gösterdiği gibi açın.',
     'This picture cannot be used.': 'Bu resim kullanılamaz.', 'At least one input has to stay visible.': 'En az bir giriş görünür kalmalıdır.',
     tips: [['Biçim', 'SVG veya saydam arka planlı PNG. JPG ve WebP de çalışır, ama arka planları kutu gibi görünür.'], ['Boyut', 'En az 400 × 120 piksel. SVG her boyutta nettir. Büyük resimler burada küçültülür, bu yüzden sınır yoktur.'], ['Oran', 'Kareden, yüksekliğinin 3 katı genişliğe kadar. Çok geniş logolar oyun görünümünde küçük kalır.'], ['Renkler', 'Menü siyahtır: logonun siyah değil, beyaz veya renkli sürümünü kullanın.'], ['Kenarlar', 'Çevredeki boşluk kendiliğinden kesilir. Kalanını “Boyut” ile ayarlayın.'], ['Siyah ekran', 'Kendi resminizi kullanınca giriş değişirken ekran logosuz, siyah kalır.']]
   }

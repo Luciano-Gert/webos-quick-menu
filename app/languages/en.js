@@ -101,8 +101,7 @@ TEXTS.en = {
   // The app that installs the menu
   installer: {
     checking: 'Checking…', working: 'One moment…', none: 'Not installed yet', on: 'Installed', version: 'version ', root: 'Homebrew Channel has no root access on this TV. Open Homebrew Channel, check in its settings that "Root status" is ok, and restart the TV.', denied: 'Homebrew Channel did not let this app in. On webOS 26 this happens with versions before 0.8.0, even if "Root status" is ok. Update Homebrew Channel to 0.8.0 or newer, and restart the TV.', failed: 'That did not work',
-    full: 'Install with Glasshouse', fullText: 'The quick menu and the full panel, the Glasshouse Home design, black screens with a logo when you change inputs, and no more input banner from LG.', needs: 'Glasshouse is not installed on this TV. Choose the option without it.',
-    alone: 'Install without Glasshouse', aloneText: 'The quick menu and the full panel, black screens with a logo when you change inputs, and no more input banner from LG.\n\nGlasshouse is not needed. If you have it, it is not changed.',
+    allText: 'The quick menu and the full panel, black screens with a logo when you change inputs, and no more input banner from LG.',
     safe: '\n\nYour TV\'s settings stay as they are, and nothing of LG\'s is deleted. Afterwards, press the Settings button of your remote.', done: 'Done. Press the Settings button of your remote.', fresh: 'New', next: 'You can now update in the menu itself: the gear > {info} > {updates}.',
     update: 'Update', updateText: 'Installs the version that came with this app. Your logos and the menu\'s settings stay.',
     logos: 'Your logos', logosText: 'Change the name and the logo of each input from your phone or computer. Press OK to open the page.', scan: 'Point your phone\'s camera at the code, or open this address on the same network. The page works while this screen is open.',
@@ -116,7 +115,7 @@ TEXTS.en = {
   logoPage: {
     title: 'Input logos', intro: 'Choose the name and the logo of each input. To use a picture of your own:',
     save: 'Save to the TV', name: 'Name', logo: 'Logo', size: 'Size', own: 'Upload picture', show: 'Show in the menu', plain: 'No logo', saving: 'Saving…', saved: 'Saved. The menu has the new logos now.',
-    bad: 'That picture could not be opened.', fail: 'Not saved: ', gone: 'The TV did not answer. Is it on?', password: 'Open Glasshouse first and sign in with your password, then come back here.', code: 'Open the address exactly as the TV shows it, with the number at the end.',
+    bad: 'That picture could not be opened.', fail: 'Not saved: ', gone: 'The TV did not answer. Is it on?', code: 'Open the address exactly as the TV shows it, with the number at the end.',
     tips: [['Format', 'SVG, or PNG with a transparent background. JPG and WebP work, but their background shows as a box.'], ['Size', 'At least 400 × 120 pixels. SVG is sharp at any size. Larger pictures are reduced here, so there is no file limit.'], ['Shape', 'Square, up to 3 times as wide as it is high. Very wide logos get small in the gaming view.'], ['Colors', 'The menu is black: use the white or colored version of a logo, not the black one.'], ['Borders', 'Empty space around it is cut off by itself. Fine-tune the rest with Size.'], ['Black screen', 'When you change inputs, your own pictures show a black screen without a logo.']]
   }
 };

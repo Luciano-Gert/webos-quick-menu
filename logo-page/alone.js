@@ -1,4 +1,4 @@
-/* The logo page without Glasshouse: a small server that runs only while it is needed, started by "install.sh page".
+/* The server of the logo page: a small one that runs only while it is needed, started by "install.sh page".
    Whoever wants in needs the number at the end of the address, which only the TV's screen shows.
    Written for old TVs as well: no modern syntax. */
 'use strict';
@@ -31,6 +31,6 @@ http.createServer(function (req, res) {
   var u = req.url.split('?'), k = (/(?:^|&)k=(\d+)/.exec(u[1] || '') || [])[1];
   if (k === code) stay();   // nobody else keeps this open
   else if (k && ++wrong > 20) process.exit();   // somebody is guessing
-  page.handle(req, res, u[0] === '/' ? '/quick-menu' : u[0], { allowed: k === code, refused: 'code', body: body });
+  page.handle(req, res, u[0] === '/' ? '/quick-menu' : u[0], { allowed: k === code, body: body });
 }).on('error', function (e) { console.log('error ' + e.code); process.exit(1); })
   .listen(PORT, function () { var ip = address(); stay(); console.log(ip ? 'http://' + ip + ':' + PORT + '/?k=' + code + ' ' + process.pid : 'error network'); if (!ip) process.exit(1); });
