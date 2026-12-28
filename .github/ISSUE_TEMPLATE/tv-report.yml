@@ -37,4 +37,4 @@ body:
         - { label: Still there after restarting the TV }
   - type: textarea
     id: more
-    attributes: { label: What goes wrong?, description: "Please add the report: *Report a problem* in the Quick Menu app, or `sh /var/lib/webos-quick-menu/install.sh report`." }
+    attributes: { label: What goes wrong?, description: "Please add the report: *Report a problem* in the Quick Menu app, or `sh /var/lib/webos-quick-menu/install.sh report`. If the menu is slow or a setting is missing, attach the log of *Measure this TV* too: the gear, then *Info*." }

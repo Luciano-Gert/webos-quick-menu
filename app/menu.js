@@ -201,7 +201,7 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates'], visited = false;
+  var NEWS = ['updates', 'measure'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');

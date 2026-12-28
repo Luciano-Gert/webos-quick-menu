@@ -277,7 +277,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
 | **Language** | the TV's own by default, or English, German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
-| **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection |
+| **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |
@@ -322,6 +322,7 @@ Uninstalling the Quick Menu app alone does not remove the menu. If the TV is tur
 Reports go to this project's [Issues](https://github.com/Luciano-Gert/webos-quick-menu/issues), for which you need a GitHub account. A report has the TV's model, the versions, the names of the settings this menu does not have yet and the log of the last installation, and no addresses, serial numbers or network names.
 
 - **With the remote:** open the **Quick Menu** app on the TV, choose **Report a problem** and point your phone's camera at the code. GitHub opens with the report filled in. Add what went wrong and send it: nothing is sent before that.
+- **Slow, or something is missing:** in the menu, press the gear, then *Info* and **Measure this TV**. It takes about ten seconds and shows a code: your phone opens the log, and you can save it and attach it to your issue. It has the processor, memory, storage, processes, installed apps, what the TV says about the picture mode, and how long the last ten openings took. It has no addresses, serial numbers or network names, and nothing is sent by itself. *Opening time*, on the same page, is the time from the button to the first picture.
 - **With SSH, on any TV:** `sh /var/lib/webos-quick-menu/install.sh report` prints the report. If the installation failed, run `sh install.sh report` in the unpacked project. [Open an issue](https://github.com/Luciano-Gert/webos-quick-menu/issues/new/choose) and paste it.
 - **The app does not install or open:** [open an issue](https://github.com/Luciano-Gert/webos-quick-menu/issues/new/choose) by hand, with a photo of the message.
 

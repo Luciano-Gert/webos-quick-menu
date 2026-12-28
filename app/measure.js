@@ -59,6 +59,7 @@
       help: function () { return Labels.help(help); },
       press: function (s, line) {
         if (busy) return;
+        if (line && line.el) line.el.classList.remove('fresh');   // found: the word "New" makes room for the answer
         busy = true; say(Labels.app('working'), 'measuring');
         TV.measure(text()).then(function (url) {
           busy = false; say('', 'measure');
