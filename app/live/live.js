@@ -33,7 +33,8 @@
     'float sd(vec2 p){vec2 h=box.zw*.5,q=abs(p-box.xy-h)-h+kind.x;return min(max(q.x,q.y),0.)+length(max(q,0.))-kind.x;}' +
     'vec3 at(vec2 p,float b){vec2 q=clamp((p+vec2(from,0.))/R,.003,.997);return mix(texture2D(sharp,q).rgb,texture2D(soft,q).rgb,b);}' +
     'void main(){vec2 p=vec2(u.x*752.,(1.-u.y)*1080.);float d=sd(p);' +
-    'if(d>1.){float s=.26*exp(-max(sd(p-vec2(0.,8.)),0.)/12.)*(1.-smoothstep(16.,24.,d));gl_FragColor=vec4(0.,0.,0.,s);return;}' +
+    // The shadow goes on below the soft edge: ending where that begins, it would leave a hard step, seen on a bright picture.
+    'float dark=d>-1.?.26*exp(-max(sd(p-vec2(0.,8.)),0.)/12.)*(1.-smoothstep(16.,24.,d)):0.;if(d>1.){gl_FragColor=vec4(0.,0.,0.,dark);return;}' +
     'float a=smoothstep(1.,-1.,d);vec2 h=box.zw*.5,c=p-box.xy-h,q=abs(c)-h+kind.x,n=normalize((q.x>0.&&q.y>0.?q:q.x>q.y?vec2(1.,0.):vec2(0.,1.))+1e-4)*sign(c+1e-4);' +
     'float B=min(34.,min(box.z,box.w)*.42),t=clamp(-d/B,0.,1.),e=1.-t;vec2 o=n*e*e*sqrt(e)*look.y;if(kind.y>.5)p=mix(p,box.xy+h,.10);' +
     // The edge squeezes a lot of picture into few pixels. So it is looked through seven times, a little apart, with red more to
@@ -44,7 +45,7 @@
     'float l=dot(g,vec3(.2126,.7152,.0722));g=max(mix(vec3(l),g,1.35),0.);l=max(l,.001);float top=look.z+(look.y>0.?.22*(1.-smoothstep(0.,.7,t)):0.)+kind.y*.03;' +
     'if(l>top)g*=(top+(l-top)*.08)/l;g+=.05*(1.-dot(texture2D(wide,clamp((p+vec2(from,0.))/R,0.,1.)).rgb,vec3(.3333)))+kind.y*.045;' +
     'float i=abs(dot(n,vec2(-.548,-.836)));i=i*i*i;vec3 s=vec3(exp(-(d+1.1)*(d+1.1)*.65)*(.16+.6*i)+kind.y*exp(-(d+1.2)*(d+1.2)*.5)*.35);if(look.y>0.)s+=e*e*e*(.04+.12*i);' +
-    'g=mix(g+s,vec3(.98),kind.z);gl_FragColor=vec4(clamp(g,0.,1.)*look.w*a,a);}';
+    'g=mix(g+s,vec3(.98),kind.z);gl_FragColor=vec4(clamp(g,0.,1.)*look.w*a,a+dark*(1.-a));}';
 
   function program(frag) {
     var p = gl.createProgram();
