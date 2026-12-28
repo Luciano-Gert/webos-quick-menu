@@ -3,7 +3,8 @@
    Written for old TVs as well: no modern syntax. */
 'use strict';
 var http = require('http'), os = require('os'), page = require('./server.js');
-var PORT = 8090, IDLE = process.argv[2] === 'app' ? 20000 : 15 * 60000, code = String(100000 + parseInt(require('crypto').randomBytes(4).toString('hex'), 16) % 900000), wrong = 0, timer = 0;
+var PORT = 18442,   // 8080 is Glasshouse's, 8090 HyperHDR's
+   IDLE = process.argv[2] === 'app' ? 20000 : 15 * 60000, code = String(100000 + parseInt(require('crypto').randomBytes(4).toString('hex'), 16) % 900000), wrong = 0, timer = 0;
 
 // The app on the TV calls every few seconds while it is open, so this ends soon after the app does.
 function stay() { clearTimeout(timer); timer = setTimeout(process.exit, IDLE); }
