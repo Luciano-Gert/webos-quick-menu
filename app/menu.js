@@ -275,7 +275,7 @@
     var name = row.el.querySelector('.name'), ctl = row.el.querySelector('.ctl'), kind = null, d, parts = {};
     var label = spec.name || spec.k || spec.act;
     row.el.row = row;
-    // The key in use, and the place in it when it holds a list.
+    // The key in use, and the place in it when it holds a list. not: on means off there. idle: it does nothing right now, whatever the TV says.
     function real() { return spec.map ? spec.map(vals[spec.c] || {}, desc[spec.c] || {}) : { k: spec.k }; }
     row.label = function () { return info && info.title ? info.title(spec) : spec.pinned ? Labels.short(label) : Labels.name(label); };
     // The value: the one looked at in the list, before it is chosen
@@ -286,7 +286,9 @@
       if (label === 'lookFor') return Labels.help(own.lookFor === 'all' ? 'lookAll' : own.each[own.lookFor] ? 'lookOwn' : 'lookNone').replace('{n}', nameOf(own.lookFor));
       return Labels.help(label);
     };
-    row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.at === undefined ? v : (v || [])[r.at]; };
+    row.key = function () { return real().k; };
+    function turned(v) { return v === 'on' ? 'off' : v === 'off' ? 'on' : v; }
+    row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.not ? turned(v) : r.at === undefined ? v : (v || [])[r.at]; };
     row.word = function (v) { return spec.c === 'ambient' ? strip.word(spec.k, v) : spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
     row.values = function () {
       var v = d.values.slice(), now = row.value();
@@ -302,7 +304,6 @@
       ctl.innerHTML = STEP[0] + inner + STEP[1];
       ['track', 'fill', 'num', 'value', 'switch'].forEach(function (c) { parts[c] = ctl.querySelector('.' + c); });
       parts.prev = ctl.firstChild; parts.next = ctl.lastChild;
-      row.el.classList.toggle('both', k === 'number' && d.min < 0);
       row.el.classList.toggle('flip', k === 'switch');
     }
     function isOn(v) { return v === true || v === 'on' || v === 'true'; }
@@ -326,12 +327,13 @@
       var v = row.value(), show = !!d && v !== undefined && (d.visible || spec.k === 'wbPoint') && (!spec.when || spec.when(ctx));
       row.el.hidden = !show;
       if (!show) return;
-      row.el.classList.toggle('off', !d.active);
+      row.el.classList.toggle('off', !d.active || !!real().idle);
       var k = d.max !== undefined ? 'number' : d.values.length === 2 && d.values.every(function (x) { return /^(on|off|true|false)$/.test(String(x)); }) ? 'switch' : 'choice';
       if (k !== kind) build(k);
+      row.el.classList.toggle('both', k === 'number' && d.min < 0);   // here, because the key in use can change
       if (k === 'number') {
         text(parts.num, String(v)); ends(Number(v) <= d.min, Number(v) >= d.max);
-        parts.fill.style.transform = 'scaleX(' + (d.min < 0 ? Number(v) / d.max : (Number(v) - d.min) / (d.max - d.min)) + ')';
+        parts.fill.style.transform = 'scaleX(' + (d.min < 0 ? Number(v) / Math.max(d.max, -d.min) : (Number(v) - d.min) / (d.max - d.min)) + ')';
       } else if (k === 'switch') {
         text(parts.value, Labels.value(spec.k, isOn(v) ? 'on' : 'off'));
         parts.switch.classList.toggle('on', isOn(v)); ends(!isOn(v), isOn(v));
@@ -364,7 +366,7 @@
       var cur = row.value();
       if (String(v) === String(cur)) return;
       if (typeof cur === 'string') v = String(v);   // the TV keeps some numbers as text, and wants them back that way
-      var r = real(), whole = v;
+      var r = real(), whole = r.not ? turned(v) : v;
       if (r.at !== undefined) { whole = vals[spec.c][r.k].slice(); whole[r.at] = Number(v); }
       if (spec.c === 'ambient') return strip.write(spec.k, v);
       vals[spec.c][r.k] = whole;
@@ -760,7 +762,7 @@
   var THERE = ['picture.backlight', 'picture.pictureMode', 'sound.soundMode', 'time.sleepTimer'];   // already in the quick menu
   // What the view already shows is not repeated below it: the settings for games in one, turning the screen off in the other.
   function pinWhen(s) { return function (c) { return (!s.when || s.when(c)) && !(gaming() ? inGame.indexOf(specId(s)) >= 0 : s.act === 'screenOff'); }; }
-  function canPin(s) { return (!!s.k || s.act === 'screenOff') && !s.quick && !s.map && (!local[s.c] || s.c === 'ambient') && s.k !== 'ambientHyperHDR' && THERE.indexOf(specId(s)) < 0; }
+  function canPin(s) { return (!!s.k || s.act === 'screenOff') && !s.quick && (!s.map || s.pin) && (!local[s.c] || s.c === 'ambient') && s.k !== 'ambientHyperHDR' && THERE.indexOf(specId(s)) < 0; }
   function pin(row) {
     var at = pinRows.indexOf(row);   // held in the quick menu itself: it goes away from under the selection
     if (at < 0 && !canPin(row.spec)) return;
@@ -1239,9 +1241,10 @@
   function remember() {
     var v = {}, d = {};
     quickRows.forEach(function (r) {
-      var c = r.spec.c, k = r.spec.k;
+      var c = r.spec.c, k = r.spec.k && r.key();
       if (!k || local[c] || (vals[c] || {})[k] === undefined || !(desc[c] || {})[k]) return;
       (v[c] = v[c] || {})[k] = vals[c][k]; (d[c] = d[c] || {})[k] = desc[c][k];
+      if (r.spec.map) r.spec.needs.forEach(function (n) { if (vals[c][n] !== undefined) v[c][n] = vals[c][n]; });   // what decides which key that is
     });
     // A timer that ran then says nothing about now
     if (v.time && vals.time.sleepEnds !== undefined) v.time.sleepTimer = 'off';

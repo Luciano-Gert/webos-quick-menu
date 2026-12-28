@@ -41,6 +41,21 @@
   }
   function cms(a) { return p('cms' + a, { needs: CMS, map: function (v) { return { k: 'colorManagement' + a + cap(v.colorManagementColorSystem) }; } }); }
 
+  /* Lip sync, the way LG's own menu does it: the switch is a bypass, so on is off there, and each sound output has a delay
+     of its own. avSync itself only says whether any of it applies. A TV without the bypass keeps the switch it has. */
+  var DELAYS = { external_arc: 'avSyncSpdif', external_optical: 'avSyncSpdif', wow_cast: 'avSyncSpdif', wisa_speaker: 'avSyncWisa', bt_soundbar: 'avSyncBtSoundbar', tv_speaker_bluetooth: 'avSyncBtSurround' };
+  var SYNC = ['avSync', 'avSyncBypassInput', 'soundOutput', 'avSyncSpeaker', 'avSyncSpdif', 'avSyncWisa', 'avSyncBtSoundbar', 'avSyncBtSurround'];
+  function lips(key) {
+    return s('sound', key, { needs: SYNC, pin: true, map: function (v, d) {
+      var skips = v.avSyncBypassInput !== undefined, all = d.avSync || {}, own = DELAYS[v.soundOutput], r;
+      if (skips && all.visible === false) return { k: '' };
+      if (key === 'avSync') r = skips ? { k: 'avSyncBypassInput', not: true } : { k: key };
+      else r = { k: v[own] === undefined ? key : own, idle: v.avSyncBypassInput === 'on' && (d.avSyncBypassInput || {}).active !== false };
+      if (skips && (all.active === false || v.soundOutput === 'flex_connector')) r.idle = true;
+      return r;
+    } });
+  }
+
   // Most used first; the last one sits at the bottom of the rail.
   root.PAGES = [
     { id: 'picture', perInput: true, rows: [
@@ -53,7 +68,7 @@
     { id: 'sound', rows: [
       s('sound', 'soundMode'), s('sound', 'soundOutput'), { act: 'bluetooth' },
       s('sound', 'audioBalance'), s('sound', 'autoVolume'), s('sound', 'supportATMOS'), s('sound', 'volumeControl'),
-      s('sound', 'avSync'), s('sound', 'avSyncSpeaker'), s('sound', 'eArcSupport'), s('sound', 'soundOutputDigital'),
+      lips('avSync'), lips('avSyncSpeaker'), s('sound', 'eArcSupport'), s('sound', 'soundOutputDigital'),
       audio(1), audio(2), audio(3), audio(4), s('sound', 'tvSetupConfiguration'), s('sound', 'tvPowerSound')] },
     { id: 'network', rows: [
       s('net', 'wifi')].concat([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return { act: 'net', slot: i }; }), [{ act: 'netSearch' }, { act: 'otherNet' },

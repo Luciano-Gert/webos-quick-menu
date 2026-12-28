@@ -23,7 +23,7 @@ TEXTS.en = {
     mpegNoiseReduction: 'MPEG noise', smoothGradation: 'Smooth gradation', arcPerApp: 'Aspect ratio', justScan: 'Just Scan',
     soundMode: 'Sound mode', soundOutput: 'Output', audioBalance: 'Balance', autoVolume: 'Automatic volume', supportATMOS: 'Dolby Atmos',
     tvSetupConfiguration: 'TV placement', volumeControl: 'Volume step', eArcSupport: 'eARC', soundOutputDigital: 'Digital output', inputAudioFormat: 'Input audio',
-    avSync: 'Lip sync', avSyncSpeaker: 'Speaker delay', tvPowerSound: 'Power sound',
+    avSync: 'Lip sync', avSyncSpeaker: 'Sound delay', tvPowerSound: 'Power sound',
     gameOptimization: 'VRR and G-Sync', gameOptimizationPort: 'Game optimization', inputOptimization: 'Input delay', enableALLM: 'Auto low latency', qmsVrr: 'Quick media switching', enableQFT: 'Quick frame transport',
     freesync: 'FreeSync Premium', gameGenre: 'Game genre', blackStabilizer: 'Black stabilizer', whiteStabilizer: 'White stabilizer', darkMode: 'Dark room mode', fpsCounter: 'FPS counter',
     screenShift: 'Screen move', logoLuminanceAdjust: 'Dim static logos', screenSaverTimer: 'Screen saver after',
