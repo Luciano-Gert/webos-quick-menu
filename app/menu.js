@@ -1002,6 +1002,7 @@
     var st = {}, nets = [], macs = {}, joining = '', failed = '', timer = 0, searching = 0, settling = 0, flex = false;
     vals.net = {}; desc.net = {};
     function link() { return st.wired && st.wired.state === 'connected' ? st.wired : st.wifi && st.wifi.state === 'connected' ? st.wifi : null; }
+    function inUse() { return flex || !!st.wifi && st.wifi.state === 'connected'; }
     function mac() { return macs[link() === st.wired ? 'wired' : 'wifi'] || ''; }
     function ssid() { var l = link(); return l && l.ssid; }
     function id(n) { return n.ssid + (n.band || ''); }
@@ -1033,14 +1034,16 @@
     }
     function status() { return TV.net.status().then(take).catch(function () {}); }
     function read() {
-      status();
+      var known = status();
       if (!mac()) TV.net.mac().then(function (r) {
         ['wired', 'wifi'].forEach(function (k) { macs[k] = ((r[k + 'Info'] || {}).macAddress || '').toUpperCase(); });
         updateAll();
       }).catch(function () {});
-      // The search takes the Wi-Fi away from the speakers of Dolby Atmos FlexConnect: then it only starts when it is asked for
+      // While the TV searches, its Wi-Fi is away from what it is used for: live TV over the network breaks up, and so do the speakers of
+      // Dolby Atmos FlexConnect. So with either in use it only searches when it is asked to.
       TV.get('sound', ['soundOutput']).then(function (r) { return r.values.soundOutput === 'flex_connector'; }, function () { return false; }).then(function (f) {
-        flex = f; if (f) updateAll(); else look(5);
+        flex = f;
+        known.then(function () { if (inUse()) updateAll(); else look(5); });
       });
     }
     // The TV answers at once with what it remembers, often only the network in use, and starts to search. That takes it
@@ -1101,7 +1104,7 @@
       return TV.net.ip(p).then(function () { if (p.method === 'manual' && dns.length) return TV.net.dns(dns, l.ssid); }).catch(function () {}).then(function () { setTimeout(read, 1500); });
     }
     return {
-      read: read, status: status, search: function () { look(5); }, asks: function () { return flex && vals.net.wifi === 'on'; }, link: link, password: password, take: take,
+      read: read, status: status, search: function () { look(5); }, asks: function () { return inUse() && vals.net.wifi === 'on'; }, link: link, password: password, take: take,
       signal: function () {
         var l = link();
         if (l && l === st.wired) return { kind: 'cable', bars: 3 };
