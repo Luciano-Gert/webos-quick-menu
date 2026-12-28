@@ -101,7 +101,8 @@ function openings() {
       ' | starts ' + at(o, 'ready') + ', first picture ' + at(o, 'shown') + ', stands still ' + at(o, 'still') + ' (' + at(o, 'frames') + ' pictures, longest ' + at(o, 'longest') + '), answers ' + at(o, 'answers') +
       '\n  ' + (o.calls || []).map(function (c) { return c[0] + ' ' + c[1] + '+' + (c[2] < 0 ? '?' : c[2]) + (c[3] ? ' failed' : ''); }).join(', ');
   }));
-  out('What went wrong in the menu', (told.faults || []).map(function (f) { return new Date(f[0]).toISOString().slice(5, 19) + ' ' + f[2] + ': ' + (f[3] || 'failed') + (f[1] > 1 ? ', ' + f[1] + ' times' : ''); }));
+  var bad = (told.faults || []).map(function (f) { return new Date(f[0]).toISOString().slice(5, 19) + ' ' + f[2] + ': ' + (f[3] || 'failed') + (f[1] > 1 ? ', ' + f[1] + ' times' : ''); });
+  out('What went wrong in the menu', bad.length ? bad : ['nothing']);
 }
 function bridge(then) {
   var t = read(TOKEN).trim(); if (!t) return then();
