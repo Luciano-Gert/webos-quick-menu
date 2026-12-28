@@ -47,14 +47,50 @@
   var SYNC = ['avSync', 'avSyncBypassInput', 'soundOutput', 'avSyncSpeaker', 'avSyncSpdif', 'avSyncWisa', 'avSyncBtSoundbar', 'avSyncBtSurround'];
   function lips(key) {
     return s('sound', key, { needs: SYNC, pin: true, map: function (v, d) {
-      var skips = v.avSyncBypassInput !== undefined, all = d.avSync || {}, own = DELAYS[v.soundOutput], r;
-      if (skips && all.visible === false) return { k: '' };
-      if (key === 'avSync') r = skips ? { k: 'avSyncBypassInput', not: true } : { k: key };
-      else r = { k: v[own] === undefined ? key : own, idle: v.avSyncBypassInput === 'on' && (d.avSyncBypassInput || {}).active !== false };
-      if (skips && (all.active === false || v.soundOutput === 'flex_connector')) r.idle = true;
-      return r;
+      var skips = v.avSyncBypassInput !== undefined, own = DELAYS[v.soundOutput];
+      if (skips && (d.avSync || {}).visible === false) return { k: '' };
+      if (key === 'avSync') return skips ? { k: 'avSyncBypassInput', not: true } : { k: key };
+      return { k: v[own] === undefined ? key : own };
     } });
   }
+
+  /* LG's menus switch off more than the TV says itself: a row can be of no use while the TV calls it active. These are their
+     conditions, read from the menus of webOS 26. needs: what has to be known for it, of the same category. Older TVs have
+     other menus, so there only what is marked with "always" counts. */
+  var LIMITS = {};
+  function limit(category, keys, needs, off, always) {
+    keys.forEach(function (k) { (LIMITS[category + '.' + k] = LIMITS[category + '.' + k] || []).push({ needs: needs, off: off, always: always }); });
+  }
+  root.limits = function (spec, older) { return (LIMITS[spec.c + '.' + spec.k] || []).filter(function (l) { return l.always || !older; }); };
+  function only(outputs) { return function (v) { return v.soundOutput !== undefined && outputs.indexOf(v.soundOutput) < 0; }; }
+  var OUT = ['soundOutput'], ARC = ['external_arc', 'tv_speaker_external_arc'];
+  var OWN = ['tv_speaker', 'tv_external_speaker', 'tv_speaker_external_arc', 'tv_speaker_headphone', 'tv_speaker_bluetooth', 'tv_speaker_wow_cast', 'tv_speaker_optical_arc'];   // the TV's own speakers play
+  limit('sound', ['audioBalance', 'tvSetupConfiguration'], OUT, only(OWN));
+  limit('sound', ['autoVolume'], OUT, only(OWN.concat('external_arc')));
+  limit('sound', ['supportATMOS'], OUT, only(OWN.concat('external_arc', 'flex_connector', 'bt_soundbar')));   // over Bluetooth it depends on the speaker
+  limit('sound', ['eArcSupport'], OUT, only(ARC));
+  limit('sound', ['soundOutputDigital'], OUT, only(ARC.concat('external_optical', 'wow_cast', 'tv_speaker_wow_cast')));
+  limit('sound', ['soundOutputDigital'], ['soundOutput', 'lgSoundSync'], function (v) { return v.soundOutput === 'external_optical' && v.lgSoundSync === 'on'; });
+  limit('sound', ['avSync', 'avSyncSpeaker'], SYNC, function (v, d) { return v.avSyncBypassInput !== undefined && ((d.avSync || {}).active === false || v.soundOutput === 'flex_connector'); }, true);
+  limit('sound', ['avSyncSpeaker'], SYNC, function (v, d) { return v.avSyncBypassInput === 'on' && (d.avSyncBypassInput || {}).active !== false; }, true);
+
+  // The three parts of LG's picture settings. Each can be closed, and all are in a picture mode a calibrator has locked.
+  function locked(v) { var by = (v.isfMode || {})[v.pictureMode]; return !!by && by !== 'none'; }
+  function part(flag, keys) {
+    limit('picture', keys, [flag, 'isfMode', 'pictureMode'], function (v) { return v[flag] === false || locked(v); });
+  }
+  part('brightnessActive', ['backlight', 'contrast', 'brightness', 'hdrDynamicToneMapping', 'peakBrightness', 'localDimming', 'dynamicContrast', 'expressionEnhancer', 'gamma', 'gammaLevel', 'nearBlackDetail', 'blackLevel']);
+  part('colorActive', ['color', 'tint', 'colorTemperature', 'colorGamut', 'dynamicColor', 'skinColor', 'grassColor', 'skyColor', 'whiteBalanceColorTemperature', 'whiteBalanceMethod',
+    'wbPoint', 'wbRed', 'wbGreen', 'wbBlue', 'wbLuminance', 'colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance']);
+  part('clarityActive', ['sharpness', 'truMotionMode', 'truMotionJudder', 'truMotionBlur', 'motionProOLED', 'motionPro', 'realCinema', 'superResolution', 'dolbyPrecisionDetail', 'noiseReduction', 'mpegNoiseReduction', 'smoothGradation']);
+  // The single colours count only while "dynamicColor" leaves them to the user, on TVs where it can.
+  limit('picture', ['colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance'], ['dynamicColor'], function (v, d) {
+    return ((d.dynamicColor || {}).values || []).indexOf('user') >= 0 && v.dynamicColor !== 'user';
+  });
+
+  // Game Optimizer is on or off for each input, and all of its settings with it.
+  limit('other', ['gameOptimization', 'inputOptimization', 'enableALLM', 'gameGenre', 'blackStabilizer', 'whiteStabilizer', 'darkMode', 'fpsCounter', 'enableQFT', 'freesync',
+    'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['gameMode', 'gameInput'], function (v) { return (v.gameMode || {})[v.gameInput] === 'off'; });
 
   // Most used first; the last one sits at the bottom of the rail.
   root.PAGES = [

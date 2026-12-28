@@ -59,7 +59,7 @@
   var known = {}, session = 0;
   function still(mine) { return mine === session && opened; }
   function whenKnown(row, action) {
-    var s = row.spec, mine = session, keys = s.k && !local[s.c] ? s.needs || [s.k] : [];
+    var s = row.spec, mine = session, keys = s.k && !local[s.c] ? s.reads : [];
     if (s.c === 'ambient') return strip.when(s.k, function () { if (still(mine) && row.usable()) action(); });
     if (unsure && byMode(s.c)) return waiting.push(function () { whenKnown(row, action); });
     function all() { return keys.every(function (k) { return known[s.c + '.' + k] === session; }); }
@@ -275,7 +275,7 @@
     var name = row.el.querySelector('.name'), ctl = row.el.querySelector('.ctl'), kind = null, d, parts = {};
     var label = spec.name || spec.k || spec.act;
     row.el.row = row;
-    // The key in use, and the place in it when it holds a list. not: on means off there. idle: it does nothing right now, whatever the TV says.
+    // The key in use, and the place in it when it holds a list. not: on means off there.
     function real() { return spec.map ? spec.map(vals[spec.c] || {}, desc[spec.c] || {}) : { k: spec.k }; }
     row.label = function () { return info && info.title ? info.title(spec) : spec.pinned ? Labels.short(label) : Labels.name(label); };
     // The value: the one looked at in the list, before it is chosen
@@ -287,6 +287,8 @@
       return Labels.help(label);
     };
     row.key = function () { return real().k; };
+    var limited = limits(spec, TV.older);   // what LG's menus switch it off for, and what else has to be read to know that
+    spec.reads = limited.reduce(function (all, l) { return all.concat(l.needs.filter(function (k) { return all.indexOf(k) < 0; })); }, spec.needs || [spec.k]);
     function turned(v) { return v === 'on' ? 'off' : v === 'off' ? 'on' : v; }
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.not ? turned(v) : r.at === undefined ? v : (v || [])[r.at]; };
     row.word = function (v) { return spec.c === 'ambient' ? strip.word(spec.k, v) : spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
@@ -327,7 +329,7 @@
       var v = row.value(), show = !!d && v !== undefined && (d.visible || spec.k === 'wbPoint') && (!spec.when || spec.when(ctx));
       row.el.hidden = !show;
       if (!show) return;
-      row.el.classList.toggle('off', !d.active || !!real().idle);
+      row.el.classList.toggle('off', !d.active || limited.some(function (l) { return l.off(vals[spec.c], desc[spec.c]); }));
       var k = d.max !== undefined ? 'number' : d.values.length === 2 && d.values.every(function (x) { return /^(on|off|true|false)$/.test(String(x)); }) ? 'switch' : 'choice';
       if (k !== kind) build(k);
       row.el.classList.toggle('both', k === 'number' && d.min < 0);   // here, because the key in use can change
@@ -924,7 +926,7 @@
       if (!s.k || local[s.c] || guarded(s.c)) return;   // read once it is certain: see decided
       var id = s.c + (s.app ? '@' : '');
       groups[id] = groups[id] || { c: s.c, app: s.app ? ctx.app : null, keys: [] };
-      (s.needs || [s.k]).forEach(function (k) { if (groups[id].keys.indexOf(k) < 0) groups[id].keys.push(k); });
+      s.reads.forEach(function (k) { if (groups[id].keys.indexOf(k) < 0) groups[id].keys.push(k); });
     });
     return Promise.all(Object.keys(groups).map(function (id) {
       var g = groups[id];
@@ -1244,7 +1246,7 @@
       var c = r.spec.c, k = r.spec.k && r.key();
       if (!k || local[c] || (vals[c] || {})[k] === undefined || !(desc[c] || {})[k]) return;
       (v[c] = v[c] || {})[k] = vals[c][k]; (d[c] = d[c] || {})[k] = desc[c][k];
-      if (r.spec.map) r.spec.needs.forEach(function (n) { if (vals[c][n] !== undefined) v[c][n] = vals[c][n]; });   // what decides which key that is
+      r.spec.reads.forEach(function (n) { if (vals[c][n] !== undefined) v[c][n] = vals[c][n]; });   // what decides which key that is, and whether it counts
     });
     // A timer that ran then says nothing about now
     if (v.time && vals.time.sleepEnds !== undefined) v.time.sleepTimer = 'off';
