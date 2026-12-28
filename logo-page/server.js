@@ -1,4 +1,5 @@
-/* The logo page. alone.js is the server around it, and knows who may in.
+/* The logo page. alone.js is the server around it, and knows who may in. Up to 1.5.2 Glasshouse could be that too, with its own
+   password, and where it was it still is.
    Written for old TVs as well: no modern syntax. */
 'use strict';
 var fs = require('fs'), path = require('path'), child = require('child_process'), inputs = require('../tools/inputs.js');
@@ -67,7 +68,7 @@ exports.handle = function (req, res, p, ctx) {
   var m;
   if (p === '/quick-menu' || p === '/quick-menu/') return file(res, path.join(__dirname, 'form.html'));
   if ((m = /^\/quick-menu\/((?:config|languages|labels|pages)\.js|languages\/[a-z]+\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
-  if (!ctx.allowed) return answer(res, 401, { ok: false, error: 'code' });
+  if (!ctx.allowed) return answer(res, 401, { ok: false, error: ctx.refused || 'password' });
   if ((m = /^\/quick-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
   // The log that "Measure this TV" has written: to read, to copy, and as a file
   if (p === '/log' || p === '/quick-menu-log.txt') return fs.readFile(path.join(ROOT, 'state/measure.txt'), 'utf8', function (e, log) {

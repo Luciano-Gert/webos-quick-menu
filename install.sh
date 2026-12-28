@@ -16,7 +16,13 @@ HERE=$(cd "$(dirname "$0")" && pwd); ROOT=/var/lib/webos-quick-menu; HOOK=/var/l
 G=/var/lib/tvweb; LOG=$ROOT/state/log; LAST=/tmp/webos-quick-menu.log; LGMENU=/usr/palm/applications/com.webos.app.quicksettings
 say() { echo "$*"; [ -d $ROOT/state ] && echo "$(date '+%F %T') $*" >> $LOG; }
 want() { grep -qx "$1" $ROOT/state/parts 2>/dev/null; }
-glasshouse() {   # up to 1.5.2 there were lines of ours in Glasshouse's files: they go out, once
+# Up to 1.5.2 there was an option that added lines to Glasshouse's files: a design for its home, and our logo page. They stay as they
+# are, and are no longer updated. Glasshouse keeps the logo page in its memory, so after an update of ours it has to read it again.
+kept() {
+  grep -qs WEBOS-QUICK-MENU $G/assets/home.html && say "Your Glasshouse Home design stays, but Quick Menu no longer updates it. If a Glasshouse update changes it, see https://rorygallagher2024.github.io/glasshouse"
+  grep -qs "$ROOT/logo-page" $G/lib/routes.js && $G/tvwebctl restart >/dev/null 2>&1
+}
+glasshouse() {   # they go out when the menu is removed
   [ -f "$1/tools/glasshouse.js" ] && grep -qs WEBOS-QUICK-MENU $G/assets/home.html $G/assets/ui.html $G/lib/home.js $G/lib/routes.js || return 0
   R=$(node "$1/tools/glasshouse.js" 2>&1)
   case "$R" in *changed) $G/tvwebctl restart >/dev/null 2>&1; say "Glasshouse: our lines are out";; *) say "Glasshouse not changed: $R";; esac
@@ -25,7 +31,7 @@ apply() {
   want menu && say "menu: $(sh $ROOT/quick-menu.sh on 2>&1)"
   want splash && say "$(sh $ROOT/tweaks/splash.sh on 2>&1)"
   want banner && { say "banner: $(sh $ROOT/tweaks/banner.sh 2>&1)"; (setsid sh $ROOT/tweaks/banner.sh refresh </dev/null >/dev/null 2>&1 &); }
-  glasshouse $ROOT; (setsid sh $ROOT/install.sh watch </dev/null >/dev/null 2>&1 &)
+  (setsid sh $ROOT/install.sh watch </dev/null >/dev/null 2>&1 &)
 }
 tidy() { rm -rf "${ROOT:?}/new"; rm -rf "${ROOT:?}/old"; }
 # An update keeps the version in use in "old" until it is done, and "new" goes away first. Both there: it was cut off,
@@ -166,7 +172,7 @@ case "$1" in
     want menu || sh $ROOT/quick-menu.sh off >/dev/null
     mkdir -p "$(dirname $HOOK)"   # a TV not restarted since it was rooted does not have it yet
     printf '#!/bin/sh\n# webOS Quick Menu. Undo: sh %s/install.sh remove\n(setsid sh %s/install.sh boot </dev/null >/dev/null 2>&1 &)\n' $ROOT $ROOT > $HOOK; chmod 755 $HOOK
-    apply
+    apply; kept
     echo "Your logos: sh $ROOT/install.sh page"
     ! want menu || echo "Updates: in the menu itself, the gear > Info > Check for updates"
     node $ROOT/tools/button.js 2>/dev/null; true ;;

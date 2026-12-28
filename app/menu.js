@@ -95,7 +95,7 @@
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { ambient: 'off', pointer: 'on', signal: 'off', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
+  var own = { ambient: 'off', pointer: 'on', signal: 'off', startOn: 'onInput', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
   Object.assign(own, TV.recollect('quickMenu'));
   // Arranged on the web page since. It is written next to the names and logos, so there is nothing more to load.
@@ -155,7 +155,7 @@
   // What is kept is always the look for everything: which input was on last does not matter.
   function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   // busy: a 4K game above 60 Hz, which leaves the TV little time for the menu
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
@@ -173,7 +173,7 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates', 'measure', 'reorder'], visited = false;
+  var NEWS = ['updates', 'measure', 'reorder', 'startOn'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');
@@ -913,10 +913,10 @@
   var note = el('', '<b></b><p></p>');
   note.id = 'note'; $('#quick').appendChild(note);
   function drawNote() {
-    var beside = usable(placed)[0];
-    if (!TV.updates() || own.noted || mode !== 'quick' || list || arranging || !beside) return;
-    own.noted = true; saveOwn();
-    text(note.firstChild, Labels.name('newNote')); text(note.lastChild, Labels.help('newNote'));
+    var beside = usable(placed)[0], what = !own.noted ? 'newNote' : fromTv.oldHome && !own.homeNoted && 'oldHome';
+    if (!TV.updates() || !what || mode !== 'quick' || list || arranging || !beside) return;
+    own[what === 'oldHome' ? 'homeNoted' : 'noted'] = true; saveOwn();
+    text(note.firstChild, Labels.name(what)); text(note.lastChild, Labels.help(what));
     note.style.top = beside.el.getBoundingClientRect().top - $('#quick').getBoundingClientRect().top + 'px';
     note.classList.add('shown');
   }
@@ -1370,7 +1370,7 @@
   // it goes away by itself just before, and stays ready.
   var IDLE = 108000;
   function start() {
-    return grid.querySelector('.current') || (usable(placed.concat(freeRow.row, freeInput.row))[0] || { el: gear }).el;
+    return own.startOn !== 'onFirst' && grid.querySelector('.current') || (usable(placed.concat(freeRow.row, freeInput.row))[0] || { el: gear }).el;
   }
   function tick() { drawClock(); if (Date.now() - active > IDLE) close(); }
   ['keydown', 'mousemove', 'mousedown', 'wheel', 'input'].forEach(function (n) { document.addEventListener(n, function () { active = Date.now(); }, true); });
@@ -1615,7 +1615,7 @@
   document.addEventListener('mousedown', function (e) {
     asKey = !pointing();
     if (asKey) return opened && okDown();
-    var i = opened && hit(e.target, '.item');
+    var i = opened && (lifted || hit(e.target, '.item'));
     if (!i || (i.row && !i.row.usable()) || !canHold(i)) return;
     pulling = arranging ? i : null; pulledAt = [e.clientX, e.clientY]; hold(i);
   });
@@ -1631,10 +1631,12 @@
     var long = held === -1;
     letGo();
     if (!opened || long) return;
+    // What is carried is put down, whatever is below the pointer: the others may still be on their way
+    if (lifted && !hit(e.target, '.done')) return lower();
     if (!hit(e.target, '.panel')) return close();
     var t = hit(e.target, '.item,.head,.done');
     if (!t) return;
-    if (arranging && !list && t.ref) { if (!lifted && corner(t, e)) takeOut(t); else press(t); return; }
+    if (arranging && !list && t.ref) { if (corner(t, e)) takeOut(t); else press(t); return; }
     if (t.row && t.row.point) { if (t.row.usable()) t.row.point(e); } else if (t.press) t.press();
   });
   document.addEventListener('wheel', function (e) { if (opened) move(0, e.deltaY > 0 ? 1 : -1); });

@@ -136,7 +136,7 @@ Only one menu can answer the Settings button. This one comes before LG's. If you
 
 - **None of LG's files are changed.** On webOS 26 the menu is laid over LG's while the TV runs. On webOS 25 and below it is an app of its own. [Removing it](#update-or-remove) brings LG's menu back.
 - **Your TV's settings are read, never reset.** If something does not fit your TV when it starts, LG's menu comes back by itself (webOS 26).
-- **None of Glasshouse's files are changed.** Up to version 1.5.2 there was an option that added a few marked lines to its files. An update takes them out.
+- **None of Glasshouse's files are changed.** Up to version 1.5.2 there was an option for that, the Glasshouse Home design. If you have it, it stays, but it is no longer updated. A Glasshouse update can change it or take it away: then see [Glasshouse's guide](https://rorygallagher2024.github.io/glasshouse/).
 
 It is still a rooted TV and you do this at your own risk.
 
@@ -288,6 +288,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
 | **Arrange the quick menu** | [move, remove and add](#make-it-yours) settings and inputs |
 | **Original quick menu** | undoes everything you moved, removed and added. Only there after you changed something |
+| **Selected when opened** | the input that is on, or your first setting |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |

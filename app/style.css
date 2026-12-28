@@ -241,7 +241,7 @@ canvas.code{display:block;margin:24px 24px 16px;border-radius:20px}
 #note{position:absolute;left:100%;width:330px;margin-left:20px;padding:18px 24px 20px;border:1px solid var(--line);border-radius:20px;background:#000;pointer-events:none;visibility:hidden}
 #note.shown{visibility:visible}
 #note b{font:400 24px/32px Outfit,Manrope,sans-serif}
-#note p{margin-top:4px;font-size:19px;line-height:27px;color:var(--dim)}
+#note p{margin-top:4px;overflow-wrap:break-word;font-size:19px;line-height:27px;color:var(--dim)}
 .at-right #note{left:auto;right:100%;margin:0 20px 0 0}
 
 /* The name of the network, under its icon. The same in every theme */
