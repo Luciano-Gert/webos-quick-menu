@@ -241,7 +241,7 @@
 
   ACTS.opening = { show: function () { var t = Measure.took(); return t === null ? null : plain((t / 1000).toFixed(2) + ' s'); } };
   ACTS.measure = Measure.row({ plain: plain, changed: function () { if (opened) updateAll(); }, put: function (e) { list.box.appendChild(e); },
-    open: function (row, note) { if (!opened) return; openView(row, row.label()); list.note = note; setFocus(option(Labels.name('close'), closeList)); } });
+    open: function (row, note) { if (!opened || arranging || visibleRows().indexOf(row) < 0) return; openView(row, row.label()); list.note = note; setFocus(option(Labels.name('close'), closeList)); } });
 
   /* ---- a row: one setting, drawn from what the TV says about it ---- */
   function makeRow(spec, iconName) {
@@ -385,7 +385,7 @@
       if (spec.press) return spec.press();
       if (info) return info.press && info.press(spec, row);
       if (spec.launch) return leaveTo(spec.launch);
-      whenKnown(row, function () { if (kind === 'switch') row.toggle(); else if (kind === 'choice') openList(row); });
+      whenKnown(row, function () { if (kind === 'switch') row.toggle(); else if (kind === 'choice' && focus === row.el && !arranging) openList(row); });   // the TV can take its time, and you can be somewhere else by then
     };
     row.point = function (e) {   // pointer click
       if (kind && kind !== 'switch' && parts.prev.contains(e.target)) row.nudge(-1);
@@ -835,7 +835,7 @@
     if (!next || next.parentNode !== e.parentNode) next = which === 'inputs' ? freeInput : freeRow;
     glide(function () {
       keepList(which, idsIn(which).filter(function (id) { return id !== e.ref; })); redraw(which);
-      setFocus(next);
+      setFocus(next.hidden ? start() : next);
     });
     saveOwn();
   }
@@ -964,6 +964,7 @@
   }
   // A row can stop applying while it is selected, for instance after a change of picture mode.
   function keepFocus() {
+    if (arranging && !list && (!focus || !focus.offsetHeight)) return setFocus(start());   // nothing was there yet, and now it is
     if (list || !focus || !focus.row || focus.row.usable()) return;
     if (mode === 'quick') return setFocus(start());
     var g = layout(); if (g.length) setFocus(g[0][0]);
@@ -1370,7 +1371,7 @@
   // it goes away by itself just before, and stays ready.
   var IDLE = 108000;
   function start() {
-    return own.startOn !== 'onFirst' && grid.querySelector('.current') || (usable(placed.concat(freeRow.row, freeInput.row))[0] || { el: gear }).el;
+    return own.startOn !== 'onFirst' && grid.querySelector('.current') || (usable(placed.concat(freeRow.row, freeInput.row))[0] || { el: arranging && grid.querySelector('.input') || gear }).el;
   }
   function tick() { drawClock(); if (Date.now() - active > IDLE) close(); }
   ['keydown', 'mousemove', 'mousedown', 'wheel', 'input'].forEach(function (n) { document.addEventListener(n, function () { active = Date.now(); }, true); });
@@ -1452,7 +1453,7 @@
   var said = null;
   function follow() {
     TV.watch(function (x) {
-      if (x.app) { if (x.app !== ctx.app && !going) { if (ready) remember(); goTo(x.app); if (!opened || !moved) setFocus(start()); } return; }
+      if (x.app) { if (x.app !== ctx.app && !going) { if (ready) remember(); goTo(x.app); if (mode === 'quick' && !list && (!opened || !moved)) setFocus(start()); } return; }
       said = x;
       if (!here(x)) return;
       foresee(x);
@@ -1565,7 +1566,7 @@
     return !!row && (!!row.spec.k || row.spec.act === 'screenOff') && (mode === 'full' || !!e.ref);
   }
   function letGo() { clearTimeout(held); held = 0; }
-  function hold(e) { letGo(); held = setTimeout(function () { held = -1; if (!opened) return; if (arranging) takeOut(e); else if (mode === 'full') pin(e.row); else arrange(e); }, HOLD); }
+  function hold(e) { letGo(); held = setTimeout(function () { held = -1; if (!opened || list) return; if (arranging) takeOut(e); else if (mode === 'full') pin(e.row); else arrange(e); }, HOLD); }
   // OK or a click, not held: on what is in the menu while it is arranged, else on a row or an input
   function press(e) { if (!arranging || list || !e.ref) { if (e.press) e.press(); else if (e.row) e.row.press(); } else if (lifted) lower(); else lift(e); }
   function okDown() {
