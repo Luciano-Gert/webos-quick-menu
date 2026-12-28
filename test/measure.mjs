@@ -32,7 +32,7 @@ await b.close();
 
 // The log and its page, with a pretend luna-send and the scripts themselves
 const T=fs.mkdtempSync(path.join(os.tmpdir(),'measure-')), R=T+'/var/lib/webos-quick-menu'; for(const d of ['state','app/mine'])fs.mkdirSync(R+'/'+d,{recursive:true}); fs.mkdirSync(T+'/bin'); fs.mkdirSync(T+'/tmp');
-for(const f of ['app','tools','logo-page','install.sh','VERSION'])fs.cpSync(HERE+'/'+f,R+'/'+f,{recursive:true}); fs.writeFileSync(R+'/install.sh',fs.readFileSync(R+'/install.sh','utf8').replaceAll('/var/lib/',T+'/var/lib/').replaceAll('/tmp/',T+'/tmp/'));
+for(const f of ['app','tools','logo-page','install.sh','VERSION'])fs.cpSync(HERE+'/'+f,R+'/'+f,{recursive:true}); fs.writeFileSync(R+'/install.sh',fs.readFileSync(R+'/install.sh','utf8').replace(/\/(var\/lib|tmp)\//g,T+'/$1/'));
 const bin=(n,s)=>fs.writeFileSync(T+'/bin/'+n,'#!/bin/sh\n'+s,{mode:0o755}); bin('id','echo 0'); bin('setsid','exec "$@"'); bin('luna-send',`case "$*" in *listApps*) echo '{"apps":[{"id":"com.example.film","version":"2.1","systemApp":false},{"id":"com.lg.x","version":"1","systemApp":true}]}';; *SettingDesc*) echo '{"results":[{"key":"pictureMode","ui":{"visible":false}}]}';; *'"other"'*) echo '{"settings":{"gameOptimization":"on","darkMode":"on"}}';; *) echo '{"returnValue":true}';; esac`);
 fs.writeFileSync(R+'/logo-page/alone.js',fs.readFileSync(R+'/logo-page/alone.js','utf8').replace('18442','18447').replace('address();','"127.0.0.1";')); const r=spawnSync('sh',[R+'/install.sh','measure',log64],{encoding:'utf8',env:{...process.env,PATH:T+'/bin:'+process.env.PATH},timeout:40000});
 const url=r.stdout.trim(); ok('says where the log is',/^http:\/\/127\.0\.0\.1:18447\/log\?k=\d{6}$/.test(url),[r.stdout,r.stderr]);
