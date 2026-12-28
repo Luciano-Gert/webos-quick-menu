@@ -126,7 +126,7 @@
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { ambient: 'off', pointer: 'on', signal: 'off', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
+  var own = { ambient: 'off', pointer: 'on', signal: 'off', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
   Object.assign(own, TV.recollect('quickMenu'));
   /* The look. lookMode: 'same' is one for everything, 'match' the same in the color of the device that is on, and with 'each' any
@@ -198,6 +198,28 @@
     document.documentElement.classList.toggle('still', own.pointer === 'off'); TV.pointer(own.pointer !== 'off');
     Labels.use(own.language, updateAll);
   }
+  // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
+  // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
+  var NEWS = ['updates'], visited = false;
+  function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
+  function drawNews() {
+    var any = false, told = own.told.split(' ');
+    visited = false;
+    pages.forEach(function (p, i) {
+      var here = false;
+      p.rows.filter(function (r) { return news(r.spec); }).forEach(function (r) {
+        var is = TV.updates() && told.indexOf(r.spec.act || r.spec.k) < 0;
+        r.el.classList.toggle('fresh', is); here = here || is;
+      });
+      tabs[i].classList.toggle('fresh', here); any = any || here;
+    });
+    gear.classList.toggle('fresh', any);
+  }
+  function found(p) {
+    var names = p.rows.filter(function (r) { return r.el.classList.contains('fresh'); }).map(function (r) { return r.spec.act || r.spec.k; });
+    if (!names.length || visited) return;
+    visited = true; own.told = own.told.split(' ').concat(names).join(' ').trim(); saveOwn();
+  }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
   function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
 
@@ -244,7 +266,7 @@
   function specId(s) { return s.act ? 'act.' + s.act : s.c + '.' + s.k; }
   function makeRow(spec, iconName) {
     var info = spec.act && ACTS[spec.act];
-    var row = { spec: spec, el: el('item row' + (spec.big ? ' big' : '') + (spec.gap ? ' gap' : '') + (spec.act ? ' act act-' + spec.act : ''), (iconName ? ICON[iconName] : '') + '<span class="name"></span><div class="ctl"></div>') };
+    var row = { spec: spec, el: el('item row' + (spec.big ? ' big' : '') + (spec.gap ? ' gap' : '') + (spec.act ? ' act act-' + spec.act : ''), (iconName ? ICON[iconName] : '') + '<span class="name"></span>' + (news(spec) ? '<span class="new"></span>' : '') + '<div class="ctl"></div>') };
     var name = row.el.querySelector('.name'), ctl = row.el.querySelector('.ctl'), kind = null, d, parts = {};
     var label = spec.name || spec.k || spec.act;
     row.el.row = row;
@@ -281,7 +303,7 @@
     function isOn(v) { return v === true || v === 'on' || v === 'true'; }
     function ends(first, final) { parts.prev.classList.toggle('end', first); parts.next.classList.toggle('end', final); }
     row.update = function () {
-      text(name, row.label());
+      text(name, row.label()); if (news(spec)) text(name.nextSibling, Labels.app('fresh'));
       if (spec.quick && blind) { row.el.hidden = true; return; }
       row.el.classList.toggle('pinned', !spec.quick && own.pins.indexOf(specId(spec)) >= 0);
       if (info) {
@@ -653,6 +675,7 @@
   }
   var pageTimer = 0;
   function showPage(i) {
+    if (visited && i !== current) drawNews();
     pages[current].view.hidden = true; tabs[current].classList.remove('current');
     current = i;
     pageLook();
@@ -664,6 +687,7 @@
     pageTimer = setTimeout(function () {
       if (!opened || mode !== 'full' || current !== i) return;
       var id = PAGES[i].id;
+      found(pages[i]);
       if (id === 'network') Net.read(); else if (id === 'ambient') strip.read(); else if (id === 'info') { readAbout(); ACTS.updates.read(); } else if (id === 'sound') readPaired();
       read(pages[i].rows).then(updateAll);
     }, 250);
@@ -699,6 +723,7 @@
     grow();
     full.classList.add('away'); $('#quick').classList.remove('away');
     mode = 'quick';
+    if (visited) drawNews();
     pageLook();
     updateAll();
     setFocus(opener);
@@ -1271,7 +1296,7 @@
     clearTimeout(closing);
     if (leaving) { TV.hide(); leaving(); arrive(); }   // reopened before the slide ended: the chosen input still has to come up
     opened = true; moved = ready = false; letGo();
-    strip.stale(); ACTS.updates.left();
+    strip.stale(); ACTS.updates.left(); drawNews();
     // What the TV decided while the menu was hidden is there from the first picture.
     if (unsure && calm()) { var was = ctx.pictureMode; trust(); if (was !== ctx.pictureMode) updateAll(); }
     else if (unsure) { clearTimeout(calmTimer); calmTimer = setTimeout(decided, 100); }

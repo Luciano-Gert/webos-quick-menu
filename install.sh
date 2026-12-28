@@ -145,5 +145,6 @@ case "$1" in
     printf '#!/bin/sh\n# webOS Quick Menu. Undo: sh %s/install.sh remove\n(setsid sh %s/install.sh boot </dev/null >/dev/null 2>&1 &)\n' $ROOT $ROOT > $HOOK; chmod 755 $HOOK
     NEW=1; apply
     if [ -f $G/lib/routes.js ] && ! want alone; then echo "Your logos: open Glasshouse's address with /quick-menu at the end"; else echo "Your logos: sh $ROOT/install.sh page"; fi
+    ! want menu || echo "Updates: in the menu itself, the gear > Info > Check for updates"
     node $ROOT/tools/button.js 2>/dev/null; true ;;
 esac

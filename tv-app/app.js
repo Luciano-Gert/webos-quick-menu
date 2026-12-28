@@ -25,7 +25,7 @@
   }
   function install(what) {
     return function () {
-      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts && !(/menu/.test(tv.parts) && /^off/.test(tv.menu)) ? tv.button ? W.on : W.done : failure(out, err); });
+      work("sh '" + DIR + "/install.sh' " + what, function (ok, out, err) { return ok && tv.parts && !(/menu/.test(tv.parts) && /^off/.test(tv.menu)) ? tv.button ? W.on : W.done + '\n\n' + W.next.replace('{info}', Languages.part('names').info).replace('{updates}', Languages.part('names').updates) : failure(out, err); });
     };
   }
   // Runs one command, looks at the TV again, and says how it went.

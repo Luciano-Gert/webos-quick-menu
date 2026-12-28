@@ -1,7 +1,7 @@
 // The spaces before : ; ? ! and inside « » are ones that do not break
 TEXTS.fr = {
   names: {
-    signal: 'Signal et FPS', updates: 'Rechercher une mise à jour', ambient: 'Éclairage ambiant', netSearch: 'Chercher des réseaux', pointer: 'Pointeur dans ce menu',
+    signal: 'Signal et FPS', updates: 'Mises à jour', ambient: 'Éclairage ambiant', netSearch: 'Chercher des réseaux', pointer: 'Pointeur dans ce menu',
     ambientPower: 'Ruban LED', ambientHost: 'Adresse WLED', ambientStatus: 'État du contrôleur', ambientHyperHDR: 'Gérer HyperHDR', ambientMode: 'Mode éclairage', ambientBrightness: 'Luminosité LED', ambientPreset: 'Préréglage WLED',
     ambientColor: 'Couleur fixe', ambientConnect: 'Non configuré', ambientInvalid: 'Saisir une IPv4 privée', ambientBusy: 'Application…', ambientError: 'Échec du changement', ambientNoPreset: 'Aucun préréglage',
     picture: 'Image', tone: 'Tons et couleurs', motion: 'Mouvement et bruit', gaming: 'Jeux', sound: 'Son', tv: 'Téléviseur', menu: 'Ce menu',
@@ -81,7 +81,7 @@ TEXTS.fr = {
     checking: 'Vérification…', working: 'Un instant…', none: 'Pas encore installé', on: 'Installé', version: 'version ', root: 'Homebrew Channel n’a pas d’accès root sur ce téléviseur. Ouvrez Homebrew Channel, vérifiez dans ses réglages que « Root status » est sur ok, puis redémarrez le téléviseur.', denied: 'Homebrew Channel a refusé l’accès à cette application. Sous webOS 26, cela arrive avec les versions antérieures à la 0.8.0, même si « Root status » est sur ok. Mettez Homebrew Channel à jour vers la 0.8.0 ou plus récente, puis redémarrez le téléviseur.', failed: 'Cela n’a pas fonctionné',
     full: 'Installer avec Glasshouse', fullText: 'Le menu rapide et le panneau complet, le nouvel aspect de l’accueil de Glasshouse, un écran noir avec le logo au changement d’entrée, et plus de bandeau LG avec le nom de l’entrée.', needs: 'Glasshouse n’est pas installé sur ce téléviseur. Choisissez l’option sans lui.',
     alone: 'Installer sans Glasshouse', aloneText: 'Le menu rapide et le panneau complet, un écran noir avec le logo au changement d’entrée, et plus de bandeau LG avec le nom de l’entrée.\n\nGlasshouse n’est pas nécessaire. S’il est là, il n’est pas modifié.',
-    safe: '\n\nLes réglages de votre téléviseur ne changent pas et rien de LG n’est supprimé. Appuyez ensuite sur la touche Réglages de la télécommande.', done: 'Terminé. Appuyez sur la touche Réglages de la télécommande.',
+    safe: '\n\nLes réglages de votre téléviseur ne changent pas et rien de LG n’est supprimé. Appuyez ensuite sur la touche Réglages de la télécommande.', done: 'Terminé. Appuyez sur la touche Réglages de la télécommande.', fresh: 'Nouveau', next: 'Les mises à jour se font maintenant dans le menu : l\'engrenage > {info} > {updates}.',
     update: 'Mettre à jour', updateText: 'Installe la version fournie avec cette application. Vos logos et les réglages du menu sont conservés.',
     logos: 'Vos logos', logosText: 'Changez le nom et le logo de chaque entrée depuis votre téléphone ou votre ordinateur. Appuyez sur OK pour ouvrir la page.', scan: 'Visez le code avec l’appareil photo du téléphone, ou ouvrez cette adresse sur le même réseau. La page fonctionne tant que cet écran est ouvert.',
     remove: 'Supprimer', removeText: 'Rétablit le menu de LG et annule tout le reste. À faire avant de désinstaller cette application.', sure: 'Appuyez encore sur OK pour supprimer', removed: 'Supprimé. Le menu de LG est de retour.',

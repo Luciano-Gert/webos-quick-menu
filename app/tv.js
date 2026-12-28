@@ -317,7 +317,7 @@
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },
     // older TVs only have power/reboot
     restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
-    real: !!Bridge, older: !!Via,
+    real: !!Bridge, older: !!Via, updates: function () { return !!Bridge || !!root.DEMO.version; },   // the page on the web has no version
     get: get, describe: describe, set: set, setSoon: setSoon,
     busy: function (category, key) { var q = queue[category + '.' + key]; return !!q && q.busy; },
     inputs: function () {

@@ -2,7 +2,7 @@
 @font-face{font-family:Manrope;src:url(fonts/Manrope-Regular.ttf)}
 @font-face{font-family:Manrope;font-weight:650;src:url(fonts/Manrope-SemiBold.ttf)}
 /* The whites; menu.js dims them together from the Menu brightness setting. */
-:root{--fg:#ece7df;--dim:#a8a49e;--line:#4a4744;--track:#2b2a28;--logo:1}
+:root{--fg:#ece7df;--dim:#a8a49e;--line:#4a4744;--track:#2b2a28;--logo:1;--red:rgba(255,72,62,var(--logo))}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1920px;height:1080px;overflow:hidden;background:transparent}
 body{font-family:Manrope,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;cursor:default;-webkit-user-select:none;user-select:none}
@@ -113,6 +113,14 @@ svg{flex:none;display:block}
 .top{width:64px;height:64px;display:flex;align-items:center;justify-content:center}
 .top svg{width:30px;height:30px}
 
+/* The way to something new */
+.top.fresh,.tab.fresh{position:relative}
+.top.fresh::after,.tab.fresh::after{content:'';position:absolute;right:12px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.new{display:none;margin-left:14px;padding:1px 9px 2px;border:1px solid var(--line);border-radius:7px;font-family:Manrope,sans-serif;font-size:17px;color:var(--fg)}
+.fresh .new{display:block;flex:none}
+.row.fresh .name{flex:0 1 auto}
+.row.fresh .ctl{flex:1 0 auto}
+
 /* While playing: the inputs step back, the frame rate comes forward */
 .compact .input{width:calc(25% - 6px)}
 .compact .input{height:84px}
@@ -160,7 +168,7 @@ svg{flex:none;display:block}
 #full .row{height:60px}
 #help{flex:none;height:72px;padding:10px 24px 0;font-size:19px;line-height:28px;color:var(--dim)}
 #help p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:28px}
-#help.warn p:first-child{color:rgba(255,72,62,var(--logo));font-weight:700}
+#help.warn p:first-child{color:var(--red);font-weight:700}
 #help.warn p:first-child::before{content:'!';display:inline-block;width:20px;margin-right:10px;border:2px solid;border-radius:12px;font-size:16px;line-height:20px;text-align:center}
 #help .hold{color:var(--faint)}
 
