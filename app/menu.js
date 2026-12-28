@@ -117,11 +117,11 @@
   var filed = '', filedAt = 0, filing = 0;
   function file(now) {   // after closing: when a setting or an input is new, otherwise now and then. now: in any case, and says if it worked
     clearTimeout(filing);
-    var what = JSON.stringify([kept(), Object.keys(seen.by), seen.last, seen.is]);
+    var what = JSON.stringify([kept(), Object.keys(seen.by).sort(), seen.last, seen.is]);
     if (!now && what === filed && Date.now() - filedAt < 600000) return;
     filed = what; filedAt = Date.now();
     var written = TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: kept(), quickMenuSeen: seen }) + ';\n');
-    written.catch(function () {});
+    written.catch(function () { filed = ''; });   // not kept: the next closing tries again
     return written;
   }
 
@@ -916,7 +916,7 @@
 
   /* ---- reading the TV: on opening and after a change, nothing runs while hidden ---- */
   function read(rows) {
-    var groups = {}, mine = session;
+    var groups = {}, mine = session, asked = performance.now();
     rows.forEach(function (r) {
       var s = r.spec;
       if (!s.k || local[s.c] || guarded(s.c)) return;   // read once it is certain: see decided
@@ -930,7 +930,7 @@
       return Promise.all([TV.get(g.c, g.keys, g.app), TV.describe(g.c, g.keys, g.app)]).then(function (r) {
         if (guarded(g.c)) return;   // the input changed in the meantime
         var v = r[0].values, dim = r[0].dimension;
-        Object.keys(v).forEach(function (k) { if (TV.busy(g.c, k === 'sleepEnds' ? 'sleepTimer' : k)) delete v[k]; });
+        Object.keys(v).forEach(function (k) { if (TV.busy(g.c, k === 'sleepEnds' ? 'sleepTimer' : k, asked)) delete v[k]; });
         put(vals, g.c, v); put(desc, g.c, r[1]);
         if (g.c === 'time') drawSleep();
         if (mine === session) g.keys.forEach(function (k) { known[g.c + '.' + k] = mine; });
@@ -959,7 +959,10 @@
   function rereadSoon(spec) {
     dirty.push(spec.k === 'pictureMode' ? 'all' : spec.c);
     clearTimeout(rereadTimer);
-    rereadTimer = setTimeout(function () { var c = dirty; dirty = []; read((c.indexOf('all') >= 0 ? everyRow() : visibleRows().filter(function (r) { return c.indexOf(r.spec.c) >= 0; })).concat(quickRows)).then(updateAll); }, 350);
+    rereadTimer = setTimeout(function again() {
+      if (TV.saving()) { rereadTimer = setTimeout(again, 100); return; }   // a slow TV is not done yet
+      var c = dirty; dirty = []; read((c.indexOf('all') >= 0 ? everyRow() : visibleRows().filter(function (r) { return c.indexOf(r.spec.c) >= 0; })).concat(quickRows)).then(updateAll);
+    }, 350);
   }
   function readInput() {
     var was = ctx.app;   // another input meanwhile: the answer is older than what is known by now
@@ -1211,6 +1214,14 @@
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
   seen.by = seen.by || {}; seen.last = seen.last || {}; seen.light = seen.light || {};
+  // Only the latest: each takes some 2 KB, and an older TV refuses to keep more than 64 KB, the settings among them.
+  function latest(all, most) { Object.keys(all).slice(0, -most).forEach(function (k) { delete all[k]; }); }
+  function newest(all, key, value) { delete all[key]; all[key] = value; }   // as the newest one
+  function forget() {
+    latest(seen.by, 16); latest(seen.light, 60);
+    Object.keys(seen.last).forEach(function (app) { if (!seen.by[seen.last[app]]) delete seen.last[app]; });
+  }
+  forget();
   /* A film in Dolby Vision has a picture mode, and a brightness, of its own. When one starts or ends, the menu would show the
      brightness of the other until the TV has been quiet for a moment (see doubt). So the last one of each is remembered, and
      shown at once. Only shown: changing it still waits for what the TV says. Not right after a change of input, when the TV
@@ -1234,10 +1245,11 @@
     });
     // A timer that ran then says nothing about now
     if (v.time && vals.time.sleepEnds !== undefined) v.time.sleepTimer = 'off';
-    if (ctx.app && !unsure && !blind) seen.by[seen.last[ctx.app] = slot(ctx.app)] = { vals: v, desc: d, ctx: Object.assign({}, ctx), video: live.video, vrr: live.vrr, audio: live.audio, fps: live.fps };
+    if (ctx.app && !unsure && !blind) newest(seen.by, seen.last[ctx.app] = slot(ctx.app), { vals: v, desc: d, ctx: Object.assign({}, ctx), video: live.video, vrr: live.vrr, audio: live.audio, fps: live.fps });
     // Only under what the TV said last: closed again at once, the number shown may already be that of the next film
     var lit = lightKey(ctx.pictureMode, ctx.range);
-    if (ctx.app && !unsure && !blind && lit === (litBy || lit) && vals.picture && vals.picture.backlight !== undefined) seen.light[lit] = vals.picture.backlight;
+    if (ctx.app && !unsure && !blind && lit === (litBy || lit) && vals.picture && vals.picture.backlight !== undefined) newest(seen.light, lit, vals.picture.backlight);
+    forget();
     seen.app = ctx.app; seen.inputs = inputs; seen.region = region; seen.net = Net.state();
   }
   // The input chosen here is where the next opening will be: have it drawn by then.

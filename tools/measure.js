@@ -1,6 +1,6 @@
 /* What "Measure this TV" on the info page finds out: processor, memory, storage, processes, apps, and how fast the TV and the menu are.
    People post it in public: no addresses, serial numbers or network names, and of a program's arguments only the script it runs.
-   Written for old TVs as well: no modern syntax.   node measure.js [the menu's last openings, JSON in base64] */
+   Written for old TVs as well: no modern syntax.   node measure.js [the menu's last openings and what went wrong, JSON in base64] */
 'use strict';
 var fs = require('fs'), run = require('child_process').execFile, http = require('http');
 var SAM = 'com.webos.applicationManager/', SET = 'com.webos.settingsservice/', TOKEN = '/var/lib/webos-quick-menu/token', WAIT = 3000;
@@ -94,13 +94,14 @@ function speed(then) {
   })(0, []);
 }
 function openings() {
-  var all = []; try { all = JSON.parse((Buffer.from ? Buffer.from(process.argv[2] || '', 'base64') : new Buffer(process.argv[2] || '', 'base64')).toString()); } catch (e) {}
+  var told = {}; try { told = JSON.parse((Buffer.from ? Buffer.from(process.argv[2] || '', 'base64') : new Buffer(process.argv[2] || '', 'base64')).toString()); } catch (e) {}
   function at(o, k) { return o[k] === undefined ? '-' : o[k]; }
-  out('The menu\'s last openings, in ms after the page was told', all.map(function (o) {
+  out('The menu\'s last openings, in ms after the page was told', (told.openings || []).map(function (o) {
     return new Date(o.at).toISOString().slice(11, 23) + ' ' + o.view + (o.game ? ' game' : '') + (o.theme ? ' ' + o.theme : '') + ': button ' + at(o, 'button') + ' before, page loaded ' + o.age + ' before' + (o.unknown === undefined ? '' : ', nothing remembered') +
       ' | starts ' + at(o, 'ready') + ', first picture ' + at(o, 'shown') + ', stands still ' + at(o, 'still') + ' (' + at(o, 'frames') + ' pictures, longest ' + at(o, 'longest') + '), answers ' + at(o, 'answers') +
-      '\n  ' + (o.calls || []).map(function (c) { return c[0] + ' ' + c[1] + '+' + (c[2] < 0 ? '?' : c[2]); }).join(', ');
+      '\n  ' + (o.calls || []).map(function (c) { return c[0] + ' ' + c[1] + '+' + (c[2] < 0 ? '?' : c[2]) + (c[3] ? ' failed' : ''); }).join(', ');
   }));
+  out('What went wrong in the menu', (told.faults || []).map(function (f) { return new Date(f[0]).toISOString().slice(5, 19) + ' ' + f[2] + ': ' + (f[3] || 'failed') + (f[1] > 1 ? ', ' + f[1] + ' times' : ''); }));
 }
 function bridge(then) {
   var t = read(TOKEN).trim(); if (!t) return then();

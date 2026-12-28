@@ -18,7 +18,7 @@ function read(text) {
   if (text.indexOf(START) !== 0) throw new Error('not a memory');
   return JSON.parse(text.slice(START.length).replace(/;\s*$/, ''));
 }
-function essence(m) { var s = m.quickMenuSeen || {}; return JSON.stringify([m.quickMenu, Object.keys(s.by || {}), s.last, s.is]); }
+function essence(m) { var s = m.quickMenuSeen || {}; return JSON.stringify([m.quickMenu, Object.keys(s.by || {}).sort(), s.last, s.is]); }
 function remember(text) {
   var m = read(text);
   pointerOff = off(m);

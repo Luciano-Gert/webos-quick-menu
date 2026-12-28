@@ -60,7 +60,7 @@
   // direct: not through the bridge of older TVs, for a service that answers every page.
   function call(uri, params, partial, patience, direct) {
     var done = Measure.call(uri, params), answer = put(uri, params, partial, patience, direct);
-    answer.then(done, done);
+    answer.then(function () { done(); }, done);
     return answer;
   }
   function put(uri, params, partial, patience, direct) {
@@ -162,7 +162,7 @@
     q.want = value;
     if (q.busy) return;
     (function next() {
-      if (q.want === undefined) { q.busy = false; return; }
+      if (q.want === undefined) { q.busy = false; q.done = performance.now(); return; }
       q.busy = true;
       var v = q.want; q.want = undefined;
       set(category, key, v, app).catch(function () {}).then(function () { setTimeout(next, 40); });
@@ -354,7 +354,9 @@
     restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
     real: !!Bridge, older: !!Via, updates: function () { return !!Bridge || !!root.DEMO.version; },   // the page on the web has no version
     get: get, describe: describe, set: set, setSoon: setSoon,
-    busy: function (category, key) { var q = queue[category + '.' + key]; return !!q && q.busy; },
+    // Is a change of this on its way? asked: or was it when the TV was asked for it, so that the answer may be from before
+    busy: function (category, key, asked) { var q = queue[category + '.' + key]; return !!q && (q.busy || q.done >= asked); },
+    saving: function () { return Object.keys(queue).some(function (id) { return queue[id].busy; }); },
     inputs: function () {
       return call('com.webos.service.eim/getAllInputStatus').then(function (r) {
         return (r.devices || []).filter(function (d) { return /^HDMI/.test(d.id); }).map(function (d) {
@@ -368,7 +370,11 @@
     recollect: function (key) { try { return JSON.parse(localStorage[key]); } catch (e) { return (root.MENU_MEMORY || {})[key] || {}; } },
     // Writes mine/memory.js, next to this page. Homebrew Channel does it, or the bridge: a page cannot write files.
     remember: function (text) {
-      if (Via) return Promise.resolve(navigator.sendBeacon('http://127.0.0.1:' + Via.port + '/memory?t=' + Via.token, text));   // still sent when the page closes
+      if (Via) {
+        if (navigator.sendBeacon('http://127.0.0.1:' + Via.port + '/memory?t=' + Via.token, text)) return Promise.resolve();   // still sent when the page closes
+        Measure.fault('memory', 'the browser refused ' + text.length + ' letters');
+        return Promise.reject(new Error('memory: refused'));
+      }
       return asRoot("cd '" + nextTo('mine') + "' && echo " + btoa(unescape(encodeURIComponent(text))) + ' | base64 -d > memory.new && mv memory.new memory.js');
     },
     screenOff: function () { return call('com.webos.service.tvpower/power/turnOffScreen'); },

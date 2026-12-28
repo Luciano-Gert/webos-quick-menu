@@ -1,10 +1,11 @@
-/* How long the menu takes to open: what happened when, for the last openings. "Measure this TV" on the info page puts it into a log,
+/* How long the menu takes to open: what happened when, for the last openings, and what went wrong. "Measure this TV" on the info page puts it into a log,
    together with what tools/measure.js finds out about the TV. All times are milliseconds since the page was told to open. */
 (function (root) {
   'use strict';
-  var KEY = 'quickMenuTimes', KEEP = 10, LONGEST = 60, now = null, zero = 0;
+  var KEY = 'quickMenuTimes', FAULTS = 'quickMenuFaults', KEEP = 10, LONGEST = 60, now = null, zero = 0;
   function clock() { return performance.now(); }
-  function all() { try { return JSON.parse(localStorage[KEY]) || []; } catch (e) { return []; } }
+  function stored(key) { try { return JSON.parse(localStorage[key]) || []; } catch (e) { return []; } }
+  function store(key, list) { try { localStorage[key] = JSON.stringify(list); } catch (e) {} }
   function since() { return Math.round(clock() - zero); }
   // press: when the button was pressed, by the TV's clock. Only the button's script on older TVs says so.
   // age: how old the page was. Loaded only for this press, it is young, and the loading is part of "button".
@@ -26,21 +27,40 @@
       if (mine.still === undefined) requestAnimationFrame(next); else { mine.frames = n; mine.longest = Math.round(longest); }
     }); });
   }
-  // A call to the TV: its name and category, when it was sent, and how long the answer took
+  // A call to the TV: its name and category, when it was sent, how long the answer took, and 1 if it failed
   function call(uri, p) {
-    var mine = now;
-    if (!mine || mine.calls.length >= LONGEST) return function () {};
-    var c = [uri.split('/').pop() + (p && p.category ? ' ' + p.category : ''), since(), -1]; mine.calls.push(c);
-    var from = clock();
-    return function () { c[2] = Math.round(clock() - from); };
+    var what = p && p.category ? ' ' + p.category : '', from = clock(), c = null;
+    if (now && now.calls.length < LONGEST) { c = [uri.split('/').pop() + what, since(), -1]; now.calls.push(c); }
+    return function (error) {
+      if (c) c[2] = Math.round(clock() - from);
+      if (!error) return;
+      if (c) c[3] = 1;
+      // What the TV says about networks and speakers can have their names in it
+      fault(uri + what + (p && p.settings ? ' ' + Object.keys(p.settings) : ''), /connectionmanager|wifi|btaudio/.test(uri) ? '' : String(error.message).replace(uri + ': ', ''));
+    };
   }
+  /* What went wrong: [when last, how often, what, why], no values. The same again is only counted. Written down when the menu closes,
+     so that it does not hold up an opening. */
+  var faults = stored(FAULTS);
+  function fault(what, why) {
+    why = why.replace(/command failed[\s\S]*/i, 'command failed').replace(/\d+\.\d+\.\d+\.\d+/g, 'x').replace(/[^\x20-\x7e]/g, '?').slice(0, 120);
+    var was = faults.filter(function (f) { return f[2] === what && f[3] === why; })[0];
+    if (was) faults.splice(faults.indexOf(was), 1);
+    faults = faults.concat([[Date.now(), was ? was[1] + 1 : 1, what, why]]).slice(-30);
+    if (!now) store(FAULTS, faults);
+  }
+  root.addEventListener('error', function (e) { fault('page ' + String(e.filename).split('/').pop() + ':' + e.lineno, String(e.message)); });
+  root.addEventListener('unhandledrejection', function (e) {
+    var why = String(e.reason && e.reason.message || e.reason);
+    if (!/^[\w.]+\/[\w\/]+: /.test(why)) fault('page', why);   // a call to the TV: it is in the list already
+  });
   function end(more) {
     if (!now) return;
     Object.assign(now, more);
-    try { localStorage[KEY] = JSON.stringify(all().concat(now).slice(-KEEP)); } catch (e) {}
+    store(KEY, stored(KEY).concat(now).slice(-KEEP)); store(FAULTS, faults);
     now = null;
   }
-  function text() { return JSON.stringify(all().concat(now || [])); }
+  function text() { return JSON.stringify({ openings: stored(KEY).concat(now || []), faults: faults }); }
   // From the button to the first picture, or from when the page was told if nobody knows about the button
   function took() { return now && now.shown !== undefined ? (now.button || 0) + now.shown : null; }
 
@@ -70,5 +90,5 @@
       left: function () { if (!busy) { word = ''; help = 'measure'; } }
     };
   }
-  root.Measure = { begin: begin, mark: mark, shown: shown, call: call, end: end, took: took, row: row };
+  root.Measure = { begin: begin, mark: mark, shown: shown, call: call, fault: fault, end: end, took: took, row: row };
 })(window);
