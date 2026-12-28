@@ -202,21 +202,30 @@
     watchScroll();
   }
   var touched = 0, scene = 'quick';
+  // The part about the Settings button has the window to itself. It slides over the menu, which is gone by the time it is covered,
+  // and back only when nothing of that part is left. On a phone the TV is on top of the page: it goes when that part reaches it.
+  function whole() {
+    var b = $('#button').getBoundingClientRect(), H = innerHeight, on = page.classList.contains('whole');
+    if (small.matches) on = b.top <= tv.offsetHeight + 1 && b.bottom > tv.offsetHeight + 1;   // a pixel for sizes that are not whole
+    else if (b.bottom <= 1 || b.top >= H) on = false; else if (b.top <= 1) on = true;
+    page.classList.toggle('whole', on);
+  }
   function watchScroll() {
     var soon = 0, eye = new IntersectionObserver(function (seen) {
       seen.forEach(function (x) {
         if (!x.isIntersecting) return;
         page.classList.toggle('below', x.target.id !== 'hero');
-        page.classList.toggle('written', /tvs|install/.test(x.target.id));   // the parts to read are on black
+        page.classList.toggle('written', /button|tvs|install/.test(x.target.id));   // the parts to read are on black
         clearTimeout(soon);
         soon = setTimeout(function () {
           var next = x.target.dataset.scene;
-          if (next === scene || Date.now() - touched < 2500) return;   // whoever is at the menu keeps it
+          if (!next || next === scene || Date.now() - touched < 2500) return;   // whoever is at the menu keeps it
           scene = next; run(SCENES[next]);
         }, 260);
       });
     }, { rootMargin: small.matches ? '-60% 0px -39% 0px' : '-45% 0px -54% 0px' });
     all('section').forEach(function (s) { eye.observe(s); });
+    addEventListener('scroll', whole, { passive: true }); addEventListener('resize', whole); whole();
   }
 
   document.addEventListener('click', function (e) {

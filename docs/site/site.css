@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* ---- what is written, beside it ---- */
 header{position:absolute;z-index:4;right:0;top:0;left:var(--strip);height:72px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:24px}
 header a{text-decoration:none}
-header nav{display:flex;gap:clamp(14px,1.8vw,28px);font-size:15px;white-space:nowrap}
+header nav{display:flex;gap:clamp(18px,2vw,34px);font-size:15px;white-space:nowrap}
 header nav a{padding:10px 0}
 header nav a:hover{text-decoration:underline}
 .brand{font-size:22px;white-space:nowrap}
@@ -82,6 +82,25 @@ figure img{display:block;width:100%;height:auto;aspect-ratio:1500/800;object-fit
 .race i{height:6px;border-radius:3px;background:var(--track);position:relative;overflow:hidden}
 .race i::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--fg);transform-origin:0 0;transform:scaleX(var(--part))}
 
+/* ---- the Settings button: the one part without the menu. It covers the whole window, and the TV behind it goes away ---- */
+#button{margin-left:calc(-1*var(--strip));min-height:100vh}
+#button .wide{max-width:1440px;margin:auto}
+#button .lead{max-width:58ch}
+#menu,#remote{transition:opacity .25s}
+.whole #menu,.whole #remote{opacity:0;pointer-events:none}
+#button{--ink:var(--fg);--soft:#b3aea6;--off:#8b8781;--faint:var(--line);--pane:#151413;--our:var(--fg);--gh:#6cb8ff}
+#button .lead b{padding:1px 9px;border-radius:7px;font-weight:400}
+.ours{background:var(--our);color:#000}
+.glasshouse{box-shadow:inset 0 0 0 1.5px var(--gh);color:var(--gh)}
+.paths{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1fr) minmax(0,1fr);gap:32px clamp(28px,4vw,72px);margin-top:72px}
+.paths h3{font-size:clamp(24px,2vw,32px);margin:0 0 12px}
+.paths p,.paths figcaption{color:var(--dim)}
+.paths figure{margin:0;max-width:560px}
+.paths svg{--line:#6b6762;display:block;width:100%;height:auto;font-family:Manrope,system-ui,sans-serif}
+.paths figcaption{margin-top:16px}
+h4{font:400 22px/1.2 Outfit,sans-serif;margin-bottom:16px}
+@media (max-width:1240px){.paths{grid-template-columns:repeat(2,minmax(0,1fr))}.paths>div{grid-column:1/-1}}
+
 .scroller{overflow-x:auto;margin:32px 0}
 table{border-collapse:collapse;width:100%}
 caption{text-align:left;font:400 22px/1.35 Outfit,sans-serif;padding-bottom:10px}
@@ -111,7 +130,7 @@ footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
 #remote button.down{background:var(--fg)!important;color:#000}
 .closed #remote [data-key=Settings]{color:var(--fg);background:var(--track)}   /* the only button that does something then */
 
-@media (max-width:1240px){header nav a:not([href="#install"]):not([href^=http]){display:none}}
+@media (max-width:1360px){header nav a:not([href="#install"]):not([href^=http]){display:none}}
 
 /* ---- phones, and windows that are not wide enough: the TV stays on top ---- */
 @media (max-width:959px),(max-aspect-ratio:5/4){
@@ -129,6 +148,10 @@ footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
   #picture::after{display:none}
   #hero>*{max-width:none}
   #remote{left:auto;right:12px;bottom:12px}
+  #tv{transition:transform .25s}
+  .whole #tv{transform:translateY(-101%)}   /* the remote at the bottom of a phone belongs to it, and goes too */
+  .whole body::after{display:none}
+  .paths{margin-top:48px}
   .copy{flex-direction:column;align-items:stretch;padding:10px 14px 14px}
   .race>div{grid-template-columns:92px minmax(0,1fr) 66px;gap:12px}
 }
@@ -146,5 +169,6 @@ footer p:first-child{display:flex;flex-wrap:wrap;gap:8px 28px}
   #remote [data-key=Enter],#remote [data-key=Escape]{order:1}
   #remote span{display:none}
 }
+@media (max-width:640px){.paths{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:359px){#remote button,#remote .ring button[data-key]{width:38px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu,#picture>*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#menu,#remote,#tv,#picture>*{transition:none!important}}

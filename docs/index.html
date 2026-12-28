@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="app/icon.png">
 <link rel="preload" href="app/fonts/Outfit-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="site/site.css?8">
+<link rel="stylesheet" href="site/site.css?10">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Quick Menu","applicationCategory":"UtilitiesApplication","operatingSystem":"LG webOS (rooted)","url":"https://luciano-gert.github.io/webos-quick-menu/","downloadUrl":"https://github.com/Luciano-Gert/webos-quick-menu/releases/latest","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
@@ -107,6 +107,39 @@
     <figure><img src="logo-page.png" width="1500" height="1770" loading="lazy" alt="The page for names and logos: a logo, a name and a size for each input"></figure>
   </section>
 
+  <section id="button">
+    <div class="wide">
+      <h2>Who gets the Settings button?</h2>
+      <p class="lead">Only one menu can answer it. <b class="ours">Quick Menu</b> comes before LG’s. If you also have <b class="glasshouse">Glasshouse</b>, a separate app, and gave the button a job there, that job stays.</p>
+      <div class="paths">
+        <div><h3>webOS 25 and older</h3><p>LG’s menu is built into the system here. So Quick Menu answers the button first.</p></div>
+          <figure>
+            <h4>Without Glasshouse</h4>
+            <svg viewBox="7 0 446 592" role="img" aria-label="webOS 25 and older without Glasshouse: the TV asks Quick Menu before LG’s menu, and Quick Menu opens."><rect x="24" y="4" width="412" height="52" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="36" font-size="18" font-weight="600" fill="var(--ink)">You press the Settings button</text><polyline points="230,56 230,92" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="230,92 224,82 236,82" fill="var(--ink)"/><rect x="8" y="92" width="444" height="212" rx="20" fill="var(--pane)"/><text x="26" y="120" font-size="16" fill="var(--soft)">The TV asks these, one after the other</text><rect x="24" y="134" width="412" height="70" rx="14" fill="var(--our)" stroke="var(--our)" stroke-width="1.5"/><text x="40" y="165" font-size="18" font-weight="600" fill="#000">Quick Menu</text><text x="40" y="186" font-size="16" fill="#000">Takes the press</text><rect x="24" y="220" width="412" height="68" rx="14" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 5"/><text x="40" y="250" font-size="18" font-weight="600" fill="var(--off)">LG’s menu</text><text x="40" y="271" font-size="16" fill="var(--off)">Is never asked</text><polyline points="436,169 446,169 446,366 437,366" fill="none" stroke="var(--our)" stroke-width="2"/><polygon points="437,366 447,360 447,372" fill="var(--our)"/><text x="424" y="327" font-size="16" fill="var(--our)" text-anchor="end">opens at once</text><rect x="24" y="340" width="412" height="70" rx="14" fill="var(--our)" stroke="var(--our)" stroke-width="1.5"/><text x="40" y="371" font-size="18" font-weight="600" fill="#000">Quick Menu opens</text><text x="40" y="392" font-size="16" fill="#000">Already loaded, out of sight</text><polyline points="120,410 120,486" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="120,486 114,476 126,476" fill="var(--ink)"/><text x="134" y="454" font-size="16" fill="var(--ink)" text-anchor="start">you close it</text><polyline points="330,486 330,411" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="330,411 324,421 336,421" fill="var(--ink)"/><text x="344" y="454" font-size="16" fill="var(--ink)" text-anchor="start">loads it again</text><rect x="24" y="486" width="412" height="100" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="522" font-size="18" font-weight="600" fill="var(--ink)">A small helper</text><text x="40" y="543" font-size="16" fill="var(--soft)">Loads the menu again after you close it,</text><text x="40" y="563" font-size="16" fill="var(--soft)">so it is ready before your next press.</text></svg>
+            <figcaption>You press, and Quick Menu is there. LG’s menu never hears of it.</figcaption>
+          </figure>
+          <figure>
+            <h4>With Glasshouse</h4>
+            <svg viewBox="7 0 446 640" role="img" aria-label="webOS 25 and older with Glasshouse: the TV asks Glasshouse first. Without a job for the button it passes the press on to Quick Menu. With a job, Glasshouse opens its own screen, until Quick Menu’s app takes the button back."><rect x="24" y="4" width="412" height="52" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="36" font-size="18" font-weight="600" fill="var(--ink)">You press the Settings button</text><polyline points="230,56 230,92" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="230,92 224,82 236,82" fill="var(--ink)"/><rect x="8" y="92" width="444" height="304" rx="20" fill="var(--pane)"/><text x="26" y="120" font-size="16" fill="var(--soft)">The TV asks these, one after the other</text><rect x="24" y="134" width="412" height="70" rx="14" fill="none" stroke="var(--gh)" stroke-width="1.5"/><text x="40" y="165" font-size="18" font-weight="600" fill="var(--gh)">Glasshouse</text><text x="40" y="186" font-size="16" fill="var(--soft)">Has it a job for this button?</text><polyline points="120,204 120,236" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="120,236 114,226 126,226" fill="var(--ink)"/><text x="134" y="225" font-size="16" fill="var(--ink)" text-anchor="start">no: passes it on</text><rect x="24" y="236" width="412" height="70" rx="14" fill="var(--our)" stroke="var(--our)" stroke-width="1.5"/><text x="40" y="267" font-size="18" font-weight="600" fill="#000">Quick Menu</text><text x="40" y="288" font-size="16" fill="#000">Takes the press</text><rect x="24" y="318" width="412" height="62" rx="14" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 5"/><text x="40" y="345" font-size="18" font-weight="600" fill="var(--off)">LG’s menu</text><text x="40" y="366" font-size="16" fill="var(--off)">Is never asked</text><polyline points="24,271 14,271 14,453 23,453" fill="none" stroke="var(--our)" stroke-width="2"/><polygon points="23,453 13,447 13,459" fill="var(--our)"/><polyline points="436,169 446,169 446,453 437,453" fill="none" stroke="var(--gh)" stroke-width="2"/><polygon points="437,453 447,447 447,459" fill="var(--gh)"/><text x="424" y="225" font-size="16" fill="var(--gh)" text-anchor="end">yes: opens its own</text><rect x="24" y="418" width="196" height="70" rx="14" fill="var(--our)" stroke="var(--our)" stroke-width="1.5"/><text x="40" y="449" font-size="18" font-weight="600" fill="#000">Quick Menu</text><text x="40" y="470" font-size="16" fill="#000">Already loaded</text><rect x="240" y="418" width="196" height="70" rx="14" fill="none" stroke="var(--gh)" stroke-width="1.5"/><text x="256" y="449" font-size="18" font-weight="600" fill="var(--gh)">Glasshouse</text><text x="256" y="470" font-size="16" fill="var(--soft)">What you chose</text><polyline points="338,560 338,489" fill="none" stroke="var(--our)" stroke-width="2" stroke-dasharray="6 5"/><polygon points="338,489 332,499 344,499" fill="var(--our)"/><text x="326" y="530" font-size="16" fill="var(--our)" text-anchor="end">clears the job</text><rect x="24" y="560" width="412" height="74" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="593" font-size="18" font-weight="600" fill="var(--ink)">Quick Menu app: “Settings button”</text><text x="40" y="614" font-size="16" fill="var(--soft)">You press OK, and Glasshouse lets go</text></svg>
+            <figcaption>Glasshouse is asked first. If it has nothing to do, Quick Menu opens.</figcaption>
+          </figure>
+      </div>
+      <div class="paths">
+        <div><h3>webOS 26</h3><p>LG’s menu is an app here. So Quick Menu lies in its place, and the button works as it always did.</p></div>
+          <figure>
+            <h4>Without Glasshouse</h4>
+            <svg viewBox="7 0 446 470" role="img" aria-label="webOS 26 without Glasshouse: the TV opens its quick settings app, and Quick Menu lies in its place."><rect x="24" y="4" width="412" height="52" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="36" font-size="18" font-weight="600" fill="var(--ink)">You press the Settings button</text><polyline points="230,56 230,108" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="230,108 224,98 236,98" fill="var(--ink)"/><rect x="24" y="108" width="412" height="70" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="139" font-size="18" font-weight="600" fill="var(--ink)">The TV</text><text x="40" y="160" font-size="16" fill="var(--soft)">Always opens LG’s quick settings</text><polyline points="230,178 230,226" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="230,226 224,216 236,216" fill="var(--ink)"/><text x="244" y="208" font-size="16" fill="var(--ink)" text-anchor="start">opens</text><rect x="8" y="226" width="444" height="232" rx="20" fill="var(--pane)"/><text x="26" y="254" font-size="16" fill="var(--soft)">The place of LG’s quick settings</text><rect x="24" y="268" width="412" height="70" rx="14" fill="var(--our)" stroke="var(--our)" stroke-width="1.5"/><text x="40" y="299" font-size="18" font-weight="600" fill="#000">Quick Menu</text><text x="40" y="320" font-size="16" fill="#000">Laid on top, stays loaded</text><rect x="24" y="354" width="412" height="86" rx="14" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 5"/><text x="40" y="383" font-size="18" font-weight="600" fill="var(--off)">LG’s quick settings</text><text x="40" y="404" font-size="16" fill="var(--off)">Still there underneath, unchanged.</text><text x="40" y="424" font-size="16" fill="var(--off)">Comes back if you remove Quick Menu</text></svg>
+            <figcaption>The TV thinks it opens LG’s menu. What you see is Quick Menu.</figcaption>
+          </figure>
+          <figure>
+            <h4>With Glasshouse</h4>
+            <svg viewBox="7 0 446 470" role="img" aria-label="webOS 26 with Glasshouse: the TV opens Quick Menu, unless Glasshouse changed the launcher to open its own settings bar. Quick Menu’s app can ask Glasshouse to undo that."><rect x="24" y="4" width="412" height="52" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="36" font-size="18" font-weight="600" fill="var(--ink)">You press the Settings button</text><polyline points="230,56 230,108" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="230,108 224,98 236,98" fill="var(--ink)"/><rect x="24" y="108" width="412" height="70" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="139" font-size="18" font-weight="600" fill="var(--ink)">The TV</text><text x="40" y="160" font-size="16" fill="var(--soft)">Did Glasshouse change what it opens?</text><polyline points="120,178 120,246" fill="none" stroke="var(--ink)" stroke-width="2"/><polygon points="120,246 114,236 126,236" fill="var(--ink)"/><text x="134" y="218" font-size="16" fill="var(--ink)" text-anchor="start">no</text><polyline points="340,178 340,246" fill="none" stroke="var(--gh)" stroke-width="2"/><polygon points="340,246 334,236 346,236" fill="var(--gh)"/><text x="354" y="218" font-size="16" fill="var(--gh)" text-anchor="start">yes</text><rect x="24" y="246" width="196" height="90" rx="14" fill="var(--our)" stroke="var(--our)" stroke-width="1.5"/><text x="40" y="277" font-size="18" font-weight="600" fill="#000">Quick Menu</text><text x="40" y="298" font-size="16" fill="#000">In the place of</text><text x="40" y="318" font-size="16" fill="#000">LG’s menu</text><rect x="240" y="246" width="196" height="90" rx="14" fill="none" stroke="var(--gh)" stroke-width="1.5"/><text x="256" y="277" font-size="18" font-weight="600" fill="var(--gh)">Glasshouse</text><text x="256" y="298" font-size="16" fill="var(--soft)">Its own</text><text x="256" y="318" font-size="16" fill="var(--soft)">settings bar</text><polyline points="338,392 338,337" fill="none" stroke="var(--our)" stroke-width="2" stroke-dasharray="6 5"/><polygon points="338,337 332,347 344,347" fill="var(--our)"/><text x="326" y="371" font-size="16" fill="var(--our)" text-anchor="end">undoes the change</text><rect x="24" y="392" width="412" height="74" rx="14" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="40" y="425" font-size="18" font-weight="600" fill="var(--ink)">Quick Menu app: “Settings button”</text><text x="40" y="446" font-size="16" fill="var(--soft)">You press OK, and Glasshouse lets go</text></svg>
+            <figcaption>If Glasshouse took the button, one press in the Quick Menu app brings it back.</figcaption>
+          </figure>
+      </div>
+    </div>
+  </section>
+
   <section id="tvs" data-scene="quick">
     <h2>Will it work on my TV?</h2>
     <p>Your TV has to be rooted, with <a href="https://github.com/webosbrew/webos-homebrew-channel">Homebrew Channel</a>. Not rooted yet? <a href="https://cani.rootmy.tv/">Check if yours can be</a>.</p>
@@ -114,6 +147,7 @@
       <caption>TVs it is known to work on</caption>
       <thead><tr><th scope="col">TV</th><th scope="col">webOS</th></tr></thead>
       <tbody id="known">
+        <tr><th scope="row">LG G6</th><td>26</td></tr>
         <tr><th scope="row">LG C6</th><td>26</td></tr>
         <tr><th scope="row">LG B6</th><td>26</td></tr>
         <tr><th scope="row">LG C5</th><td>26</td></tr>
@@ -133,7 +167,7 @@
         <tr><th scope="row">Quick menu and full panel</th><td>Yes</td><td>Yes</td></tr>
         <tr><th scope="row">Your own logos</th><td>Yes</td><td>Yes</td></tr>
         <tr><th scope="row">Themes</th><td>Yes</td><td>Not tested yet</td></tr>
-        <tr><th scope="row">Real FPS, Hz and signal info</th><td>Yes</td><td>No</td></tr>
+        <tr><th scope="row">Real FPS, Hz and signal info</th><td>Yes</td><td>From webOS 5, turned on in the menu</td></tr>
         <tr><th scope="row">Black screens, banner, home</th><td>Yes</td><td>No</td></tr>
         <tr><th scope="row">Install</th><td>With the remote</td><td>With the remote</td></tr>
       </tbody>
@@ -167,6 +201,6 @@
   </footer>
 </main>
 <script src="site/memory.js?2"></script>
-<script src="site/site.js?10"></script>
+<script src="site/site.js?12"></script>
 </body>
 </html>
