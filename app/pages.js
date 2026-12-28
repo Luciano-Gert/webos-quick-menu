@@ -151,6 +151,11 @@
   part('colorActive', ['color', 'tint', 'colorTemperature', 'colorGamut', 'dynamicColor', 'skinColor', 'grassColor', 'skyColor', 'whiteBalanceColorTemperature', 'whiteBalanceMethod',
     'wbPoint', 'wbRed', 'wbGreen', 'wbBlue', 'wbLuminance', 'colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance']);
   part('clarityActive', ['sharpness', 'truMotionMode', 'truMotionJudder', 'truMotionBlur', 'motionProOLED', 'motionPro', 'realCinema', 'superResolution', 'dolbyPrecisionDetail', 'noiseReduction', 'mpegNoiseReduction', 'smoothGradation']);
+  // Energy saving sets the brightness itself then: LG's menu has "Energy Saving" in the place of the number.
+  limit('picture', ['backlight'], ['energySaving'], function (v) { return v.energySaving === 'auto' || v.energySaving === 'max'; });
+  // LG shows these two only while TruMotion is left to the user. That one is kept per app, and read with its own row: nothing to ask here.
+  limit('picture', ['truMotionJudder', 'truMotionBlur'], [], function (v) { return v.truMotionMode !== undefined && v.truMotionMode !== 'user'; });
+  limit('picture', ['gammaLevel'], ['gamma'], function (v, d) { return v.gamma !== undefined && v.gamma !== 'mediumHavingLevel' || (d.gamma || {}).active === false; });
   // The single colours count only while "dynamicColor" leaves them to the user, on TVs where it can.
   limit('picture', ['colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance'], ['dynamicColor'], function (v, d) {
     return ((d.dynamicColor || {}).values || []).indexOf('user') >= 0 && v.dynamicColor !== 'user';

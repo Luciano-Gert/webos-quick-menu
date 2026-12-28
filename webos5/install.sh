@@ -36,8 +36,10 @@ hook() { [ "$1" = on ] || [ -s $KEYS ] || return 0; mkdir -p "$(dirname $KEYS)";
   node -e 'var a=process.argv,s=require("fs"),k=JSON.parse(s.readFileSync(a[1],"utf8")),o=k[a[2]];if(a[4]==="on")k[a[2]]={action:"launch",id:a[3]};else if(o&&o.id===a[3])delete k[a[2]];else process.exit();s.writeFileSync(a[1],JSON.stringify(k))' $KEYS $KEY $ID $1; }
 # LG Input Hook is only for a TV without the list of key.js, and next to Home Chooser, which stops working when somebody else changes that list.
 button() {
-  [ ! -d $APPS/org.webosbrew.homechooser ] && node $DATA/webos5/key.js on $ID $DATA/token $SCRIPT && { hook off; return 0; }
-  node $DATA/webos5/key.js off $SCRIPT; hook on; [ -d $APPS/org.webosbrew.inputhook ]
+  rm -f $DATA/state/button; WHY="Home Chooser is installed"
+  [ ! -d $APPS/org.webosbrew.homechooser ] && { WHY=$(node $DATA/webos5/key.js on $ID $DATA/token $SCRIPT) && { hook off; return 0; }; }
+  node $DATA/webos5/key.js off $SCRIPT; hook on; [ -d $APPS/org.webosbrew.inputhook ] || return 1
+  echo "with LG Input Hook, because ${WHY:-our script could not be written}" | tee $DATA/state/button | sed 's/^/Settings button: /; s/$/. If it does not open the menu, open LG Input Hook once/'
 }
 # SAM keeps the manifest of the first installation, so an update is a removal and an installation.
 install_app() {

@@ -799,6 +799,7 @@
     if (!arranging) return;
     if (lifted) lower();
     arranging = false; pulling = null; pulled = false;
+    gliding.splice(0).forEach(function (a) { a.cancel(); });   // at its place at once: the pieces of Liquid Glass are measured now
     $('#quick').classList.remove('arranging');
     var last = focus === freeRow && usable(placed).pop();   // from the free place, which goes, to the row above it
     if (last) setFocus(last.el);
@@ -810,6 +811,7 @@
   function listFor(e) { return e.parentNode === grid ? 'inputs' : placedIn; }
   function idsIn(which) { return which === 'inputs' ? shownInputs() : QUICK.list(own, which).slice(); }
   // Everything goes from where it was to its new place. The one that is carried stays larger on the way.
+  var gliding = [];
   function glide(change) {
     function all() { return [].concat([].slice.call(grid.children), placed.map(function (r) { return r.el; }), freeRow).filter(function (e) { return e.offsetHeight; }); }
     var was = all().map(function (e) { return { e: e, x: e.offsetLeft, y: e.offsetTop }; });
@@ -817,8 +819,9 @@
     was.forEach(function (w) {
       if (!w.e.offsetHeight) return;
       var x = w.x - w.e.offsetLeft, y = w.y - w.e.offsetTop, size = w.e === lifted ? ' scale(1.04)' : '';
-      if (x || y) w.e.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' + size }, { transform: 'translate(0,0)' + size }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (x || y) gliding.push(w.e.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' + size }, { transform: 'translate(0,0)' + size }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }));
     });
+    gliding = gliding.filter(function (a) { return a.playState !== 'finished'; });
   }
   function redraw(which) { if (which === 'inputs') drawInputs(); else drawRows(); updateAll(); }
   function carry(to) {
@@ -1066,6 +1069,10 @@
   function updateAll() {
     if (scene() !== placedIn) drawRows();
     visibleRows().forEach(function (r) { r.update(); });   // the others are drawn when they come on screen
+    // A big row keeps other distances to a row above it than to the inputs or another big one
+    if (mode !== 'full') placed.filter(function (r) { return !r.el.hidden; }).forEach(function (r, i, all) {
+      if (r.spec.big) { r.el.classList.toggle('below', i > 0 && !all[i - 1].spec.big); r.el.classList.toggle('last', i === all.length - 1); }
+    });
     if (mode === 'full') drawHead(); else drawView();
     drawList(); keepFocus(); drawHelp();
   }

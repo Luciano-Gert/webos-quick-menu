@@ -25,7 +25,9 @@
 .theme-liquid #quick .big .track{width:400px}
 .theme-liquid #quick .row{height:60px}
 .theme-liquid #quick .row.big{height:84px;margin:4px 0 40px;padding-bottom:24px;border-width:0;border-radius:22px}
+.theme-liquid #quick .row.big.below{margin-top:40px}
 .theme-liquid .rule{height:36px}
+.theme-liquid .foot{height:40px}
 .theme-liquid #line,.theme-liquid #about{margin-bottom:8px}
 .theme-liquid #quick .head{margin-top:11px}
 .theme-liquid #rail{padding:11px 0 11px 11px}
@@ -47,6 +49,7 @@
 .theme-liquid #quick.arranging{padding:0 23px}
 .theme-liquid .arranging #bar{margin:8px 0 0;padding:0}
 .theme-liquid .arranging #inputs{margin:0 0 -8px}
+.theme-liquid #quick.arranging .row.big.last{margin-bottom:4px}
 .theme-liquid .arranging .done{margin-right:0;background:var(--plate)}
 .theme-liquid .arranging #main .input.focus{box-shadow:inset 0 0 0 3px var(--fg)}
 .theme-liquid .arranging #main .free:not(.focus){box-shadow:inset 0 0 0 2px var(--bars)}
