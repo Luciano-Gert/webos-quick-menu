@@ -300,6 +300,8 @@
     screenOff: function () { return call('com.webos.service.tvpower/power/turnOffScreen'); },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },
+    // Tells when the TV brings this page's window up or puts it away. Not in a browser, where that is only a change of tabs.
+    shown: function (each) { if (sys) document.addEventListener('visibilitychange', function () { each(!document.hidden); }); },
     hide: function () { if (sys && sys.hide) sys.hide(); },
     close: function () { if (Bridge) root.close(); }
   };

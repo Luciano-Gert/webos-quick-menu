@@ -1365,10 +1365,19 @@
   document.addEventListener('wheel', function (e) { if (opened) move(0, e.deltaY > 0 ? 1 : -1); });
 
   // The Settings button launches the app again while it is loaded: it opens or closes the menu.
+  // The gear on LG's home screen only brings the window up, and the page is not told. Left closed, that window would be
+  // invisible and still take every press. After the Settings button the window is up a few milliseconds before the page is
+  // told, so that is waited for. Told only after the wait, it is still the same press, and does not close the menu again.
+  var WAKE = 150, LATE = 500, waking = 0, wokeAt = 0;
+  TV.shown(function (up) {
+    clearTimeout(waking);
+    if (up && !opened) waking = setTimeout(function () { if (!opened) { wokeAt = Date.now(); open(); } }, WAKE);
+  });
   document.addEventListener('webOSRelaunch', function (e) {
-    var p = (e && e.detail) || {};
+    var p = (e && e.detail) || {}, late = Date.now() - wokeAt < LATE;
     if (p.preload) return;
-    if (opened) close(); else open(p.view);
+    clearTimeout(waking); wokeAt = 0;
+    if (!opened || (late && p.view)) open(p.view); else if (!late) close();
   });
 
   inputs = seen.inputs || []; region = seen.region || {};
