@@ -1440,15 +1440,23 @@
 
   // The Settings button launches the app, also while it is loaded: it opens or closes the menu. On older TVs each press has a
   // number, and can come twice. One that comes when the page is already going away is left to the next page.
-  var last = 0, at = 0, over = false;
+  // The gear on LG's home screen only brings the window up, and the page is not told. Left closed, that window would be
+  // invisible and still take every press. After the Settings button the window is up a few milliseconds before the page is
+  // told, so that is waited for. Told only after the wait, it is still the same press, and does not close the menu again.
+  var last = 0, at = 0, over = false, WAKE = 150, LATE = 500, waking = 0, wokeAt = 0;
   function pressed(p) {
-    var again = p.press ? p.press === last : cfg.residency === 'close' && Date.now() - at < 300;
+    var again = p.press ? p.press === last : cfg.residency === 'close' && Date.now() - at < 300, late = Date.now() - wokeAt < LATE;
     if (p.preload || over || again) return;
+    clearTimeout(waking); wokeAt = 0;
     last = p.press || 0; at = Date.now();
     TV.arrived(last);
-    if (opened) close(); else open(p.view);
+    if (!opened || (late && p.view)) open(p.view); else if (!late) close();
   }
   document.addEventListener('webOSRelaunch', function (e) { pressed((e && e.detail) || {}); });
+  if (cfg.residency !== 'close') TV.shown(function (up) {
+    clearTimeout(waking);
+    if (up && !opened) waking = setTimeout(function () { if (!opened) { wokeAt = Date.now(); open(); } }, WAKE);
+  });
   // Something else came up over it, such as the home: the next press has to open the menu, not close it
   if (cfg.residency === 'close') document.addEventListener('visibilitychange', function () { if (document.hidden) close(); });
 
