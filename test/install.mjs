@@ -10,6 +10,13 @@ const env={...process.env,PATH:T+'/bin:'+process.env.PATH}, sh=(...a)=>{const r=
 let out=sh(P+'/install.sh','no-glasshouse'); ok('installs',/menu: on/.test(out)&&/splash on/.test(out)&&whole()&&read(ROOT+'/VERSION')===read(P+'/VERSION'),out);
 put(MINE+'HDMI_1.png','my logo'); put(MINE+'memory.js','my memory'); const safe=()=>read(MINE+'HDMI_1.png')==='my logo'&&read(MINE+'memory.js')==='my memory';
 out=sh(P+'/install.sh','no-glasshouse'); ok('an update keeps the logos and the memory',safe()&&whole(),out);
+{ // "Check for updates": the same parts, the logos and the memory stay, and the TV says how it went
+  const toasts=()=>read(T+'/said').split('\n').filter(l=>/createToast/.test(l)), stub=read(T+'/bin/luna-send'); bin('luna-send',`echo "$*" >> ${T}/said; echo '{"returnValue":true,"type":"web"}'`); put(MINE+'inputs.js','window.MENU_MINE = {};');
+  for(const parts of ['menu','menu splash banner alone','splash menu']){ put(ROOT+'/state/parts',parts.split(' ').join('\n')+'\n'); put(ROOT+'/VERSION','0.9\n'); fs.rmSync(T+'/said',{force:true}); sh(P+'/install.sh','updating','It is done','No');
+    ok('updated with the same parts: '+parts,read(ROOT+'/VERSION')===read(P+'/VERSION')&&read(ROOT+'/state/parts').trim().split('\n').join(' ')===parts&&safe()&&/MENU_MINE/.test(read(MINE+'inputs.js'))&&whole(),[read(ROOT+'/state/parts')]); ok('and says so',toasts().length===1&&/"message":"It is done"/.test(toasts()[0]),toasts()); }
+  put(T+'/refuse',''); fs.rmSync(T+'/said',{force:true}); sh(P+'/install.sh','updating','It is done','No'); ok('the menu does not come up: that is said, and nothing is lost',/"message":"No"/.test(toasts().join())&&safe(),toasts()); fs.rmSync(T+'/refuse');
+  out=sh(P+'/install.sh','update','a','b'); ok('the menu does not wait for it',out==='started\n',out); fs.renameSync(ROOT+'/state/parts',ROOT+'/state/p'); out=sh(P+'/install.sh','update','a','b'); ok('not without the menu',out==='not installed\n',out); fs.renameSync(ROOT+'/state/p',ROOT+'/state/parts');
+  put(T+'/bin/luna-send',stub,0o755); fs.rmSync(MINE+'inputs.js'); sh(P+'/install.sh','no-glasshouse'); }
 // The power goes out at every step of an update: after the TV has started again, and after another try, everything is there.
 const CMDS=['mv','cp','rm','mkdir'], cut=n=>{ // every file command counts, and mv counts each thing it moves
   for(const b of CMDS)bin(b,`step() { n=$(($(cat ${T}/count)+1)); echo $n > ${T}/count; [ $n -gt $(cat ${T}/limit) ] && { kill -9 $PPID; exit 1; }; }\n`+(b==='mv'?'for last; do :; done; r=0; for a; do case "$a" in -*|"$last") ;; *) step; /bin/mv "$a" "$last" || r=1 ;; esac; done; exit $r':`step; exec /bin/${b} "$@"`));

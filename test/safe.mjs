@@ -1,7 +1,7 @@
 // Opening the menu and visiting every row must never change a setting.
 import {ok, browser, tv, load, done} from './setup.mjs';
 const b=await browser();
-const p=await tv(b); await load(p,400);
+const p=await tv(b); await p.addInitScript(()=>{localStorage.quickMenu='{"ambient":"on"}'}); await load(p,400);   // with the pages that are off by default
 const press=k=>p.keyboard.press(k), foc=()=>p.evaluate(()=>document.querySelector('.focus').className), writes=()=>p.evaluate(()=>DEMO.calls.filter(x=>/^(set|reset|connect|disconnect|delete|launch|reboot|turnOff)/.test(x[0].split('/').pop())));
 const before=await p.evaluate(()=>JSON.stringify(DEMO.settings));
 for(let i=0;i<12&&!/gear/.test(await foc());i++)await press('ArrowDown'); await press('Enter'); await p.waitForTimeout(200);

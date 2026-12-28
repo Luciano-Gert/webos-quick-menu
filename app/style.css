@@ -7,6 +7,7 @@
 html,body{width:1920px;height:1080px;overflow:hidden;background:transparent}
 body{font-family:Manrope,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;cursor:default;-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
+.still body{cursor:none}
 svg{flex:none;display:block}
 
 /* The Home is black as well: dim it so the panel stands out. Video is never dimmed. */
@@ -63,7 +64,7 @@ svg{flex:none;display:block}
 .pinned .name::after{content:'';display:inline-block;width:8px;height:8px;margin:0 0 4px 12px;border-radius:50%;background:var(--dim)}
 .ctl{flex:none;display:flex;align-items:center;justify-content:flex-end;color:var(--dim);margin-left:14px}
 .focus .ctl{color:var(--fg)}
-.row.gap{margin-top:16px}
+.row:not([hidden])~.row.gap{margin-top:16px}   /* not above the first one */
 /* A network's band follows its name; a long name is cut, never the band */
 .act-net .name{flex:0 1 auto}
 .act-net .ctl{flex:1 0 auto}

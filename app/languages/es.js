@@ -1,12 +1,9 @@
 TEXTS.es = {
   names: {
-    ambient: "Luz ambiental", ambientHost: "Dirección WLED", ambientStatus: "Estado del controlador",
-    ambientHyperHDR: "Controlar HyperHDR", ambientPower: "Luces", ambientMode: "Modo de luz",
-    ambientBrightness: "Brillo LED", ambientPreset: "Preajuste WLED", ambientColor: "Color fijo",
-    ambientConnect: "Sin configurar", ambientInvalid: "Introduce una IPv4 privada", ambientRefresh: "Comprobar conexión",
-    ambientBusy: "Aplicando…", ambientReady: "Conectado", ambientError: "Error al cambiar",
-    ambientCustom: "Personalizado", ambientNoPreset: "Sin preajuste", ambientLive: "TV en vivo",
-    ambientManual: "Manual",
+    signal: 'Señal y FPS', updates: 'Buscar actualizaciones', ambient: 'Luz ambiental', netSearch: 'Buscar redes', pointer: 'Puntero en este menú',
+    ambientPower: 'Tira LED', ambientHost: 'Dirección WLED', ambientStatus: 'Estado del controlador', ambientHyperHDR: 'Controlar HyperHDR', ambientMode: 'Modo de luz', ambientBrightness: 'Brillo LED',
+    ambientPreset: 'Preajuste WLED', ambientColor: 'Color fijo', ambientConnect: 'Sin configurar', ambientInvalid: 'Introduce una IPv4 privada', ambientBusy: 'Aplicando…', ambientError: 'Error al cambiar',
+    ambientNoPreset: 'Sin preajuste',
     picture: 'Imagen', tone: 'Tono y color', motion: 'Movimiento y ruido', gaming: 'Juegos', sound: 'Sonido', tv: 'TV', menu: 'Este menú',
     calibration: 'Calibración', network: 'Red', info: 'Información', openLg: 'Abrir ajustes de LG', shrink: 'Reducir al ajustar', tvInfo: 'Datos de la TV en el menú', rooted: 'Con root', notRooted: 'Sin root',
     whiteBalanceColorTemperature: 'Punto blanco', whiteBalanceMethod: 'Balance de blancos', wbPoint: 'Nivel', wbRed: 'Rojo', wbGreen: 'Verde', wbBlue: 'Azul', wbLuminance: 'Luminancia',
@@ -34,9 +31,11 @@ TEXTS.es = {
     darkAreas: 'Sombras', light: 'Brillo', delay: 'Latencia', fpsShown: 'Contador FPS', tones: 'Mapeo de tonos', lowLatency: 'Baja latencia'
   },
   help: {
-    ambientHost: "Introduce la IP local de WLED. Déjala vacía para desconectar.", ambientStatus: "OK vuelve a comprobar el controlador.", ambientHyperHDR: "Opcional: detiene o inicia la salida LED del TV en el puerto 8090.",
-    ambientPower: "Enciende o apaga la tira LED.", ambientMode: "TV en vivo acepta la captura; Manual ignora los datos en vivo hasta volver.", ambientBrightness: "Brillo WLED; la salida en vivo puede usar su propio brillo.",
-    ambientPreset: "Elige un efecto o preajuste WLED guardado.", ambientColor: "Elige un color fijo; cambia a Manual.",
+    signal: 'Resolución, HDR y VRR abajo, FPS reales al jugar.', updates: 'Solo busca cuando pulsas OK.', updateNow: 'Versión {n} disponible. Tus ajustes y logos se conservan.', updating: 'Deja el menú abierto hasta que se cierre solo.', ambient: 'Añade una página para luces LED tras la TV (WLED).',
+    netSearch: 'La búsqueda puede interrumpir Dolby Atmos FlexConnect.', pointer: 'Apagado: solo los botones del mando mueven la selección.',
+    ambientHost: 'La dirección IP de WLED. Vacía: desconectado.', ambientStatus: 'OK vuelve a comprobar el controlador.', ambientHyperHDR: 'Detiene e inicia la salida LED de HyperHDR.',
+    ambientPower: 'Enciende o apaga la tira LED.', ambientMode: 'Manual ignora la captura hasta volver a TV en vivo.', ambientBrightness: 'La captura puede usar su propio brillo.',
+    ambientPreset: 'Elige un efecto o preajuste WLED guardado.', ambientColor: 'Elige un color fijo; cambia a Manual.',
     pictureMode: 'El punto de partida de todo lo de abajo.', brightness: 'Muy alto, el negro se ve gris; muy bajo, oculta detalles.', colorTemperature: 'Negativo es más cálido, positivo es más frío.',
     hdrDynamicToneMapping: 'HGIG: decide la consola. Encendido: ajusta cada escena.', energySaving: 'Oscurece la pantalla para gastar menos.', filmMakerMode: 'Se activa solo cuando una película lo pide.',
     peakBrightness: 'Hace que los puntos de luz brillen más que el resto.', dynamicContrast: 'Cambia el contraste en cada escena.', gamma: 'Los valores altos oscurecen los tonos medios.', colorGamut: 'Auto sigue lo que envía el dispositivo.',
@@ -59,13 +58,14 @@ TEXTS.es = {
   short: { realCinema: 'Cine real', simplinkEnable: 'CEC', whiteBalanceMethod: 'Bal. blancos', colorTemperature: 'Temp. de color', hdrDynamicToneMapping: 'Tonos HDR', color: 'Intensidad', energySaving: 'Ahorro', eyeComfortMode: 'Menos luz azul', wolwowlOnOff: 'Encendido red', gammaLevel: 'Ajuste gamma', nearBlackDetail: 'Detalle negros', filmMakerMode: 'Filmmaker', dynamicContrast: 'Contraste din.', expressionEnhancer: 'Expresión', colorGamut: 'Gama', dynamicColor: 'Color din.', truMotionJudder: 'Saltos', truMotionBlur: 'Desenfoque', superResolution: 'Superresol.', noiseReduction: 'Ruido', mpegNoiseReduction: 'Ruido MPEG', smoothGradation: 'Degradado', arcPerApp: 'Aspecto', soundOutput: 'Salida', autoVolume: 'Volumen auto', tvSetupConfiguration: 'Colocación', volumeControl: 'Paso volumen', inputAudioFormat: 'Audio HDMI', avSync: 'Sincr. labial', avSyncSpeaker: 'Retardo', tvPowerSound: 'Tono inicial', gameOptimizationPort: 'Opt. juegos', inputOptimization: 'Latencia', enableALLM: 'Baja latencia', qmsVrr: 'Cambio rápido', enableQFT: 'Cuadros ráp.', freesync: 'FreeSync', blackStabilizer: 'Estab. negros', whiteStabilizer: 'Estab. blancos', darkMode: 'Sala oscura', fpsCounter: 'Contador FPS', screenShift: 'Mover pantalla', logoLuminanceAdjust: 'Atenuar logos', screenSaverTimer: 'Salvapantallas', autoOff15Min: 'Sin señal', lgLogoDisplay: 'Logo LG', pointerSpeed: 'Vel. puntero', pointerSize: 'Tam. puntero' },
   hold: 'Mantén OK para añadirlo al menú rápido', unhold: 'Mantén OK para quitarlo del menú rápido',
   values: {
-    off: 'Apagado', on: 'Encendido', low: 'Bajo', medium: 'Medio', high: 'Alto', min: 'Mínimo', med: 'Medio', max: 'Máximo', user: 'Usuario', standard: 'Estándar', light: 'Leve', strong: 'Fuerte',
+    newest: 'Al día', off: 'Apagado', on: 'Encendido', low: 'Bajo', medium: 'Medio', high: 'Alto', min: 'Mínimo', med: 'Medio', max: 'Máximo', user: 'Usuario', standard: 'Estándar', light: 'Leve', strong: 'Fuerte',
     slow: 'Lenta', fast: 'Rápida', 'very slow': 'Muy lenta', small: 'Pequeño', large: 'Grande', level1: 'Nivel 1', level2: 'Nivel 2', native: 'Nativo', dynamic: 'Dinámico', detail: 'Detalle', highlight: 'Brillo',
     passThrough: 'Sin cambios', topLeft: 'Arriba, izq.', topRight: 'Arriba, der.', bottomLeft: 'Abajo, izq.', bottomRight: 'Abajo, der.', stand: 'Soporte', wall_mount: 'Pared',
     tv_speaker: 'Altavoces TV', external_optical: 'Óptica', headphone: 'Auriculares', tv_speaker_headphone: 'TV + auriculares',
     tv_external_speaker: 'TV + óptica', lineout: 'Salida de línea', mobile_phone: 'Teléfono'
   },
   by: {
+    ambientMode: { live: 'TV en vivo', manual: 'Manual' }, ambientColor: { custom: 'Personalizado', warm: 'Blanco cálido', neutral: 'Blanco', red: 'Rojo', green: 'Verde', blue: 'Azul', purple: 'Violeta' },
     pictureMode: { personalized: 'Personalizado', vivid: 'Vivo', standard: 'Estándar', normal: 'Estándar', cinema: 'Cine', cinemaBright: 'Cine en casa', cinemaHome: 'Cine en casa', sports: 'Deportes', game: 'Optimizar juegos', photo: 'Foto', expert1: 'ISF Claro', expert2: 'ISF Oscuro' },
     soundMode: { personalized: 'Personalizado', aiSoundPlus: 'Sonido IA Pro+', aiSound: 'Sonido IA', aiSound_soundbar: 'Sonido IA', movie: 'Cine', news: 'Voz clara Pro', newsHigh: 'Voz clara Pro+', sports: 'Deportes', music: 'Música', game: 'Optimizar juegos', custom: 'A medida', customEq: 'EQ a medida' },
     truMotionMode: { cinemaClear: 'Cine', natural: 'Natural', smooth: 'Suave', clear: 'Nítido' }, inputOptimization: { auto: 'Estándar', on: 'Turbo' }, volumeControl: { low: 'Pequeño', high: 'Grande' },

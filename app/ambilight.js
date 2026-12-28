@@ -84,6 +84,97 @@
     }
     return { get: get, presets: getPresets, write: write };
   }
-  var api = { address: address, parseState: parseState, presets: presets, client: client, colors: Object.keys(COLORS) };
+  /* What the menu has of it: vals.ambient, and the rows that are not a setting. "Ambient lighting" in This menu is its switch: while
+     that is off, nothing here runs and nothing on the network is asked. While it is on, the strip is asked on its page, and when the
+     menu opens with one of its settings in the quick menu. What it said last is shown at once, and nothing is changed before it was
+     asked again: see when. */
+  function page(menu) {
+    var own = menu.own, last = menu.seen.ambient = menu.seen.ambient || {};
+    function on() { return own.ambient === 'on'; }
+    var now = menu.vals.ambient = {}, d = menu.desc.ambient = { ambientHyperHDR: menu.choice(['on', 'off']), ambientPower: menu.choice(['on', 'off']), ambientMode: menu.choice(['live', 'manual']),
+      ambientBrightness: { visible: true, active: true, min: 1, max: 100 }, ambientPreset: menu.choice(['0']), ambientColor: menu.choice(['custom'].concat(Object.keys(COLORS))) };
+    var host = 0, reading = null, work = null, next = null, fresh = false, status = 'searching';   // host: goes up with each new address
+    own.ambientHost = address(own.ambientHost);
+    own.ambientHyperHDR = own.ambientHyperHDR === 'on' ? 'on' : 'off';
+    own.ambientMode = own.ambientMode === 'manual' ? 'manual' : 'live';
+    function there() { return on() && !!own.ambientHost; }
+    function strip() { return client(own.ambientHost, own.ambientHyperHDR === 'on'); }
+    function take(state, presets) {
+      if (presets) last.presets = presets;
+      last.strip = state;
+      var s = state || {}, p = last.presets || {}, all = Object.keys(p).sort(function (a, b) { return a - b; });
+      now.ambientHyperHDR = own.ambientHyperHDR; d.ambientHyperHDR.visible = !!own.ambientHost;
+      now.ambientPower = state ? s.on ? 'on' : 'off' : undefined;
+      now.ambientMode = s.mode; now.ambientBrightness = s.brightness; now.ambientColor = s.color;
+      d.ambientPreset.values = ['0'].concat(all); now.ambientPreset = state && all.length ? p[s.preset] ? s.preset : '0' : undefined;
+    }
+    function read() {
+      if (!there()) return Promise.resolve();
+      if (work || reading) return work || reading;
+      var mine = host, c = strip();
+      if (!last.strip) status = 'searching';
+      return reading = Promise.all([c.get(), c.presets().catch(function () { return null; })]).then(function (r) {
+        if (mine === host) { take(r[0], r[1]); status = 'connected'; fresh = true; }
+      }, function () {
+        if (mine === host) { take(null); status = 'offline'; }
+      }).then(function () { if (mine === host) reading = null; menu.changed(); });
+    }
+    // One change at a time. Of a brightness that is held down only the latest value waits; anything else waits for its turn.
+    function write(k, v) {
+      if (k === 'ambientHyperHDR') { own[k] = now[k] = v; menu.save(); return menu.changed(); }
+      if (!there() || now[k] === undefined || (k === 'ambientPreset' && v === '0') || (k === 'ambientColor' && v === 'custom')) return;
+      if (work) {
+        if (k === 'ambientBrightness') { next = now[k] = v; menu.changed(); } else work.then(function () { write(k, v); });
+        return;
+      }
+      var c = strip(), mine = host, bright = k === 'ambientBrightness' ? v : null, mode = now.ambientPower === 'on' ? now.ambientMode : own.ambientMode;
+      var wanted = k === 'ambientMode' ? v : k === 'ambientPreset' || k === 'ambientColor' ? 'manual' : mode;
+      now[k] = v; status = 'ambientBusy';
+      function send(key, value) {
+        if (key === 'ambientBrightness') bright = value;
+        return c.write(key, value, mode).then(check);
+      }
+      function check() {
+        if (next !== null) { var n = next; next = null; return send('ambientBrightness', n); }
+        return c.get().then(function (s) {
+          if (next !== null) return check();
+          // Asked for and not done: a capture can keep a brightness of its own, for example. What it is now is shown.
+          var right = k === 'ambientPower' ? s.on === (v === 'on') && (v !== 'on' || s.mode === mode) : k === 'ambientMode' ? s.on && s.mode === v
+            : k === 'ambientPreset' ? s.mode === 'manual' && s.preset === v : k === 'ambientColor' ? s.on && s.mode === 'manual' && s.color === v : true;
+          if (mine === host) { take(s); status = right && (bright === null || Math.abs(s.brightness - bright) < 2) ? 'connected' : 'ambientError'; }
+          if (right) { own.ambientMode = wanted; menu.save(); }
+        });
+      }
+      work = send(k, v).catch(function () {
+        return c.get().then(function (s) { if (mine === host) { take(s); status = 'ambientError'; } }, function () { if (mine === host) { take(null); status = 'offline'; } });
+      }).then(function () { work = next = null; menu.changed(); });
+      menu.changed();
+    }
+    function edit(row) {
+      menu.view(row, Labels.name('ambientHost'), Labels.help('ambientHost'));
+      var f = menu.field('192.168.0.100', own.ambientHost, go);
+      menu.option(Labels.name('save'), go);
+      function go() {
+        var typed = f.input.value.trim(), a = address(typed);
+        if (typed && !a) { menu.note(Labels.name('ambientInvalid')); return menu.focus(f); }
+        own.ambientHost = a; host++; reading = null; fresh = false; delete last.presets; take(null); menu.save(); menu.closeList(); read(); menu.changed();
+      }
+      menu.focus(f);
+    }
+    take(own.ambientHost ? last.strip : null);
+    function word(s) { return menu.plain(s); }
+    return {
+      on: on, read: read, write: write, pending: function () { return work; },
+      readPinned: function () { return own.pins.some(function (p) { return /^ambient\./.test(p); }) && read(); },
+      stale: function () { fresh = false; },   // the menu opens
+      when: function (k, action) { if (fresh || k === 'ambientHyperHDR') action(); else read().then(function () { if (fresh) action(); }); },
+      word: function (k, v) { return k === 'ambientPreset' ? (last.presets || {})[v] || Labels.name('ambientNoPreset') : Labels.value(k, v); },
+      acts: {
+        ambientHost: { show: function () { return word(own.ambientHost || Labels.name('ambientConnect')); }, press: function (s, row) { edit(row); } },
+        ambientStatus: { show: function () { return own.ambientHost ? word(Labels.name(status)) : null; }, press: read }
+      }
+    };
+  }
+  var api = { page: page, address: address, parseState: parseState, presets: presets, client: client, colors: Object.keys(COLORS) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Ambilight = api;
 })(typeof window !== 'undefined' ? window : this);

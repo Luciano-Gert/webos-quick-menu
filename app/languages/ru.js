@@ -1,12 +1,9 @@
 TEXTS.ru = {
   names: {
-    ambient: "Фоновая подсветка", ambientHost: "Адрес WLED", ambientStatus: "Состояние контроллера",
-    ambientHyperHDR: "Управление HyperHDR", ambientPower: "Подсветка", ambientMode: "Режим подсветки",
-    ambientBrightness: "Яркость LED", ambientPreset: "Пресет WLED", ambientColor: "Постоянный цвет",
-    ambientConnect: "Не настроено", ambientInvalid: "Введите частный адрес IPv4", ambientRefresh: "Проверить связь",
-    ambientBusy: "Применение…", ambientReady: "Подключено", ambientError: "Не удалось изменить",
-    ambientCustom: "Свой", ambientNoPreset: "Нет пресета", ambientLive: "Цвета экрана",
-    ambientManual: "Вручную",
+    signal: 'Сигнал и FPS', updates: 'Проверить обновления', ambient: 'Фоновая подсветка', netSearch: 'Искать сети', pointer: 'Указатель в этом меню',
+    ambientPower: 'Лента LED', ambientHost: 'Адрес WLED', ambientStatus: 'Состояние контроллера', ambientHyperHDR: 'Управление HyperHDR', ambientMode: 'Режим подсветки', ambientBrightness: 'Яркость LED',
+    ambientPreset: 'Пресет WLED', ambientColor: 'Постоянный цвет', ambientConnect: 'Не настроено', ambientInvalid: 'Введите частный адрес IPv4', ambientBusy: 'Применение…', ambientError: 'Не удалось изменить',
+    ambientNoPreset: 'Нет пресета',
     picture: 'Изображение', tone: 'Тон и цвет', motion: 'Движение и шум', gaming: 'Игры', sound: 'Звук', tv: 'Телевизор', menu: 'Настройки меню',
     calibration: 'Калибровка', network: 'Сеть', info: 'Сведения', openLg: 'Открыть настройки LG', shrink: 'Свернуть при настройке', tvInfo: 'Данные ТВ в быстром меню', rooted: 'Есть root', notRooted: 'Нет root',
     whiteBalanceColorTemperature: 'Точка белого', whiteBalanceMethod: 'Баланс белого', wbPoint: 'Уровень', wbRed: 'Красный', wbGreen: 'Зелёный', wbBlue: 'Синий', wbLuminance: 'Яркость',
@@ -35,9 +32,10 @@ TEXTS.ru = {
     darkAreas: 'Тени', light: 'Яркость', delay: 'Задержка', fpsShown: 'FPS', tones: 'Тоны HDR', lowLatency: 'ALLM'
   },
   help: {
-    ambientHost: "Введите локальный IP WLED. Оставьте поле пустым для отключения.", ambientStatus: "OK повторно проверяет контроллер.", ambientHyperHDR: "Необязательно: остановка или запуск LED-выхода ТВ на порту 8090.",
-    ambientPower: "Включить или выключить ленту LED.", ambientMode: "Цвета экрана принимают захват; ручной режим игнорирует поток до переключения.", ambientBrightness: "Яркость WLED; поток может использовать свою яркость.",
-    ambientPreset: "Выберите сохранённый эффект или пресет WLED.", ambientColor: "Выберите постоянный цвет; включится ручной режим.",
+    signal: 'Внизу разрешение, HDR и VRR, в играх FPS.', updates: 'Проверяет только по нажатию OK.', updateNow: 'Версия {n}: настройки и логотипы сохранятся.', updating: 'Не закрывайте меню, оно закроется само.', ambient: 'Добавляет страницу для LED-ленты за ТВ (WLED).',
+    netSearch: 'Поиск может прервать Dolby Atmos FlexConnect.', pointer: 'Выкл.: выбор меняют только кнопки пульта.', ambientHost: 'IP-адрес WLED. Пусто: отключено.', ambientStatus: 'OK повторно проверяет контроллер.',
+    ambientHyperHDR: 'Останавливает и запускает LED-выход HyperHDR.', ambientPower: 'Включить или выключить ленту LED.', ambientMode: '«Вручную» не слушает захват экрана.',
+    ambientBrightness: 'Захват экрана может иметь свою яркость.', ambientPreset: 'Выберите сохранённый эффект или пресет WLED.', ambientColor: 'Выберите постоянный цвет; включится ручной режим.',
     pictureMode: 'От режима зависят все настройки ниже.', brightness: 'Слишком низкий уровень скроет детали в тенях.',
     colorTemperature: 'Минус делает цвета теплее, плюс — холоднее.',
     hdrDynamicToneMapping: 'HGiG — на консоли, «Вкл.» — для каждой сцены.', energySaving: 'Снижает яркость экрана для экономии энергии.',
@@ -64,7 +62,7 @@ TEXTS.ru = {
     theme: 'Чёрная тема гасит пиксели OLED, стекло прозрачно.', themeStyle: 'Вариант оформления темы.', slowLook: 'Возможны задержки из-за перерисовки видео.', blur: 'Степень размытия изображения за меню.', bend: 'Как сильно края меню искажают изображение.',
     themeColor: 'Цвет всего меню.', transparency: 'Насколько хорошо видно изображение за меню.', side: 'С какой стороны экрана появляется меню.', attached: 'Убирает отступ от края экрана.', menuBrightness: 'Яркость белого цвета в меню.', brightnessStep: 'Изменение яркости OLED за одно нажатие.'
   },
-  short: {
+  short: { ambientMode: 'Режим LED',
     colorGamut: 'Охват', fpsCounter: 'FPS', colorTemperature: 'Температура', wolwowlOnOff: 'Вкл. по сети', eyeComfortMode: 'Меньше синего', energySaving: 'Экономия', filmMakerMode: 'Авто Filmmaker',
     peakBrightness: 'Пик яркости', dynamicContrast: 'Дин. контраст', expressionEnhancer: 'Усиление', gammaLevel: 'Гамма', dynamicColor: 'Дин. цвет', hdrDynamicToneMapping: 'Тоны HDR',
     truMotionJudder: 'Дрожание', truMotionBlur: 'Размытие', superResolution: 'Сверхразр.', noiseReduction: 'Шумы', mpegNoiseReduction: 'Шумы MPEG', smoothGradation: 'Градиенты', arcPerApp: 'Формат',
@@ -74,7 +72,7 @@ TEXTS.ru = {
   },
   hold: 'Удерживайте OK, чтобы добавить в быстрое меню', unhold: 'Удерживайте OK, чтобы убрать из быстрого меню',
   values: {
-    off: 'Выкл.', on: 'Вкл.', auto: 'Авто', low: 'Низкий', medium: 'Средний', high: 'Высокий', min: 'Минимум', med: 'Среднее', max: 'Максимум', user: 'Свой', standard: 'Стандарт', normal: 'Обычная',
+    newest: 'Актуально', off: 'Выкл.', on: 'Вкл.', auto: 'Авто', low: 'Низкий', medium: 'Средний', high: 'Высокий', min: 'Минимум', med: 'Среднее', max: 'Максимум', user: 'Свой', standard: 'Стандарт', normal: 'Обычная',
     light: 'Слабое', strong: 'Сильное', slow: 'Низкая', fast: 'Высокая', 'very slow': 'Очень низкая', small: 'Малый', large: 'Большой', level1: 'Уровень 1', level2: 'Уровень 2', original: 'Исходный',
     native: 'Собственный', dynamic: 'Динамический', detail: 'Детали', highlight: 'Яркость', passThrough: 'Сквозной',
     topLeft: 'Слева вверху', topRight: 'Справа вверху', bottomLeft: 'Слева внизу', bottomRight: 'Справа внизу', stand: 'На подставке', wall_mount: 'На стене',
@@ -82,6 +80,7 @@ TEXTS.ru = {
     tv_external_speaker: 'ТВ + оптика', tv_speaker_external_arc: 'ТВ + HDMI ARC', tv_speaker_wow_cast: 'ТВ + WOWCAST', lineout: 'Линейный выход', mobile_phone: 'Телефон'
   },
   by: {
+    ambientMode: { live: 'Цвета экрана', manual: 'Вручную' }, ambientColor: { custom: 'Свой', warm: 'Тёплый белый', neutral: 'Белый', red: 'Красный', green: 'Зелёный', blue: 'Синий', purple: 'Фиолетовый' },
     pictureMode: { personalized: 'Свой', vivid: 'Яркий', standard: 'Стандарт', normal: 'Стандарт', eco: 'Эко', cinema: 'Кино', cinemaBright: 'Кино дома', cinemaHome: 'Кино дома', sports: 'Спорт', game: 'Игры', photo: 'Фото', creator: 'Авторский', expert1: 'ISF День', expert2: 'ISF Ночь' },
     soundMode: { personalized: 'Свой', movie: 'Кино', news: 'Чёткий голос Pro', newsHigh: 'Чёткий голос Pro+', sports: 'Спорт', music: 'Музыка', game: 'Игры', custom: 'Настраиваемый', customEq: 'Свой эквалайзер' },
     peakBrightness: { low: 'Низкая', medium: 'Средняя', high: 'Высокая' },

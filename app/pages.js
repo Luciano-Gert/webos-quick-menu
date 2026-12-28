@@ -56,7 +56,7 @@
       s('sound', 'avSync'), s('sound', 'avSyncSpeaker'), s('sound', 'eArcSupport'), s('sound', 'soundOutputDigital'),
       audio(1), audio(2), audio(3), audio(4), s('sound', 'tvSetupConfiguration'), s('sound', 'tvPowerSound')] },
     { id: 'network', rows: [
-      s('net', 'wifi')].concat([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return { act: 'net', slot: i }; }), [{ act: 'otherNet' },
+      s('net', 'wifi')].concat([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return { act: 'net', slot: i }; }), [{ act: 'netSearch' }, { act: 'otherNet' },
       s('net', 'fixed', { gap: true }), { act: 'ip' }, s('net', 'dns'), s('network', 'wolwowlOnOff'), { act: 'mac' }]) },
     { id: 'gaming', perInput: true, rows: [].concat(port('gameOptimization', 'gameOptimizationPort'), port('uhdDeepColor', 'uhdDeepColor'), [
       o('gameOptimization'), o('inputOptimization'), o('enableALLM'), o('gameGenre'), o('blackStabilizer'), o('whiteStabilizer'),
@@ -74,15 +74,14 @@
       p('colorManagementColorSystem', { gap: true }), cms('Saturation'), cms('Hue'), cms('Luminance'),
       { act: 'copyAll', gap: true }, { act: 'resetPicture' }] },
     { id: 'tv', rows: [
-      s('time', 'sleepTimer'), p('screenShift'), p('logoLuminanceAdjust'), s('option', 'screenSaverTimer'),
+      s('time', 'sleepTimer'), { act: 'screenOff' }, p('screenShift'), p('logoLuminanceAdjust'), s('option', 'screenSaverTimer'),
       o('simplinkEnable'), o('simplinkAutoPowerOn'), o('uhdDeepColor'), s('option', 'quickStartMode'), s('time', 'autoOff15Min'),
       s('option', 'standByLight'), o('lgLogoDisplay'), s('option', 'pointerSpeed'), s('option', 'pointerSize')] },
-    { id: 'ambient', rows: [{ act: 'ambientHost' }, { act: 'ambientStatus' }, s('ambient', 'ambientHyperHDR'),
-      s('ambient', 'ambientPower', { gap: true }), s('ambient', 'ambientMode'), s('ambient', 'ambientBrightness', { step: 5 }),
-      s('ambient', 'ambientPreset'), s('ambient', 'ambientColor')] },
-    { id: 'menu', rows: [s('menu', 'menuBrightness', { step: 5 }), s('menu', 'shrink'), s('menu', 'tvInfo'), s('menu', 'brightnessStep'), s('menu', 'language'),
+    { id: 'ambient', rows: [s('ambient', 'ambientPower'), s('ambient', 'ambientBrightness', { step: 5 }), s('ambient', 'ambientMode'), s('ambient', 'ambientPreset'), s('ambient', 'ambientColor'),
+      { act: 'ambientHost', gap: true }, { act: 'ambientStatus' }, s('ambient', 'ambientHyperHDR')] },
+    { id: 'menu', rows: [s('menu', 'menuBrightness', { step: 5 }), s('menu', 'shrink'), s('menu', 'tvInfo'), s('menu', 'signal'), s('menu', 'brightnessStep'), s('menu', 'language'), s('menu', 'ambient'), s('menu', 'pointer'),
       s('menu', 'lookMode', { gap: true }), s('menu', 'lookFor'), s('menu', 'theme'), s('menu', 'themeStyle'), s('menu', 'themeColor'), s('menu', 'transparency', { step: 5 }), s('menu', 'blur', { step: 5 }), s('menu', 'bend', { step: 5 }), s('menu', 'side'), s('menu', 'attached'), { act: 'lookReset' }] },
-    { id: 'info', rows: [{ act: 'resolution' }, { act: 'format' }, { act: 'range' }, { act: 'variable' }, { act: 'usage', gap: true }, { act: 'model' }, { act: 'software' },
+    { id: 'info', rows: [{ act: 'resolution' }, { act: 'format' }, { act: 'range' }, { act: 'variable' }, { act: 'usage', gap: true }, { act: 'model' }, { act: 'software' }, { act: 'updates' },
       { act: 'cleanPixels', gap: true }, { act: 'restart' }, { launch: 'com.palm.app.settings', name: 'openLg' }] }
   ];
 })(window);

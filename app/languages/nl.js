@@ -1,12 +1,8 @@
 TEXTS.nl = {
   names: {
-    ambient: "Sfeerverlichting", ambientHost: "WLED-adres", ambientStatus: "Controllerstatus",
-    ambientHyperHDR: "HyperHDR beheren", ambientPower: "Lichten", ambientMode: "Lichtmodus",
-    ambientBrightness: "LED-helderheid", ambientPreset: "WLED-preset", ambientColor: "Vaste kleur",
-    ambientConnect: "Niet ingesteld", ambientInvalid: "Voer een privé-IPv4-adres in", ambientRefresh: "Verbinding controleren",
-    ambientBusy: "Toepassen…", ambientReady: "Verbonden", ambientError: "Wijziging mislukt",
-    ambientCustom: "Aangepast", ambientNoPreset: "Geen preset", ambientLive: "Live-tv",
-    ambientManual: "Handmatig",
+    signal: 'Signaal en FPS', updates: 'Zoeken naar updates', ambient: 'Sfeerverlichting', netSearch: 'Netwerken zoeken', pointer: 'Aanwijzer in dit menu',
+    ambientPower: 'Ledstrip', ambientHost: 'WLED-adres', ambientStatus: 'Controllerstatus', ambientHyperHDR: 'HyperHDR beheren', ambientMode: 'Lichtmodus', ambientBrightness: 'LED-helderheid', ambientPreset: 'WLED-preset',
+    ambientColor: 'Vaste kleur', ambientConnect: 'Niet ingesteld', ambientInvalid: 'Voer een privé-IPv4-adres in', ambientBusy: 'Toepassen…', ambientError: 'Wijziging mislukt', ambientNoPreset: 'Geen preset',
     picture: 'Beeld', tone: 'Toon en kleur', motion: 'Beweging en ruis', gaming: 'Gaming', sound: 'Geluid', tv: 'Tv', menu: 'Dit menu',
     calibration: 'Kalibratie', network: 'Netwerk', info: 'Info', openLg: 'LG-instellingen openen', shrink: 'Verkleinen bij aanpassen', tvInfo: 'Tv-info in het snelmenu', rooted: 'Met root', notRooted: 'Zonder root',
     whiteBalanceColorTemperature: 'Witpunt', whiteBalanceMethod: 'Witbalans', wbPoint: 'Niveau', wbRed: 'Rood', wbGreen: 'Groen', wbBlue: 'Blauw', wbLuminance: 'Luminantie',
@@ -34,9 +30,10 @@ TEXTS.nl = {
     darkAreas: 'Schaduwen', light: 'Helderheid', delay: 'Vertraging', fpsShown: 'FPS-teller', tones: 'Tone mapping', lowLatency: 'Lage latentie'
   },
   help: {
-    ambientHost: "Voer het lokale IP-adres van WLED in. Laat leeg om te ontkoppelen.", ambientStatus: "OK controleert de controller opnieuw.", ambientHyperHDR: "Optioneel: stop of start de LED-uitvoer op deze tv via poort 8090.",
-    ambientPower: "Schakel de LED-strip in of uit.", ambientMode: "Live-tv accepteert beeldopname; Handmatig negeert livegegevens tot je terugschakelt.", ambientBrightness: "WLED-helderheid; live-uitvoer kan een eigen helderheid gebruiken.",
-    ambientPreset: "Kies een opgeslagen WLED-effect of preset.", ambientColor: "Kies een vaste kleur; schakelt naar Handmatig.",
+    signal: 'Resolutie, HDR en VRR onderaan, echte FPS in games.', updates: 'Er wordt pas gezocht als je op OK drukt.', updateNow: 'Versie {n} is er. Je instellingen en logo’s blijven.', updating: 'Laat het menu open tot het vanzelf sluit.', ambient: 'Voegt een pagina toe voor leds achter de tv (WLED).',
+    netSearch: 'Het zoeken kan Dolby Atmos FlexConnect onderbreken.', pointer: 'Uit: alleen de knoppen verplaatsen de selectie.', ambientHost: 'Het IP-adres van WLED. Leeg: ontkoppeld.',
+    ambientStatus: 'OK controleert de controller opnieuw.', ambientHyperHDR: 'Stopt en start de LED-uitvoer van HyperHDR.', ambientPower: 'Schakel de LED-strip in of uit.', ambientMode: 'Handmatig negeert de beeldopname tot je terugschakelt.',
+    ambientBrightness: 'De beeldopname kan een eigen helderheid gebruiken.', ambientPreset: 'Kies een opgeslagen WLED-effect of preset.', ambientColor: 'Kies een vaste kleur; schakelt naar Handmatig.',
     pictureMode: 'Het uitgangspunt voor alles hieronder.', brightness: 'Te hoog maakt zwart grijs, te laag verbergt details.', colorTemperature: 'Negatief is warmer, positief is koeler.',
     hdrDynamicToneMapping: 'HGIG: de console regelt het. Aan: past elke scène aan.', energySaving: 'Dimt het scherm om stroom te besparen.', filmMakerMode: 'Gaat vanzelf aan als een film erom vraagt.',
     peakBrightness: 'Laat kleine lichtpunten feller stralen dan de rest.', dynamicContrast: 'Past het contrast per scène aan.', gamma: 'Hogere waarden maken de middentonen donkerder.', colorGamut: 'Auto volgt wat het apparaat stuurt.',
@@ -59,13 +56,14 @@ TEXTS.nl = {
   short: { colorTemperature: 'Kleurtemp.', energySaving: 'Besparing', eyeComfortMode: 'Minder blauw', wolwowlOnOff: 'Aan via tel.', gammaLevel: 'Gammacorr.', nearBlackDetail: 'Zwartdetails', filmMakerMode: 'Filmmaker', dynamicContrast: 'Dyn. contrast', expressionEnhancer: 'Expressie', dynamicColor: 'Dyn. kleur', truMotionJudder: 'Schokken', truMotionBlur: 'Onscherpte', superResolution: 'Superres.', noiseReduction: 'Ruis', mpegNoiseReduction: 'MPEG-ruis', smoothGradation: 'Kleurverloop', arcPerApp: 'Verhouding', soundOutput: 'Uitgang', autoVolume: 'Auto volume', tvSetupConfiguration: 'Plaats tv', soundOutputDigital: 'Digitaal', inputAudioFormat: 'HDMI-audio', avSync: 'Lipsync', avSyncSpeaker: 'Vertraging', tvPowerSound: 'Aan-geluid', gameOptimizationPort: 'Game-optim.', inputOptimization: 'Vertraging', enableALLM: 'Lage latentie', qmsVrr: 'Snel wisselen', enableQFT: 'Snelle frames', freesync: 'FreeSync', blackStabilizer: 'Zwartstab.', whiteStabilizer: 'Witstab.', screenShift: 'Verschuiven', logoLuminanceAdjust: 'Logo’s dimmen', screenSaverTimer: 'Beveiliging na', simplinkAutoPowerOn: 'Samen aan', autoOff15Min: 'Geen signaal', standByLight: 'Stand-by', lgLogoDisplay: 'LG-logo', pointerSpeed: 'Snelheid', pointerSize: 'Aanwijzer' },
   hold: 'Houd OK ingedrukt: aan snelmenu toevoegen', unhold: 'Houd OK ingedrukt: uit snelmenu halen',
   values: {
-    off: 'Uit', on: 'Aan', low: 'Laag', medium: 'Gemiddeld', high: 'Hoog', min: 'Minimaal', med: 'Gemiddeld', max: 'Maximaal', user: 'Gebruiker', standard: 'Standaard', normal: 'Normaal', light: 'Licht', strong: 'Sterk',
+    newest: 'Bijgewerkt', off: 'Uit', on: 'Aan', low: 'Laag', medium: 'Gemiddeld', high: 'Hoog', min: 'Minimaal', med: 'Gemiddeld', max: 'Maximaal', user: 'Gebruiker', standard: 'Standaard', normal: 'Normaal', light: 'Licht', strong: 'Sterk',
     slow: 'Langzaam', fast: 'Snel', 'very slow': 'Heel langzaam', small: 'Klein', large: 'Groot', level1: 'Niveau 1', level2: 'Niveau 2', original: 'Origineel', native: 'Native', dynamic: 'Dynamisch', detail: 'Details', highlight: 'Helderheid',
     passThrough: 'Doorgeven', topLeft: 'Linksboven', topRight: 'Rechtsboven', bottomLeft: 'Linksonder', bottomRight: 'Rechtsonder', stand: 'Op voet', wall_mount: 'Muur',
     tv_speaker: 'Tv-luidsprekers', external_optical: 'Optisch', headphone: 'Koptelefoon', tv_speaker_headphone: 'Tv + koptelefoon', tv_speaker_bluetooth: 'Tv + Bluetooth',
     tv_external_speaker: 'Tv + optisch', tv_speaker_external_arc: 'Tv + HDMI ARC', tv_speaker_wow_cast: 'Tv + WOWCAST', lineout: 'Lijnuitgang', mobile_phone: 'Telefoon'
   },
   by: {
+    ambientMode: { live: 'Live-tv', manual: 'Handmatig' }, ambientColor: { custom: 'Aangepast', warm: 'Warm wit', neutral: 'Wit', red: 'Rood', green: 'Groen', blue: 'Blauw', purple: 'Paars' },
     pictureMode: { personalized: 'Gepersonaliseerd', vivid: 'Levendig', standard: 'Standaard', normal: 'Standaard', cinema: 'Bioscoop', cinemaBright: 'Thuisbioscoop', cinemaHome: 'Thuisbioscoop', sports: 'Sport', photo: 'Foto', expert1: 'ISF Licht', expert2: 'ISF Donker' },
     soundMode: { personalized: 'Gepersonaliseerd', aiSoundPlus: 'AI-geluid Pro+', aiSound: 'AI-geluid', aiSound_soundbar: 'AI-geluid', movie: 'Bioscoop', news: 'Heldere stem Pro', newsHigh: 'Heldere stem Pro+', sports: 'Sport', music: 'Muziek', custom: 'Aangepast', customEq: 'Eigen EQ' },
     truMotionMode: { cinemaClear: 'Bioscoop', natural: 'Natuurlijk', smooth: 'Vloeiend', clear: 'Helder' }, inputOptimization: { auto: 'Standaard' }, volumeControl: { low: 'Klein', high: 'Groot' },

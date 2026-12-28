@@ -8,7 +8,7 @@
   }
   var SCREEN = '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M9 20.5h6';
   var ICON = {
-    ambient: icon('<path d="M9 18h6M10 22h4M8.5 15.5C6.9 14.4 6 12.6 6 10.5a6 6 0 0112 0c0 2.1-.9 3.9-2.5 5L15 18H9z"/><path d="M12 1v1M3 6l1 1M21 6l-1 1"/>'),
+    ambient: icon('<path d="M9.2 17.5h5.6M10.2 20.5h3.6M9.2 17.5c0-1.7-.5-2.5-1.3-3.2a5.9 5.9 0 118.2 0c-.8.7-1.3 1.5-1.3 3.2"/>'),
     backlight: icon('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>'),
     picture: icon('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 16.5l4.7-4.4 3.6 3.3 3.4-3 5.3 4.6"/><circle cx="15.5" cy="9" r="1.2"/>'),
     sound: icon('<path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5zM15.5 9.2a4 4 0 010 5.6M18 6.7a7.5 7.5 0 010 10.6"/>'),
@@ -52,14 +52,15 @@
 
   /* ---- what is known about the TV: vals and desc by category and key ---- */
   var vals = {}, desc = {}, ctx = { input: '', signal: '', pictureMode: '', app: '' }, inputs = [], cards = {};
-  // Settings that are not in the TV's settings service: this menu's own, and the network.
-  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); }, net: function (k, v) { Net.write(k, v); }, ambient: function () {} };
+  // Settings that are not in the TV's settings service: this menu's own, the network and the lights behind the TV.
+  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); if (k === 'signal') { live = { video: null, vrr: 'off', fps: 0, audio: '' }; startLive(); } if (k === 'signal') { endLive(); live.video = null; live.vrr = 'off'; live.audio = ''; live.fps = 0; startLive(); } if (k === 'ambient') { showStrip(); drawPins(); } }, net: function (k, v) { Net.write(k, v); }, ambient: 1 };   // the last one: see ambilight.js
   // Nothing is changed from a remembered value: every key has to be read since the menu opened, because the
   // input, or another remote, may have changed it. known: key -> the opening it was last read in.
   var known = {}, session = 0;
   function still(mine) { return mine === session && opened; }
   function whenKnown(row, action) {
     var s = row.spec, mine = session, keys = s.k && !local[s.c] ? s.needs || [s.k] : [];
+    if (s.c === 'ambient') return strip.when(s.k, function () { if (still(mine) && row.usable()) action(); });
     if (unsure && byMode(s.c)) return waiting.push(function () { whenKnown(row, action); });
     function all() { return keys.every(function (k) { return known[s.c + '.' + k] === session; }); }
     if (all()) return action();
@@ -114,16 +115,18 @@
   }
   function keep(key, value) { try { localStorage[key] = JSON.stringify(value); } catch (e) {} }
   var filed = '', filedAt = 0, filing = 0;
-  function file() {   // after closing: when a setting or an input is new, otherwise now and then
+  function file(now) {   // after closing: when a setting or an input is new, otherwise now and then. now: in any case, and says if it worked
     clearTimeout(filing);
     var what = JSON.stringify([kept(), Object.keys(seen.by), seen.last, seen.is]);
-    if (what === filed && Date.now() - filedAt < 600000) return;
+    if (!now && what === filed && Date.now() - filedAt < 600000) return;
     filed = what; filedAt = Date.now();
-    TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: kept(), quickMenuSeen: seen }) + ';\n').catch(function () {});
+    var written = TV.remember('window.MENU_MEMORY = ' + JSON.stringify({ quickMenu: kept(), quickMenuSeen: seen }) + ';\n');
+    written.catch(function () {});
+    return written;
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
+  var own = { ambient: 'off', pointer: 'on', signal: 'off', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
   Object.assign(own, TV.recollect('quickMenu'));
   /* The look. lookMode: 'same' is one for everything, 'match' the same in the color of the device that is on, and with 'each' any
@@ -180,7 +183,7 @@
   // What is kept is always the look for everything: which input was on last does not matter.
   function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   function applyOwn() {
@@ -192,122 +195,16 @@
     desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1 && own.lookMode !== 'match';
     desc.menu.transparency.visible = is.clear; desc.menu.attached.visible = is.edge;
     ['blur', 'bend'].forEach(function (k) { desc.menu[k].visible = is.live.indexOf(k) >= 0; });
+    document.documentElement.classList.toggle('still', own.pointer === 'off'); TV.pointer(own.pointer !== 'off');
     Labels.use(own.language, updateAll);
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
   function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
 
-  /* WLED is a separate, optional local controller. Nothing reads it until the page or a pinned row is shown. */
-  var Ambient = (function () {
-    own.ambientHost = Ambilight.address(own.ambientHost);
-    own.ambientHyperHDR = own.ambientHyperHDR === 'on' ? 'on' : 'off';
-    own.ambientMode = own.ambientMode === 'manual' ? 'manual' : 'live';
-    vals.ambient = { ambientHyperHDR: own.ambientHyperHDR };
-    desc.ambient = {
-      ambientHyperHDR: choice(['on', 'off']), ambientPower: choice(['on', 'off']),
-      ambientMode: choice(['live', 'manual']), ambientBrightness: { visible: true, active: true, min: 1, max: 100 },
-      ambientPreset: choice(['0']), ambientColor: choice(['custom'].concat(Ambilight.colors))
-    };
-    var names = {}, epoch = 0, reading = null, work = null, nextBrightness = null;
-    var status = own.ambientHost ? 'ambientRefresh' : 'ambientConnect';
-    function clear() {
-      ['ambientPower','ambientMode','ambientBrightness','ambientPreset','ambientColor'].forEach(function (k) { delete vals.ambient[k]; });
-      names = {}; desc.ambient.ambientPreset.values = ['0'];
-    }
-    function client() { return Ambilight.client(own.ambientHost, own.ambientHyperHDR === 'on'); }
-    function take(state, presets) {
-      if (presets) {
-        names = presets;
-        desc.ambient.ambientPreset.values = ['0'].concat(Object.keys(names).sort(function (a,b) { return +a - +b; }));
-      }
-      vals.ambient.ambientPower = state.on ? 'on' : 'off';
-      vals.ambient.ambientMode = state.mode;
-      vals.ambient.ambientBrightness = state.brightness;
-      vals.ambient.ambientColor = state.color || 'custom';
-      if (Object.keys(names).length) vals.ambient.ambientPreset = names[state.preset] ? state.preset : '0'; else delete vals.ambient.ambientPreset;
-    }
-    function refresh() {
-      if (!opened || !own.ambientHost || work) return Promise.resolve();
-      if (reading) return reading;
-      var mine = epoch, c = client();
-      status = 'ambientRefresh';
-      reading = Promise.all([c.get(), c.presets().catch(function () { return {}; })]).then(function (r) {
-        if (!opened || mine !== epoch) return;
-        take(r[0], r[1]); status = 'ambientReady'; updateAll();
-      }, function () {
-        if (!opened || mine !== epoch) return;
-        clear(); status = 'offline'; updateAll();
-      }).then(function () { if (mine === epoch) reading = null; });
-      return reading;
-    }
-    function invalidate() { epoch++; reading = null; clear(); status = own.ambientHost ? 'ambientRefresh' : 'ambientConnect'; }
-    function write(k, v) {
-      if (k === 'ambientHyperHDR') {
-        if (work || (v !== 'on' && v !== 'off')) return;
-        own.ambientHyperHDR = vals.ambient.ambientHyperHDR = v; saveOwn(); updateAll(); return;
-      }
-      if (!opened || !own.ambientHost || vals.ambient[k] === undefined || reading) return;
-      if ((k === 'ambientPreset' && v === '0') || (k === 'ambientColor' && v === 'custom')) return;
-      if (work) { if (k === 'ambientBrightness' && typeof v === 'number') { nextBrightness = v; vals.ambient[k] = v; updateAll(); } return; }
-      var c = client(), prior = vals.ambient.ambientMode, preferred = own.ambientMode, mine = epoch, lastBrightness = k === 'ambientBrightness' ? v : null;
-      if (vals.ambient.ambientPower === 'on') preferred = prior;
-      vals.ambient[k] = v; status = 'ambientBusy'; updateAll();
-      function drain(key, value) {
-        if (key === 'ambientBrightness') lastBrightness = value;
-        return c.write(key, value, preferred).then(function () {
-          if (nextBrightness !== null) { var n = nextBrightness; nextBrightness = null; return drain('ambientBrightness', n); }
-        });
-      }
-      var desired = k === 'ambientMode' ? v : k === 'ambientPreset' || k === 'ambientColor' ? 'manual' : preferred;
-      function verify() {
-        return c.get().then(function (state) {
-          if (nextBrightness !== null) { var n = nextBrightness; nextBrightness = null; return drain('ambientBrightness', n).then(verify); }
-          if ((k === 'ambientPower' && (state.on !== (v === 'on') || (v === 'on' && state.mode !== preferred))) ||
-              (k === 'ambientMode' && (state.mode !== v || !state.on)) ||
-              (k === 'ambientPreset' && (state.mode !== 'manual' || state.preset !== v)) ||
-              (k === 'ambientColor' && (state.mode !== 'manual' || !state.on || state.color !== v)) ||
-              (lastBrightness !== null && Math.abs(state.brightness - lastBrightness) > 1)) throw new Error('Lighting did not report the requested state');
-          return state;
-        });
-      }
-      work = drain(k, v).then(function () {
-        return verify();
-      }).then(function (state) {
-        own.ambientMode = desired; saveOwn();
-        if (opened && mine === epoch) { take(state); status = 'ambientReady'; updateAll(); }
-      }, function () {
-        if (opened && mine === epoch) { clear(); status = 'ambientError'; updateAll(); }
-      }).then(function () { work = null; nextBrightness = null; if (opened && mine !== epoch && (Ambient.pinned() || (mode === 'full' && PAGES[current].id === 'ambient'))) refresh(); });
-    }
-    function edit(row) {
-      if (work) return;
-      openView(row, Labels.name('ambientHost')); list.note = Labels.help('ambientHost');
-      var f = field('192.168.0.100', own.ambientHost, go);
-      option(Labels.name('save'), go);
-      function go() {
-        var raw = f.input.value.trim(), host = Ambilight.address(raw);
-        if (raw && !host) { list.note = Labels.name('ambientInvalid'); drawHelp(); return setFocus(f); }
-        own.ambientHost = host; invalidate(); saveOwn(); closeList(); updateAll(); refresh();
-      }
-      setFocus(f);
-    }
-    function word(key, v) {
-      if (key === 'ambientMode') return Labels.name(v === 'live' ? 'ambientLive' : 'ambientManual');
-      if (key === 'ambientPreset') return names[v] || Labels.name('ambientNoPreset');
-      if (key === 'ambientColor' && v === 'custom') return Labels.name('ambientCustom');
-      return valueName(key, v);
-    }
-    return { refresh: refresh, invalidate: invalidate, write: write, edit: edit, word: word,
-      status: function () { return status; }, pending: function () { return work || Promise.resolve(); },
-      pinned: function () { return own.pins.some(function (p) { return p.indexOf('ambient.') === 0; }); } };
-  })();
-
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
   function plain(s) { var e = el(''); e.textContent = s; return e.innerHTML ? '<span class="value">' + e.innerHTML + '</span>' : null; }
   function video(f) { return function () { var v = seenTv && seenTv.video, i = v && (v.videoInfo || {}); return v ? plain(f(v, i)) : null; }; }
   var ACTS = {
-    ambientHost: { show: function () { return plain(own.ambientHost || Labels.name('ambientConnect')); }, press: function (s, row) { Ambient.edit(row); } },
-    ambientStatus: { show: function () { return plain(Labels.name(Ambient.status())); }, press: function () { Ambient.refresh(); } },
     lookReset: { show: function () { return own.lookMode === 'each' && own.each[own.lookFor] ? '' : null; }, press: function () { delete own.each[own.lookFor]; redress(); saveOwn(); updateAll(); } },
     copyAll: { show: function () { return ''; }, press: function (s, row) {
       sure(row, 'copyAll', 'copyNow', function () { closeList(); TV.set('picture', 'applyToAllInput', 'picture').catch(function () {}); });
@@ -318,6 +215,7 @@
     bluetooth: { show: function () { var c = paired && paired.filter(function (d) { return d.state === 'connected'; })[0]; return plain(c ? c.name : Labels.name('none')); }, press: function (s, row) { openBluetooth(row); } },
     net: { title: function (s) { var n = Net && Net.net(s.slot); return n ? n.name : ''; }, show: function (s) { var n = Net && Net.net(s.slot); return n ? Net.show(n) : null; },
       press: function (s, row) { Net.press(Net.net(s.slot), row); } },
+    netSearch: { show: function () { return vals.net && Net.asks() ? '' : null; }, press: function () { Net.search(); } },
     otherNet: { show: function () { return vals.net && vals.net.wifi === 'on' ? '' : null; }, press: function (s, row) { Net.password(row, { hidden: true }); } },
     ip: { show: function () { var l = Net && Net.link(); return l ? plain(l.ipAddress) : null; }, press: function (s, row) { Net.editIp(row); } },
     mac: { show: function () { return Net ? plain(Net.mac()) : null; } },
@@ -330,12 +228,20 @@
     software: { show: function () { return seenTv ? plain([seenTv.system.firmwareVersion, webOS(seenTv.system.sdkVersion)].filter(Boolean).join(' · ')) : null; } },
     cleanPixels: { show: function () { return ''; }, press: function (s, row) { sure(row, 'cleanPixels', 'cleanNow', function () { closeList(); TV.cleanPixels(false).catch(function () {}); });
       option(Labels.name('cleanFull'), function () { closeList(); TV.cleanPixels(true).catch(function () {}); }); } },
+    // Late enough that releasing the OK button does not wake the screen again.
+    screenOff: { show: function () { return ''; }, press: function () { close(TV.screenOff, 450); } },
     // asked before the page is hidden: a hidden page does not send
     restart: { show: function () { return ''; }, press: function (s, row) { sure(row, 'restart', 'restartNow', function () { TV.restart().catch(function () {}); close(); }); } }
   };
+  var seen = TV.recollect('quickMenuSeen');
+  var strip = Ambilight.page({ own: own, vals: vals, desc: desc, seen: seen, choice: choice, plain: plain, save: saveOwn, closeList: closeList, field: field, option: option, focus: setFocus,
+    changed: function () { if (opened) updateAll(); }, view: function (row, title, note) { openView(row, title); list.note = note; }, note: function (s) { list.note = s; drawHelp(); } });
+  Object.assign(ACTS, strip.acts);
+  ACTS.updates = Updates.row({ plain: plain, changed: function () { if (opened) updateAll(); }, save: function () { return file(true); },
+    ask: function (row, note, label, go) { if (opened && focus && focus.row === row) ask(row, row.label(), note, label, function () { closeList(); go(); }); } });
 
   /* ---- a row: one setting, drawn from what the TV says about it ---- */
-  function specId(s) { return s.c + '.' + s.k; }
+  function specId(s) { return s.act ? 'act.' + s.act : s.c + '.' + s.k; }
   function makeRow(spec, iconName) {
     var info = spec.act && ACTS[spec.act];
     var row = { spec: spec, el: el('item row' + (spec.big ? ' big' : '') + (spec.gap ? ' gap' : '') + (spec.act ? ' act act-' + spec.act : ''), (iconName ? ICON[iconName] : '') + '<span class="name"></span><div class="ctl"></div>') };
@@ -348,12 +254,13 @@
     // The value: the one looked at in the list, before it is chosen
     row.slow = function (v) { return label === 'theme' ? Themes.slow(own, v || own.theme) : label === 'themeStyle' && Themes.slow(own, own.theme, v || own.themeStyle); };
     row.help = function () {
+      if (info && info.help) return info.help();
       if (label === 'lookMode') return Labels.help('look_' + own.lookMode);
       if (label === 'lookFor') return Labels.help(own.lookFor === 'all' ? 'lookAll' : own.each[own.lookFor] ? 'lookOwn' : 'lookNone').replace('{n}', nameOf(own.lookFor));
       return Labels.help(label);
     };
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.at === undefined ? v : (v || [])[r.at]; };
-    row.word = function (v) { if (spec.c === 'ambient') return Ambient.word(spec.k, v); return spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
+    row.word = function (v) { return spec.c === 'ambient' ? strip.word(spec.k, v) : spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
     row.values = function () {
       var v = d.values.slice(), now = row.value();
       // The time that is left on a timer stands between the ones to choose from
@@ -375,14 +282,15 @@
     function ends(first, final) { parts.prev.classList.toggle('end', first); parts.next.classList.toggle('end', final); }
     row.update = function () {
       text(name, row.label());
+      if (spec.quick && blind) { row.el.hidden = true; return; }
+      row.el.classList.toggle('pinned', !spec.quick && own.pins.indexOf(specId(spec)) >= 0);
       if (info) {
         var html = info.show(spec);
-        row.el.hidden = html === null;
+        row.el.hidden = html === null || !!spec.when && !spec.when(ctx);
         row.el.classList.toggle('plain', !info.press);
         if (html !== null && ctl.html !== html) { ctl.html = html; ctl.innerHTML = html; }
         return;
       }
-      if (spec.quick && blind) { row.el.hidden = true; return; }
       if (!spec.k) { row.el.hidden = false; return; }
       d = (desc[spec.c] || {})[real().k];
       // Levels the TV numbers but does not list
@@ -392,7 +300,6 @@
       row.el.hidden = !show;
       if (!show) return;
       row.el.classList.toggle('off', !d.active);
-      row.el.classList.toggle('pinned', !spec.quick && own.pins.indexOf(specId(spec)) >= 0);
       var k = d.max !== undefined ? 'number' : d.values.length === 2 && d.values.every(function (x) { return /^(on|off|true|false)$/.test(String(x)); }) ? 'switch' : 'choice';
       if (k !== kind) build(k);
       if (k === 'number') {
@@ -415,7 +322,7 @@
     // Measured with both arrows there, so that nothing is cut when the row is selected.
     var fitted = '';
     function fit() {
-      var key = row.label() + kind + (kind === 'choice' ? parts.value.textContent : '') + main.classList.contains('game');
+      var key = row.label() + kind + (kind === 'choice' ? parts.value.textContent : '') + main.classList.contains('game') + fonts;
       if (key === fitted || !name.clientWidth) return;
       fitted = key;
       row.el.classList.remove('slim');
@@ -432,7 +339,7 @@
       if (typeof cur === 'string') v = String(v);   // the TV keeps some numbers as text, and wants them back that way
       var r = real(), whole = v;
       if (r.at !== undefined) { whole = vals[spec.c][r.k].slice(); whole[r.at] = Number(v); }
-      if (spec.c === 'ambient') return Ambient.write(spec.k, v);
+      if (spec.c === 'ambient') return strip.write(spec.k, v);
       vals[spec.c][r.k] = whole;
       if (spec.k === 'sleepTimer' && vals.time.sleepEnds !== undefined) { vals.time.sleepEnds = Number(v) && Date.now() + v * 60000; drawSleep(); }
       if (local[spec.c]) { local[spec.c](spec.k, v); return updateAll(); }
@@ -503,7 +410,7 @@
   var bar = el('', '<span class="time"></span>'), wifi = el('item top', ''), gear = el('item top gear', ICON.gear), opener = gear;
   var sleep = el('sleep', ICON.sleepTimer + '<span></span>');
   bar.id = 'bar'; bar.appendChild(sleep); bar.appendChild(wifi); bar.appendChild(gear);
-  wifi.press = function () { opener = wifi; openFull(PAGES.map(function (p) { return p.id; }).indexOf('network')); };
+  wifi.press = function () { opener = wifi; openFull(pageOf('network')); };
   gear.press = function () { opener = gear; openFull(); };
   var region = {}, clock = null;
   function drawClock() {
@@ -570,12 +477,8 @@
   quick(playing('other', 'inputOptimization', { name: 'delay' }), 'inputOptimization');
   quick(playing('other', 'fpsCounter', { name: 'fpsShown' }), 'fpsCounter');
   var inGame = quickRows.filter(function (r) { return r.spec.game; }).map(function (r) { return specId(r.spec); });
-  var underGame = rule();   // only the longer list of the game view is split in two
   quick({ c: 'sound', k: 'soundMode', name: 'sound' }, 'sound');
-  quick({ name: 'screenOff', press: function () {
-    // Late enough that releasing the OK button does not wake the screen again.
-    close(TV.screenOff, 450);
-  } }, 'screenOff');
+  quick({ act: 'screenOff', when: watching }, 'screenOff');   // nobody turns the screen off in the middle of a game: then it is on the TV page
   quick({ c: 'time', k: 'sleepTimer', when: watching }, 'sleepTimer');
   var foot = el('rule foot'); main.appendChild(foot); main.appendChild(line); main.appendChild(about);
 
@@ -584,7 +487,9 @@
   function vrr() { return live.video && live.vrr && !/^(off|fixed|none)$/i.test(live.vrr) ? live.vrr : ''; }
   function hz() { return live.video ? Math.round(live.video.frameRate || 0) : 0; }
   function startLive() {
-    if (stopLive) stopLive();
+    endLive();
+    if (TV.older && own.signal !== 'on') return;   // came later there, so it is switched on by hand
+    if (TV.older && own.signal !== 'on') return;   // came later there, so it is switched on by hand
     stopLive = TV.live(function (x) {
       if (x.video !== undefined) seenTv.video = x.video;
       if (unsure) {
@@ -648,7 +553,6 @@
     main.classList.toggle('compact', compact);
     paintLogos();
     hero.hidden = underHero.hidden = !read;
-    underGame.hidden = !game;
     if (read) { text(hero.children[0].firstChild, String(live.fps || '–')); text(hero.children[1].firstChild, String(hz() || '–')); text(hero.children[1].lastChild, Labels.name('hz')); }
     drawLine(!read); drawAbout();
   }
@@ -726,6 +630,7 @@
   }
 
   /* ---- the full panel: tabs on the left, one flat page each ---- */
+  function pageOf(id) { return PAGES.map(function (p) { return p.id; }).indexOf(id); }
   var full = $('#full'), rail = $('#rail'), fullArea = $('#full .area'), help = $('#help'), tabs = [], pages = [], current = 0, zone = 'page';
   PAGES.forEach(function (p, i) {
     var tab = el('item tab', ICON[p.id]);
@@ -734,10 +639,19 @@
     rail.appendChild(tab); tabs.push(tab);
     var v = el('view', '<div class="head"><span></span><span class="where"></span></div><div class="clip"><div class="scroll"></div></div>');
     v.hidden = true;
-    var rows = p.rows.map(function (s) { var r = makeRow(s); v.querySelector('.scroll').appendChild(r.el); return r; });
     fullArea.appendChild(v);
-    pages.push({ def: p, view: v, rows: rows, at: null });
+    pages.push({ def: p, view: v, rows: [], at: null });
+    if (p.id === 'ambient') showStrip(); else makeRows(pages[i]);
   });
+  function makeRows(p) { p.rows = p.def.rows.map(function (s) { var r = makeRow(s); p.view.querySelector('.scroll').appendChild(r.el); return r; }); }
+  // Without its switch the page is not there at all, nor what was pinned from it.
+  function showStrip() {
+    var i = pageOf('ambient'), p = pages[i];
+    tabs[i].hidden = !strip.on();
+    p.rows.forEach(function (r) { r.el.parentNode.removeChild(r.el); });
+    p.rows = []; p.at = null;
+    if (strip.on()) makeRows(p);
+  }
   var pageTimer = 0;
   function showPage(i) {
     pages[current].view.hidden = true; tabs[current].classList.remove('current');
@@ -751,7 +665,7 @@
     pageTimer = setTimeout(function () {
       if (!opened || mode !== 'full' || current !== i) return;
       var id = PAGES[i].id;
-      if (id === 'network') Net.read(); else if (id === 'ambient') Ambient.refresh(); else if (id === 'info') readAbout(); else if (id === 'sound') readPaired();
+      if (id === 'network') Net.read(); else if (id === 'ambient') strip.read(); else if (id === 'info') { readAbout(); ACTS.updates.read(); } else if (id === 'sound') readPaired();
       read(pages[i].rows).then(updateAll);
     }, 250);
   }
@@ -799,25 +713,25 @@
       pages.forEach(function (p) {
         p.rows.forEach(function (r) {
           if (specId(r.spec) !== id || pinRows.some(function (x) { return x.id === id; })) return;
-          var n = makeRow(Object.assign({}, r.spec, { quick: true, pinned: true, big: specId(r.spec) === 'ambient.ambientBrightness', when: pinWhen(r.spec) }), ICON[r.spec.k] ? r.spec.k : p.def.id);
-          n.id = id;
-          // Keep the two brightness sliders together, with navigation in the same order as the rows.
-          if (id === 'ambient.ambientBrightness') {
-            main.insertBefore(n.el, brightness.el.nextSibling);
-            quickRows.splice(quickRows.indexOf(brightness) + 1, 0, n);
-          } else {
-            main.insertBefore(n.el, foot);
-            quickRows.push(n);
+          var when = pinWhen(r.spec), led = id === 'ambient.ambientBrightness';
+          function add(more, next) {
+            var n = makeRow(Object.assign({}, r.spec, { quick: true, pinned: true, big: false, when: when }, more), ICON[r.spec.k || r.spec.act] ? r.spec.k || r.spec.act : p.def.id);
+            n.id = id;
+            main.insertBefore(n.el, next ? next.el.nextSibling : foot);
+            quickRows.splice(next ? quickRows.indexOf(next) + 1 : quickRows.length, 0, n);
+            pinRows.push(n);
           }
-          pinRows.push(n);
+          // The brightness of the LEDs is right below that of the TV. While playing that one is a small row, and so is this, with the others.
+          if (led) add({ big: true, when: function (c) { return !gaming() && when(c); } }, brightness);
+          add(led ? { when: function (c) { return gaming() && when(c); } } : {});
         });
       });
     });
   }
   var THERE = ['picture.backlight', 'picture.pictureMode', 'sound.soundMode', 'time.sleepTimer'];   // already in the quick menu
-  // What the game view already shows is not repeated below it.
-  function pinWhen(s) { return function (c) { return (!s.when || s.when(c)) && !(gaming() && inGame.indexOf(specId(s)) >= 0); }; }
-  function canPin(s) { return !!s.k && !s.quick && !s.map && (!local[s.c] || (s.c === 'ambient' && s.k !== 'ambientHyperHDR')) && THERE.indexOf(specId(s)) < 0; }
+  // What the view already shows is not repeated below it: the settings for games in one, turning the screen off in the other.
+  function pinWhen(s) { return function (c) { return (!s.when || s.when(c)) && !(gaming() ? inGame.indexOf(specId(s)) >= 0 : s.act === 'screenOff'); }; }
+  function canPin(s) { return (!!s.k || s.act === 'screenOff') && !s.quick && !s.map && (!local[s.c] || s.c === 'ambient') && s.k !== 'ambientHyperHDR' && THERE.indexOf(specId(s)) < 0; }
   function pin(row) {
     var at = pinRows.indexOf(row);   // held in the quick menu itself: it goes away from under the selection
     if (at < 0 && !canPin(row.spec)) return;
@@ -833,7 +747,7 @@
   function layout() {
     if (list) return [].map.call(list.box.children, function (e) { return [e]; });
     function els(rows) { return usable(rows).map(function (r) { return [r.el]; }); }
-    if (mode === 'full') return zone === 'rail' ? tabs.map(function (t) { return [t]; }) : els(pages[current].rows);
+    if (mode === 'full') return zone === 'rail' ? tabs.filter(function (t) { return !t.hidden; }).map(function (t) { return [t]; }) : els(pages[current].rows);
     var c = [].slice.call(grid.children), out = [];
     var wide = main.classList.contains('compact') ? 4 : 2;
     for (var i = 0; i < c.length; i += wide) out.push(c.slice(i, i + wide));
@@ -841,7 +755,7 @@
   }
   function drawHelp() {
     if (mode !== 'full') return;
-    var r = list ? list.row : focus && focus.row, id = r && r.spec.k && specId(r.spec);
+    var r = list ? list.row : focus && focus.row, id = r && specId(r.spec);
     var slow = !!r && !!r.slow && r.slow(list && focus ? focus.val : undefined);
     help.classList.toggle('warn', slow);
     text(help.firstChild, slow ? Labels.help('slowLook') : list && list.note !== undefined ? list.note : r ? r.help() : '');
@@ -962,6 +876,9 @@
 
   function usable(rows) { return rows.filter(function (r) { return r.usable(); }); }
   function visibleRows() { return mode === 'full' ? pages[current].rows : quickRows; }
+  // What fits is measured again when a font has arrived: until then the text has the width of another one.
+  var fonts = 0;
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { fonts++; if (ready) updateAll(); });
   function updateAll() {
     visibleRows().forEach(function (r) { r.update(); });   // the others are drawn when they come on screen
     if (mode === 'full') drawHead(); else drawView();
@@ -1038,7 +955,7 @@
       return heard.length === first.length ? Promise.all(heard).then(function () { arrived(mine); }) : null;
     }; }).concat([function () { startLive(); },
       function () { return of('sound').then(updateAll); }, function () { return of('time').then(updateAll); },
-      function () { return Net.status().then(readSystem); },
+      function () { return Net.status().then(readSystem); }, strip.readPinned,
       function () { return TV.clock().then(function (r) { region = r; drawClock(); }).catch(function () {}); }
     ]);
     return new Promise(function (ok) {
@@ -1057,7 +974,7 @@
   // Four numbers up to 255; the first one also not 0, not 127 (the TV itself), and not above 223 (no single device)
   var ADDRESS = /^(?!0|127\.|22[4-9]|2[3-5]\d)((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(?!$)|$)){4}$/;
   var Net = (function () {
-    var st = {}, nets = [], macs = {}, joining = '', failed = '', timer = 0, searching = 0, settling = 0;
+    var st = {}, nets = [], macs = {}, joining = '', failed = '', timer = 0, searching = 0, settling = 0, flex = false;
     vals.net = {}; desc.net = {};
     function link() { return st.wired && st.wired.state === 'connected' ? st.wired : st.wifi && st.wifi.state === 'connected' ? st.wifi : null; }
     function mac() { return macs[link() === st.wired ? 'wired' : 'wifi'] || ''; }
@@ -1096,7 +1013,10 @@
         ['wired', 'wifi'].forEach(function (k) { macs[k] = ((r[k + 'Info'] || {}).macAddress || '').toUpperCase(); });
         updateAll();
       }).catch(function () {});
-      look(5);
+      // The search takes the Wi-Fi away from the speakers of Dolby Atmos FlexConnect: then it only starts when it is asked for
+      TV.get('sound', ['soundOutput']).then(function (r) { return r.values.soundOutput === 'flex_connector'; }, function () { return false; }).then(function (f) {
+        flex = f; if (f) updateAll(); else look(5);
+      });
     }
     // The TV answers at once with what it remembers, often only the network in use, and starts to search. That takes it
     // almost five seconds, so it is asked a few times, as long as this page is there.
@@ -1156,7 +1076,7 @@
       return TV.net.ip(p).then(function () { if (p.method === 'manual' && dns.length) return TV.net.dns(dns, l.ssid); }).catch(function () {}).then(function () { setTimeout(read, 1500); });
     }
     return {
-      read: read, status: status, link: link, password: password, take: take,
+      read: read, status: status, search: function () { look(5); }, asks: function () { return flex && vals.net.wifi === 'on'; }, link: link, password: password, take: take,
       signal: function () {
         var l = link();
         if (l && l === st.wired) return { kind: 'cable', bars: 3 };
@@ -1256,7 +1176,6 @@
   ['keydown', 'mousemove', 'mousedown', 'wheel', 'input'].forEach(function (n) { document.addEventListener(n, function () { active = Date.now(); }, true); });
   // The last things seen on each input are kept, so the menu opens complete and at once, and what changed since is
   // corrected a moment later. Nothing is changed from them: see whenKnown.
-  var seen = TV.recollect('quickMenuSeen');
   seen.by = seen.by || {}; seen.last = seen.last || {}; seen.light = seen.light || {};
   /* A film in Dolby Vision has a picture mode, and a brightness, of its own. When one starts or ends, the menu would show the
      brightness of the other until the TV has been quiet for a moment (see doubt). So the last one of each is remembered, and
@@ -1353,7 +1272,7 @@
     clearTimeout(closing);
     if (leaving) { TV.hide(); leaving(); arrive(); }   // reopened before the slide ended: the chosen input still has to come up
     opened = true; moved = ready = false; letGo();
-    Ambient.invalidate();
+    strip.stale(); ACTS.updates.left();
     // What the TV decided while the menu was hidden is there from the first picture.
     if (unsure && calm()) { var was = ctx.pictureMode; trust(); if (was !== ctx.pictureMode) updateAll(); }
     else if (unsure) { clearTimeout(calmTimer); calmTimer = setTimeout(decided, 100); }
@@ -1380,7 +1299,6 @@
       settled(function () {
         if (still(mine)) Themes.settled();
         if (direct && still(mine)) readFull();
-        if (still(mine) && Ambient.pinned()) Ambient.refresh();
         refresh(mine).then(function () { if (still(mine) && mode === 'quick' && !list && !moved) setFocus(start()); });
       });
     }
@@ -1407,19 +1325,15 @@
   function close(action, delay) {
     if (!opened) return;
     opened = ready = false; waiting = [];
-    Ambient.invalidate(); var closeSession = session;
     endLive(); clearInterval(ticking); clearTimeout(counting);
     document.body.classList.remove('open'); Themes.close();
     closing = setTimeout(function () {
-      Ambient.pending().then(function () {
-      if (opened || session !== closeSession) return;
       // Hidden first, then the input changes, in this order: the TV throws away a menu that is still up when another
       // input comes, and the next opening would have to load it from nothing.
       if (cfg.residency !== 'close') TV.hide();
       var asked = action ? action().catch(function () {}) : Promise.resolve();
       arrive(); rest(); keep('quickMenuSeen', seen); file();
-      if (cfg.residency === 'close') Promise.race([asked, wait(1500)]).then(function () { if (!opened) { over = true; TV.close(); } });   // a closed page takes its calls with it
-      });
+      if (cfg.residency === 'close') Promise.race([Promise.all([asked, strip.pending()]), wait(1500)]).then(function () { if (!opened) { over = true; TV.close(); } });   // a closed page takes its calls with it
     }, delay || SLIDE_OUT + 20);
   }
   function leaveTo(appId) {
@@ -1431,9 +1345,23 @@
 
   /* ---- remote and pointer ---- */
   var held = 0;   // a timer while OK is down, -1 once it was held long enough
-  function canHold(row) { return !!row && !list && !!row.spec.k && (mode === 'full' || pinRows.indexOf(row) >= 0); }
+  function canHold(row) { return !!row && !list && (!!row.spec.k || row.spec.act === 'screenOff') && (mode === 'full' || pinRows.indexOf(row) >= 0); }
   function letGo() { clearTimeout(held); held = 0; }
   function hold(row) { letGo(); held = setTimeout(function () { held = -1; if (opened) pin(row); }, HOLD); }
+  function okDown() {
+    moved = true;
+    if (held) return;
+    var row = focus.row;
+    // OK acts on release where holding it does something else: it pins a setting, or removes a pinned one.
+    if (canHold(row) && (mode === 'quick' || zone === 'page')) hold(row);
+    else if (focus.press) focus.press(); else if (row) row.press();
+  }
+  function okUp() {
+    if (!held) return;
+    var short = held > 0;
+    letGo();
+    if (short && opened && focus.row) focus.row.press();
+  }
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode, used = true;
     if (!opened) return;
@@ -1442,27 +1370,23 @@
     else if (k === KEY.DOWN) move(0, 1);
     else if (k === KEY.LEFT) move(-1, 0);
     else if (k === KEY.RIGHT) move(1, 0);
-    else if (k === KEY.OK) {
-      moved = true;
-      if (e.repeat || held) return e.preventDefault();
-      var row = focus.row;
-      // OK acts on release where holding it does something else: it pins a setting, or removes a pinned one.
-      if (canHold(row) && (mode === 'quick' || zone === 'page')) hold(row);
-      else if (focus.press) focus.press(); else if (row) row.press();
-    } else if (k === KEY.BACK || k === KEY.ESC) { moved = true; back(); }
+    else if (k === KEY.OK) { if (!e.repeat) okDown(); }
+    else if (k === KEY.BACK || k === KEY.ESC) { moved = true; back(); }
     else used = false;
     if (used) e.preventDefault();
   });
   document.addEventListener('keyup', function (e) {
-    if (e.keyCode !== KEY.OK || !held) return;
-    var short = held > 0;
-    letGo();
-    if (short && opened && focus.row) focus.row.press();
+    if (e.keyCode === KEY.OK) okUp();
   });
 
+  // Turned off in This menu, the pointer is out of sight and points at nothing. The TV still sends OK as a click while it thinks
+  // that it is there: then it is OK for what is selected.
+  // asKey: such a click is under way. It stays one to its end, also when it is what turns the pointer on again.
+  var asKey = false;
+  function pointing() { return own.pointer !== 'off'; }
   function hit(t, sel) { return t.closest ? t.closest(sel) : null; }
   document.addEventListener('mousemove', function (e) {
-    var i = opened && hit(e.target, '.item');
+    var i = opened && pointing() && hit(e.target, '.item');
     if (!i || i === focus || (i.row && !i.row.usable())) return;
     moved = true;
     if (held > 0) letGo();
@@ -1470,12 +1394,15 @@
     setFocus(i);
   });
   document.addEventListener('mousedown', function (e) {
+    asKey = !pointing();
+    if (asKey) return opened && okDown();
     var i = opened && hit(e.target, '.item');
     if (i && i.row && i.row.usable() && canHold(i.row)) hold(i.row);
   });
   // After the click, which does not come when the row under the pointer was removed.
-  document.addEventListener('mouseup', function () { setTimeout(letGo, 0); });
+  document.addEventListener('mouseup', function () { if (asKey) okUp(); else setTimeout(letGo, 0); });
   document.addEventListener('click', function (e) {
+    if (asKey) return;
     var long = held === -1;
     letGo();
     if (!opened || long) return;

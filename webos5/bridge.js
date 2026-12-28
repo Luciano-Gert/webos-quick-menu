@@ -7,7 +7,7 @@ var http = require('http'), fs = require('fs'), spawn = require('child_process')
 var TOKEN = fs.readFileSync(process.argv[2], 'utf8').trim(), PORT = 1843, MEMORY = process.argv[3], START = 'window.MENU_MEMORY = ';
 var ALLOWED = ['com.webos.settingsservice', 'com.webos.applicationManager', 'com.webos.service.connectionmanager', 'com.webos.service.wifi',
   'com.webos.service.btaudiosrc', 'com.webos.service.eim', 'com.webos.service.tvpower', 'com.webos.service.oledepl',
-  'com.webos.service.panelcontroller', 'com.webos.service.tv.systemproperty', 'com.webos.service.tvReservationAgent'];
+  'com.webos.service.videooutput', 'com.webos.service.utp.extinputs', 'com.webos.service.panelcontroller', 'com.webos.service.tv.systemproperty', 'com.webos.service.tvReservationAgent'];
 
 function allowed(uri) {
   var m = /^luna:\/\/([A-Za-z0-9.]+)\/[A-Za-z0-9\/]+$/.exec(uri);
@@ -88,12 +88,21 @@ function pressed(n) {
 function arrived(n) { used = true; if (n >= got) { got = n; clearTimeout(lost); } }
 if (APP) watch();
 
+// What a page watches, all over one answer that stays open: { id: { res, on: { n: process } } }. It ends with the page.
+var pages = {};
+function watchFor(id, res) {
+  var w = pages[id] = { res: res, on: {} };
+  // nosniff: or the browser holds the first answers back, to look at what kind of file this is
+  res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Origin': '*' });
+  res.write('[0,""]\n');
+  res.on('close', function () { delete pages[id]; Object.keys(w.on).forEach(function (n) { w.on[n].kill(); }); });
+}
 function reply(res, code, text) { res.writeHead(code, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); res.end(text); }
 
 http.createServer(function (req, res) {
   var q = url.parse(req.url, true);
   if (req.method === 'OPTIONS') return reply(res, 204, '');
-  if (req.method !== 'POST' || ['/luna', '/memory', '/press', '/arrived'].indexOf(q.pathname) < 0 || q.query.t !== TOKEN) return reply(res, 403, 'no');
+  if (req.method !== 'POST' || ['/luna', '/watch', '/stop', '/memory', '/press', '/arrived'].indexOf(q.pathname) < 0 || q.query.t !== TOKEN) return reply(res, 403, 'no');
   if (q.pathname === '/press' || q.pathname === '/arrived') { (q.pathname === '/press' ? pressed : arrived)(+q.query.n || 0); return reply(res, 200, 'ok'); }
   var body = ''; req.setEncoding('utf8');
   req.on('data', function (c) { body += c; if (body.length > 65536) req.destroy(); });
@@ -101,16 +110,23 @@ http.createServer(function (req, res) {
     var m;
     if (q.pathname === '/memory') { try { remember(body); } catch (e) { return reply(res, 400, 'not kept'); } return reply(res, 200, 'ok'); }
     try { m = JSON.parse(body); } catch (e) { return reply(res, 400, 'bad json'); }
+    if (q.pathname === '/watch') return watchFor(String(m.id), res);
+    var w = pages[m.id];
+    if (q.pathname === '/stop') { if (w && w.on[m.n]) { w.on[m.n].kill(); delete w.on[m.n]; } return reply(res, 200, 'ok'); }
     var uri = 'luna://' + m.uri;
     if (!allowed(uri)) return reply(res, 200, '{"returnValue":false,"errorText":"service not allowed"}');
     var payload = JSON.stringify(m.payload || {});
-    // -n 1: one answer then exit. A subscription keeps answering until the page hangs up (-i is interactive: no limit).
+    if (m.n) {   // keeps answering until the page hangs up (-i is interactive: no limit)
+      if (!w) return reply(res, 409, 'nobody is watching');
+      var s = w.on[m.n] = send(['-i', uri, payload]);
+      s.stdout.setEncoding('utf8'); s.stdout.on('data', function (d) { if (pages[m.id] === w) w.res.write(JSON.stringify([m.n, d]) + '\n'); });
+      return reply(res, 200, 'ok');
+    }
+    // -n 1: one answer then exit.
     // Connecting to a network takes the TV longer than its other answers, so the page can ask for up to a minute.
-    var args = m.subscribe ? ['-i', uri, payload] : ['-w', String(Math.min(60000, Math.max(5000, +m.wait || 0))), '-n', '1', uri, payload];
-    var p = send(args);
+    var p = send(['-w', String(Math.min(60000, Math.max(5000, +m.wait || 0))), '-n', '1', uri, payload]);
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' });
     p.stdout.pipe(res);
-    p.on('close', function () { res.end(); });
-    if (m.subscribe) res.on('close', function () { p.kill(); });   // a single call is finished also when the menu has closed
+    p.on('close', function () { res.end(); });   // finished also when the menu has closed
   });
 }).listen(PORT, '127.0.0.1');

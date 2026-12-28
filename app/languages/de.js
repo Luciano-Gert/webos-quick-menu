@@ -1,13 +1,9 @@
 // The words of LG's own German menus where they are good German, so that people find what they know.
 TEXTS.de = {
   names: {
-    ambient: "Umgebungslicht", ambientHost: "WLED-Adresse", ambientStatus: "Gerätestatus",
-    ambientHyperHDR: "HyperHDR steuern", ambientPower: "Licht", ambientMode: "Lichtmodus",
-    ambientBrightness: "LED-Helligkeit", ambientPreset: "WLED-Preset", ambientColor: "Statische Farbe",
-    ambientConnect: "Nicht eingerichtet", ambientInvalid: "Private IPv4-Adresse eingeben", ambientRefresh: "Verbindung prüfen",
-    ambientBusy: "Wird angewendet…", ambientReady: "Verbunden", ambientError: "Änderung fehlgeschlagen",
-    ambientCustom: "Individuell", ambientNoPreset: "Kein Preset", ambientLive: "Live-TV",
-    ambientManual: "Manuell",
+    signal: 'Signal und FPS', updates: 'Nach Updates suchen', ambient: 'Umgebungslicht', netSearch: 'Netzwerke suchen', pointer: 'Zeiger in diesem Menü',
+    ambientPower: 'LED-Streifen', ambientHost: 'WLED-Adresse', ambientStatus: 'Gerätestatus', ambientHyperHDR: 'HyperHDR steuern', ambientMode: 'Lichtmodus', ambientBrightness: 'LED-Helligkeit', ambientPreset: 'WLED-Preset',
+    ambientColor: 'Statische Farbe', ambientConnect: 'Nicht eingerichtet', ambientInvalid: 'Private IPv4-Adresse eingeben', ambientBusy: 'Wird angewendet…', ambientError: 'Änderung fehlgeschlagen', ambientNoPreset: 'Kein Preset',
     picture: 'Bild', tone: 'Kontrast und Farbe', motion: 'Bewegung', gaming: 'Gaming', sound: 'Ton', tv: 'TV', menu: 'Dieses Menü',
     calibration: 'Kalibrierung', network: 'Netzwerk', info: 'Info', openLg: 'LG-Einstellungen öffnen', shrink: 'Beim Anpassen verkleinern', tvInfo: 'TV-Infos im Schnellmenü', rooted: 'Mit Root', notRooted: 'Ohne Root',
     whiteBalanceColorTemperature: 'Weißpunkt', whiteBalanceMethod: 'Weißabgleich', wbPoint: 'Stufe', wbRed: 'Rot', wbGreen: 'Grün', wbBlue: 'Blau', wbLuminance: 'Leuchtdichte',
@@ -35,9 +31,10 @@ TEXTS.de = {
     darkAreas: 'Schatten', light: 'Helligkeit', delay: 'Input-Lag', fpsShown: 'FPS-Zähler', tones: 'Tone Mapping', lowLatency: 'Low Latency'
   },
   help: {
-    ambientHost: "Lokale IP des WLED-Geräts eingeben. Leer lassen zum Trennen.", ambientStatus: "OK prüft die Verbindung erneut.", ambientHyperHDR: "Optional: LED-Ausgabe auf diesem TV an Port 8090 stoppen oder starten.",
-    ambientPower: "LED-Streifen ein- oder ausschalten.", ambientMode: "Live-TV nutzt die Aufnahme; Manuell ignoriert Live-Daten bis zur Rückkehr.", ambientBrightness: "WLED-Helligkeit; die Live-Ausgabe kann eine eigene Helligkeit nutzen.",
-    ambientPreset: "Gespeicherten WLED-Effekt oder Preset wählen.", ambientColor: "Statische Farbe wählen; wechselt zu Manuell.",
+    signal: 'Auflösung, HDR und VRR unten, echte FPS in Spielen.', updates: 'Gesucht wird nur, wenn du OK drückst.', updateNow: 'Version {n} ist da. Einstellungen und Logos bleiben.', updating: 'Lass das Menü offen, bis es sich selbst schließt.', ambient: 'Eine eigene Seite für LEDs hinter dem TV (WLED).',
+    netSearch: 'Die Suche kann Dolby Atmos FlexConnect unterbrechen.', pointer: 'Aus: Nur die Tasten der Fernbedienung wählen aus.', ambientHost: 'Die IP-Adresse des WLED-Geräts. Leer: getrennt.',
+    ambientStatus: 'OK prüft die Verbindung erneut.', ambientHyperHDR: 'Stoppt und startet die LED-Ausgabe von HyperHDR.', ambientPower: 'LED-Streifen ein- oder ausschalten.', ambientMode: 'Manuell ignoriert die Aufnahme bis zur Rückkehr.',
+    ambientBrightness: 'Die Aufnahme kann eine eigene Helligkeit nutzen.', ambientPreset: 'Gespeicherten WLED-Effekt oder Preset wählen.', ambientColor: 'Statische Farbe wählen; wechselt zu Manuell.',
     pictureMode: 'Die Grundlage für alles Weitere.', brightness: 'Zu hoch macht Schwarz grau, zu niedrig schluckt Details.', colorTemperature: 'Negativ ist wärmer, positiv ist kühler.',
     hdrDynamicToneMapping: 'HGIG: Die Konsole regelt es. Ein: Jede Szene wird angepasst.', energySaving: 'Dunkelt das Bild ab, um Strom zu sparen.', filmMakerMode: 'Schaltet sich ein, wenn ein Film es vorgibt.',
     peakBrightness: 'Lässt kleine Lichter heller strahlen als den Rest.', dynamicContrast: 'Passt den Kontrast Szene für Szene an.', gamma: 'Höhere Werte dunkeln die Mitteltöne ab.', colorGamut: 'Auto richtet sich nach dem Signal des Geräts.',
@@ -59,13 +56,14 @@ TEXTS.de = {
   short: { colorTemperature: 'Farbtemp.', wolwowlOnOff: 'Per Handy wecken', eyeComfortMode: 'Weniger Blau', filmMakerMode: 'Filmmaker-Auto', dynamicContrast: 'Dyn. Kontrast', expressionEnhancer: 'Ausdruck', gammaLevel: 'Gamma-Anp.', dynamicColor: 'Dyn. Farben', truMotionJudder: 'Ruckeln', truMotionBlur: 'Unschärfe', superResolution: 'Super Res.', noiseReduction: 'Entrauschen', mpegNoiseReduction: 'MPEG-Filter', smoothGradation: 'Farbverläufe', soundOutput: 'Audio', autoVolume: 'Auto-Lautstärke', tvSetupConfiguration: 'Aufstellung', volumeControl: 'Lautst.-Schritte', soundOutputDigital: 'Digital', inputAudioFormat: 'HDMI-Audio', avSync: 'Lippensync', avSyncSpeaker: 'Verzögerung', inputOptimization: 'Input-Lag', enableALLM: 'ALLM', qmsVrr: 'Medienwechsel', enableQFT: 'Schnelle Frames', freesync: 'FreeSync', blackStabilizer: 'Schwarz-Stab.', whiteStabilizer: 'Weiß-Stab.', darkMode: 'Dunkelraum', logoLuminanceAdjust: 'Logos dimmen', screenSaverTimer: 'Schoner nach', simplinkAutoPowerOn: 'Gemeinsam ein', autoOff15Min: 'Aus ohne Signal', lgLogoDisplay: 'LG-Logo', pointerSpeed: 'Zeiger' },
   hold: 'OK halten: zum Schnellmenü hinzufügen', unhold: 'OK halten: aus dem Schnellmenü entfernen',
   values: {
-    off: 'Aus', on: 'Ein', low: 'Niedrig', medium: 'Mittel', high: 'Hoch', min: 'Minimal', med: 'Mittel', max: 'Maximal', user: 'Benutzer', light: 'Leicht', strong: 'Stark',
+    newest: 'Aktuell', off: 'Aus', on: 'Ein', low: 'Niedrig', medium: 'Mittel', high: 'Hoch', min: 'Minimal', med: 'Mittel', max: 'Maximal', user: 'Benutzer', light: 'Leicht', strong: 'Stark',
     slow: 'Langsam', fast: 'Schnell', 'very slow': 'Sehr langsam', small: 'Klein', large: 'Groß', level1: 'Stufe 1', level2: 'Stufe 2', native: 'Nativ', dynamic: 'Dynamisch', detail: 'Details', highlight: 'Helligkeit',
     passThrough: 'Passthrough', topLeft: 'Oben links', topRight: 'Oben rechts', bottomLeft: 'Unten links', bottomRight: 'Unten rechts', stand: 'Standfuß', wall_mount: 'Wand',
     tv_speaker: 'TV-Lautsprecher', external_optical: 'Optisch', headphone: 'Kopfhörer', tv_speaker_headphone: 'TV + Kopfhörer',
     tv_external_speaker: 'TV + optisch', mobile_phone: 'Handy'
   },
   by: {
+    ambientMode: { live: 'Live-TV', manual: 'Manuell' }, ambientColor: { custom: 'Individuell', warm: 'Warmweiß', neutral: 'Weiß', red: 'Rot', green: 'Grün', blue: 'Blau', purple: 'Violett' },
     pictureMode: { personalized: 'Personalisiert', vivid: 'Lebhaft', eco: 'Sparmodus', cinema: 'Kino', cinemaBright: 'Kino-Home', cinemaHome: 'Kino-Home', sports: 'Sport', game: 'Spiele-Optimierer', photo: 'Foto', expert1: 'ISF Hell', expert2: 'ISF Dunkel' },
     soundMode: { personalized: 'Personalisiert', aiSoundPlus: 'AI-Ton Pro+', aiSound: 'AI-Ton', aiSound_soundbar: 'AI-Ton', movie: 'Kino', news: 'Klare Stimme Pro', newsHigh: 'Klare Stimme Pro+', sports: 'Sport', music: 'Musik', game: 'Spiele-Optimierer', custom: 'Benutzerdefiniert', customEq: 'Eigener EQ' },
     truMotionMode: { cinemaClear: 'Filmisch', natural: 'Natürlich', smooth: 'Flüssig', clear: 'Klar' }, volumeControl: { low: 'Klein', high: 'Groß' },

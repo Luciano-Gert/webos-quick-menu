@@ -6,6 +6,7 @@
 #   sh install.sh menu home splash banner      only what you name
 #   sh install.sh page             the logo page without Glasshouse, until "page off" or 15 quiet minutes
 #   sh install.sh button           the Settings button opens the menu again, if it was given another job in Glasshouse
+#   sh install.sh update           an update with the parts that are there now, in the background: the menu's "Check for updates"
 #   sh install.sh remove           takes everything out again      sh install.sh status
 #   sh install.sh report           what a bug report needs: the TV, its software, and the log of the last installation
 #     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
@@ -58,6 +59,15 @@ report() {
 }
 [ "$1" = report ] && { report; exit 0; }
 [ "$(id -u)" = 0 ] || { echo "run this as root on the TV"; exit 1; }
+# Asked by the menu itself, which is replaced meanwhile: so this goes on alone, and a message of the TV says how it went ($2 or $3).
+if [ "$1" = update ] || [ "$1" = updating ]; then
+  [ -s $ROOT/state/parts ] || { echo "not installed"; exit 1; }
+  [ "$1" = update ] && { (setsid sh "$0" updating "$2" "$3" </dev/null >/dev/null 2>&1 &); echo started; exit 0; }
+  sleep 1; SAY=$3   # the menu gets its answer first
+  sh "$0" $(cat $ROOT/state/parts) && [ "$(cat $ROOT/VERSION)" = "$(cat "$HERE/VERSION")" ] && sh $ROOT/install.sh status | grep -q '^menu: on' && SAY=$2
+  [ -n "$SAY" ] && luna-send -w 3000 -n 1 luna://com.webos.notification/createToast "{\"sourceId\":\"io.github.lucianogert.quickmenu\",\"message\":\"$SAY\"}"
+  exit 0
+fi
 # Older TVs: LG's menu is part of the system there and not an app, so it is not replaced. The menu is added next to it: see webos5/.
 if [ ! -d $LGMENU ] && [ -d /usr/lib/qt5/qml/QuickSettings ] && [ -f "$HERE/webos5/install.sh" ]; then
   case "$1" in
@@ -111,7 +121,7 @@ case "$1" in
     [ -n "$LOGGED" ] || { export LOGGED=1; logged "install.sh $*" sh "$0" "$@"; }
     PARTS=; for a in "$@"; do case $a in
         all|no-glasshouse) PARTS="menu splash banner"; if [ $a = all ] && [ -f $G/lib/home.js ]; then PARTS="$PARTS home"; else PARTS="$PARTS alone"; fi ;;
-        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
+        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
     [ -n "$PARTS" ] || PARTS=menu
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
     case "$PARTS" in *home*) [ -f $G/lib/home.js ] || { echo "home needs Glasshouse, which is not installed"; exit 1; } ;; esac

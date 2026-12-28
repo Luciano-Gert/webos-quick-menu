@@ -19,6 +19,7 @@
     short: function (id) { return (T.short || {})[id] || root.Labels.name(id); },
     help: function (id) { return pick('help', id) || ''; },
     hold: function (pinned) { return pinned ? T.unhold : T.hold; },
+    app: function (id) { return pick('installer', id); },   // the words of the app that installs the menu
     signal: function (id) { return TEXTS.en.signal[id] || ''; },
     home: function () { return T.home; },
     value: function (key, v) {

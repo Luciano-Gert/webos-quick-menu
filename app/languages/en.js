@@ -1,9 +1,8 @@
 TEXTS.en = {
   names: {
-    ambient: 'Ambient lighting', ambientHost: 'WLED address', ambientStatus: 'Controller status', ambientHyperHDR: 'Manage HyperHDR',
-    ambientPower: 'Lights', ambientMode: 'Lighting mode', ambientBrightness: 'LED brightness', ambientPreset: 'WLED preset', ambientColor: 'Static color',
-    ambientConnect: 'Not configured', ambientInvalid: 'Enter a private IPv4 address', ambientRefresh: 'Check connection', ambientBusy: 'Applying…', ambientReady: 'Connected',
-    ambientError: 'Change failed', ambientCustom: 'Custom', ambientNoPreset: 'No preset', ambientLive: 'Live TV', ambientManual: 'Manual',
+    signal: 'Signal and FPS', updates: 'Check for updates', ambient: 'Ambient lighting', netSearch: 'Search for networks', pointer: 'Pointer in this menu',
+    ambientPower: 'LED strip', ambientHost: 'WLED address', ambientStatus: 'Controller status', ambientHyperHDR: 'Manage HyperHDR', ambientMode: 'Lighting mode', ambientBrightness: 'LED brightness', ambientPreset: 'WLED preset',
+    ambientColor: 'Static color', ambientConnect: 'Not configured', ambientInvalid: 'Enter a private IPv4 address', ambientBusy: 'Applying…', ambientError: 'Change failed', ambientNoPreset: 'No preset',
     picture: 'Picture', tone: 'Tone and color', motion: 'Motion and noise', gaming: 'Gaming', sound: 'Sound', tv: 'TV', menu: 'This menu',
     calibration: 'Calibration', network: 'Network', info: 'Info', openLg: 'Open LG settings', shrink: 'Shrink while adjusting', tvInfo: 'TV info in the quick menu', rooted: 'Rooted', notRooted: 'Not rooted',
     whiteBalanceColorTemperature: 'White point', whiteBalanceMethod: 'White balance', wbPoint: 'Level', wbRed: 'Red', wbGreen: 'Green', wbBlue: 'Blue', wbLuminance: 'Luminance',
@@ -34,9 +33,10 @@ TEXTS.en = {
     darkAreas: 'Dark areas', light: 'Brightness', delay: 'Input delay', fpsShown: 'FPS counter', tones: 'Tone mapping', lowLatency: 'Low latency'
   },
   help: {
-    ambientHost: 'Enter the local IP of your WLED controller. Leave empty to disconnect.', ambientStatus: 'OK checks the controller again.',
-    ambientHyperHDR: 'Optional: stop or start LED output on this TV at port 8090.', ambientPower: 'Turn the LED strip on or off.',
-    ambientMode: 'Live TV accepts capture; Manual ignores live data until you switch back.', ambientBrightness: 'WLED brightness; live output may use its own brightness.',
+    signal: 'Resolution, HDR and VRR below, real FPS in games.', updates: 'Nothing is checked until you press OK.', updateNow: 'Version {n} is available. Your settings and logos stay.', updating: 'Leave the menu open until it closes by itself.', ambient: 'Adds a page for LED lights behind the TV (WLED).',
+    netSearch: 'The search can interrupt Dolby Atmos FlexConnect.', pointer: 'Off: only the buttons of the remote move the selection.',
+    ambientHost: 'The IP address of the WLED controller. Empty: off.', ambientStatus: 'OK checks the controller again.', ambientHyperHDR: 'Stops and starts the LED output of HyperHDR on this TV.',
+    ambientPower: 'Turn the LED strip on or off.', ambientMode: 'Manual ignores the capture until you go back to Live TV.', ambientBrightness: 'A capture can use a brightness of its own.',
     ambientPreset: 'Choose a saved WLED effect or lighting preset.', ambientColor: 'Choose a static color; switches to Manual.',
     pictureMode: 'The starting point for everything below.', brightness: 'Too high turns black grey; too low hides shadow detail.',
     colorTemperature: 'Negative is warmer, positive is cooler.',
@@ -65,7 +65,7 @@ TEXTS.en = {
   short: { autoOff15Min: 'Off if no signal', expressionEnhancer: 'Expression', colorTemperature: 'Color temp.', wolwowlOnOff: 'Wake by phone', gammaLevel: 'Gamma adjust', filmMakerMode: 'Filmmaker auto', qmsVrr: 'Quick switching', enableQFT: 'Fast frames', freesync: 'FreeSync', simplinkAutoPowerOn: 'Power together' },
   hold: 'Hold OK to add to the quick menu', unhold: 'Hold OK to remove from the quick menu',
   values: {
-    off: 'Off', on: 'On', auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', min: 'Minimum', med: 'Medium', max: 'Maximum', user: 'User', standard: 'Standard', normal: 'Normal',
+    newest: 'Up to date', off: 'Off', on: 'On', auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', min: 'Minimum', med: 'Medium', max: 'Maximum', user: 'User', standard: 'Standard', normal: 'Normal',
     light: 'Light', strong: 'Strong', slow: 'Slow', fast: 'Fast', 'very slow': 'Very slow', small: 'Small', large: 'Large', level1: 'Level 1', level2: 'Level 2', original: 'Original',
     native: 'Native', dynamic: 'Dynamic', detail: 'Detail', highlight: 'Brightness', '16x9': '16:9', '4x3': '4:3', '4k': '4K', pcm: 'PCM', passThrough: 'Pass through', bitstream: 'Bitstream',
     topLeft: 'Top left', topRight: 'Top right', bottomLeft: 'Bottom left', bottomRight: 'Bottom right', stand: 'Stand', wall_mount: 'Wall',
@@ -74,6 +74,7 @@ TEXTS.en = {
   },
   // Where a value means something else for one setting
   by: {
+    ambientMode: { live: 'Live TV', manual: 'Manual' }, ambientColor: { custom: 'Custom', warm: 'Warm white', neutral: 'White', red: 'Red', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pictureMode: {
       personalized: 'Personalized', vivid: 'Vivid', standard: 'Standard', normal: 'Standard', eco: 'Eco', cinema: 'Cinema', cinemaBright: 'Cinema Home', cinemaHome: 'Cinema Home',
       sports: 'Sports', game: 'Game Optimizer', photo: 'Photo', filmMaker: 'Filmmaker', creator: 'Creator', expert1: 'ISF Bright', expert2: 'ISF Dark'

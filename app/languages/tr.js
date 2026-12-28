@@ -1,12 +1,8 @@
 TEXTS.tr = {
   names: {
-    ambient: "Ortam aydınlatması", ambientHost: "WLED adresi", ambientStatus: "Denetleyici durumu",
-    ambientHyperHDR: "HyperHDR yönetimi", ambientPower: "Işıklar", ambientMode: "Işık modu",
-    ambientBrightness: "LED parlaklığı", ambientPreset: "WLED ön ayarı", ambientColor: "Sabit renk",
-    ambientConnect: "Ayarlanmamış", ambientInvalid: "Özel IPv4 adresi girin", ambientRefresh: "Bağlantıyı kontrol et",
-    ambientBusy: "Uygulanıyor…", ambientReady: "Bağlı", ambientError: "Değişiklik başarısız",
-    ambientCustom: "Özel", ambientNoPreset: "Ön ayar yok", ambientLive: "Canlı TV",
-    ambientManual: "Manuel",
+    signal: 'Sinyal ve FPS', updates: 'Güncellemeleri denetle', ambient: 'Ortam aydınlatması', netSearch: 'Ağ ara', pointer: 'Bu menüde imleç',
+    ambientPower: 'LED şerit', ambientHost: 'WLED adresi', ambientStatus: 'Denetleyici durumu', ambientHyperHDR: 'HyperHDR yönetimi', ambientMode: 'Işık modu', ambientBrightness: 'LED parlaklığı', ambientPreset: 'WLED ön ayarı',
+    ambientColor: 'Sabit renk', ambientConnect: 'Ayarlanmamış', ambientInvalid: 'Özel IPv4 adresi girin', ambientBusy: 'Uygulanıyor…', ambientError: 'Değişiklik başarısız', ambientNoPreset: 'Ön ayar yok',
     picture: 'Görüntü', tone: 'Ton ve renk', motion: 'Hareket ve parazit', gaming: 'Oyun', sound: 'Ses', tv: 'TV', menu: 'Bu menü',
     calibration: 'Kalibrasyon', network: 'Ağ', info: 'Bilgi', openLg: 'LG ayarlarını aç', shrink: 'Ayarlarken küçült', tvInfo: 'Hızlı menüde TV bilgisi', rooted: 'Root var', notRooted: 'Root yok',
     whiteBalanceColorTemperature: 'Beyaz noktası', whiteBalanceMethod: 'Beyaz dengesi', wbPoint: 'Seviye', wbRed: 'Kırmızı', wbGreen: 'Yeşil', wbBlue: 'Mavi', wbLuminance: 'Parlaklık',
@@ -34,9 +30,11 @@ TEXTS.tr = {
     darkAreas: 'Gölgeler', light: 'Parlaklık', delay: 'Gecikme', fpsShown: 'FPS sayacı', tones: 'Ton eşleme', lowLatency: 'Az gecikme'
   },
   help: {
-    ambientHost: "WLED yerel IP adresini girin. Bağlantıyı kesmek için boş bırakın.", ambientStatus: "OK denetleyiciyi yeniden kontrol eder.", ambientHyperHDR: "İsteğe bağlı: TV’nin 8090 portundaki LED çıkışını durdurur veya başlatır.",
-    ambientPower: "LED şeridini açın veya kapatın.", ambientMode: "Canlı TV görüntü yakalamayı alır; Manuel geri dönene kadar canlı veriyi yok sayar.", ambientBrightness: "WLED parlaklığı; canlı çıkış kendi parlaklığını kullanabilir.",
-    ambientPreset: "Kayıtlı WLED efekti veya ön ayarı seçin.", ambientColor: "Sabit renk seçin; Manuel moda geçer.",
+    signal: 'Altta çözünürlük, HDR, VRR; oyunlarda gerçek FPS.', updates: 'Yalnızca OK’a bastığınızda denetler.', updateNow: 'Sürüm {n} hazır. Ayarlarınız ve logolarınız kalır.', updating: 'Menü kendiliğinden kapanana kadar açık bırakın.', ambient: 'TV arkasındaki LED ışıkları için sayfa ekler (WLED).',
+    netSearch: 'Arama, Dolby Atmos FlexConnect’i kesebilir.', pointer: 'Kapalı: seçimi yalnızca kumanda tuşları değiştirir.', ambientHost: 'WLED’in IP adresi. Boş: bağlı değil.',
+    ambientStatus: 'OK denetleyiciyi yeniden kontrol eder.', ambientHyperHDR: 'HyperHDR’nin LED çıkışını durdurur ve başlatır.', ambientPower: 'LED şeridini açın veya kapatın.',
+    ambientMode: 'Manuel, geri dönene kadar yakalamayı yok sayar.', ambientBrightness: 'Yakalama kendi parlaklığını kullanabilir.', ambientPreset: 'Kayıtlı WLED efekti veya ön ayarı seçin.',
+    ambientColor: 'Sabit renk seçin; Manuel moda geçer.',
     pictureMode: 'Aşağıdaki her şeyin başlangıç noktası.', brightness: 'Çok yüksek siyahı grileştirir, çok düşük ayrıntı gizler.', colorTemperature: 'Eksi değerler daha sıcak, artı değerler daha soğuktur.',
     hdrDynamicToneMapping: 'HGIG: konsol belirler. Açık: her sahneyi ayarlar.', energySaving: 'Daha az enerji için ekranı karartır.', filmMakerMode: 'Film istediğinde kendiliğinden açılır.',
     peakBrightness: 'Küçük ışık noktalarını geri kalandan parlak yapar.', dynamicContrast: 'Kontrastı her sahnede değiştirir.', gamma: 'Yüksek değerler orta tonları koyulaştırır.', colorGamut: 'Otomatik, cihazın gönderdiğini izler.',
@@ -59,13 +57,14 @@ TEXTS.tr = {
   short: { energySaving: 'Tasarruf', eyeComfortMode: 'Az mavi ışık', wolwowlOnOff: 'Telefonla aç', nearBlackDetail: 'Siyah ayrıntı', filmMakerMode: 'Filmmaker', peakBrightness: 'Tepe parlaklık', dynamicContrast: 'Din. kontrast', expressionEnhancer: 'İfade', truMotionJudder: 'Titreme', truMotionBlur: 'Bulanıklık', superResolution: 'Süper çöz.', noiseReduction: 'Parazit', mpegNoiseReduction: 'MPEG parazit', smoothGradation: 'Geçişler', arcPerApp: 'Oran', soundOutput: 'Çıkış', autoVolume: 'Oto ses', inputAudioFormat: 'HDMI ses', avSync: 'Dudak senk.', gameOptimizationPort: 'Oyun iyileş.', inputOptimization: 'Gecikme', enableALLM: 'Düşük gecikme', qmsVrr: 'Hızlı geçiş', enableQFT: 'Hızlı kareler', freesync: 'FreeSync', blackStabilizer: 'Siyah denge', whiteStabilizer: 'Beyaz denge', darkMode: 'Karanlık oda', screenShift: 'Kaydırma', logoLuminanceAdjust: 'Sabit logolar', screenSaverTimer: 'Ekran koruyucu', autoOff15Min: 'Sinyal yoksa', lgLogoDisplay: 'LG logosu' },
   hold: 'Hızlı menüye eklemek için OK’ye basılı tutun', unhold: 'Hızlı menüden çıkarmak için OK’ye basılı tutun',
   values: {
-    off: 'Kapalı', on: 'Açık', auto: 'Otomatik', low: 'Düşük', medium: 'Orta', high: 'Yüksek', min: 'En az', med: 'Orta', max: 'En çok', user: 'Kullanıcı', standard: 'Standart', light: 'Hafif', strong: 'Güçlü',
+    newest: 'Güncel', off: 'Kapalı', on: 'Açık', auto: 'Otomatik', low: 'Düşük', medium: 'Orta', high: 'Yüksek', min: 'En az', med: 'Orta', max: 'En çok', user: 'Kullanıcı', standard: 'Standart', light: 'Hafif', strong: 'Güçlü',
     slow: 'Yavaş', fast: 'Hızlı', 'very slow': 'Çok yavaş', small: 'Küçük', large: 'Büyük', level1: 'Seviye 1', level2: 'Seviye 2', original: 'Orijinal', native: 'Doğal', dynamic: 'Dinamik', detail: 'Ayrıntı', highlight: 'Parlaklık',
     passThrough: 'Doğrudan', topLeft: 'Sol üst', topRight: 'Sağ üst', bottomLeft: 'Sol alt', bottomRight: 'Sağ alt', stand: 'Ayaklık', wall_mount: 'Duvar',
     tv_speaker: 'TV hoparlörü', external_optical: 'Optik', headphone: 'Kulaklık', tv_speaker_headphone: 'TV + kulaklık',
     tv_external_speaker: 'TV + optik', lineout: 'Hat çıkışı', mobile_phone: 'Telefon'
   },
   by: {
+    ambientMode: { live: 'Canlı TV', manual: 'Manuel' }, ambientColor: { custom: 'Özel', warm: 'Sıcak beyaz', neutral: 'Beyaz', red: 'Kırmızı', green: 'Yeşil', blue: 'Mavi', purple: 'Mor' },
     pictureMode: { personalized: 'Kişisel', vivid: 'Canlı', standard: 'Standart', normal: 'Standart', eco: 'Eko', cinema: 'Sinema', cinemaBright: 'Ev sineması', cinemaHome: 'Ev sineması', sports: 'Spor', game: 'Oyun iyileştirici', photo: 'Fotoğraf', expert1: 'ISF Aydınlık', expert2: 'ISF Karanlık', creator: 'Yaratıcı' },
     soundMode: { personalized: 'Kişisel', aiSoundPlus: 'AI Ses Pro+', aiSound: 'AI Ses', aiSound_soundbar: 'AI Ses', movie: 'Sinema', news: 'Net Ses Pro', newsHigh: 'Net Ses Pro+', sports: 'Spor', music: 'Müzik', game: 'Oyun iyileştirici', custom: 'Özel', customEq: 'Özel EQ' },
     truMotionMode: { cinemaClear: 'Sinema', natural: 'Doğal', smooth: 'Akıcı', clear: 'Net' }, inputOptimization: { auto: 'Standart', on: 'Turbo' }, volumeControl: { low: 'Küçük', high: 'Büyük' },

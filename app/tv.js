@@ -21,23 +21,47 @@
       }
     };
   }
-  // Returns the way to hang up.
-  function viaBridge(uri, params, subscribe, each, patience) {
-    var x = new XMLHttpRequest(), feed = objects(each);
-    x.open('POST', 'http://127.0.0.1:' + Via.port + '/luna?t=' + Via.token);
-    x.onprogress = x.onload = function () { feed(x.responseText); };
-    x.onerror = function () { each('{"returnValue":false,"errorText":"bridge is down"}'); };
-    x.send(JSON.stringify({ uri: uri, payload: params || {}, subscribe: subscribe, wait: patience }));
-    return function () { x.abort(); };
+  var DOWN = '{"returnValue":false,"errorText":"bridge is down"}';
+  function post(where, body, heard, down) {
+    var x = new XMLHttpRequest();
+    x.open('POST', 'http://127.0.0.1:' + Via.port + where + '?t=' + Via.token);
+    if (heard) x.onprogress = x.onload = function () { heard(x.responseText); };
+    x.onerror = down || null;
+    x.send(body === undefined ? null : JSON.stringify(body));
+    return x;
+  }
+  function viaBridge(uri, params, each, patience) {
+    post('/luna', { uri: uri, payload: params || {}, wait: patience }, objects(each), function () { each(DOWN); });
+  }
+  // Everything that goes on answering comes over one connection. A browser only has six for the same address, and one each would
+  // leave none for the rest. A line of it is [which, a piece of its answers].
+  var watched = null, count = 0;
+  function watchVia(uri, params, each) {
+    var n = ++count, me = Math.random().toString(36).slice(2), feed = objects(each), text = '';
+    var on = watched;
+    if (!on) {
+      on = watched = { id: me, to: {}, soon: [] };   // soon: what waits until the bridge knows this page
+      var at = 0, all = watched.to, soon = watched.soon;
+      post('/watch', { id: me }, function (t) {
+        for (var e; (e = t.indexOf('\n', at)) >= 0; at = e + 1) { var m = JSON.parse(t.slice(at, e)); if (all[m[0]]) all[m[0]](m[1]); }
+        while (soon && soon.length) soon.shift()();
+        soon = on.soon = null;
+      }, function () { watched = null; Object.keys(all).forEach(function (k) { all[k](DOWN); }); });
+    }
+    on.to[n] = function (piece) { text += piece; feed(text); };
+    function start() { if (on.to[n]) post('/luna', { uri: uri, payload: params || {}, id: on.id, n: n }); }
+    if (on.soon) on.soon.push(start); else start();
+    return function () { if (on.to[n]) { delete on.to[n]; if (!on.soon) post('/stop', { id: on.id, n: n }); } };
   }
 
   // One question, one answer. partial: the field that makes an answer useful even when the TV marks it as failed.
   // patience: how long to wait for it. The TV answers a request to connect only when it is connected, or gave up.
   var CONNECTING = 60000;
-  function call(uri, params, partial, patience) {
+  // direct: not through the bridge of older TVs, for a service that answers every page.
+  function call(uri, params, partial, patience, direct) {
     if (!Bridge) return Promise.race([root.demoCall(uri, params), new Promise(function (ok, no) { setTimeout(function () { no(new Error(uri + ': no answer')); }, patience || 5000); })]);
-    var line = Via ? {} : new Bridge(), answer = new Promise(function (ok) {
-      if (Via) viaBridge(uri, params, false, ok, patience); else line.onservicecallback = function (text) { ok(text); };
+    var via = Via && !direct, line = via ? {} : new Bridge(), answer = new Promise(function (ok) {
+      if (via) viaBridge(uri, params, ok, patience); else line.onservicecallback = function (text) { ok(text); };
       setTimeout(ok, patience || 5000);
     }).then(function (text) {
       pending.delete(line);
@@ -47,7 +71,7 @@
       return r;
     });
     pending.add(line);
-    if (!Via) line.call('luna://' + uri, JSON.stringify(params || {}));
+    if (!via) line.call('luna://' + uri, JSON.stringify(params || {}));
     return answer;
   }
 
@@ -115,7 +139,7 @@
   // Calls that keep answering, such as a Bluetooth search. Returns the way to stop.
   function listen(uri, params, each) {
     if (!Bridge) return root.demoListen(uri, params, each);
-    if (Via) return viaBridge(uri, params, true, function (m) { try { each(JSON.parse(m)); } catch (e) {} });
+    if (Via) return watchVia(uri, params, function (m) { try { each(JSON.parse(m)); } catch (e) {} });
     var b = new Bridge();
     pending.add(b);
     b.onservicecallback = function (m) { try { each(JSON.parse(m)); } catch (e) {} };
@@ -180,7 +204,13 @@
     connect: function (a) { return call(BT + 'connect', { address: a }, '', CONNECTING); },
     disconnect: function (a) { return call(BT + 'disconnect', { address: a }); }
   };
-  function onScreen(r) { return (r.video || []).filter(function (v) { return v.sink === 'MAIN' && v.connected; })[0] || null; }
+  function onScreen(r) {
+    var v = (r.video || []).filter(function (v) { return v.sink === 'MAIN' && v.connected; })[0] || null;
+    if (v && v.frameRate >= 1000) v.frameRate /= 100;   // a TV channel: 2500 is 25
+    return v;
+  }
+  // The real frame rate and the kind of VRR. webOS 5 writes them as text: "60.0Hz" and "FIXED".
+  function rate(x) { return typeof x.sublist_1 === 'string' && x.frameRate === undefined ? { vrr: x.sublist_2 || 'off', fps: Math.round(parseFloat(x.sublist_1) || 0) } : { vrr: x.vrrType || 'off', fps: Math.round(x.frameRate || 0) }; }
   function appTitle(id) { return call(APPS + 'getAppInfo', { id: id }).then(function (r) { return (r.appInfo || {}).title || ''; }); }
   // What is on screen, and about the TV itself. Each part is optional: a TV may not answer one of them.
   function soft(p) { return p.catch(function () { return {}; }); }
@@ -211,15 +241,19 @@
       each({ video: v });
       if (!v || v.connectedSource !== 'HDMI' || bound) return;
       bound = true;
-      stops.push(listen(EXT + 'bind', { subscribe: true }, function (b) {
-        if (over || !b.broadcastId || b.broadcastId === id) return;
+      var bind = listen(EXT + 'bind', { subscribe: true }, function (b) {
+        if (over) return;
+        // Older TVs only say that the input before is gone, and nothing of the new one: asked again when that has a picture (found by Glasshouse)
+        if (Via && (b.binded === false || b.status === 'disconnected')) { end(inner); stops.splice(stops.indexOf(bind), 1); bind(); id = ''; bound = false; return each({ vrr: 'off', fps: 0, audio: '' }); }
+        if (!b.broadcastId || b.broadcastId === id) return;
         id = b.broadcastId; end(inner);
         inner.push(listen(EXT + 'getVRRInfo', { pipelineId: id, mode: 'GameOptimizer', interval: 1000, subscribe: true }, function (x) {
-          if (!over && x.vrrInfo) each({ vrr: x.vrrInfo.vrrType || 'off', fps: Math.round(x.vrrInfo.frameRate || 0) });
+          if (!over && x.vrrInfo) each(rate(x.vrrInfo));
         }), listen(EXT + 'getCurrentAudioCodecType', { pipelineId: id, subscribe: true }, function (x) {
           if (!over && x.audioCodecType) each({ audio: x.audioCodecType });
         }));
-      }));
+      });
+      stops.push(bind);
     }));
     return function () { over = true; end(inner); end(stops); };
   }
@@ -250,7 +284,9 @@
   }
 
   function nextTo(name) { return decodeURI(location.pathname).replace(/[^\/]*$/, name); }
-  function asRoot(command) { return call('org.webosbrew.hbchannel.service/exec', { command: command }); }
+  var CHANNEL = 'org.webosbrew.hbchannel.service/', HOME = '/var/lib/webos-quick-menu/', PACKAGE = '/media/developer/apps/usr/palm/applications/';
+  function asRoot(command, patience) { return call(CHANNEL + 'exec', { command: command }, null, patience, true); }
+  function quoted(s) { return "'" + s.replace(/["\\\x00-\x1f]/g, ' ').replace(/'/g, "'\\''") + "'"; }
   // Small pictures of what is on screen: live/picture.py hands one over each time it is asked. take: gets them, ready: now it can be
   // asked, lost: it is gone, or this TV does not have it.
   function pictures(take, ready, lost) {
@@ -272,13 +308,16 @@
     };
   }
 
+  var unseen = false;   // the pointer is left out
   root.TV = {
+    // The TV draws the pointer itself, so it is asked to leave it out
+    pointer: function (on) { if (sys && sys.setCursor && on === unseen) { unseen = !on; sys.setCursor(on ? 'default' : 'blank'); } },
     pictures: pictures,
     net: net, bt: bt, about: about, system: system, appTitle: appTitle, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },
     // older TVs only have power/reboot
     restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
-    real: !!Bridge,
+    real: !!Bridge, older: !!Via,
     get: get, describe: describe, set: set, setSoon: setSoon,
     busy: function (category, key) { var q = queue[category + '.' + key]; return !!q && q.busy; },
     inputs: function () {
@@ -311,6 +350,38 @@
       };
       x.send();
     },
+    // For "Check for updates" (updates.js). The version that is installed, and what is written about the newest one
+    version: function () { return asRoot('cat ' + HOME + 'VERSION').then(function (r) { return String(r.stdoutString || '').trim(); }); },
+    newest: function () {
+      if (!Bridge) return root.demoCall('demo/newest').then(function (r) { return r.text; });
+      return new Promise(function (ok, no) {
+        var x = new XMLHttpRequest();
+        x.open('GET', 'https://luciano-gert.github.io/webos-quick-menu/tv.json?' + Date.now()); x.timeout = 15000;
+        x.onload = function () { if (x.status === 200) ok(x.responseText); else no(new Error('no answer')); };
+        x.onerror = x.ontimeout = function () { no(new Error('no answer')); };
+        x.send();
+      });
+    },
+    // Homebrew Channel downloads the Quick Menu app, compares its checksum and installs it. It says how far it is, and when it is done.
+    fetchPackage: function (p, progress) {
+      return new Promise(function (ok, no) {
+        var line = null, silent = 0, params = { id: p.id, ipkUrl: p.url, ipkHash: p.hash, subscribe: true };
+        function end(f, x) { clearTimeout(silent); pending.delete(line); f(x); }
+        function wait() { clearTimeout(silent); silent = setTimeout(function () { end(no, new Error('no answer')); }, 90000); }
+        function heard(text) {
+          var r = {}; try { r = JSON.parse(text); } catch (e) {}
+          if (r.returnValue === false || r.errorText) return end(no, new Error(r.errorText));
+          if (r.finished) return end(ok);
+          wait(); if (r.progress !== undefined) progress(r.progress);
+        }
+        wait();
+        if (!Bridge) return root.demoListen(CHANNEL + 'install', params, function (r) { heard(JSON.stringify(r)); });
+        line = new Bridge(); pending.add(line); line.onservicecallback = heard;
+        line.call('luna://' + CHANNEL + 'install', JSON.stringify(params));
+      });
+    },
+    // The installation in that app, which goes on without this page. done, failed: what the TV says at its end
+    installPackage: function (done, failed) { return asRoot("sh '" + PACKAGE + "io.github.lucianogert.quickmenu/project/install.sh' update " + quoted(done) + ' ' + quoted(failed), 15000); },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },
     hide: function () { if (sys && sys.hide) sys.hide(); },

@@ -54,6 +54,8 @@
       else if (method === 'add') demo.off = p.sleepTimeMinute && Date.now() + p.sleepTimeMinute * 60000;
       else { var left = Math.max(0, Math.floor(((demo.off || 0) - Date.now()) / 1000)); if (left >= 60) r.sleepTimeMinute = Math.floor(left / 60); r.sleepTimeSecond = left % 60; }
     }
+    else if (method === 'exec' && /VERSION$/.test(p.command)) r.stdoutString = demo.version || '';
+    else if (method === 'newest') r.text = JSON.stringify({ packages: [{ manifest: demo.newest || { version: '0.0', ipkUrl: 'https://github.com/Luciano-Gert/webos-quick-menu/releases/download/v0/x.ipk', ipkHash: { sha256: new Array(65).join('0') } } }] });
     else if (method === 'getConfiguration') r.root = demo.root !== false;
     r = JSON.parse(JSON.stringify(r));
     return new Promise(function (ok, no) { setTimeout(function () { if (fail) no(new Error('refused')); else ok(r); }, 15); });
@@ -61,6 +63,10 @@
   root.demoListen = function (uri, p, each) {
     demo.calls.push([uri, p]);
     var method = uri.split('/').pop(), timer = 0;
+    if (method === 'install') {
+      (demo.steps || [{ statusText: 'Downloading' }, { progress: 40 }, { progress: 100 }, { returnValue: true, finished: true }]).forEach(function (r, i) { setTimeout(function () { each(r); }, 400 * (i + 1)); });
+      return function () {};
+    }
     if (method === 'getForegroundAppInfo' || method === 'getSystemSettings') {
       var tell = function () { each(method === 'getSystemSettings' ? { settings: { pictureMode: S.picture.pictureMode.v }, dimension: { input: demo.fg.split('.').pop(), dynamicRange: demo.range } } : { appId: demo.fg }); };
       (demo.told = demo.told || []).push(tell); setTimeout(tell, 5);

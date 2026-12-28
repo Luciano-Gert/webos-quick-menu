@@ -4,7 +4,7 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 
 **[Try it in your browser](https://luciano-gert.github.io/webos-quick-menu/)**: the project's page runs the real menu, and shows everything it does.
 
-**Known to work on the LG C6, B6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG B2** with webOS 8, **the LG C1** with webOS 6, **the LG BX** with webOS 5 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
+**Known to work on the LG G6, C6, B6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG B2** with webOS 8, **the LG C1** with webOS 6, **the LG BX** with webOS 5 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -16,8 +16,9 @@ One take on the real TV, at real speed. Only retouched to hide personal details 
 
 - **Fast.** LG's quick menu takes about 1.6 seconds. This one is there in about 0.3, and complete: nothing loads piece by piece. See [Speed](#speed).
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer, without submenus.
-- **You see what is playing.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are always at the bottom, on webOS 26.
+- **You see what is playing.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are at the bottom.
 - **Black, made for OLED.** The background is real black: those pixels are off. There are also [themes](#themes).
+- **One job: your TV.** The menu controls the TV and what belongs to it, such as the LED strip behind it. It is not a remote for the rest of your home. Extras are off until you turn them on, and nothing is added to the quick menu unless you pin it.
 
 **I already have Glasshouse. Why would I need this?** [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. But its page is something you open on your phone or computer. This menu is for the couch: one button, change it, gone, and the picture never leaves the screen.
 
@@ -35,7 +36,7 @@ Inputs with their logos, OLED brightness, picture mode, sound, screen off and a 
 
 ### Gaming view
 
-On webOS 26 it appears by itself when the TV is in a game mode: real FPS and Hz with VRR, picture mode, tone mapping, dark areas, brightness, game genre, input delay and FPS counter.
+On webOS 26 it appears by itself when the TV is in a game mode: real FPS and Hz with VRR, picture mode, tone mapping, dark areas, brightness, game genre, input delay and FPS counter. *Screen off* is not in it: while you play it is on the *TV* page, and holding OK there adds it.
 
 ### Full panel
 
@@ -54,6 +55,7 @@ LG's network settings cover the whole screen. Here the network is one more page 
 
 - See the networks around you with their signal and connect, with the password typed right there. Hidden networks too.
 - **Choose the band:** a network with several bands (2.4, 5 or 6 GHz) has a row for each. The TV asks for the password once per band.
+- With Dolby Atmos FlexConnect speakers, the search for networks waits until you ask for it, because it can interrupt them.
 - Keep the same IP address, change it, choose the DNS, and let your phone or computer wake the TV.
 - The Wi-Fi icon in the quick menu shows the signal, and opens this page.
 
@@ -77,6 +79,7 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 
 | TV | webOS |
 |---|---|
+| **LG G6** (OLED65G6WUA) | 26 (11.2) |
 | **LG C6** | 26 |
 | **LG B6** | 26 |
 | **LG C5** (OLED55C5PSA) | 26 (11.2) |
@@ -102,8 +105,8 @@ This depends on the webOS version, not on the year of the TV: the C2 is from 202
 | **Your own logos** | yes | yes |
 | **[Themes](#themes)** | yes | not tested yet |
 | **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization and HDMI Deep Color, for each HDMI input |
-| **Real FPS and Hz in games** | yes | no, the TV does not give them |
-| **Resolution, HDR and VRR at the bottom** | yes | no |
+| **Real FPS and Hz in games** | yes | from webOS 5, with *Signal and FPS* in *This menu* turned on |
+| **Resolution, HDR and VRR at the bottom** | yes | the same |
 | **Opening** | stays loaded, see [Speed](#speed) | loaded again out of sight after each use, ready for the next one |
 | **[Extras](#extras):** black screens, no banner, Glasshouse Home | yes | no |
 
@@ -222,22 +225,22 @@ In the full panel, hold OK on a setting until a dot shows next to its name. It i
 
 ![Contrast with its dot in the full panel, and in the quick menu below two other added settings](docs/add-settings.png)
 
-### Ambient lighting (WLED)
+### Ambient lighting
 
-In the full panel, open **Ambient lighting** and enter your WLED controller's private IPv4 address. No controller is contacted until you enter an address and visit this page (or pin a lighting setting).
+For LED strips behind the TV that run on [WLED](https://kno.wled.ge). Added by [PaRaN01a-hash](https://github.com/PaRaN01a-hash).
 
-- **Lights:** turn the strip on or off.
-- **Lighting mode:** Live TV accepts the existing screen-capture stream; Manual temporarily ignores live packets so WLED effects can run.
-- **LED brightness:** adjusts WLED's brightness. A capture renderer configured to force maximum brightness can override it.
-- **WLED preset:** choose an existing named preset from the controller. Create or edit presets in WLED itself.
-- **Static color:** use a built-in solid color without changing the LED layout.
-- **Manage HyperHDR:** optional; for HyperHDR already running locally on the TV at port 8090, this switches the default instance's LED output off before manual effects or power-off, and on again for Live TV. It does not install, stop or restart the grabber.
+It is off unless you want it: turn on **Ambient lighting** in *This menu*, and it gets a page of its own. Type the IP address of your WLED controller there. While it is off, nothing on your network is asked.
 
-Hold OK on a lighting control to pin it in the quick menu. The menu does not poll the lights while hidden. It reads the controller when the lighting page is selected, or when the menu opens with a lighting pin, and checks the reported state after changes. The status row can retry a connection. Empty the address to disconnect it. Manual mode uses WLED's realtime override (cleared by selecting Live TV or by restarting WLED).
+| Setting | What it does |
+|---|---|
+| **LED strip** | turns the strip on or off |
+| **LED brightness** | the brightness of the strip. A capture can use one of its own |
+| **Lighting mode** | *Live TV*: the strip follows the picture, if something on your TV sends it, such as HyperHDR. *Manual*: it ignores that, for an effect or a color |
+| **WLED preset** | the effects and presets saved in WLED |
+| **Static color** | one color for the whole strip |
+| **Manage HyperHDR** | for HyperHDR on this TV: stops its LED output for *Manual* and when the strip is off, and starts it again for *Live TV* |
 
-Tested on the LG OLED55BX6LB (webOS 5.6.2, firmware 04.64.00) with WLED 0.15.4 and local HyperHDR, including settings persistence after a TV restart. The webOS 26 installer package can be built from the same source, but Ambient lighting still needs hardware testing on newer webOS versions.
-
-This integration is for WLED controllers, not a new capture engine. A working PicCap/HyperHDR or other realtime source is needed for live colors. An HTTP API reachable from the TV is required; WLED firmware and capture options can affect live brightness and whether power-off is respected without HyperHDR coordination.
+The quick menu stays as it is. To have one of these there, hold OK on it, as with [any other setting](#add-your-own-settings). LED brightness then sits right below OLED brightness.
 
 ### Menu options
 
@@ -250,8 +253,11 @@ The full panel has a page for the menu itself, *This menu*:
 | **Menu brightness** | how bright the white of the menu is, from 30 to 100. For dark rooms: the picture is not touched |
 | **Shrink while adjusting** | leaves only the row you are changing on the screen |
 | **TV info in the quick menu** | the webOS version, root status and IP address in one line below the signal. Off unless you turn it on |
+| **Signal and FPS** | on webOS 5 to 25: resolution, HDR and VRR below the settings, and the real FPS in the gaming view. Off unless you turn it on. webOS 26 always has them |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
 | **Language** | the TV's own by default, or English, German, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
+| **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
+| **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |
@@ -279,11 +285,11 @@ Without Glasshouse the page only runs while you need it, and only opens with the
 
 ## Update or remove
 
-An update keeps your logos and the menu's settings.
+An update keeps your logos and all of the menu's settings, and anything new in it is off until you turn it on. The menu only looks for a new version when you ask it to.
 
 | | With the remote | With SSH |
 |---|---|---|
-| **Update** | install the **Quick Menu** app again, open it and choose **Update** | run the same install command again |
+| **Update** | in the menu: the gear, *Info*, **Check for updates**. From a version without it: install the **Quick Menu** app again, open it and choose **Update** | run the same install command again |
 | **Remove** | open the **Quick Menu** app and choose **Remove**. Install it again first if you took it off | `sh /var/lib/webos-quick-menu/install.sh remove` |
 | **See how it is doing** | open the **Quick Menu** app | `sh /var/lib/webos-quick-menu/install.sh status` |
 
