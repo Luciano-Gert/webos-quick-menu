@@ -4,7 +4,9 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 
 **[Try it in your browser](https://luciano-gert.github.io/webos-quick-menu/)**: the project's page runs the real menu, and shows everything it does.
 
-**Known to work on the LG G6, C6, B6, C5 and C2** with webOS 26 (the TV shows it as 11.x), **and on the LG G5** with webOS 25, **the LG B2** with webOS 8, **the LG C1** with webOS 6, **the LG BX** with webOS 5 **and the LG B9** with webOS 4.10, in a [version for webOS 25 and below](#older-tvs). [Will it work on my TV?](#will-it-work-on-my-tv) shows what each one gets. Pictures and times here are from webOS 26, unless they say otherwise.
+**All you need is the remote.** You [install it](#install) on the TV itself, through Homebrew Channel, and later versions are one press away in the menu.
+
+**It runs on webOS 26** (the TV shows it as 11.x) **and on older TVs**, down to an LG B9 from 2019 with webOS 4.10. [Will it work on my TV?](#will-it-work-on-my-tv) has the list, and what each version gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, a change to a PlayStation 5 with its gaming view, and Glasshouse Home](docs/tour.gif)
 
@@ -18,6 +20,7 @@ One take on the real TV, at real speed. Only retouched to hide personal details 
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer, without submenus.
 - **You see what is playing.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are at the bottom.
 - **Black, made for OLED.** The background is real black: those pixels are off. There are also [themes](#themes).
+- **Updates from the menu.** It looks for a new version when you ask it to, and installs it in place. See [Update or remove](#update-or-remove).
 - **One job: your TV.** The menu controls the TV and what belongs to it, such as the LED strip behind it. It is not a remote for the rest of your home. What not everyone needs, such as those lights, is off until you turn it on, and nothing is added to the quick menu unless you pin it.
 
 **I already have Glasshouse. Why would I need this?** [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. But its page is something you open on your phone or computer. This menu is for the couch: one button, change it, gone, and the picture never leaves the screen.
@@ -32,7 +35,7 @@ One take on the real TV, at real speed. Only retouched to hide personal details 
 
 Inputs with their logos, OLED brightness, picture mode, sound, screen off and a sleep timer that counts down next to the clock, plus up to three settings [you choose](#add-your-own-settings). It opens with the right view for each input at once. A dot on an input means that its device is on.
 
-![The quick menu on an Apple TV, and the gaming view on a PlayStation 5 and a Switch 2](docs/quick-menu.png)
+![The quick menu on an Apple TV, and the gaming view on a PlayStation 5 at 119 FPS](docs/quick-menu.png)
 
 ### Gaming view
 
@@ -51,11 +54,11 @@ One click away, at the gear: picture, sound, network, gaming, tone and color, mo
 
 LG's network settings cover the whole screen. Here the network is one more page of the menu, beside the picture.
 
-<img src="docs/network.png" width="364" alt="The network page, with example networks">
+<img src="docs/network.png" width="376" alt="The network page after a search, with example networks">
 
 - See the networks around you with their signal and connect, with the password typed right there. Hidden networks too.
 - **Choose the band:** a network with several bands (2.4, 5 or 6 GHz) has a row for each. The TV asks for the password once per band.
-- With Dolby Atmos FlexConnect speakers, the search for networks waits until you ask for it, because it can interrupt them.
+- **It leaves your connection alone.** Searching interrupts the Wi-Fi for a moment, which can break up a live channel or Dolby Atmos FlexConnect speakers. So while Wi-Fi is in use, the page shows the network you are on, and searches only when you press **Search for networks**.
 - Keep the same IP address, change it, choose the DNS, and let your phone or computer wake the TV.
 - The Wi-Fi icon in the quick menu shows the signal, and opens this page.
 
@@ -67,7 +70,7 @@ LG's network settings cover the whole screen. Here the network is one more page 
 - **Glass** lets the picture through: Clear, Smoke, Fade, Light or Solid, in six colors, as see-through as you like. By [picu555](https://github.com/picu555).
 - **Liquid Glass** is made of pieces that bend the picture at their edges. Its Liquid and Frosted styles draw the video again, live, and need much more of the TV. The menu warns you where you choose them. Its Clear style does without that.
 
-> **Liquid Glass is not recommended for gaming.** With a PlayStation 5 in 4K 120 Hz, Liquid and Frosted moved at about 35 pictures a second instead of 60. Use Black, Glass or its Clear style there. With *Look for each input* you can keep Liquid Glass for everything else.
+> **In a 4K 120 Hz game,** the Liquid and Frosted styles run at about 35 pictures a second, because the game leaves less of the TV for them. The game itself is not slowed down. Black, Glass and the Clear style stay at 60. With *Look for each input* you can use one of those for the console and Liquid Glass for everything else.
 
 Themes, the position of the menu and a look for each input are under *This menu*, see [Menu options](#menu-options). To make a theme of your own, see [Making a theme](app/themes/README.md).
 
@@ -87,6 +90,7 @@ Your TV has to be rooted, with [Homebrew Channel](https://github.com/webosbrew/w
 | **LG G5** | 25 |
 | **LG B2** | 8.3 |
 | **LG C1** (OLED55C1PUB, OLED65C11LB) | 6.5, 6.4 |
+| **LG NANO79** (55NANO796PC) | 6.5 |
 | **LG BX** (OLED55BX6LB) | 5.6 |
 | **LG B9** (OLED55B9SLA) | 4.10 |
 
@@ -118,7 +122,7 @@ The settings differ between TVs, so a TV that is not on the list can miss some, 
 
 Only one menu can answer the Settings button. This one comes before LG's. If you also have Glasshouse and gave the button a job there, that job stays until you change it.
 
-**On webOS 26,** LG's menu is an app. This menu lies in its place, so the TV opens it as if it were LG's.
+**On webOS 26,** LG's menu is an app. This menu lies in its place, so the TV opens it as if it were LG's. The gear on LG's home screen opens it too.
 
 ![webOS 26. Without Glasshouse: the TV opens LG's quick settings, and this menu is laid on top of them. With Glasshouse: this menu opens, unless Glasshouse changed what the button opens; the Quick Menu app undoes that](docs/settings-button-26.png)
 
@@ -243,6 +247,8 @@ In the full panel, hold OK on a setting until a dot shows next to its name. It i
 
 For LED strips behind the TV that run on [WLED](https://kno.wled.ge). Added by [PaRaN01a-hash](https://github.com/PaRaN01a-hash).
 
+<img src="docs/ambient.png" width="376" alt="The ambient lighting page: LED strip, brightness, lighting mode, preset, color and the address of the controller">
+
 It is off unless you want it: turn on **Ambient lighting** in *This menu*, and it gets a page of its own. Type the IP address of your WLED controller there. While it is off, nothing on your network is asked.
 
 | Setting | What it does |
@@ -260,7 +266,7 @@ The quick menu stays as it is. To have one of these there, hold OK on it, as wit
 
 The full panel has a page for the menu itself, *This menu*:
 
-![The menu's own page, with the white at 100 and at 50](docs/menu-options.png)
+<img src="docs/menu-options.png" width="376" alt="The menu's own page, with all its options">
 
 | Option | What it does |
 |---|---|
@@ -299,7 +305,9 @@ Without Glasshouse the page only runs while you need it, and only opens with the
 
 ## Update or remove
 
-An update keeps your logos and all of the menu's settings, and anything new in it is off until you turn it on. The menu only looks for a new version when you ask it to.
+An update keeps your logos and all of the menu's settings, and anything new in it is off until you turn it on. A red dot shows you where it is, until you have been there. The menu only looks for a new version when you ask it to.
+
+<img src="docs/updates.png" width="376" alt="The Info page with Check for updates">
 
 | | With the remote | With SSH |
 |---|---|---|
@@ -363,8 +371,8 @@ Opening is the menu's own part: from the moment the TV passes on your button pre
 | **Glass**, Fade | 147 ms | 258 ms | 60 | 60 |
 | **Glass**, Smoke, Light, Solid | 149 to 154 ms | | 60 | |
 | **Liquid Glass**, Clear | 147 ms | 281 ms | 60 | 60 |
-| **Liquid Glass**, Frosted | 168 ms | 467 ms | 60 | 35 |
-| **Liquid Glass**, Liquid | 170 ms | 342 ms | 60 | 32 |
+| **Liquid Glass**, Frosted | 168 ms | 467 ms | 60 | 36 |
+| **Liquid Glass**, Liquid | 170 ms | 338 ms | 60 | 36 |
 
 While Liquid or Frosted is open, the TV's processor is at about 35% with the Apple TV and 75% with the PS5 game. With every other theme it is at 5 to 12%. Closed, the menu asks the TV for nothing, whatever the theme.
 
@@ -388,7 +396,7 @@ The comparison with LG was made with `tools/speed.js`, the same way for both, on
 
 The first opening after restarting the TV was measured once, only for this menu, and is not counted above: 367 ms. After a longer time closed, the first opening also takes a little longer.
 
-The themes were timed by the menu itself: 525 openings with the Apple TV, on the last build before 1.3.0, and 46 with the PS5, on 1.3.0.
+The themes were timed by the menu itself: 525 openings with the Apple TV, on the last build before 1.3.0, and 46 with the PS5, on 1.3.0. The numbers of Liquid and Frosted over the PS5 game are from 1.5.0.
 
 To measure your own TV with webOS 26, close everything on the screen and run this as root, from the unpacked project. Not during a game: the frame rate in the menu keeps changing, and would count as still loading.
 
@@ -402,6 +410,17 @@ sh /var/lib/webos-quick-menu/quick-menu.sh on     # this menu again
 ```
 
 </details>
+
+## Thanks
+
+- [picu555](https://github.com/picu555): the Glass theme
+- [theobch](https://github.com/theobch): the version for webOS 25 and below, tested on the B9
+- [PaRaN01a-hash](https://github.com/PaRaN01a-hash): ambient lighting with WLED
+- [ArdaDaMarda](https://github.com/ArdaDaMarda): the gear on LG's home screen, and the cause of the interrupted Wi-Fi
+- [byertsy](https://github.com/byertsy): the guide of Glasshouse IPTV
+- [rorygallagher2024](https://github.com/rorygallagher2024): [Glasshouse](https://github.com/rorygallagher2024/glasshouse), and the way to the Settings button on older TVs
+
+And everybody who sent a report from their TV.
 
 ## Notes
 
