@@ -1,5 +1,12 @@
 TEXTS.tr = {
   names: {
+    ambient: "Ortam aydınlatması", ambientHost: "WLED adresi", ambientStatus: "Denetleyici durumu",
+    ambientHyperHDR: "HyperHDR yönetimi", ambientPower: "Işıklar", ambientMode: "Işık modu",
+    ambientBrightness: "LED parlaklığı", ambientPreset: "WLED ön ayarı", ambientColor: "Sabit renk",
+    ambientConnect: "Ayarlanmamış", ambientInvalid: "Özel IPv4 adresi girin", ambientRefresh: "Bağlantıyı kontrol et",
+    ambientBusy: "Uygulanıyor…", ambientReady: "Bağlı", ambientError: "Değişiklik başarısız",
+    ambientCustom: "Özel", ambientNoPreset: "Ön ayar yok", ambientLive: "Canlı TV",
+    ambientManual: "Manuel",
     picture: 'Görüntü', tone: 'Ton ve renk', motion: 'Hareket ve parazit', gaming: 'Oyun', sound: 'Ses', tv: 'TV', menu: 'Bu menü',
     calibration: 'Kalibrasyon', network: 'Ağ', info: 'Bilgi', openLg: 'LG ayarlarını aç', shrink: 'Ayarlarken küçült', tvInfo: 'Hızlı menüde TV bilgisi', rooted: 'Root var', notRooted: 'Root yok',
     whiteBalanceColorTemperature: 'Beyaz noktası', whiteBalanceMethod: 'Beyaz dengesi', wbPoint: 'Seviye', wbRed: 'Kırmızı', wbGreen: 'Yeşil', wbBlue: 'Mavi', wbLuminance: 'Parlaklık',
@@ -27,6 +34,9 @@ TEXTS.tr = {
     darkAreas: 'Gölgeler', light: 'Parlaklık', delay: 'Gecikme', fpsShown: 'FPS sayacı', tones: 'Ton eşleme', lowLatency: 'Az gecikme'
   },
   help: {
+    ambientHost: "WLED yerel IP adresini girin. Bağlantıyı kesmek için boş bırakın.", ambientStatus: "OK denetleyiciyi yeniden kontrol eder.", ambientHyperHDR: "İsteğe bağlı: TV’nin 8090 portundaki LED çıkışını durdurur veya başlatır.",
+    ambientPower: "LED şeridini açın veya kapatın.", ambientMode: "Canlı TV görüntü yakalamayı alır; Manuel geri dönene kadar canlı veriyi yok sayar.", ambientBrightness: "WLED parlaklığı; canlı çıkış kendi parlaklığını kullanabilir.",
+    ambientPreset: "Kayıtlı WLED efekti veya ön ayarı seçin.", ambientColor: "Sabit renk seçin; Manuel moda geçer.",
     pictureMode: 'Aşağıdaki her şeyin başlangıç noktası.', brightness: 'Çok yüksek siyahı grileştirir, çok düşük ayrıntı gizler.', colorTemperature: 'Eksi değerler daha sıcak, artı değerler daha soğuktur.',
     hdrDynamicToneMapping: 'HGIG: konsol belirler. Açık: her sahneyi ayarlar.', energySaving: 'Daha az enerji için ekranı karartır.', filmMakerMode: 'Film istediğinde kendiliğinden açılır.',
     peakBrightness: 'Küçük ışık noktalarını geri kalandan parlak yapar.', dynamicContrast: 'Kontrastı her sahnede değiştirir.', gamma: 'Yüksek değerler orta tonları koyulaştırır.', colorGamut: 'Otomatik, cihazın gönderdiğini izler.',

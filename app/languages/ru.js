@@ -1,5 +1,12 @@
 TEXTS.ru = {
   names: {
+    ambient: "Фоновая подсветка", ambientHost: "Адрес WLED", ambientStatus: "Состояние контроллера",
+    ambientHyperHDR: "Управление HyperHDR", ambientPower: "Подсветка", ambientMode: "Режим подсветки",
+    ambientBrightness: "Яркость LED", ambientPreset: "Пресет WLED", ambientColor: "Постоянный цвет",
+    ambientConnect: "Не настроено", ambientInvalid: "Введите частный адрес IPv4", ambientRefresh: "Проверить связь",
+    ambientBusy: "Применение…", ambientReady: "Подключено", ambientError: "Не удалось изменить",
+    ambientCustom: "Свой", ambientNoPreset: "Нет пресета", ambientLive: "Цвета экрана",
+    ambientManual: "Вручную",
     picture: 'Изображение', tone: 'Тон и цвет', motion: 'Движение и шум', gaming: 'Игры', sound: 'Звук', tv: 'Телевизор', menu: 'Настройки меню',
     calibration: 'Калибровка', network: 'Сеть', info: 'Сведения', openLg: 'Открыть настройки LG', shrink: 'Свернуть при настройке', tvInfo: 'Данные ТВ в быстром меню', rooted: 'Есть root', notRooted: 'Нет root',
     whiteBalanceColorTemperature: 'Точка белого', whiteBalanceMethod: 'Баланс белого', wbPoint: 'Уровень', wbRed: 'Красный', wbGreen: 'Зелёный', wbBlue: 'Синий', wbLuminance: 'Яркость',
@@ -28,6 +35,9 @@ TEXTS.ru = {
     darkAreas: 'Тени', light: 'Яркость', delay: 'Задержка', fpsShown: 'FPS', tones: 'Тоны HDR', lowLatency: 'ALLM'
   },
   help: {
+    ambientHost: "Введите локальный IP WLED. Оставьте поле пустым для отключения.", ambientStatus: "OK повторно проверяет контроллер.", ambientHyperHDR: "Необязательно: остановка или запуск LED-выхода ТВ на порту 8090.",
+    ambientPower: "Включить или выключить ленту LED.", ambientMode: "Цвета экрана принимают захват; ручной режим игнорирует поток до переключения.", ambientBrightness: "Яркость WLED; поток может использовать свою яркость.",
+    ambientPreset: "Выберите сохранённый эффект или пресет WLED.", ambientColor: "Выберите постоянный цвет; включится ручной режим.",
     pictureMode: 'От режима зависят все настройки ниже.', brightness: 'Слишком низкий уровень скроет детали в тенях.',
     colorTemperature: 'Минус делает цвета теплее, плюс — холоднее.',
     hdrDynamicToneMapping: 'HGiG — на консоли, «Вкл.» — для каждой сцены.', energySaving: 'Снижает яркость экрана для экономии энергии.',

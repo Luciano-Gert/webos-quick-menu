@@ -1,5 +1,12 @@
 TEXTS.nl = {
   names: {
+    ambient: "Sfeerverlichting", ambientHost: "WLED-adres", ambientStatus: "Controllerstatus",
+    ambientHyperHDR: "HyperHDR beheren", ambientPower: "Lichten", ambientMode: "Lichtmodus",
+    ambientBrightness: "LED-helderheid", ambientPreset: "WLED-preset", ambientColor: "Vaste kleur",
+    ambientConnect: "Niet ingesteld", ambientInvalid: "Voer een privé-IPv4-adres in", ambientRefresh: "Verbinding controleren",
+    ambientBusy: "Toepassen…", ambientReady: "Verbonden", ambientError: "Wijziging mislukt",
+    ambientCustom: "Aangepast", ambientNoPreset: "Geen preset", ambientLive: "Live-tv",
+    ambientManual: "Handmatig",
     picture: 'Beeld', tone: 'Toon en kleur', motion: 'Beweging en ruis', gaming: 'Gaming', sound: 'Geluid', tv: 'Tv', menu: 'Dit menu',
     calibration: 'Kalibratie', network: 'Netwerk', info: 'Info', openLg: 'LG-instellingen openen', shrink: 'Verkleinen bij aanpassen', tvInfo: 'Tv-info in het snelmenu', rooted: 'Met root', notRooted: 'Zonder root',
     whiteBalanceColorTemperature: 'Witpunt', whiteBalanceMethod: 'Witbalans', wbPoint: 'Niveau', wbRed: 'Rood', wbGreen: 'Groen', wbBlue: 'Blauw', wbLuminance: 'Luminantie',
@@ -27,6 +34,9 @@ TEXTS.nl = {
     darkAreas: 'Schaduwen', light: 'Helderheid', delay: 'Vertraging', fpsShown: 'FPS-teller', tones: 'Tone mapping', lowLatency: 'Lage latentie'
   },
   help: {
+    ambientHost: "Voer het lokale IP-adres van WLED in. Laat leeg om te ontkoppelen.", ambientStatus: "OK controleert de controller opnieuw.", ambientHyperHDR: "Optioneel: stop of start de LED-uitvoer op deze tv via poort 8090.",
+    ambientPower: "Schakel de LED-strip in of uit.", ambientMode: "Live-tv accepteert beeldopname; Handmatig negeert livegegevens tot je terugschakelt.", ambientBrightness: "WLED-helderheid; live-uitvoer kan een eigen helderheid gebruiken.",
+    ambientPreset: "Kies een opgeslagen WLED-effect of preset.", ambientColor: "Kies een vaste kleur; schakelt naar Handmatig.",
     pictureMode: 'Het uitgangspunt voor alles hieronder.', brightness: 'Te hoog maakt zwart grijs, te laag verbergt details.', colorTemperature: 'Negatief is warmer, positief is koeler.',
     hdrDynamicToneMapping: 'HGIG: de console regelt het. Aan: past elke scène aan.', energySaving: 'Dimt het scherm om stroom te besparen.', filmMakerMode: 'Gaat vanzelf aan als een film erom vraagt.',
     peakBrightness: 'Laat kleine lichtpunten feller stralen dan de rest.', dynamicContrast: 'Past het contrast per scène aan.', gamma: 'Hogere waarden maken de middentonen donkerder.', colorGamut: 'Auto volgt wat het apparaat stuurt.',

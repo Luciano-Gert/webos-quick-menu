@@ -8,6 +8,7 @@
   }
   var SCREEN = '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M9 20.5h6';
   var ICON = {
+    ambient: icon('<path d="M9 18h6M10 22h4M8.5 15.5C6.9 14.4 6 12.6 6 10.5a6 6 0 0112 0c0 2.1-.9 3.9-2.5 5L15 18H9z"/><path d="M12 1v1M3 6l1 1M21 6l-1 1"/>'),
     backlight: icon('<circle cx="12" cy="12" r="4"/><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1"/>'),
     picture: icon('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 16.5l4.7-4.4 3.6 3.3 3.4-3 5.3 4.6"/><circle cx="15.5" cy="9" r="1.2"/>'),
     sound: icon('<path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5zM15.5 9.2a4 4 0 010 5.6M18 6.7a7.5 7.5 0 010 10.6"/>'),
@@ -52,7 +53,7 @@
   /* ---- what is known about the TV: vals and desc by category and key ---- */
   var vals = {}, desc = {}, ctx = { input: '', signal: '', pictureMode: '', app: '' }, inputs = [], cards = {};
   // Settings that are not in the TV's settings service: this menu's own, and the network.
-  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); }, net: function (k, v) { Net.write(k, v); } };
+  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); }, net: function (k, v) { Net.write(k, v); }, ambient: function () {} };
   // Nothing is changed from a remembered value: every key has to be read since the menu opened, because the
   // input, or another remote, may have changed it. known: key -> the opening it was last read in.
   var known = {}, session = 0;
@@ -196,10 +197,117 @@
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
   function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
 
+  /* WLED is a separate, optional local controller. Nothing reads it until the page or a pinned row is shown. */
+  var Ambient = (function () {
+    own.ambientHost = Ambilight.address(own.ambientHost);
+    own.ambientHyperHDR = own.ambientHyperHDR === 'on' ? 'on' : 'off';
+    own.ambientMode = own.ambientMode === 'manual' ? 'manual' : 'live';
+    vals.ambient = { ambientHyperHDR: own.ambientHyperHDR };
+    desc.ambient = {
+      ambientHyperHDR: choice(['on', 'off']), ambientPower: choice(['on', 'off']),
+      ambientMode: choice(['live', 'manual']), ambientBrightness: { visible: true, active: true, min: 1, max: 100 },
+      ambientPreset: choice(['0']), ambientColor: choice(['custom'].concat(Ambilight.colors))
+    };
+    var names = {}, epoch = 0, reading = null, work = null, nextBrightness = null;
+    var status = own.ambientHost ? 'ambientRefresh' : 'ambientConnect';
+    function clear() {
+      ['ambientPower','ambientMode','ambientBrightness','ambientPreset','ambientColor'].forEach(function (k) { delete vals.ambient[k]; });
+      names = {}; desc.ambient.ambientPreset.values = ['0'];
+    }
+    function client() { return Ambilight.client(own.ambientHost, own.ambientHyperHDR === 'on'); }
+    function take(state, presets) {
+      if (presets) {
+        names = presets;
+        desc.ambient.ambientPreset.values = ['0'].concat(Object.keys(names).sort(function (a,b) { return +a - +b; }));
+      }
+      vals.ambient.ambientPower = state.on ? 'on' : 'off';
+      vals.ambient.ambientMode = state.mode;
+      vals.ambient.ambientBrightness = state.brightness;
+      vals.ambient.ambientColor = state.color || 'custom';
+      if (Object.keys(names).length) vals.ambient.ambientPreset = names[state.preset] ? state.preset : '0'; else delete vals.ambient.ambientPreset;
+    }
+    function refresh() {
+      if (!opened || !own.ambientHost || work) return Promise.resolve();
+      if (reading) return reading;
+      var mine = epoch, c = client();
+      status = 'ambientRefresh';
+      reading = Promise.all([c.get(), c.presets().catch(function () { return {}; })]).then(function (r) {
+        if (!opened || mine !== epoch) return;
+        take(r[0], r[1]); status = 'ambientReady'; updateAll();
+      }, function () {
+        if (!opened || mine !== epoch) return;
+        clear(); status = 'offline'; updateAll();
+      }).then(function () { if (mine === epoch) reading = null; });
+      return reading;
+    }
+    function invalidate() { epoch++; reading = null; clear(); status = own.ambientHost ? 'ambientRefresh' : 'ambientConnect'; }
+    function write(k, v) {
+      if (k === 'ambientHyperHDR') {
+        if (work || (v !== 'on' && v !== 'off')) return;
+        own.ambientHyperHDR = vals.ambient.ambientHyperHDR = v; saveOwn(); updateAll(); return;
+      }
+      if (!opened || !own.ambientHost || vals.ambient[k] === undefined || reading) return;
+      if ((k === 'ambientPreset' && v === '0') || (k === 'ambientColor' && v === 'custom')) return;
+      if (work) { if (k === 'ambientBrightness' && typeof v === 'number') { nextBrightness = v; vals.ambient[k] = v; updateAll(); } return; }
+      var c = client(), prior = vals.ambient.ambientMode, preferred = own.ambientMode, mine = epoch, lastBrightness = k === 'ambientBrightness' ? v : null;
+      if (vals.ambient.ambientPower === 'on') preferred = prior;
+      vals.ambient[k] = v; status = 'ambientBusy'; updateAll();
+      function drain(key, value) {
+        if (key === 'ambientBrightness') lastBrightness = value;
+        return c.write(key, value, preferred).then(function () {
+          if (nextBrightness !== null) { var n = nextBrightness; nextBrightness = null; return drain('ambientBrightness', n); }
+        });
+      }
+      var desired = k === 'ambientMode' ? v : k === 'ambientPreset' || k === 'ambientColor' ? 'manual' : preferred;
+      function verify() {
+        return c.get().then(function (state) {
+          if (nextBrightness !== null) { var n = nextBrightness; nextBrightness = null; return drain('ambientBrightness', n).then(verify); }
+          if ((k === 'ambientPower' && (state.on !== (v === 'on') || (v === 'on' && state.mode !== preferred))) ||
+              (k === 'ambientMode' && (state.mode !== v || !state.on)) ||
+              (k === 'ambientPreset' && (state.mode !== 'manual' || state.preset !== v)) ||
+              (k === 'ambientColor' && (state.mode !== 'manual' || !state.on || state.color !== v)) ||
+              (lastBrightness !== null && Math.abs(state.brightness - lastBrightness) > 1)) throw new Error('Lighting did not report the requested state');
+          return state;
+        });
+      }
+      work = drain(k, v).then(function () {
+        return verify();
+      }).then(function (state) {
+        own.ambientMode = desired; saveOwn();
+        if (opened && mine === epoch) { take(state); status = 'ambientReady'; updateAll(); }
+      }, function () {
+        if (opened && mine === epoch) { clear(); status = 'ambientError'; updateAll(); }
+      }).then(function () { work = null; nextBrightness = null; if (opened && mine !== epoch && (Ambient.pinned() || (mode === 'full' && PAGES[current].id === 'ambient'))) refresh(); });
+    }
+    function edit(row) {
+      if (work) return;
+      openView(row, Labels.name('ambientHost')); list.note = Labels.help('ambientHost');
+      var f = field('192.168.0.100', own.ambientHost, go);
+      option(Labels.name('save'), go);
+      function go() {
+        var raw = f.input.value.trim(), host = Ambilight.address(raw);
+        if (raw && !host) { list.note = Labels.name('ambientInvalid'); drawHelp(); return setFocus(f); }
+        own.ambientHost = host; invalidate(); saveOwn(); closeList(); updateAll(); refresh();
+      }
+      setFocus(f);
+    }
+    function word(key, v) {
+      if (key === 'ambientMode') return Labels.name(v === 'live' ? 'ambientLive' : 'ambientManual');
+      if (key === 'ambientPreset') return names[v] || Labels.name('ambientNoPreset');
+      if (key === 'ambientColor' && v === 'custom') return Labels.name('ambientCustom');
+      return valueName(key, v);
+    }
+    return { refresh: refresh, invalidate: invalidate, write: write, edit: edit, word: word,
+      status: function () { return status; }, pending: function () { return work || Promise.resolve(); },
+      pinned: function () { return own.pins.some(function (p) { return p.indexOf('ambient.') === 0; }); } };
+  })();
+
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
   function plain(s) { var e = el(''); e.textContent = s; return e.innerHTML ? '<span class="value">' + e.innerHTML + '</span>' : null; }
   function video(f) { return function () { var v = seenTv && seenTv.video, i = v && (v.videoInfo || {}); return v ? plain(f(v, i)) : null; }; }
   var ACTS = {
+    ambientHost: { show: function () { return plain(own.ambientHost || Labels.name('ambientConnect')); }, press: function (s, row) { Ambient.edit(row); } },
+    ambientStatus: { show: function () { return plain(Labels.name(Ambient.status())); }, press: function () { Ambient.refresh(); } },
     lookReset: { show: function () { return own.lookMode === 'each' && own.each[own.lookFor] ? '' : null; }, press: function () { delete own.each[own.lookFor]; redress(); saveOwn(); updateAll(); } },
     copyAll: { show: function () { return ''; }, press: function (s, row) {
       sure(row, 'copyAll', 'copyNow', function () { closeList(); TV.set('picture', 'applyToAllInput', 'picture').catch(function () {}); });
@@ -245,7 +353,7 @@
       return Labels.help(label);
     };
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.at === undefined ? v : (v || [])[r.at]; };
-    row.word = function (v) { return spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
+    row.word = function (v) { if (spec.c === 'ambient') return Ambient.word(spec.k, v); return spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
     row.values = function () {
       var v = d.values.slice(), now = row.value();
       // The time that is left on a timer stands between the ones to choose from
@@ -324,6 +432,7 @@
       if (typeof cur === 'string') v = String(v);   // the TV keeps some numbers as text, and wants them back that way
       var r = real(), whole = v;
       if (r.at !== undefined) { whole = vals[spec.c][r.k].slice(); whole[r.at] = Number(v); }
+      if (spec.c === 'ambient') return Ambient.write(spec.k, v);
       vals[spec.c][r.k] = whole;
       if (spec.k === 'sleepTimer' && vals.time.sleepEnds !== undefined) { vals.time.sleepEnds = Number(v) && Date.now() + v * 60000; drawSleep(); }
       if (local[spec.c]) { local[spec.c](spec.k, v); return updateAll(); }
@@ -642,7 +751,7 @@
     pageTimer = setTimeout(function () {
       if (!opened || mode !== 'full' || current !== i) return;
       var id = PAGES[i].id;
-      if (id === 'network') Net.read(); else if (id === 'info') readAbout(); else if (id === 'sound') readPaired();
+      if (id === 'network') Net.read(); else if (id === 'ambient') Ambient.refresh(); else if (id === 'info') readAbout(); else if (id === 'sound') readPaired();
       read(pages[i].rows).then(updateAll);
     }, 250);
   }
@@ -690,10 +799,17 @@
       pages.forEach(function (p) {
         p.rows.forEach(function (r) {
           if (specId(r.spec) !== id || pinRows.some(function (x) { return x.id === id; })) return;
-          var n = makeRow(Object.assign({}, r.spec, { quick: true, pinned: true, big: false, when: pinWhen(r.spec) }), ICON[r.spec.k] ? r.spec.k : p.def.id);
+          var n = makeRow(Object.assign({}, r.spec, { quick: true, pinned: true, big: specId(r.spec) === 'ambient.ambientBrightness', when: pinWhen(r.spec) }), ICON[r.spec.k] ? r.spec.k : p.def.id);
           n.id = id;
-          main.insertBefore(n.el, foot);
-          pinRows.push(n); quickRows.push(n);
+          // Keep the two brightness sliders together, with navigation in the same order as the rows.
+          if (id === 'ambient.ambientBrightness') {
+            main.insertBefore(n.el, brightness.el.nextSibling);
+            quickRows.splice(quickRows.indexOf(brightness) + 1, 0, n);
+          } else {
+            main.insertBefore(n.el, foot);
+            quickRows.push(n);
+          }
+          pinRows.push(n);
         });
       });
     });
@@ -701,7 +817,7 @@
   var THERE = ['picture.backlight', 'picture.pictureMode', 'sound.soundMode', 'time.sleepTimer'];   // already in the quick menu
   // What the game view already shows is not repeated below it.
   function pinWhen(s) { return function (c) { return (!s.when || s.when(c)) && !(gaming() && inGame.indexOf(specId(s)) >= 0); }; }
-  function canPin(s) { return !!s.k && !s.quick && !s.map && !local[s.c] && THERE.indexOf(specId(s)) < 0; }
+  function canPin(s) { return !!s.k && !s.quick && !s.map && (!local[s.c] || (s.c === 'ambient' && s.k !== 'ambientHyperHDR')) && THERE.indexOf(specId(s)) < 0; }
   function pin(row) {
     var at = pinRows.indexOf(row);   // held in the quick menu itself: it goes away from under the selection
     if (at < 0 && !canPin(row.spec)) return;
@@ -1237,6 +1353,7 @@
     clearTimeout(closing);
     if (leaving) { TV.hide(); leaving(); arrive(); }   // reopened before the slide ended: the chosen input still has to come up
     opened = true; moved = ready = false; letGo();
+    Ambient.invalidate();
     // What the TV decided while the menu was hidden is there from the first picture.
     if (unsure && calm()) { var was = ctx.pictureMode; trust(); if (was !== ctx.pictureMode) updateAll(); }
     else if (unsure) { clearTimeout(calmTimer); calmTimer = setTimeout(decided, 100); }
@@ -1263,6 +1380,7 @@
       settled(function () {
         if (still(mine)) Themes.settled();
         if (direct && still(mine)) readFull();
+        if (still(mine) && Ambient.pinned()) Ambient.refresh();
         refresh(mine).then(function () { if (still(mine) && mode === 'quick' && !list && !moved) setFocus(start()); });
       });
     }
@@ -1289,15 +1407,19 @@
   function close(action, delay) {
     if (!opened) return;
     opened = ready = false; waiting = [];
+    Ambient.invalidate(); var closeSession = session;
     endLive(); clearInterval(ticking); clearTimeout(counting);
     document.body.classList.remove('open'); Themes.close();
     closing = setTimeout(function () {
+      Ambient.pending().then(function () {
+      if (opened || session !== closeSession) return;
       // Hidden first, then the input changes, in this order: the TV throws away a menu that is still up when another
       // input comes, and the next opening would have to load it from nothing.
       if (cfg.residency !== 'close') TV.hide();
       var asked = action ? action().catch(function () {}) : Promise.resolve();
       arrive(); rest(); keep('quickMenuSeen', seen); file();
       if (cfg.residency === 'close') Promise.race([asked, wait(1500)]).then(function () { if (!opened) { over = true; TV.close(); } });   // a closed page takes its calls with it
+      });
     }, delay || SLIDE_OUT + 20);
   }
   function leaveTo(appId) {
