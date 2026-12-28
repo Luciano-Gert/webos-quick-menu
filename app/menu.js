@@ -1129,7 +1129,9 @@
   function readInput() {
     var was = ctx.app;   // another input meanwhile: the answer is older than what is known by now
     return Promise.all([TV.inputs(), TV.foreground().catch(function () { return ''; })]).then(function (r) {
-      inputs = r[0];
+      // The TV can leave some out, or all of them: what is known stays
+      function now(id) { return r[0].filter(function (d) { return d.id === id; })[0]; }
+      inputs = inputs.map(function (d) { return now(d.id) || d; }).concat(r[0].filter(function (d) { return !inputs.some(function (x) { return x.id === d.id; }); }));
       if (r[1] && r[1] !== ctx.app && was === ctx.app) goTo(r[1]); else drawInputs();
     }).catch(function () {});
   }
