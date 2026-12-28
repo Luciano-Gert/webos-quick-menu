@@ -179,6 +179,8 @@ svg{flex:none;display:block}
 .option .name+.icon{margin:0;visibility:hidden}
 .option.on .name+.icon{visibility:visible}
 .option .ctl{font-size:21px}
+canvas.code{display:block;margin:24px 24px 16px;border-radius:20px}
+.address{padding:0 24px;font-size:22px;color:var(--dim)}
 .field{height:68px;padding:0 24px;margin-bottom:8px;background:#161514;border-radius:16px}
 .field input{width:100%;height:68px;background:none;border:0;outline:0;font:24px Manrope,sans-serif;color:var(--fg);caret-color:var(--fg)}
 .field input::placeholder{color:var(--faint)}

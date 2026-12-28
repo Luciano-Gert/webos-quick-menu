@@ -1,6 +1,6 @@
 TEXTS.ru = {
   names: {
-    signal: 'Сигнал и FPS', updates: 'Проверить обновления', ambient: 'Фоновая подсветка', netSearch: 'Искать сети', pointer: 'Указатель в этом меню',
+    signal: 'Сигнал и FPS', opening: 'Время открытия', measure: 'Проверить этот ТВ', close: 'Закрыть', updates: 'Проверить обновления', ambient: 'Фоновая подсветка', netSearch: 'Искать сети', pointer: 'Указатель в этом меню',
     ambientPower: 'Лента LED', ambientHost: 'Адрес WLED', ambientStatus: 'Состояние контроллера', ambientHyperHDR: 'Управление HyperHDR', ambientMode: 'Режим подсветки', ambientBrightness: 'Яркость LED',
     ambientPreset: 'Пресет WLED', ambientColor: 'Постоянный цвет', ambientConnect: 'Не настроено', ambientInvalid: 'Введите частный адрес IPv4', ambientBusy: 'Применение…', ambientError: 'Не удалось изменить',
     ambientNoPreset: 'Нет пресета',
@@ -32,7 +32,7 @@ TEXTS.ru = {
     darkAreas: 'Тени', light: 'Яркость', delay: 'Задержка', fpsShown: 'FPS', tones: 'Тоны HDR', lowLatency: 'ALLM'
   },
   help: {
-    signal: 'Внизу разрешение, HDR и VRR, в играх FPS.', updates: 'Проверяет только по нажатию OK.', updateNow: 'Версия {n}: настройки и логотипы сохранятся.', updating: 'Меню можно закрыть. Телевизор сообщит, когда всё готово.', updateFailed: 'Проверьте интернет или Homebrew Channel.', ambient: 'Добавляет страницу для LED-ленты за ТВ (WLED).',
+    signal: 'Внизу разрешение, HDR и VRR, в играх FPS.', opening: 'От кнопки до первого кадра, в этот раз.', measure: 'Отчёт о ТВ и скорости меню. Ничего не отправляется.', measuring: 'Это займёт около десяти секунд.', measured: 'Отсканируйте: отчёт откроется на телефоне.', updates: 'Проверяет только по нажатию OK.', updateNow: 'Версия {n}: настройки и логотипы сохранятся.', updating: 'Меню можно закрыть. Телевизор сообщит, когда всё готово.', updateFailed: 'Проверьте интернет или Homebrew Channel.', ambient: 'Добавляет страницу для LED-ленты за ТВ (WLED).',
     netSearch: 'Поиск может прервать Dolby Atmos FlexConnect.', pointer: 'Выкл.: выбор меняют только кнопки пульта.', ambientHost: 'IP-адрес WLED. Пусто: отключено.', ambientStatus: 'OK повторно проверяет контроллер.',
     ambientHyperHDR: 'Останавливает и запускает LED-выход HyperHDR.', ambientPower: 'Включить или выключить ленту LED.', ambientMode: '«Вручную» не слушает захват экрана.',
     ambientBrightness: 'Захват экрана может иметь свою яркость.', ambientPreset: 'Выберите сохранённый эффект или пресет WLED.', ambientColor: 'Выберите постоянный цвет; включится ручной режим.',

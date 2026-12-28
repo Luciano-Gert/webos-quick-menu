@@ -94,10 +94,7 @@
     });
   }
   function drawCode(url, size) {
-    var c = $('code'), g = c.getContext('2d'), m = qr(url), z = Math.floor(size / (m.length + 8));   // four empty squares around it, as phones expect
-    c.width = c.height = z * (m.length + 8); c.hidden = false;
-    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
-    m.forEach(function (row, y) { row.forEach(function (on, x) { if (on) g.fillRect((x + 4) * z, (y + 4) * z, z, z); }); });
+    qr.draw($('code'), url, size); $('code').hidden = false;
   }
 
   // The report as a code for the phone and as text on the screen. Nothing is sent from here.

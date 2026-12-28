@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Menu log</title>
+<style>
+body{margin:0;padding:24px 20px 60px;background:#000;color:#ece7df;font:17px/1.5 -apple-system,system-ui,sans-serif}
+h1{font-weight:400;margin:0 0 8px}p{color:#a8a49e;margin:0 0 20px}
+button,a.b{display:inline-block;margin:0 8px 12px 0;padding:14px 22px;border:1px solid #4a4744;border-radius:14px;background:#161514;color:inherit;font:inherit;text-decoration:none}
+pre{margin:16px 0 0;padding:16px;border:1px solid #2c2a28;border-radius:14px;overflow:auto;font:12px/1.45 ui-monospace,monospace}
+</style></head><body>
+<h1>Quick Menu log</h1>
+<p>Nothing was sent. Read it first: it names the apps on this TV, but no addresses, serial numbers or network names. Then save the file and attach it to your issue on GitHub.</p>
+<a class="b" id="save">Save as a file</a><button id="copy">Copy</button>
+<pre id="log">LOG</pre>
+<script>
+document.getElementById('save').href = '/quick-menu-log.txt' + location.search;
+document.getElementById('copy').onclick = function () {   // this page has no https, so no navigator.clipboard
+  var s = getSelection(), r = document.createRange(); r.selectNodeContents(document.getElementById('log'));
+  s.removeAllRanges(); s.addRange(r);
+  this.textContent = document.execCommand('copy') ? 'Copied' : 'Could not copy'; s.removeAllRanges();
+};
+</script></body></html>

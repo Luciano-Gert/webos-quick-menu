@@ -100,7 +100,7 @@
   }
   function arrived(mine) {
     if (!still(mine)) return;
-    ready = true; blind = false; updateAll();
+    ready = true; blind = false; updateAll(); Measure.mark('answers');
     var w = waiting; waiting = [];
     w.forEach(function (f) { f(); });
   }
@@ -262,6 +262,10 @@
   Object.assign(ACTS, strip.acts);
   ACTS.updates = Updates.row({ plain: plain, changed: function () { if (opened) updateAll(); }, save: function () { return file(true); },
     ask: function (row, note, label, go) { if (opened && focus && focus.row === row) ask(row, row.label(), note, label, function () { closeList(); go(); }); } });
+
+  ACTS.opening = { show: function () { var t = Measure.took(); return t === null ? null : plain((t / 1000).toFixed(2) + ' s'); } };
+  ACTS.measure = Measure.row({ plain: plain, changed: function () { if (opened) updateAll(); }, put: function (e) { list.box.appendChild(e); },
+    open: function (row, note) { if (!opened) return; openView(row, row.label()); list.note = note; setFocus(option(Labels.name('close'), closeList)); } });
 
   /* ---- a row: one setting, drawn from what the TV says about it ---- */
   function specId(s) { return s.act ? 'act.' + s.act : s.c + '.' + s.k; }
@@ -1299,10 +1303,11 @@
   }
   function open(view) {
     var mine = ++session;
+    Measure.begin(last, view); if (blind) Measure.mark('unknown');
     clearTimeout(closing);
     if (leaving) { TV.hide(); leaving(); arrive(); }   // reopened before the slide ended: the chosen input still has to come up
     opened = true; moved = ready = false; letGo();
-    strip.stale(); ACTS.updates.left(); drawNews();
+    strip.stale(); ACTS.updates.left(); ACTS.measure.left(); drawNews();
     // What the TV decided while the menu was hidden is there from the first picture.
     if (unsure && calm()) { var was = ctx.pictureMode; trust(); if (was !== ctx.pictureMode) updateAll(); }
     else if (unsure) { clearTimeout(calmTimer); calmTimer = setTimeout(decided, 100); }
@@ -1325,8 +1330,9 @@
     }
     function appear() {
       if (!still(mine)) return;
-      document.body.classList.add('open');
+      Measure.mark('ready'); document.body.classList.add('open'); Measure.shown();
       settled(function () {
+        Measure.mark('still');
         if (still(mine)) Themes.settled();
         if (direct && still(mine)) readFull();
         refresh(mine).then(function () { if (still(mine) && mode === 'quick' && !list && !moved) setFocus(start()); });
@@ -1354,6 +1360,7 @@
   // The page is frozen as soon as it is hidden, so what has to be done on the way out is done before that.
   function close(action, delay) {
     if (!opened) return;
+    Measure.end({ theme: own.theme, game: gaming() });
     opened = ready = false; waiting = [];
     endLive(); clearInterval(ticking); clearTimeout(counting);
     document.body.classList.remove('open'); Themes.close();

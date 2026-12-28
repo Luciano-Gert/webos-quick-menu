@@ -32,6 +32,9 @@ function send(args) {
   running.push(p); p.on('close', function () { running.splice(running.indexOf(p), 1); });
   return p;
 }
+// What happened to the menu lately, for "Measure this TV" (tools/measure.js asks for it)
+var events = [];
+function note(what) { events.push([Date.now(), what]); if (events.length > 80) events.shift(); }
 process.on('SIGTERM', function () { running.forEach(function (p) { p.kill(); }); process.exit(0); });
 
 /* Loading the menu takes an older TV a second or more, and a hidden menu would keep the buttons of the remote. So the menu closes
@@ -51,13 +54,15 @@ function seconds() { return process.hrtime()[0]; }   // the TV's clock jumps whe
 function later(ms) { clearTimeout(plan); plan = setTimeout(load, ms); }
 function load() {
   if (there !== false) return;
+  note('loads it');
   ask('launch', { id: APP, preload: 'full', params: { preload: 'full' } }, function (r) {
+    note(r.returnValue ? 'load accepted' : 'load refused');
     if (!r.returnValue) return later(10000 * Math.min(6, ++refused));
     refused = 0;
     if (there === false) { clearTimeout(plan); plan = setTimeout(dropped, 3000); }   // it can be gone before it was ever seen
   });
 }
-function dropped() { drops++; again(); }
+function dropped() { note('dropped by the TV'); drops++; again(); }
 function again() { later(drops < 2 ? AFTER_CLOSE : Math.min(30000, 5000 * Math.pow(2, drops - 2))); }
 function watch() {
   var p = send(['-i', 'luna://com.webos.applicationManager/running', '{"subscribe":true}']);
@@ -69,6 +74,7 @@ function check() {
     if (!Array.isArray(r.running)) return;
     var now = r.running.some(function (a) { return a.id === APP; }), first = there === null;
     if (now === there) return;
+    note(now ? 'there' : 'gone');
     if (now) { there = true; since = seconds(); return clearTimeout(plan); }
     there = false;
     if (first) return later(AFTER_START);
@@ -77,15 +83,16 @@ function check() {
   });
 }
 function pressed(n) {
+  note('press ' + n);
   used = true; drops = 0;
   if (n <= got) return;   // the menu can be faster than the button's script
   if (lost) clearTimeout(lost);
   (function wait(i) {
-    if (i < AGAIN.length) lost = setTimeout(function () { ask('launch', { id: APP, params: { press: n } }); wait(i + 1); }, AGAIN[i] - (AGAIN[i - 1] || 0));
+    if (i < AGAIN.length) lost = setTimeout(function () { note('press sent again'); ask('launch', { id: APP, params: { press: n } }); wait(i + 1); }, AGAIN[i] - (AGAIN[i - 1] || 0));
     else console.log('press ' + n + ' never reached the menu');
   })(0);
 }
-function arrived(n) { used = true; if (n >= got) { got = n; clearTimeout(lost); } }
+function arrived(n) { note('got ' + n); used = true; if (n >= got) { got = n; clearTimeout(lost); } }
 if (APP) watch();
 
 // What a page watches, all over one answer that stays open: { id: { res, on: { n: process } } }. It ends with the page.
@@ -102,8 +109,9 @@ function reply(res, code, text) { res.writeHead(code, { 'Content-Type': 'text/pl
 http.createServer(function (req, res) {
   var q = url.parse(req.url, true);
   if (req.method === 'OPTIONS') return reply(res, 204, '');
-  if (req.method !== 'POST' || ['/luna', '/watch', '/stop', '/memory', '/press', '/arrived'].indexOf(q.pathname) < 0 || q.query.t !== TOKEN) return reply(res, 403, 'no');
+  if (req.method !== 'POST' || ['/luna', '/watch', '/stop', '/memory', '/press', '/arrived', '/events'].indexOf(q.pathname) < 0 || q.query.t !== TOKEN) return reply(res, 403, 'no');
   if (q.pathname === '/press' || q.pathname === '/arrived') { (q.pathname === '/press' ? pressed : arrived)(+q.query.n || 0); return reply(res, 200, 'ok'); }
+  if (q.pathname === '/events') return reply(res, 200, JSON.stringify(events));
   var body = ''; req.setEncoding('utf8');
   req.on('data', function (c) { body += c; if (body.length > 65536) req.destroy(); });
   req.on('end', function () {

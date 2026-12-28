@@ -1,6 +1,6 @@
 TEXTS.pl = {
   names: {
-    signal: 'Sygnał i FPS', updates: 'Sprawdź aktualizacje', ambient: 'Podświetlenie', netSearch: 'Szukaj sieci', pointer: 'Wskaźnik w tym menu',
+    signal: 'Sygnał i FPS', opening: 'Czas otwierania', measure: 'Zmierz ten telewizor', close: 'Zamknij', updates: 'Sprawdź aktualizacje', ambient: 'Podświetlenie', netSearch: 'Szukaj sieci', pointer: 'Wskaźnik w tym menu',
     ambientPower: 'Taśma LED', ambientHost: 'Adres WLED', ambientStatus: 'Stan sterownika', ambientHyperHDR: 'Steruj HyperHDR', ambientMode: 'Tryb oświetlenia', ambientBrightness: 'Jasność LED', ambientPreset: 'Preset WLED',
     ambientColor: 'Stały kolor', ambientConnect: 'Nie skonfigurowano', ambientInvalid: 'Wpisz prywatny adres IPv4', ambientBusy: 'Stosowanie…', ambientError: 'Zmiana nie powiodła się', ambientNoPreset: 'Brak presetu',
     picture: 'Obraz', tone: 'Tony i kolory', motion: 'Ruch i szum', gaming: 'Gry', sound: 'Dźwięk', tv: 'Telewizor', menu: 'To menu',
@@ -30,7 +30,7 @@ TEXTS.pl = {
     darkAreas: 'Cienie', light: 'Jasność', delay: 'Opóźnienie', fpsShown: 'Licznik FPS', tones: 'Tony HDR', lowLatency: 'ALLM'
   },
   help: {
-    signal: 'Rozdzielczość, HDR i VRR na dole, FPS w grach.', updates: 'Sprawdza dopiero po naciśnięciu OK.', updateNow: 'Dostępna wersja {n}. Ustawienia i logo zostają.', updating: 'Możesz zamknąć menu. Telewizor powie, gdy skończy.', updateFailed: 'Sprawdź internet lub użyj Homebrew Channel.', ambient: 'Dodaje stronę dla diod LED za telewizorem (WLED).',
+    signal: 'Rozdzielczość, HDR i VRR na dole, FPS w grach.', opening: 'Od przycisku do pierwszego obrazu, tym razem.', measure: 'Dziennik TV i szybkości menu. Nic nie jest wysyłane.', measuring: 'To potrwa około dziesięciu sekund.', measured: 'Zeskanuj: telefon pokaże dziennik.', updates: 'Sprawdza dopiero po naciśnięciu OK.', updateNow: 'Dostępna wersja {n}. Ustawienia i logo zostają.', updating: 'Możesz zamknąć menu. Telewizor powie, gdy skończy.', updateFailed: 'Sprawdź internet lub użyj Homebrew Channel.', ambient: 'Dodaje stronę dla diod LED za telewizorem (WLED).',
     netSearch: 'Szukanie może przerwać Dolby Atmos FlexConnect.', pointer: 'Wył.: wybór zmieniają tylko przyciski pilota.', ambientHost: 'Adres IP sterownika WLED. Pusty: rozłączony.',
     ambientStatus: 'OK ponownie sprawdza sterownik.', ambientHyperHDR: 'Zatrzymuje i uruchamia wyjście LED HyperHDR.', ambientPower: 'Włącz lub wyłącz taśmę LED.', ambientMode: 'Ręczny ignoruje obraz TV do zmiany trybu.',
     ambientBrightness: 'Obraz TV może mieć własną jasność.', ambientPreset: 'Wybierz zapisany efekt lub preset WLED.', ambientColor: 'Wybierz stały kolor; przełącza na tryb Ręczny.',

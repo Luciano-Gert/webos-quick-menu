@@ -58,6 +58,7 @@
       else { var left = Math.max(0, Math.floor(((demo.off || 0) - Date.now()) / 1000)); if (left >= 60) r.sleepTimeMinute = Math.floor(left / 60); r.sleepTimeSecond = left % 60; }
     }
     else if (method === 'exec' && /VERSION$/.test(p.command)) r.stdoutString = demo.version || '';
+    else if (method === 'exec' && /install\.sh measure /.test(p.command)) r.stdoutString = demo.measured || 'http://192.168.0.20:18442/log?k=123456';
     else if (method === 'exec' && /install\.sh update /.test(p.command)) r.stdoutString = demo.update || 'done';
     else if (method === 'newest') r.text = JSON.stringify({ packages: [{ manifest: demo.newest || { version: '0.0', ipkUrl: 'https://github.com/Luciano-Gert/webos-quick-menu/releases/download/v0/x.ipk', ipkHash: { sha256: new Array(65).join('0') } } }] });
     else if (method === 'getConfiguration') r.root = demo.root !== false;

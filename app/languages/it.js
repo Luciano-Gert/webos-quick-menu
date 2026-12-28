@@ -1,6 +1,6 @@
 TEXTS.it = {
   names: {
-    signal: 'Segnale e FPS', updates: 'Cerca aggiornamenti', ambient: 'Luce ambientale', netSearch: 'Cerca reti', pointer: 'Puntatore in questo menu',
+    signal: 'Segnale e FPS', opening: 'Tempo di apertura', measure: 'Misura questo TV', close: 'Chiudi', updates: 'Cerca aggiornamenti', ambient: 'Luce ambientale', netSearch: 'Cerca reti', pointer: 'Puntatore in questo menu',
     ambientPower: 'Striscia LED', ambientHost: 'Indirizzo WLED', ambientStatus: 'Stato controller', ambientHyperHDR: 'Gestisci HyperHDR', ambientMode: 'Modalità luce', ambientBrightness: 'Luminosità LED',
     ambientPreset: 'Preset WLED', ambientColor: 'Colore fisso', ambientConnect: 'Non configurato', ambientInvalid: 'Inserisci una IPv4 privata', ambientBusy: 'Applicazione…', ambientError: 'Modifica non riuscita',
     ambientNoPreset: 'Nessun preset',
@@ -31,7 +31,7 @@ TEXTS.it = {
     darkAreas: 'Zone scure', light: 'Luminosità', delay: 'Ritardo input', fpsShown: 'Contatore FPS', tones: 'Tone mapping', lowLatency: 'Bassa latenza'
   },
   help: {
-    signal: 'Risoluzione, HDR e VRR in basso, FPS reali nei giochi.', updates: 'Controlla solo quando premi OK.', updateNow: 'Versione {n} disponibile. Impostazioni e loghi restano.', updating: 'Puoi chiudere il menu. Il TV avvisa quando ha finito.', updateFailed: 'Controlla Internet o usa Homebrew Channel.', ambient: 'Aggiunge una pagina per i LED dietro la TV (WLED).',
+    signal: 'Risoluzione, HDR e VRR in basso, FPS reali nei giochi.', opening: 'Dal tasto alla prima immagine, questa volta.', measure: 'Registro del TV e della velocità del menu. Nulla è inviato.', measuring: 'Ci vogliono circa dieci secondi.', measured: 'Scansionalo: il telefono mostra il registro.', updates: 'Controlla solo quando premi OK.', updateNow: 'Versione {n} disponibile. Impostazioni e loghi restano.', updating: 'Puoi chiudere il menu. Il TV avvisa quando ha finito.', updateFailed: 'Controlla Internet o usa Homebrew Channel.', ambient: 'Aggiunge una pagina per i LED dietro la TV (WLED).',
     netSearch: 'La ricerca può interrompere Dolby Atmos FlexConnect.', pointer: 'Off: solo i tasti del telecomando spostano la selezione.',
     ambientHost: 'L’indirizzo IP di WLED. Vuoto: scollegato.', ambientStatus: 'OK verifica nuovamente il controller.', ambientHyperHDR: 'Ferma e riavvia l’uscita LED di HyperHDR.',
     ambientPower: 'Accende o spegne la striscia LED.', ambientMode: 'Manuale ignora la cattura fino al ritorno.', ambientBrightness: 'La cattura può usare una luminosità propria.',

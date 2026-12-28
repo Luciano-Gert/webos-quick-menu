@@ -1,6 +1,6 @@
 TEXTS.nl = {
   names: {
-    signal: 'Signaal en FPS', updates: 'Zoeken naar updates', ambient: 'Sfeerverlichting', netSearch: 'Netwerken zoeken', pointer: 'Aanwijzer in dit menu',
+    signal: 'Signaal en FPS', opening: 'Openingstijd', measure: 'Deze tv meten', close: 'Sluiten', updates: 'Zoeken naar updates', ambient: 'Sfeerverlichting', netSearch: 'Netwerken zoeken', pointer: 'Aanwijzer in dit menu',
     ambientPower: 'Ledstrip', ambientHost: 'WLED-adres', ambientStatus: 'Controllerstatus', ambientHyperHDR: 'HyperHDR beheren', ambientMode: 'Lichtmodus', ambientBrightness: 'LED-helderheid', ambientPreset: 'WLED-preset',
     ambientColor: 'Vaste kleur', ambientConnect: 'Niet ingesteld', ambientInvalid: 'Voer een privé-IPv4-adres in', ambientBusy: 'Toepassen…', ambientError: 'Wijziging mislukt', ambientNoPreset: 'Geen preset',
     picture: 'Beeld', tone: 'Toon en kleur', motion: 'Beweging en ruis', gaming: 'Gaming', sound: 'Geluid', tv: 'Tv', menu: 'Dit menu',
@@ -30,7 +30,7 @@ TEXTS.nl = {
     darkAreas: 'Schaduwen', light: 'Helderheid', delay: 'Vertraging', fpsShown: 'FPS-teller', tones: 'Tone mapping', lowLatency: 'Lage latentie'
   },
   help: {
-    signal: 'Resolutie, HDR en VRR onderaan, echte FPS in games.', updates: 'Er wordt pas gezocht als je op OK drukt.', updateNow: 'Versie {n} is er. Je instellingen en logo’s blijven.', updating: 'Je kunt het menu sluiten. De tv meldt wanneer het klaar is.', updateFailed: 'Controleer internet of gebruik Homebrew Channel.', ambient: 'Voegt een pagina toe voor leds achter de tv (WLED).',
+    signal: 'Resolutie, HDR en VRR onderaan, echte FPS in games.', opening: 'Van de knop tot het eerste beeld, deze keer.', measure: 'Log van de tv en de menusnelheid. Niets wordt verstuurd.', measuring: 'Dit duurt ongeveer tien seconden.', measured: 'Scan de code: je telefoon toont de log.', updates: 'Er wordt pas gezocht als je op OK drukt.', updateNow: 'Versie {n} is er. Je instellingen en logo’s blijven.', updating: 'Je kunt het menu sluiten. De tv meldt wanneer het klaar is.', updateFailed: 'Controleer internet of gebruik Homebrew Channel.', ambient: 'Voegt een pagina toe voor leds achter de tv (WLED).',
     netSearch: 'Het zoeken kan Dolby Atmos FlexConnect onderbreken.', pointer: 'Uit: alleen de knoppen verplaatsen de selectie.', ambientHost: 'Het IP-adres van WLED. Leeg: ontkoppeld.',
     ambientStatus: 'OK controleert de controller opnieuw.', ambientHyperHDR: 'Stopt en start de LED-uitvoer van HyperHDR.', ambientPower: 'Schakel de LED-strip in of uit.', ambientMode: 'Handmatig negeert de beeldopname tot je terugschakelt.',
     ambientBrightness: 'De beeldopname kan een eigen helderheid gebruiken.', ambientPreset: 'Kies een opgeslagen WLED-effect of preset.', ambientColor: 'Kies een vaste kleur; schakelt naar Handmatig.',

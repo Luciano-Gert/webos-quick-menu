@@ -8,6 +8,7 @@
 #   sh install.sh button           the Settings button opens the menu again, if it was given another job in Glasshouse
 #   sh install.sh update ...       downloads and installs a version with the parts that are there now: the menu's "Check for updates"
 #   sh install.sh remove           takes everything out again      sh install.sh status
+#   sh install.sh measure          a log of memory, storage, processes, apps and how fast the menu opens, for a phone to pick up
 #   sh install.sh report           what a bug report needs: the TV, its software, and the log of the last installation
 #     home    the Glasshouse Home design        splash  black screen with a logo when changing inputs
 #     banner  hides LG's "HDMI 1" banner when changing inputs
@@ -93,7 +94,7 @@ fi
 # Older TVs: LG's menu is part of the system there and not an app, so it is not replaced. The menu is added next to it: see webos5/.
 if [ ! -d $LGMENU ] && [ -d /usr/lib/qt5/qml/QuickSettings ] && [ -f "$HERE/webos5/install.sh" ]; then
   case "$1" in
-    page|button) ;;   # the same on every TV, further down
+    page|button|measure) ;;   # the same on every TV, further down
     ''|on|menu|panel|all|no-glasshouse)
       logged "webos5/install.sh $*" sh "$HERE/webos5/install.sh" "$@" ;;
     *) exec sh "$HERE/webos5/install.sh" "$@" ;;
@@ -131,6 +132,10 @@ case "$1" in
     (setsid node $ROOT/logo-page/alone.js $HOW </dev/null > $ROOT/state/page 2>/dev/null &)
     for i in 1 2 3 4 5 6 7 8; do [ -s $ROOT/state/page ] && break; sleep 1; done
     sed 's/ [0-9]*$//' $ROOT/state/page ;;
+  measure)   # asked by the menu, with its last openings in base64: writes the log, and says where a phone can get it
+    [ -d $ROOT/state ] || { echo "not installed"; exit 1; }
+    { report; node "$HERE/tools/measure.js" "$2"; } > $ROOT/state/measure.txt 2>&1
+    sh "$0" page off; sh "$0" page | sed 's#/?k=#/log?k=#' ;;
   status)
     [ -f $ROOT/state/parts ] || { echo "not installed"; exit 0; }
     echo "version: $(cat $ROOT/VERSION)"; echo "parts: $(tr '\n' ' ' < $ROOT/state/parts)"; echo "menu: $(sh $ROOT/quick-menu.sh status)"; node $ROOT/tools/button.js; tail -n 5 $LOG ;;
@@ -143,7 +148,7 @@ case "$1" in
     [ -n "$LOGGED" ] || { export LOGGED=1; logged "install.sh $*" sh "$0" "$@"; }
     PARTS=; for a in "$@"; do case $a in
         all|no-glasshouse) PARTS="menu splash banner"; if [ $a = all ] && [ -f $G/lib/home.js ]; then PARTS="$PARTS home"; else PARTS="$PARTS alone"; fi ;;
-        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
+        menu|home|splash|banner|alone) PARTS="$PARTS $a" ;; *) sed -n '2,15s/^# \{0,1\}//p' "$0"; exit 1 ;; esac; done
     [ -n "$PARTS" ] || PARTS=menu
     [ -s "$HERE/app/index.html" ] && [ -s "$HERE/quick-menu.sh" ] || { echo "the project is incomplete, download it again"; exit 1; }
     case "$PARTS" in *home*) if [ ! -f $G/lib/home.js ]; then

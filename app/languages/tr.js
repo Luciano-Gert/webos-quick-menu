@@ -1,6 +1,6 @@
 TEXTS.tr = {
   names: {
-    signal: 'Sinyal ve FPS', updates: 'Güncellemeleri denetle', ambient: 'Ortam aydınlatması', netSearch: 'Ağ ara', pointer: 'Bu menüde imleç',
+    signal: 'Sinyal ve FPS', opening: 'Açılma süresi', measure: 'Bu TV’yi ölç', close: 'Kapat', updates: 'Güncellemeleri denetle', ambient: 'Ortam aydınlatması', netSearch: 'Ağ ara', pointer: 'Bu menüde imleç',
     ambientPower: 'LED şerit', ambientHost: 'WLED adresi', ambientStatus: 'Denetleyici durumu', ambientHyperHDR: 'HyperHDR yönetimi', ambientMode: 'Işık modu', ambientBrightness: 'LED parlaklığı', ambientPreset: 'WLED ön ayarı',
     ambientColor: 'Sabit renk', ambientConnect: 'Ayarlanmamış', ambientInvalid: 'Özel IPv4 adresi girin', ambientBusy: 'Uygulanıyor…', ambientError: 'Değişiklik başarısız', ambientNoPreset: 'Ön ayar yok',
     picture: 'Görüntü', tone: 'Ton ve renk', motion: 'Hareket ve parazit', gaming: 'Oyun', sound: 'Ses', tv: 'TV', menu: 'Bu menü',
@@ -30,7 +30,7 @@ TEXTS.tr = {
     darkAreas: 'Gölgeler', light: 'Parlaklık', delay: 'Gecikme', fpsShown: 'FPS sayacı', tones: 'Ton eşleme', lowLatency: 'Az gecikme'
   },
   help: {
-    signal: 'Altta çözünürlük, HDR, VRR; oyunlarda gerçek FPS.', updates: 'Yalnızca OK’a bastığınızda denetler.', updateNow: 'Sürüm {n} hazır. Ayarlarınız ve logolarınız kalır.', updating: 'Menüyü kapatabilirsin. Bitince TV haber verir.', updateFailed: 'İnterneti denetle ya da Homebrew Channel kullan.', ambient: 'TV arkasındaki LED ışıkları için sayfa ekler (WLED).',
+    signal: 'Altta çözünürlük, HDR, VRR; oyunlarda gerçek FPS.', opening: 'Tuştan ilk görüntüye kadar, bu sefer.', measure: 'TV ve menü hızı kaydı. Hiçbir şey gönderilmez.', measuring: 'Yaklaşık on saniye sürer.', measured: 'Tarayın: telefon kaydı gösterir.', updates: 'Yalnızca OK’a bastığınızda denetler.', updateNow: 'Sürüm {n} hazır. Ayarlarınız ve logolarınız kalır.', updating: 'Menüyü kapatabilirsin. Bitince TV haber verir.', updateFailed: 'İnterneti denetle ya da Homebrew Channel kullan.', ambient: 'TV arkasındaki LED ışıkları için sayfa ekler (WLED).',
     netSearch: 'Arama, Dolby Atmos FlexConnect’i kesebilir.', pointer: 'Kapalı: seçimi yalnızca kumanda tuşları değiştirir.', ambientHost: 'WLED’in IP adresi. Boş: bağlı değil.',
     ambientStatus: 'OK denetleyiciyi yeniden kontrol eder.', ambientHyperHDR: 'HyperHDR’nin LED çıkışını durdurur ve başlatır.', ambientPower: 'LED şeridini açın veya kapatın.',
     ambientMode: 'Manuel, geri dönene kadar yakalamayı yok sayar.', ambientBrightness: 'Yakalama kendi parlaklığını kullanabilir.', ambientPreset: 'Kayıtlı WLED efekti veya ön ayarı seçin.',

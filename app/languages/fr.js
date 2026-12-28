@@ -1,7 +1,7 @@
 // The spaces before : ; ? ! and inside « » are ones that do not break
 TEXTS.fr = {
   names: {
-    signal: 'Signal et FPS', updates: 'Mises à jour', ambient: 'Éclairage ambiant', netSearch: 'Chercher des réseaux', pointer: 'Pointeur dans ce menu',
+    signal: 'Signal et FPS', opening: 'Temps d’ouverture', measure: 'Mesurer ce TV', close: 'Fermer', updates: 'Mises à jour', ambient: 'Éclairage ambiant', netSearch: 'Chercher des réseaux', pointer: 'Pointeur dans ce menu',
     ambientPower: 'Ruban LED', ambientHost: 'Adresse WLED', ambientStatus: 'État du contrôleur', ambientHyperHDR: 'Gérer HyperHDR', ambientMode: 'Mode éclairage', ambientBrightness: 'Luminosité LED', ambientPreset: 'Préréglage WLED',
     ambientColor: 'Couleur fixe', ambientConnect: 'Non configuré', ambientInvalid: 'Saisir une IPv4 privée', ambientBusy: 'Application…', ambientError: 'Échec du changement', ambientNoPreset: 'Aucun préréglage',
     picture: 'Image', tone: 'Tons et couleurs', motion: 'Mouvement et bruit', gaming: 'Jeux', sound: 'Son', tv: 'Téléviseur', menu: 'Ce menu',
@@ -31,7 +31,7 @@ TEXTS.fr = {
     darkAreas: 'Ombres', light: 'Luminosité', delay: 'Latence', fpsShown: 'Compteur FPS', tones: 'Tone mapping', lowLatency: 'Faible latence'
   },
   help: {
-    signal: 'Résolution, HDR et VRR en bas, vrais FPS en jeu.', updates: 'Rien n’est vérifié sans appuyer sur OK.', updateNow: 'Version {n} disponible. Réglages et logos gardés.', updating: 'Vous pouvez fermer le menu. Le téléviseur vous préviendra.', updateFailed: 'Vérifiez Internet ou utilisez Homebrew Channel.', ambient: 'Ajoute une page pour les LED derrière la TV (WLED).',
+    signal: 'Résolution, HDR et VRR en bas, vrais FPS en jeu.', opening: 'De la touche à la première image, cette fois.', measure: 'Journal du TV et de la vitesse du menu. Rien n’est envoyé.', measuring: 'Cela prend environ dix secondes.', measured: 'Scannez-le : le téléphone affiche le journal.', updates: 'Rien n’est vérifié sans appuyer sur OK.', updateNow: 'Version {n} disponible. Réglages et logos gardés.', updating: 'Vous pouvez fermer le menu. Le téléviseur vous préviendra.', updateFailed: 'Vérifiez Internet ou utilisez Homebrew Channel.', ambient: 'Ajoute une page pour les LED derrière la TV (WLED).',
     netSearch: 'La recherche peut interrompre Dolby Atmos FlexConnect.', pointer: 'Désactivé : seules les touches déplacent la sélection.',
     ambientHost: 'L’adresse IP de WLED. Vide : déconnecté.', ambientStatus: 'OK vérifie à nouveau le contrôleur.', ambientHyperHDR: 'Arrête et relance la sortie LED de HyperHDR.',
     ambientPower: 'Allumer ou éteindre le ruban LED.', ambientMode: 'Manuel ignore la capture jusqu’au retour en direct.', ambientBrightness: 'La capture peut avoir sa propre luminosité.',

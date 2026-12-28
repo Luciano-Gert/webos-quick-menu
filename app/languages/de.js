@@ -1,7 +1,7 @@
 // The words of LG's own German menus where they are good German, so that people find what they know.
 TEXTS.de = {
   names: {
-    signal: 'Signal und FPS', updates: 'Nach Updates suchen', ambient: 'Umgebungslicht', netSearch: 'Netzwerke suchen', pointer: 'Zeiger in diesem Menü',
+    signal: 'Signal und FPS', opening: 'Öffnungszeit', measure: 'TV messen', close: 'Schließen', updates: 'Nach Updates suchen', ambient: 'Umgebungslicht', netSearch: 'Netzwerke suchen', pointer: 'Zeiger in diesem Menü',
     ambientPower: 'LED-Streifen', ambientHost: 'WLED-Adresse', ambientStatus: 'Gerätestatus', ambientHyperHDR: 'HyperHDR steuern', ambientMode: 'Lichtmodus', ambientBrightness: 'LED-Helligkeit', ambientPreset: 'WLED-Preset',
     ambientColor: 'Statische Farbe', ambientConnect: 'Nicht eingerichtet', ambientInvalid: 'Private IPv4-Adresse eingeben', ambientBusy: 'Wird angewendet…', ambientError: 'Änderung fehlgeschlagen', ambientNoPreset: 'Kein Preset',
     picture: 'Bild', tone: 'Kontrast und Farbe', motion: 'Bewegung', gaming: 'Gaming', sound: 'Ton', tv: 'TV', menu: 'Dieses Menü',
@@ -31,7 +31,7 @@ TEXTS.de = {
     darkAreas: 'Schatten', light: 'Helligkeit', delay: 'Input-Lag', fpsShown: 'FPS-Zähler', tones: 'Tone Mapping', lowLatency: 'Low Latency'
   },
   help: {
-    signal: 'Auflösung, HDR und VRR unten, echte FPS in Spielen.', updates: 'Gesucht wird nur, wenn du OK drückst.', updateNow: 'Version {n} ist da. Einstellungen und Logos bleiben.', updating: 'Du kannst das Menü schließen. Der TV meldet, wenn es fertig ist.', updateFailed: 'Internet prüfen oder Homebrew Channel nutzen.', ambient: 'Eine eigene Seite für LEDs hinter dem TV (WLED).',
+    signal: 'Auflösung, HDR und VRR unten, echte FPS in Spielen.', opening: 'Von der Taste bis zum ersten Bild, dieses Mal.', measure: 'Protokoll zu TV und Menütempo. Nichts wird gesendet.', measuring: 'Das dauert etwa zehn Sekunden.', measured: 'Scannen: Das Handy zeigt das Protokoll.', updates: 'Gesucht wird nur, wenn du OK drückst.', updateNow: 'Version {n} ist da. Einstellungen und Logos bleiben.', updating: 'Du kannst das Menü schließen. Der TV meldet, wenn es fertig ist.', updateFailed: 'Internet prüfen oder Homebrew Channel nutzen.', ambient: 'Eine eigene Seite für LEDs hinter dem TV (WLED).',
     netSearch: 'Die Suche kann Dolby Atmos FlexConnect unterbrechen.', pointer: 'Aus: Nur die Tasten der Fernbedienung wählen aus.', ambientHost: 'Die IP-Adresse des WLED-Geräts. Leer: getrennt.',
     ambientStatus: 'OK prüft die Verbindung erneut.', ambientHyperHDR: 'Stoppt und startet die LED-Ausgabe von HyperHDR.', ambientPower: 'LED-Streifen ein- oder ausschalten.', ambientMode: 'Manuell ignoriert die Aufnahme bis zur Rückkehr.',
     ambientBrightness: 'Die Aufnahme kann eine eigene Helligkeit nutzen.', ambientPreset: 'Gespeicherten WLED-Effekt oder Preset wählen.', ambientColor: 'Statische Farbe wählen; wechselt zu Manuell.',

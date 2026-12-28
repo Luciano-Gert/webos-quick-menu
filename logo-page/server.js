@@ -56,6 +56,14 @@ exports.handle = function (req, res, p, ctx) {
   if ((m = /^\/quick-menu\/(config\.js|languages\.js|languages\/[a-z]+\.js|(?:logos|fonts)\/[\w-]+\.(?:png|svg|ttf))$/.exec(p))) return file(res, path.join(APP, m[1]));
   if (!ctx.allowed) return answer(res, 401, { ok: false, error: ctx.refused || 'password' });
   if ((m = /^\/quick-menu\/(mine\/HDMI_[1-4]\.png)$/.exec(p))) return file(res, path.join(APP, m[1]));
+  // The log that "Measure this TV" has written: to read, to copy, and as a file
+  if (p === '/log' || p === '/quick-menu-log.txt') return fs.readFile(path.join(ROOT, 'state/measure.txt'), 'utf8', function (e, log) {
+    if (e) return answer(res, 404, { ok: false, error: 'not found' });
+    if (p !== '/log') { res.setHeader('Content-Disposition', 'attachment; filename="quick-menu-log.txt"'); return answer(res, 200, log, 'text/plain; charset=utf-8'); }
+    fs.readFile(path.join(__dirname, 'log.html'), 'utf8', function (e, html) {
+      answer(res, 200, String(html).replace('LOG', function () { return log.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }), TYPES['.html']);
+    });
+  });
   if (p === '/api/quick-menu/inputs' && req.method === 'GET') return inputs.tvNames(function (names) { answer(res, 200, { ok: true, inputs: inputs.saved(), tv: names, typed: inputs.typed() }); });
   if (p === '/api/quick-menu/inputs' && req.method === 'POST') return ctx.body(req, res, function (b) { save(b, function (r) { answer(res, r.ok ? 200 : 400, r); }); }, 2500000);
   answer(res, 404, { ok: false, error: 'not found' });

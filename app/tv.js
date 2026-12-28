@@ -59,6 +59,11 @@
   var CONNECTING = 60000;
   // direct: not through the bridge of older TVs, for a service that answers every page.
   function call(uri, params, partial, patience, direct) {
+    var done = Measure.call(uri, params), answer = put(uri, params, partial, patience, direct);
+    answer.then(done, done);
+    return answer;
+  }
+  function put(uri, params, partial, patience, direct) {
     if (!Bridge) return Promise.race([root.demoCall(uri, params), new Promise(function (ok, no) { setTimeout(function () { no(new Error(uri + ': no answer')); }, patience || 5000); })]);
     var via = Via && !direct, line = via ? {} : new Bridge(), answer = new Promise(function (ok) {
       if (via) viaBridge(uri, params, ok, patience); else line.onservicecallback = function (text) { ok(text); };
@@ -125,10 +130,18 @@
         else o.values = (v.arrayExt || v.array || []).filter(function (x) {
           return x === null || typeof x !== 'object' || (x.visible !== false && x.active !== false);
         }).map(function (x) { return x !== null && typeof x === 'object' ? x.value : x; });
+        if (d.key === 'pictureMode') freeMode(o, v);
         out[d.key] = o;
       });
       return out;
     });
+  }
+  // In Game Optimizer some TVs mark the picture mode, or all the others, as not to be shown: LG's own menus have another button there
+  // to leave it. Here the picture mode is that button, so it stays, with every mode the TV names.
+  function freeMode(o, v) {
+    o.visible = o.active = true;
+    var all = v.arrayExt || v.array || [], fit = all.filter(function (x) { return x === null || x.visible !== false; });   // those of another range are not to be shown either
+    if (o.values && o.values.length < 2) o.values = (fit.length > 1 ? fit : all).map(function (x) { return x !== null && typeof x === 'object' ? x.value : x; });
   }
   function set(category, key, value, app) {
     if (key === 'sleepTimer') return call(SLEEP + 'add', { sleepTimeMinute: Number(value) || 0 }).catch(function () { return store(category, key, value, app); });
@@ -387,6 +400,10 @@
     // The whole update, which goes on without this page. Answers "done" or "failed" if the page is still there then.
     update: function (p, done, failed) {
       return asRoot('sh ' + HOME + 'install.sh update ' + [p.url, p.hash, p.version, done, failed].map(quoted).join(' '), 420000).then(function (r) { return String(r.stdoutString || '').trim(); });
+    },
+    // The log of "Measure this TV": it takes some seconds. Answers with the address where a phone can get it.
+    measure: function (openings) {
+      return asRoot('sh ' + HOME + 'install.sh measure ' + btoa(openings), 90000).then(function (r) { return String(r.stdoutString || '').trim(); });
     },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },

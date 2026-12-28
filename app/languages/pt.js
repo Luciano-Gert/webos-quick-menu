@@ -1,6 +1,6 @@
 TEXTS.pt = {
   names: {
-    signal: 'Sinal e FPS', updates: 'Buscar atualizações', ambient: 'Luz ambiente', netSearch: 'Procurar redes', pointer: 'Cursor neste menu',
+    signal: 'Sinal e FPS', opening: 'Tempo de abertura', measure: 'Medir esta TV', close: 'Fechar', updates: 'Buscar atualizações', ambient: 'Luz ambiente', netSearch: 'Procurar redes', pointer: 'Cursor neste menu',
     ambientPower: 'Fita de LED', ambientHost: 'Endereço WLED', ambientStatus: 'Estado do controlador', ambientHyperHDR: 'Gerenciar HyperHDR', ambientMode: 'Modo de luz', ambientBrightness: 'Brilho dos LEDs',
     ambientPreset: 'Preset do WLED', ambientColor: 'Cor fixa', ambientConnect: 'Não configurado', ambientInvalid: 'Digite um IPv4 privado', ambientBusy: 'Aplicando…', ambientError: 'A mudança falhou', ambientNoPreset: 'Nenhum preset',
     picture: 'Imagem', tone: 'Tons e cores', motion: 'Movimento e ruído', gaming: 'Jogos', sound: 'Som', tv: 'TV', menu: 'Este menu',
@@ -29,7 +29,7 @@ TEXTS.pt = {
     darkAreas: 'Sombras', light: 'Brilho', delay: 'Latência', fpsShown: 'FPS na tela', tones: 'Tons HDR', lowLatency: 'Baixa latência'
   },
   help: {
-    signal: 'Resolução, HDR e VRR embaixo, FPS real nos jogos.', updates: 'Só verifica quando você aperta OK.', updateNow: 'Versão {n} disponível. Suas configurações e logos ficam.', updating: 'Pode fechar o menu. A TV avisa quando terminar.', updateFailed: 'Verifique a internet ou use o Homebrew Channel.', ambient: 'Cria uma página para luzes LED atrás da TV (WLED).',
+    signal: 'Resolução, HDR e VRR embaixo, FPS real nos jogos.', opening: 'Do botão até a primeira imagem, desta vez.', measure: 'Registro da TV e da velocidade do menu. Nada é enviado.', measuring: 'Leva cerca de dez segundos.', measured: 'Escaneie: o celular mostra o registro.', updates: 'Só verifica quando você aperta OK.', updateNow: 'Versão {n} disponível. Suas configurações e logos ficam.', updating: 'Pode fechar o menu. A TV avisa quando terminar.', updateFailed: 'Verifique a internet ou use o Homebrew Channel.', ambient: 'Cria uma página para luzes LED atrás da TV (WLED).',
     netSearch: 'A busca pode interromper o Dolby Atmos FlexConnect.', pointer: 'Desligado: só os botões do controle movem a seleção.', ambientHost: 'O endereço IP do WLED. Vazio: desconectado.',
     ambientStatus: 'OK verifica o controlador de novo.', ambientHyperHDR: 'Para e inicia a saída de LED do HyperHDR nesta TV.', ambientPower: 'Liga ou desliga a fita de LED.', ambientMode: 'Manual ignora a captura até voltar para TV ao vivo.',
     ambientBrightness: 'A captura pode usar o próprio brilho.', ambientPreset: 'Escolha um efeito ou preset salvo no WLED.', ambientColor: 'Escolha uma cor fixa; muda para Manual.',
