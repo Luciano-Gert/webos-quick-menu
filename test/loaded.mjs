@@ -36,6 +36,7 @@ const KeyPolicy={NextPolicy:'next',Accepted:'taken',NotAccepted:'no'}, handler=(
 
 /* ---- the menu stays loaded ---- */
 const b=await browser(); context=await b.newContext({viewport:{width:1920,height:1080}}); context.on('page',watch); opener=await context.newPage();
+await context.route(/^https:/,r=>r.abort());   // nothing of this may depend on the internet
 await context.addInitScript(()=>{window.PalmServiceBridge=function(){};PalmServiceBridge.prototype.call=function(u,q){(window.direct=window.direct||[]).push(u+q);window.name+='!';this.onservicecallback('{}')};window.PalmSystem={launchParams:window.name.split('|')[1]||''}}); await opener.goto('file://'+T+'/blank.html');
 const start=()=>spawn(process.execPath,[T+'/bridge.js',T+'/token',T+'/app/mine/memory.js',ID],{env,stdio:['ignore','pipe','inherit']}); let srv=start(); process.on('exit',()=>srv.kill()); const h=handler(), press=()=>{const r=h(7,true,false);h(7,true,true);h(7,false,false);return r};
 const isOpen=()=>page&&page.evaluate(()=>!!window.Menu&&Menu.isOpen()&&document.body.classList.contains('open')).catch(()=>false), idle=()=>page&&page.evaluate(()=>!!window.Menu&&!Menu.isOpen()).catch(()=>false);
