@@ -345,8 +345,8 @@
 
   var unseen = false;   // the pointer is left out
   root.TV = {
-    // The TV draws the pointer itself, so it is asked to leave it out
-    pointer: function (on) { if (sys && sys.setCursor && on === unseen) { unseen = !on; sys.setCursor(on ? 'default' : 'blank'); } },
+    // The TV draws the pointer itself, so it is asked to leave it out: at every opening, it forgets that when the menu closes
+    pointer: function (on) { if (sys && sys.setCursor && (!on || unseen)) { unseen = !on; sys.setCursor(on ? 'default' : 'blank'); } },
     pictures: pictures,
     net: net, bt: bt, about: about, system: system, appTitle: appTitle, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },

@@ -1509,7 +1509,7 @@
     if (unsure && calm()) { var was = ctx.pictureMode; trust(); if (was !== ctx.pictureMode) updateAll(); }
     else if (unsure) { clearTimeout(calmTimer); calmTimer = setTimeout(decided, 100); }
     active = Date.now();
-    TV.show();
+    TV.show(); TV.pointer(pointing());
     if (!tidy) rest();
     tidy = false;
     direct = view === 'full';
