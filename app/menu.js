@@ -648,6 +648,7 @@
   }
   var pageTimer = 0;
   function showPage(i) {
+    if (list) dropView();   // the pointer can choose another page while a list is open
     if (visited && i !== current) drawNews();
     pages[current].view.hidden = true; tabs[current].classList.remove('current');
     current = i;
@@ -835,6 +836,7 @@
       setFocus(next.hidden ? start() : next);
     });
     saveOwn();
+    pulling = null;   // the button of the pointer can still be down on it
   }
   function putIn(which, id) {
     closeList();
