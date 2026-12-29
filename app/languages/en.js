@@ -74,7 +74,7 @@ TEXTS.en = {
     native: 'Native', dynamic: 'Dynamic', detail: 'Detail', highlight: 'Brightness', '16x9': '16:9', '4x3': '4:3', '4k': '4K', pcm: 'PCM', passThrough: 'Pass through', bitstream: 'Bitstream',
     topLeft: 'Top left', topRight: 'Top right', bottomLeft: 'Bottom left', bottomRight: 'Bottom right', stand: 'Stand', wall_mount: 'Wall',
     tv_speaker: 'TV speakers', external_arc: 'HDMI ARC', external_optical: 'Optical', bt_soundbar: 'Bluetooth', headphone: 'Headphones', tv_speaker_headphone: 'TV + headphones', tv_speaker_bluetooth: 'TV + Bluetooth',
-    tv_external_speaker: 'TV + optical', tv_speaker_external_arc: 'TV + HDMI ARC', wow_cast: 'WOWCAST', tv_speaker_wow_cast: 'TV + WOWCAST', wisa_speaker: 'WiSA', soundbar: 'LG Sound Sync', lineout: 'Line out', mobile_phone: 'Phone'
+    tv_external_speaker: 'TV + optical', tv_speaker_external_arc: 'TV + HDMI ARC', wow_cast: 'WOWCAST', tv_speaker_wow_cast: 'TV + WOWCAST', wisa_speaker: 'WiSA', soundbar: 'LG Sound Sync', lineout: 'Line out', mobile_phone: 'Phone', usb_speaker: 'USB', flex_connector: 'FlexConnect'
   },
   // Where a value means something else for one setting
   by: {
@@ -82,11 +82,15 @@ TEXTS.en = {
     ambientMode: { live: 'Live TV', manual: 'Manual' }, ambientColor: { custom: 'Custom', warm: 'Warm white', neutral: 'White', red: 'Red', green: 'Green', blue: 'Blue', purple: 'Purple' },
     pictureMode: {
       personalized: 'Personalized', vivid: 'Vivid', standard: 'Standard', normal: 'Standard', eco: 'Eco', cinema: 'Cinema', cinemaBright: 'Cinema Home', cinemaHome: 'Cinema Home',
-      sports: 'Sports', game: 'Game Optimizer', photo: 'Photo', filmMaker: 'Filmmaker', creator: 'Creator', expert1: 'ISF Bright', expert2: 'ISF Dark'
+      sports: 'Sports', game: 'Game Optimizer', photo: 'Photo', filmMaker: 'Filmmaker', creator: 'Creator', expert1: 'ISF Bright', expert2: 'ISF Dark',
+      enhanced: 'Enhanced', dynamic: 'Dynamic', autoSave: 'Auto Power Save', basic: 'Basic', soccer: 'Soccer', cricket: 'Cricket', football: 'Football', expertBright: 'Expert Bright', expertDark: 'Expert Dark', effect: 'HDR Effect', wallScreen: 'Wall Screen', brightPJT: 'Brightest'
     },
+    colorGamut: { wide: 'Wide', extended: 'Extended', 'dci-p3': 'Cinema', srgb: 'sRGB', adobeRGB: 'Adobe RGB' },
+    arcPerApp: { full_wide: 'Full wide', vertZoom: 'Vertical zoom', allDirZoom: '4-way zoom', twinZoom: 'Wide zoom', '21x9': '21:9', '14x9': '14:9', '32x9': '32:9', '32x12': '32:12' },
     soundMode: {
-      personalized: 'Personalized', aiSoundPlus: 'AI Sound Pro+', aiSound: 'AI Sound', aiSound_soundbar: 'AI Sound', movie: 'Cinema', news: 'Clear Voice Pro', newsHigh: 'Clear Voice Pro+',
-      sports: 'Sports', music: 'Music', game: 'Game Optimizer', dtsVirtualX: 'DTS Virtual:X', custom: 'Custom', customEq: 'Custom EQ'
+      personalized: 'Personalized', aiSoundPlus: 'AI Sound Pro', aiSound: 'AI Sound', aiSound_soundbar: 'AI Sound Pro', movie: 'Cinema', news: 'Clear Voice Pro', newsHigh: 'Clear Voice Pro+',
+      sports: 'Sports', music: 'Music', game: 'Game Optimizer', dtsVirtualX: 'DTS Virtual:X', custom: 'Custom', customEq: 'Custom EQ',
+      clearVoice: 'Clear Voice', soccer: 'Soccer', cricket: 'Cricket', football: 'Football', game_rts: 'Game (RTS)', game_fps: 'Game (FPS)', bassBlast: 'Bass Blast', voiceEnhance: 'Voice Enhance', bassBoost: 'Bass Boost', pagode: 'Pagode', sertaWego: 'Sertanejo', brazilianPunk: 'Brazilian Funk', precision: 'Precision Sound'
     },
     gamma: { low: '1.9', medium: '2.2', high1: '2.4', high2: 'BT.1886', mediumHavingLevel: '2.2' },
     truMotionMode: { cinemaClear: 'Cinematic', natural: 'Natural', smooth: 'Smooth', clear: 'Clear' },

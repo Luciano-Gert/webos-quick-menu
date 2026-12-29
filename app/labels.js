@@ -1,6 +1,8 @@
 /* The words for what the TV and the menu call by an id. The texts themselves are in languages/. */
 (function (root) {
   var T, wanted;
+  // Ids that LG's menu gives the name of another one
+  var SAME = { pictureMode: { external: 'standard', darkAmazon: 'cinemaBright' }, logoLuminanceAdjust: { light: 'low', strong: 'high' }, pointerSpeed: { normal: 'medium' } };
   Languages.write(TV.recollect('quickMenu').language || root.MENU_CONFIG.lang);
   function pick(group, id) { return (T[group] || {})[id] || TEXTS.en[group][id]; }
   function spell(id) {
@@ -27,11 +29,10 @@
       if ((key === 'sleepTimer' || key === 'screenSaverTimer') && /^\d+$/.test(id)) return id + (T.min || TEXTS.en.min);
       if (key === 'wbPoint' && /^\d/.test(id)) return id + '%';
       if (key === 'language' && Languages.names[id]) return Languages.names[id];
-      if (key === 'pictureMode') {
-        // The HDR and Dolby Vision variants share a name: only one family is ever offered at a time.
-        var m = /^(dolbyHdr|hdr)([A-Z].*)$/.exec(id);
-        if (m) id = m[2].charAt(0).toLowerCase() + m[2].slice(1);
-      }
+      var tv = ((root.MENU_TV || {}).names || {})[key] || {}, m;   // what this TV calls it: see tools/lg-names.js
+      // The HDR and Dolby Vision variants share a name: only one family is ever offered at a time.
+      if (key === 'pictureMode' && !tv[id] && (m = /^(dolbyHdr|hdr)([A-Z].*)$/.exec(id))) id = m[2].charAt(0).toLowerCase() + m[2].slice(1);
+      id = tv[id] || (SAME[key] || {})[id] || id;
       var own = ((T.by || {})[key] || {})[id] || (TEXTS.en.by[key] || {})[id];
       return own || pick('values', id) || (/^-?\d/.test(id) ? id : spell(id));
     }

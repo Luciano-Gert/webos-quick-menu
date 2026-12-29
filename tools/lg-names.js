@@ -1,0 +1,45 @@
+/* What LG's own menu calls the modes of this TV. The same mode has another name on some TVs and in some countries: in Dolby Vision
+   "Cinema" is the Filmmaker Mode, "Eco" can be "Auto Power Save". Asked once, when the menu is installed, so that it costs nothing
+   when the menu opens. The words themselves are in app/languages. Whatever the TV does not answer keeps its usual name.
+   Runs on old TVs too: no modern syntax. */
+'use strict';
+var fs = require('fs'), run = require('child_process').execFile;
+var CONFIG = ['tv.hw.turnkeyVersion', 'tv.hw.panelResolution', 'tv.model.toolType', 'tv.model.languageCountrySel', 'tv.model.digitalEye', 'tv.model.supportIsf',
+  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode'];
+var ECO = ['AUS', 'NZL', 'SGP', 'THA', 'VNM', 'PHL', 'MYS', 'IND', 'USA', 'CAN', 'MEX'], ECO_GROUPS = ['PH', 'EU', 'CS', 'CCS'], CRICKET = ['IND', 'AUS', 'NZL', 'LKA'];
+
+// code: LG's settings app of this TV. An older one that does not rename a mode yet is followed in that too.
+exports.names = function (code, config, profiles, country, filmmaker) {
+  var picture = {}, sound = {}, get = function (k) { return config[k]; }, is = function (k) { return get(k) === true || get(k) === 'true'; };
+  var brand = get('tv.hw.turnkeyVersion'), eye = get('tv.model.digitalEye'), label = (profiles.advancedSettings || {}).pictureModeLabel;
+  if (/dolbyHdrCinema\s*=\s*[\w$.]+\(\s*["']FILMMAKER MODE/.test(code) && (brand === 'LG' ? ['UD', '8K'].indexOf(get('tv.hw.panelResolution')) >= 0 : brand === 'T2.0' && filmmaker)) picture.dolbyHdrCinema = 'filmMaker';
+  if (/pictureModeLabel/.test(code) && profiles.advancedSettings && (!label || label.cinema === 'Cinema Home')) picture.cinema = 'cinemaBright';
+  if (/["']Auto Power Save["']/.test(code) && Object.keys(config).length) {
+    if (get('tv.model.toolType') === 'PJTR1' && (eye === undefined || eye === 'off')) picture.eco = 'basic';
+    else if (ECO.indexOf(country) >= 0 || ECO_GROUPS.indexOf(get('tv.model.languageCountrySel')) >= 0 || brand === 'T2.0') picture.eco = eye === undefined || eye === 'off' ? 'basic' : 'autoSave';
+  }
+  if (is('tv.conti.supportEnhancedMode')) picture.vivid = 'enhanced'; else if (is('tv.conti.supportDynamicMode')) picture.vivid = 'dynamic';
+  if (is('tv.model.supportSoccerMode')) picture.sports = sound.sports = CRICKET.indexOf(country) >= 0 ? 'cricket' : 'soccer';
+  else if (is('tv.model.supportFootballMode')) picture.sports = sound.sports = 'football';
+  if (get('tv.model.supportIsf') === false) { picture.expert1 = 'expertBright'; picture.expert2 = 'expertDark'; }
+  // Only the TVs with the newer AI sound call these two "Pro"
+  if (profiles.smartSound) {
+    var ai = profiles.smartSound.mode === 'aiSound', late = (profiles.aiSound || {}).version >= 3;
+    if (!ai || !late) sound.news = 'clearVoice';
+    if (ai && (!late || get('tv.model.aiSoundType') === 'Basic')) sound.aiSoundPlus = 'aiSound';
+  }
+  return { pictureMode: picture, soundMode: sound };
+};
+
+function ask(address, params, then) {
+  run('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.' + address, JSON.stringify(params)], { timeout: 5000 }, function (e, out) { var r = {}; try { r = JSON.parse(out) || {}; } catch (x) {} then(r); });
+}
+exports.read = function (then) {
+  var code = '', got = {}, left = 4;
+  try { code = fs.readFileSync(process.env.LG_SETTINGS || '/usr/palm/applications/com.palm.app.settings/main.js', 'utf8'); } catch (e) { /* older TVs have another one */ }
+  function part(name) { return function (r) { got[name] = r; if (!--left) then(exports.names(code, got.config.configs || {}, got.profiles.profiles || {}, (got.country.settings || {}).country, (((got.film.results || [])[0] || {}).ui || {}).visible === true)); }; }
+  ask('config/getConfigs', { configNames: CONFIG }, part('config'));
+  ask('systemprofile/getProfiles', { names: ['smartSound', 'aiSound', 'advancedSettings'] }, part('profiles'));
+  ask('settings/getSystemSettings', { category: 'option', keys: ['country'] }, part('country'));
+  ask('settings/getSystemSettingDesc', { category: 'picture', keys: ['filmMakerMode'] }, part('film'));
+};
