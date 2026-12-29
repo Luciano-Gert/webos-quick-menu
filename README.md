@@ -6,13 +6,16 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 
 **All you need is the remote.** You [install it](#install) on the TV itself, through Homebrew Channel, and later versions are one press away in the menu.
 
+> [!IMPORTANT]
+> **Turn on Quick Start+**, so that the menu opens fast from the first press. In the menu: the gear, *TV*, **Quick Start+**. [Why it matters](#turn-on-quick-start)
+
 **It runs on webOS 26** (the TV shows it as 11.x) **and on older TVs**, down to an LG B9 from 2019 with webOS 4.10. [Will it work on my TV?](#will-it-work-on-my-tv) has the list, and what each version gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
 ![The menu on an Apple TV, the full panel, and a change to a PlayStation 5 with its gaming view](docs/tour.gif)
 
 One take on the real TV, at real speed. Only retouched to hide personal details and LG's HDR notice, to lighten the PlayStation's HDR picture, and to put back the logo between the inputs, which the TV's recorder sees as black.
 
-**[Why](#why) · [What it does](#what-it-does) · [Will it work on my TV?](#will-it-work-on-my-tv) · [The Settings button](#the-settings-button) · [Install](#install) · [webOS 25 and below](#older-tvs) · [Using it](#using-it) · [Your own logos](#your-own-logos) · [Update or remove](#update-or-remove) · [Report a bug](#report-a-bug) · [Extras](#extras) · [Speed](#speed)**
+**[Why](#why) · [What it does](#what-it-does) · [Will it work on my TV?](#will-it-work-on-my-tv) · [The Settings button](#the-settings-button) · [Install](#install) · [Quick Start+](#turn-on-quick-start) · [webOS 25 and below](#older-tvs) · [Using it](#using-it) · [Your own logos](#your-own-logos) · [Update or remove](#update-or-remove) · [Report a bug](#report-a-bug) · [Extras](#extras) · [Speed](#speed)**
 
 ## Why
 
@@ -153,10 +156,28 @@ On webOS 26 this needs Homebrew Channel 0.8.0 or newer: older versions refuse th
 3. Go back to the list, open **Quick Menu** and install it. It is at the very top or the very bottom, not in alphabetical order.
 4. Open the new **Quick Menu** app and choose **Install**. On webOS 26 you get the menu, the black screens and no input banner, on webOS 25 and below the menu ([more about these TVs](#older-tvs)).
 5. Press the Settings button of your remote.
+6. In the menu, press the gear, go to *TV* and [turn on **Quick Start+**](#turn-on-quick-start).
 
 The app is only the installer, the menu works without it. But keep it: that is where you change your logos.
 
 **The button opens something else?** See [The Settings button](#the-settings-button).
+
+### Turn on Quick Start+
+
+This LG setting decides what happens when you turn the TV off, and with it how fast the menu opens after you turn the TV on again.
+
+| Quick Start+ | When you turn the TV off | When you turn it on again |
+|---|---|---|
+| **On** | it goes to standby and keeps its apps | the menu is still loaded, and opens at once |
+| **Off** | it shuts down completely | the TV starts from nothing, and has to load the menu again. Until that is done, the menu takes longer to open |
+
+**Where it is:** in this menu, press the gear, then *TV* and **Quick Start+**. It is the same on every webOS version. If the row is not there, your TV does not have it.
+
+In LG's own settings it is under *General > Devices > TV Management* since webOS 6. Before that it is in *General*, on some TVs under *Additional Settings*.
+
+With it on, the TV uses a little more power in standby. After a power cut or a restart, the TV starts from nothing once, also with Quick Start+.
+
+**Still slow with it on?** [Measure this TV](#report-a-bug) and send the log.
 
 ### Connect over SSH
 
@@ -297,7 +318,7 @@ The full panel has a page for the menu itself, *This menu*:
 
 ### Recommended setup
 
-On webOS 26, leave the input banner hidden, because LG's banner appears right where the menu opens. Also leave **Quick Start+** on, so the menu is still loaded when you turn the TV on.
+On webOS 26, leave the input banner hidden, because LG's banner appears right where the menu opens. On every TV, [turn on **Quick Start+**](#turn-on-quick-start).
 
 ## Your own logos
 
@@ -333,7 +354,7 @@ Uninstalling the Quick Menu app alone does not remove the menu. If the TV is tur
 Reports go to this project's [Issues](https://github.com/Luciano-Gert/webos-quick-menu/issues), for which you need a GitHub account. A report has the TV's model, the versions, the names of the settings this menu does not have yet and the log of the last installation, and no addresses, serial numbers or network names.
 
 - **With the remote:** open the **Quick Menu** app on the TV, choose **Report a problem** and point your phone's camera at the code. GitHub opens with the report filled in. Add what went wrong and send it: nothing is sent before that.
-- **Slow, or something is missing:** in the menu, press the gear, then *Info* and **Measure this TV**. It takes about ten seconds and shows a code: your phone opens the log, and you can save it and attach it to your issue. It has the processor, memory, storage, processes, installed apps, whether Quick Start+ is on, what the TV says about the picture mode, how long the last ten openings took, and what went wrong in the menu. It has no addresses, serial numbers or network names, and nothing is sent by itself. *Opening time*, on the same page, is the time from the button to the first picture.
+- **Slow, or something is missing:** if it is slow, first [turn on Quick Start+](#turn-on-quick-start). Then, in the menu, press the gear, then *Info* and **Measure this TV**. It takes about ten seconds and shows a code: your phone opens the log, and you can save it and attach it to your issue. It has the processor, memory, storage, processes, installed apps, whether Quick Start+ is on, what the TV says about the picture mode, how long the last ten openings took, and what went wrong in the menu. It has no addresses, serial numbers or network names, and nothing is sent by itself. *Opening time*, on the same page, is the time from the button to the first picture.
 - **With SSH, on any TV:** `sh /var/lib/webos-quick-menu/install.sh report` prints the report. If the installation failed, run `sh install.sh report` in the unpacked project. [Open an issue](https://github.com/Luciano-Gert/webos-quick-menu/issues/new/choose) and paste it.
 - **The app does not install or open:** [open an issue](https://github.com/Luciano-Gert/webos-quick-menu/issues/new/choose) by hand, with a photo of the message.
 
