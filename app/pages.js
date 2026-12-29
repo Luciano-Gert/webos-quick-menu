@@ -123,13 +123,22 @@
   };
 
   /* LG's menus switch off more than the TV says itself: a row can be of no use while the TV calls it active. These are their
-     conditions, read from the menus of webOS 26. needs: what has to be known for it, of the same category; "all" has the others. Older TVs have
-     other menus, so there only what is marked with "always" counts. */
+     conditions, read from the menus of webOS 26. needs: what has to be known for it. "key" is of the same category, "category.key" of another
+     one, which off finds in "all", and "category@key" is one the TV keeps for each app. A TV that does not know such a key has no limit from it.
+     Older TVs have other menus, so there only what is marked with "always" counts. test/limits.mjs has a list of what LG's menus say about every
+     row: a new row, or another condition, has to be looked up there first. */
   var LIMITS = {};
   function limit(category, keys, needs, off, always) {
     keys.forEach(function (k) { (LIMITS[category + '.' + k] = LIMITS[category + '.' + k] || []).push({ needs: needs, off: off, always: always }); });
   }
-  root.limits = function (spec, older) { return (LIMITS[spec.c + '.' + spec.k] || []).filter(function (l) { return l.always || !older; }); };
+  root.limits = function (spec, older) { return (LIMITS[specId(spec)] || []).filter(function (l) { return l.always || !older; }); };
+  /* LG's menus also note that somebody changed something: for each picture mode or game genre, or once for energy saving. "Copy to all
+     inputs" and their Reset look at it. by: the setting whose value says which one. */
+  var MARKS = {};
+  function mark(category, keys, k, by) { keys.forEach(function (key) { MARKS[category + '.' + key] = { k: k, by: by }; }); }
+  root.marks = function (spec) { return MARKS[specId(spec)]; };
+  mark('picture', ['energySaving'], 'energySavingModified');
+  mark('other', ['blackStabilizer', 'whiteStabilizer', 'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], 'gameSettingModified', 'gameGenre');
   function only(outputs) { return function (v) { return v.soundOutput !== undefined && outputs.indexOf(v.soundOutput) < 0; }; }
   var OUT = ['soundOutput'], ARC = ['external_arc', 'tv_speaker_external_arc'];
   var OWN = ['tv_speaker', 'tv_external_speaker', 'tv_speaker_external_arc', 'tv_speaker_headphone', 'tv_speaker_bluetooth', 'tv_speaker_wow_cast', 'tv_speaker_optical_arc'];   // the TV's own speakers play
@@ -144,17 +153,28 @@
 
   // The three parts of LG's picture settings. Each can be closed, and all are in a picture mode a calibrator has locked.
   function locked(v) { var by = (v.isfMode || {})[v.pictureMode]; return !!by && by !== 'none'; }
+  // All three are behind "Advanced Settings", and OLED Care closes that. Its values are the names of its modes, or "off".
+  var CARE = 'other.oledCareMode';
+  function cared(other) { return !!other && other.oledCareMode !== undefined && other.oledCareMode !== 'off'; }
   function part(flag, keys) {
-    limit('picture', keys, [flag, 'isfMode', 'pictureMode'], function (v) { return v[flag] === false || locked(v); });
+    mark('picture', keys, 'pictureSettingModified', 'pictureMode');
+    limit('picture', keys, [flag, 'isfMode', 'pictureMode', CARE], function (v, d, all) { return v[flag] === false || locked(v) || cared(all.other); });
   }
+  limit('picture', ['eyeComfortMode', 'filmMakerMode'], [CARE], function (v, d, all) { return cared(all.other); });
+  // The two buttons there have no value of their own: the TV says about these keys whether they can be used.
+  [['copyAll', 'applyToAllInput'], ['resetPicture', 'pictureReset']].forEach(function (b) {
+    limit('act', [b[0]], ['picture.' + b[1], 'picture.isfMode', 'picture.pictureMode', CARE], function (v, d, all, descs) {
+      return ((descs.picture || {})[b[1]] || {}).active === false || locked(all.picture || {}) || cared(all.other);
+    });
+  });
   part('brightnessActive', ['backlight', 'contrast', 'brightness', 'hdrDynamicToneMapping', 'peakBrightness', 'localDimming', 'dynamicContrast', 'expressionEnhancer', 'gamma', 'gammaLevel', 'nearBlackDetail', 'blackLevel']);
   part('colorActive', ['color', 'tint', 'colorTemperature', 'colorGamut', 'dynamicColor', 'skinColor', 'grassColor', 'skyColor', 'whiteBalanceColorTemperature', 'whiteBalanceMethod',
     'wbPoint', 'wbRed', 'wbGreen', 'wbBlue', 'wbLuminance', 'colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance']);
   part('clarityActive', ['sharpness', 'truMotionMode', 'truMotionJudder', 'truMotionBlur', 'motionProOLED', 'motionPro', 'realCinema', 'superResolution', 'dolbyPrecisionDetail', 'noiseReduction', 'mpegNoiseReduction', 'smoothGradation']);
   // Energy saving sets the brightness itself then: LG's menu has "Energy Saving" in the place of the number.
   limit('picture', ['backlight'], ['energySaving'], function (v) { return v.energySaving === 'auto' || v.energySaving === 'max'; });
-  // LG shows these two only while TruMotion is left to the user. That one is kept per app, and read with its own row: nothing to ask here.
-  limit('picture', ['truMotionJudder', 'truMotionBlur'], [], function (v) { return v.truMotionMode !== undefined && v.truMotionMode !== 'user'; });
+  // LG shows these only while TruMotion is left to the user.
+  limit('picture', ['truMotionJudder', 'truMotionBlur', 'motionPro', 'motionProOLED'], ['picture@truMotionMode'], function (v) { return v.truMotionMode !== undefined && v.truMotionMode !== 'user'; });
   limit('picture', ['gammaLevel'], ['gamma'], function (v, d) { return v.gamma !== undefined && v.gamma !== 'mediumHavingLevel' || (d.gamma || {}).active === false; });
   // The single colours count only while "dynamicColor" leaves them to the user, on TVs where it can.
   limit('picture', ['colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance'], ['dynamicColor'], function (v, d) {
@@ -164,7 +184,7 @@
   // Game Optimizer is on or off for each input, and all of its settings with it. gameInput is not a setting: see read in menu.js.
   limit('other', ['gameOptimization', 'inputOptimization', 'enableALLM', 'gameGenre', 'blackStabilizer', 'whiteStabilizer', 'darkMode', 'fpsCounter', 'enableQFT', 'freesync',
     'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['gameMode'], function (v) { return (v.gameMode || {})[v.gameInput] === 'off'; });
-  limit('other', ['gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['oledCareMode'], function (v, d, all) { return v.oledCareMode === 'on' || locked(all.picture || {}); });
+  limit('other', ['gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['oledCareMode', 'picture.isfMode', 'picture.pictureMode'], function (v, d, all) { return cared(v) || locked(all.picture || {}); });
 
   // Most used first; the last one sits at the bottom of the rail.
   root.PAGES = [

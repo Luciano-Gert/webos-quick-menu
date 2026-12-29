@@ -27,8 +27,10 @@
   // input, or another remote, may have changed it. known: key -> the opening it was last read in.
   var known = {}, session = 0;
   function still(mine) { return mine === session && opened; }
+  // What a limit has to know (see limits in pages.js): "key", "category.key", or "category@key" for one that is kept per app
+  function from(n) { var m = /^(\w+)([.@])(\w+)$/.exec(n); return m ? { c: m[1], k: m[3], app: m[2] === '@' } : { k: n }; }
   function whenKnown(row, action) {
-    var s = row.spec, mine = session, keys = s.k && !local[s.c] ? s.reads : [];
+    var s = row.spec, mine = session, keys = s.k && !local[s.c] ? s.reads.filter(function (n) { return !from(n).c; }) : [];   // not every TV has those of another category
     if (s.c === 'ambient') return strip.when(s.k, function () { if (still(mine) && row.usable()) action(); });
     if (unsure && byMode(s.c)) return waiting.push(function () { whenKnown(row, action); });
     function all() { return keys.every(function (k) { return known[s.c + '.' + k] === session; }); }
@@ -261,7 +263,10 @@
     };
     row.key = function () { return real().k; };
     var limited = limits(spec, TV.older);   // what LG's menus switch it off for, and what else has to be read to know that
-    spec.reads = limited.reduce(function (all, l) { return all.concat(l.needs.filter(function (k) { return all.indexOf(k) < 0; })); }, spec.needs || [spec.k]);
+    spec.reads = limited.reduce(function (all, l) { return all.concat(l.needs.filter(function (k) { return all.indexOf(k) < 0; })); }, spec.needs || (spec.k ? [spec.k] : []));
+    var noted = marks(spec);   // what LG's menus write beside it
+    if (noted) spec.reads = spec.reads.concat([noted.k, noted.by].filter(Boolean).map(function (k) { return spec.c + '.' + k; }));
+    function closed() { return limited.some(function (l) { return l.off(vals[spec.c], desc[spec.c], vals, desc); }); }
     function turned(v) { return v === 'on' ? 'off' : v === 'off' ? 'on' : v; }
     row.value = function () { var r = real(), v = (vals[spec.c] || {})[r.k]; return r.not ? turned(v) : r.at === undefined ? v : (v || [])[r.at]; };
     row.word = function (v) { return spec.c === 'ambient' ? strip.word(spec.k, v) : spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
@@ -290,7 +295,7 @@
       if (info) {
         var html = info.show(spec);
         row.el.hidden = html === null || !!spec.when && !spec.when(ctx) && !arranged(row);
-        row.el.classList.toggle('plain', !info.press);
+        row.el.classList.toggle('plain', !info.press); row.el.classList.toggle('off', closed());
         if (html !== null && ctl.html !== html) { ctl.html = html; ctl.innerHTML = html; }
         return;
       }
@@ -302,7 +307,7 @@
       var v = row.value(), show = !!d && v !== undefined && (d.visible || spec.k === 'wbPoint') && (!spec.when || spec.when(ctx));
       row.el.hidden = !show && !arranged(row);
       if (!show) return;
-      row.el.classList.toggle('off', !d.active || limited.some(function (l) { return l.off(vals[spec.c], desc[spec.c], vals); }));
+      row.el.classList.toggle('off', !d.active || closed());
       var k = d.max !== undefined ? 'number' : d.values.length === 2 && d.values.every(function (x) { return /^(on|off|true|false)$/.test(String(x)); }) ? 'switch' : 'choice';
       if (k !== kind) build(k);
       row.el.classList.toggle('both', k === 'number' && d.min < 0);   // here, because the key in use can change
@@ -349,17 +354,18 @@
       if (local[spec.c]) { local[spec.c](spec.k, v); return updateAll(); }
       if (spec.k === 'pictureMode') setMode(v, true);
       TV.setSoon(spec.c, r.k, whole, spec.app);
-      // LG's menus mark a picture mode once something in it was changed: "copy to all inputs" and their Reset look at it.
-      var marked = vals.picture && vals.picture.pictureSettingModified, m = ctx.pictureMode;
-      if (spec.c === 'picture' && !spec.app && spec.k !== 'pictureMode' && marked && marked[m] === false) {
-        marked = Object.assign({}, marked); marked[m] = true;
-        vals.picture.pictureSettingModified = marked;
-        TV.setSoon('picture', 'pictureSettingModified', marked);
-      }
+      if (noted) note(vals[spec.c]);
       if (kind === 'number') shrink();
       updateAll();
       rereadSoon(spec);
     };
+    function note(v) {
+      var was = v[noted.k], m = noted.by && (noted.by === 'pictureMode' ? ctx.pictureMode : v[noted.by]);
+      if (noted.by ? !was || was[m] !== false : String(was) !== 'false') return;   // already, or a TV without it
+      v[noted.k] = noted.by ? Object.assign({}, was) : 'true';
+      if (noted.by) v[noted.k][m] = true;
+      TV.setSoon(spec.c, noted.k, v[noted.k]);
+    }
     // Left and right. A long press on a long range picks up speed.
     var run = 0, last = 0, dir = 0;
     row.steps = function () { return kind === 'number' || kind === 'choice'; };
@@ -1101,10 +1107,12 @@
     var groups = {}, mine = session, asked = performance.now();
     rows.forEach(function (r) {
       var s = r.spec;
-      if (!s.k || local[s.c] || guarded(s.c)) return;   // read once it is certain: see decided
-      var id = s.c + (s.app ? '@' : '');
-      groups[id] = groups[id] || { c: s.c, app: s.app ? ctx.app : null, keys: [] };
-      s.reads.forEach(function (k) { if (groups[id].keys.indexOf(k) < 0) groups[id].keys.push(k); });
+      if (!local[s.c]) s.reads.forEach(function (n) {
+        var f = from(n), c = f.c || s.c, app = f.c ? f.app : s.app, id = c + (app ? '@' : '');
+        if (guarded(c)) return;   // read once it is certain: see decided
+        groups[id] = groups[id] || { c: c, app: app ? ctx.app : null, keys: [] };
+        if (groups[id].keys.indexOf(f.k) < 0) groups[id].keys.push(f.k);
+      });
     });
     return Promise.all(Object.keys(groups).map(function (id) {
       var g = groups[id];
@@ -1426,7 +1434,10 @@
       var c = r.spec.c, k = r.spec.k && r.key();
       if (!k || local[c] || (vals[c] || {})[k] === undefined || !(desc[c] || {})[k]) return;
       (v[c] = v[c] || {})[k] = vals[c][k]; (d[c] = d[c] || {})[k] = desc[c][k];
-      r.spec.reads.concat('gameInput').forEach(function (n) { if (vals[c][n] !== undefined) v[c][n] = vals[c][n]; });   // what decides which key that is, and whether it counts
+      r.spec.reads.concat('gameInput').forEach(function (n) {
+        var f = from(n), o = f.c || c;
+        if ((vals[o] || {})[f.k] !== undefined) (v[o] = v[o] || {})[f.k] = vals[o][f.k];
+      });   // what decides which key that is, and whether it counts
     });
     // A timer that ran then says nothing about now
     if (v.time && vals.time.sleepEnds !== undefined) v.time.sleepTimer = 'off';
