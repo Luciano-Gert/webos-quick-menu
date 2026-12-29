@@ -312,8 +312,8 @@ The full panel has a page for the menu itself, *This menu*:
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
 | **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
 | **Arrange the quick menu** | [move, remove and add](#make-it-yours) settings and inputs |
-| **Look for new versions** | once a day, and tells you when there is one. Nothing is installed by itself |
 | **Start on** | what is already selected when the menu opens: the input that is on, or your first setting |
+| **Look for new versions** | once a day, and tells you when there is one. Nothing is installed by itself |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
 | **Menu position** | left or right |
