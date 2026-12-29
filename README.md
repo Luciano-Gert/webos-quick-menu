@@ -7,7 +7,7 @@ A fast replacement for the quick menu and the settings of rooted LG TVs, in pure
 **All you need is the remote.** You [install it](#install) on the TV itself, through Homebrew Channel, and later versions are one press away in the menu.
 
 > [!IMPORTANT]
-> **Turn on Quick Start+**, so that the menu opens fast from the first press. In the menu: the gear, *TV*, **Quick Start+**. [Why it matters](#turn-on-quick-start)
+> **Keep Quick Start+ on**, so that the menu opens fast from the first press. The menu turns it on once, and tells you. To change it: the gear, *TV*, **Quick Start+**. [Why it matters](#turn-on-quick-start)
 
 **It runs on webOS 26** (the TV shows it as 11.x) **and on older TVs**, down to an LG B9 from 2019 with webOS 4.10. [Will it work on my TV?](#will-it-work-on-my-tv) has the list, and what each version gets. Pictures and times here are from webOS 26, unless they say otherwise.
 
@@ -23,7 +23,7 @@ One take on the real TV, at real speed. Only retouched to hide personal details 
 - **Everything on one page.** Inputs, brightness, picture mode, sound and sleep timer, without submenus.
 - **You see what is playing.** Resolution, refresh rate, HDR format, Dolby, VRR and low latency are at the bottom.
 - **Black, made for OLED.** The background is real black: those pixels are off. There are also [themes](#themes).
-- **Updates from the menu.** It looks for a new version when you ask it to, and installs it in place. See [Update or remove](#update-or-remove).
+- **Updates from the menu.** It looks for a new version once a day, tells you when there is one, and installs it in place when you say so. See [Update or remove](#update-or-remove).
 - **One job: your TV.** The menu controls the TV and what belongs to it, such as the LED strip behind it. It is not a remote for the rest of your home. What not everyone needs, such as those lights, is off until you turn it on, and nothing is added to the quick menu unless you pin it.
 
 **I already have Glasshouse. Why would I need this?** [Glasshouse](https://github.com/rorygallagher2024/glasshouse) is great, and this is made to live next to it. It has a menu on the TV too, Glasshouse Settings, so it comes down to which one you like more. This one has its own look, with [themes](#themes), [your own logos](#your-own-logos) for each input, and [ambient lighting](#ambient-lighting). You can keep both: this one on the Settings button, and Glasshouse's on another button.
@@ -138,7 +138,7 @@ Only one menu can answer the Settings button. This one comes before LG's. If you
 ### Is it safe?
 
 - **None of LG's files are changed.** On webOS 26 the menu is laid over LG's while the TV runs. On webOS 25 and below it is an app of its own. [Removing it](#update-or-remove) brings LG's menu back.
-- **Your TV's settings are read, never reset.** If something does not fit your TV when it starts, LG's menu comes back by itself (webOS 26).
+- **Your TV's settings are read, never reset.** The menu changes only one by itself, and only once: it turns on [Quick Start+](#turn-on-quick-start), and tells you. If something does not fit your TV when it starts, LG's menu comes back by itself (webOS 26).
 - **None of Glasshouse's files are changed.** Up to version 1.5.2 there was an option for that, the Glasshouse Home design. If you have it, it stays, but it is no longer updated. A Glasshouse update can change it or take it away: then set the names and pictures of your inputs [in Glasshouse itself](https://rorygallagher2024.github.io/glasshouse/dashboard/inputs/).
 
 It is still a rooted TV and you do this at your own risk.
@@ -156,7 +156,7 @@ On webOS 26 this needs Homebrew Channel 0.8.0 or newer: older versions refuse th
 3. Go back to the list, open **Quick Menu** and install it. It is at the very top or the very bottom, not in alphabetical order.
 4. Open the new **Quick Menu** app and choose **Install**. On webOS 26 you get the menu, the black screens and no input banner, on webOS 25 and below the menu ([more about these TVs](#older-tvs)).
 5. Press the Settings button of your remote.
-6. In the menu, press the gear, go to *TV* and [turn on **Quick Start+**](#turn-on-quick-start).
+6. The menu turns on [**Quick Start+**](#turn-on-quick-start) and tells you. Leave it on if you want the menu to open fast from the first press.
 
 The app is only the installer, the menu works without it. But keep it: that is where you change your logos.
 
@@ -170,6 +170,8 @@ This LG setting decides what happens when you turn the TV off, and with it how f
 |---|---|---|
 | **On** | it goes to standby and keeps its apps | the menu is still loaded, and opens at once |
 | **Off** | it shuts down completely | the TV starts from nothing, and has to load the menu again. Until that is done, the menu takes longer to open |
+
+**The menu turns it on for you,** once, and a note beside the menu says so. If you turn it off again, it stays off: no update changes it back.
 
 **Where it is:** in this menu, press the gear, then *TV* and **Quick Start+**. It is the same on every webOS version. If the row is not there, your TV does not have it.
 
@@ -310,6 +312,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
 | **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
 | **Arrange the quick menu** | [move, remove and add](#make-it-yours) settings and inputs |
+| **Look for new versions** | once a day, and tells you when there is one. Nothing is installed by itself |
 | **Start on** | what is already selected when the menu opens: the input that is on, or your first setting |
 | **Look for each input** | *Same for all*, *Match my input* (Glass takes the color of the device that is on), or *I choose*: a look of its own for any input, the home screen and apps |
 | **Theme** and what belongs to it | style, color, transparency, blur and bending, where the [theme](#themes) has them |
@@ -337,7 +340,9 @@ The page only runs while you need it, and only opens with the number in its addr
 
 ## Update or remove
 
-An update keeps your logos and all of the menu's settings, and anything new in it is off until you turn it on. A red dot shows you where it is, until you have been there. The menu only looks for a new version when you ask it to.
+An update keeps your logos and all of the menu's settings, and a new option is off until you turn it on, except for the look for new versions below. A red dot shows you where it is, until you have been there.
+
+Once a day, after you open the menu, it looks whether there is a new version, and a note beside the menu tells you once. Nothing is installed by itself. For this it reads one small file of this project on GitHub, and sends nothing about you or your TV. To turn it off: the gear, *This menu*, **Look for new versions**.
 
 <img src="docs/updates.png" width="376" alt="The Info page with Check for updates">
 

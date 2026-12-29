@@ -95,7 +95,7 @@
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { ambient: 'off', pointer: 'on', signal: 'off', startOn: 'onInput', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
+  var own = { ambient: 'off', pointer: 'on', signal: 'off', startOn: 'onInput', lookUpdates: 'on', quickStart: '', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
   Object.assign(own, TV.recollect('quickMenu'));
   // Arranged on the web page since. It is written next to the names and logos, so there is nothing more to load.
@@ -155,7 +155,7 @@
   // What is kept is always the look for everything: which input was on last does not matter.
   function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), lookUpdates: Object.assign(choice(['on', 'off']), { visible: TV.updates() }), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   // busy: a 4K game above 60 Hz, which leaves the TV little time for the menu
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
@@ -173,7 +173,7 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates', 'measure', 'reorder', 'startOn'], visited = false;
+  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');
@@ -234,6 +234,7 @@
     changed: function () { if (opened) updateAll(); }, view: function (row, title, note) { openView(row, title); list.note = note; }, note: function (s) { list.note = s; drawHelp(); } });
   Object.assign(ACTS, strip.acts);
   ACTS.updates = Updates.row({ plain: plain, changed: function () { if (opened) updateAll(); }, save: function () { return file(true); },
+    seen: seen, wanted: function () { return own.lookUpdates === 'on'; }, told: function (v) { return own.toldVersion === v; }, tell: function (v) { if (opened) drawNote('updateNote', v); },
     ask: function (row, note, label, go) { if (opened && focus && focus.row === row) ask(row, row.label(), note, label, function () { closeList(); go(); }); } });
 
   ACTS.opening = { show: function () { var t = Measure.took(); return t === null ? null : plain((t / 1000).toFixed(2) + ' s'); } };
@@ -911,13 +912,31 @@
   /* ---- a note beside the menu about what is new: once, for as long as the quick menu stays open that time ---- */
   var note = el('', '<b></b><p></p>');
   note.id = 'note'; $('#quick').appendChild(note);
-  function drawNote() {
-    var beside = usable(placed)[0], what = !own.noted ? 'newNote' : fromTv.oldHome && !own.homeNoted && 'oldHome';
-    if (!TV.updates() || !what || mode !== 'quick' || list || arranging || !beside) return;
-    own[what === 'oldHome' ? 'homeNoted' : 'noted'] = true; saveOwn();
-    text(note.firstChild, Labels.name(what)); text(note.lastChild, Labels.help(what));
+  function drawNote(what, version) {   // one at a time: the next one comes with another opening
+    var beside = usable(placed)[0];
+    what = what || (!own.noted ? 'newNote' : fromTv.oldHome && !own.homeNoted && 'oldHome');
+    if (!TV.updates() || !what || mode !== 'quick' || list || arranging || !beside || note.classList.contains('shown')) return;
+    if (what === 'updateNote') own.toldVersion = version; else if (what === 'startNote') own.quickStart = 'done'; else own[what === 'oldHome' ? 'homeNoted' : 'noted'] = true;
+    saveOwn();
+    function fill(s) { return s.replace(/\{(\w+)\}/g, function (all, k) { return k === 'n' ? version : Labels.name(k); }); }
+    text(note.firstChild, fill(Labels.name(what))); text(note.lastChild, fill(Labels.help(what)));
     note.style.top = beside.el.getBoundingClientRect().top - $('#quick').getBoundingClientRect().top + 'px';
     note.classList.add('shown');
+  }
+  /* With Quick Start+ the menu stays loaded while the TV is off. It is turned on once, and a note says so. What people do with it
+     afterwards is theirs: own.quickStart is written down before the TV is asked, 'on' until the note was seen, then 'done' for good.
+     Answers whether there is something to tell. */
+  function quickStart() {
+    var k = 'quickStartMode';
+    function never() { own.quickStart = 'done'; saveOwn(); return false; }
+    if (!TV.updates() || own.quickStart === 'done') return Promise.resolve(false);
+    return Promise.all([TV.get('option', [k]), TV.describe('option', [k])]).then(function (r) {
+      var v = r[0].values[k], d = r[1][k];
+      if (own.quickStart) return v === 'on' || never();
+      if (v !== 'off' || !d || !d.visible || !d.active) return never();
+      own.quickStart = 'on'; saveOwn();
+      return file(true).then(function () { return TV.set('option', k, 'on'); }).then(function () { return true; }, never);
+    }).catch(function () { return false; });   // no answer: the next opening asks again
   }
   function hideNote() { note.classList.remove('shown'); }
 
@@ -1513,7 +1532,7 @@
         Measure.mark('still');
         if (still(mine)) Themes.settled();
         if (direct && still(mine)) readFull();
-        refresh(mine).then(function () { if (still(mine) && mode === 'quick' && !list && !moved) setFocus(start()); if (still(mine)) drawNote(); });
+        refresh(mine).then(function () { if (still(mine) && mode === 'quick' && !list && !moved) setFocus(start()); return still(mine) && quickStart(); }).then(function (on) { if (still(mine)) { drawNote(on && 'startNote'); ACTS.updates.look(); } });
       });
     }
   }
