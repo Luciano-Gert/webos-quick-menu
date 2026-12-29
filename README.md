@@ -1,5 +1,7 @@
 # webOS Quick Menu
 
+[![Available on Awesome webOS](https://img.shields.io/badge/Available_on-Awesome_webOS-fc60a8?style=flat-square&logo=awesomelists&logoColor=white)](https://tolgakurtuluss.github.io/awesome-webos/)
+
 A fast replacement for the quick menu and the settings of rooted LG TVs, in pure black or in glass. It opens with the **Settings button** of your remote, exactly where LG's menu used to.
 
 **[Try it in your browser](https://luciano-gert.github.io/webos-quick-menu/)**: the project's page runs the real menu, and shows everything it does.
@@ -150,6 +152,8 @@ Your TV has to be rooted, with Homebrew Channel. Then all you need is the remote
 ### With the remote
 
 On webOS 26 this needs Homebrew Channel 0.8.0 or newer: older versions refuse the app there, with `Denied method call "exec"`, even if their *Root status* is ok. Update it first and restart the TV.
+
+**Do you already have the [Awesome webOS](https://github.com/tolgakurtuluss/awesome-webos) repository in Homebrew Channel?** Quick Menu is in it: open Homebrew Channel, find **Quick Menu** in the list, install it and go on with step 4. That list can be a day behind. **Check for updates** in the menu always finds the newest version.
 
 1. On the TV, open **Homebrew Channel**, go to its settings (the gear) and choose **Add repository**.
 2. Type this address: `https://luciano-gert.github.io/webos-quick-menu/tv.json`
