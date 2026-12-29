@@ -1,11 +1,11 @@
-/* What LG's own menu calls the modes of this TV. The same mode has another name on some TVs and in some countries: in Dolby Vision
+/* What LG's own menu calls the modes of this TV, and which rows it leaves out on this model. The same mode has another name on some TVs and in some countries: in Dolby Vision
    "Cinema" is the Filmmaker Mode, "Eco" can be "Auto Power Save". Asked once, when the menu is installed, so that it costs nothing
    when the menu opens. The words themselves are in app/languages. Whatever the TV does not answer keeps its usual name.
    Runs on old TVs too: no modern syntax. */
 'use strict';
 var fs = require('fs'), run = require('child_process').execFile;
 var CONFIG = ['tv.hw.turnkeyVersion', 'tv.hw.panelResolution', 'tv.model.toolType', 'tv.model.languageCountrySel', 'tv.model.digitalEye', 'tv.model.supportIsf',
-  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode'];
+  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode', 'tv.model.supportOledTconOrbit', 'tv.model.logoLight'];
 var ECO = ['AUS', 'NZL', 'SGP', 'THA', 'VNM', 'PHL', 'MYS', 'IND', 'USA', 'CAN', 'MEX'], ECO_GROUPS = ['PH', 'EU', 'CS', 'CCS'], CRICKET = ['IND', 'AUS', 'NZL', 'LKA'];
 
 // code: LG's settings app of this TV. An older one that does not rename a mode yet is followed in that too.
@@ -31,15 +31,23 @@ exports.names = function (code, config, profiles, country, filmmaker) {
   return { pictureMode: picture, soundMode: sound };
 };
 
+// Settings the TV answers for although this model does not have them: LG's own menu looks at the model and leaves them out.
+exports.absent = function (code, config, profiles) {
+  var out = [], on = function (x) { return x === true || x === 'true'; };
+  if (/tv\.model\.supportOledTconOrbit/.test(code) && Object.keys(config).length && !on(config['tv.model.supportOledTconOrbit'])) out.push('picture.screenShift');
+  if (/tv\.model\.logoLight/.test(code) && (on(config['tv.model.logoLight']) || (profiles.lifeStyle || {}).support === true || (profiles.rollingScreen || {}).screenType === 'atelier')) out.push('option.standByLight');
+  return out;
+};
+
 function ask(address, params, then) {
   run('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.' + address, JSON.stringify(params)], { timeout: 5000 }, function (e, out) { var r = {}; try { r = JSON.parse(out) || {}; } catch (x) {} then(r); });
 }
 exports.read = function (then) {
   var code = '', got = {}, left = 4;
   try { code = fs.readFileSync(process.env.LG_SETTINGS || '/usr/palm/applications/com.palm.app.settings/main.js', 'utf8'); } catch (e) { /* older TVs have another one */ }
-  function part(name) { return function (r) { got[name] = r; if (!--left) then(exports.names(code, got.config.configs || {}, got.profiles.profiles || {}, (got.country.settings || {}).country, (((got.film.results || [])[0] || {}).ui || {}).visible === true)); }; }
+  function part(name) { return function (r) { got[name] = r; if (--left) return; var c = got.config.configs || {}, p = got.profiles.profiles || {}; then(exports.names(code, c, p, (got.country.settings || {}).country, (((got.film.results || [])[0] || {}).ui || {}).visible === true), exports.absent(code, c, p)); }; }
   ask('config/getConfigs', { configNames: CONFIG }, part('config'));
-  ask('systemprofile/getProfiles', { names: ['smartSound', 'aiSound', 'advancedSettings'] }, part('profiles'));
+  ask('systemprofile/getProfiles', { names: ['smartSound', 'aiSound', 'advancedSettings', 'lifeStyle', 'rollingScreen'] }, part('profiles'));
   ask('settings/getSystemSettings', { category: 'option', keys: ['country'] }, part('country'));
   ask('settings/getSystemSettingDesc', { category: 'picture', keys: ['filmMakerMode'] }, part('film'));
 };

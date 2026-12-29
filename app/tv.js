@@ -120,12 +120,14 @@
       return { sleepTimer: s ? String(Math.ceil(s / 60)) : 'off', sleepEnds: s && Date.now() + s * 1000 };
     }).catch(function () { return null; });
   }
+  // What this model does not have, although the TV answers for it: found at installation by tools/lg-names.js
+  var ABSENT = (root.MENU_TV || {}).absent || [];
   // What the TV accepts for each key right now, and whether it applies to what is on screen.
   function describe(category, keys, app) {
     return ask('getSystemSettingDesc', category, keys, app, 'results').then(function (r) {
       var out = {};
       (r.results || []).forEach(function (d) {
-        var v = d.values || {}, ui = d.ui || {}, o = { visible: ui.visible !== false, active: ui.active !== false };
+        var v = d.values || {}, ui = d.ui || {}, o = { visible: ui.visible !== false && ABSENT.indexOf(category + '.' + d.key) < 0, active: ui.active !== false };
         if (v.range && v.range.max !== undefined) { o.min = v.range.min; o.max = v.range.max; }
         else o.values = (v.arrayExt || v.array || []).filter(function (x) {
           return x === null || typeof x !== 'object' || (x.visible !== false && x.active !== false);

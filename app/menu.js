@@ -349,6 +349,8 @@
       var r = real(), whole = r.not ? turned(v) : v;
       if (r.at !== undefined) { whole = vals[spec.c][r.k].slice(); whole[r.at] = Number(v); }
       if (spec.c === 'ambient') return strip.write(spec.k, v);
+      var also = spec.also && spec.also(vals[spec.c], v) || {};
+      Object.keys(also).forEach(function (k) { vals[spec.c][k] = also[k]; TV.setSoon(spec.c, k, also[k]); });
       vals[spec.c][r.k] = whole;
       if (spec.k === 'sleepTimer' && vals.time.sleepEnds !== undefined) { vals.time.sleepEnds = Number(v) && Date.now() + v * 60000; drawSleep(); }
       if (local[spec.c]) { local[spec.c](spec.k, v); return updateAll(); }

@@ -186,6 +186,12 @@
     'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['gameMode'], function (v) { return (v.gameMode || {})[v.gameInput] === 'off'; });
   limit('other', ['gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['oledCareMode', 'picture.isfMode', 'picture.pictureMode'], function (v, d, all) { return cared(v) || locked(all.picture || {}); });
 
+  // Game Optimizer does not work without Deep Color, so LG's settings turn it off for this input too. also: what else is written, before the value itself
+  function noGame(v, to) {
+    if (to !== 'off' || (v.gameMode || {})[v.gameInput] !== 'on') return;
+    var modes = Object.assign({}, v.gameMode); modes[v.gameInput] = 'off'; return { gameMode: modes };
+  }
+
   // Most used first; the last one sits at the bottom of the rail.
   root.PAGES = [
     { id: 'picture', perInput: true, rows: [
@@ -220,7 +226,7 @@
       { act: 'copyAll', gap: true }, { act: 'resetPicture' }] },
     { id: 'tv', rows: [
       s('time', 'sleepTimer'), { act: 'screenOff' }, p('screenShift'), p('logoLuminanceAdjust'), s('option', 'screenSaverTimer'),
-      o('simplinkEnable'), o('simplinkAutoPowerOn'), o('uhdDeepColor'), s('option', 'quickStartMode'), s('time', 'autoOff15Min'),
+      o('simplinkEnable'), o('simplinkAutoPowerOn'), s('other', 'uhdDeepColor', { needs: ['uhdDeepColor', 'other.gameMode'], also: noGame }), s('option', 'quickStartMode'), s('time', 'autoOff15Min'),
       s('option', 'standByLight'), o('lgLogoDisplay'), s('option', 'pointerSpeed'), s('option', 'pointerSize')] },
     { id: 'ambient', rows: [s('ambient', 'ambientPower'), s('ambient', 'ambientBrightness', { step: 5 }), s('ambient', 'ambientMode'), s('ambient', 'ambientPreset'), s('ambient', 'ambientColor'),
       { act: 'ambientHost', gap: true }, { act: 'ambientStatus' }, s('ambient', 'ambientHyperHDR')] },
