@@ -52,10 +52,10 @@ function listProcesses(before, after, span, apps) {
 }
 
 /* ---- the rest ---- */
-function machine(use) {
+function machine(use, start) {
   var cpu = read('/proc/cpuinfo'), at = '/sys/devices/system/cpu/cpu0/cpufreq/', f = [read(at + 'scaling_cur_freq'), read(at + 'cpuinfo_max_freq')].map(function (x) { return x ? Math.round(x / 1000) : '?'; });
   out('Processor', [((/^(?:Hardware|model name|Processor)\s*:\s*(.+)/m.exec(cpu) || [])[1] || process.arch) + ', ' + CORES + ' cores, ' + ON + ' of them on, ' + f[0] + ' of ' + f[1] + ' MHz',
-    'busy ' + use + '% while measuring, load ' + read('/proc/loadavg').split(' ').slice(0, 3).join(' ') + ', on for ' + Math.round(parseFloat(read('/proc/uptime')) / 60) + ' minutes']);
+    'busy ' + use + '% while measuring, load ' + read('/proc/loadavg').split(' ').slice(0, 3).join(' ') + ', on for ' + Math.round(parseFloat(read('/proc/uptime')) / 60) + ' minutes', 'Quick Start+: ' + start]);
   var m = read('/proc/meminfo');
   out('Memory', ['MemTotal', 'MemFree', 'MemAvailable', 'Buffers', 'Cached', 'SwapTotal', 'SwapFree'].filter(function (k) { return m.indexOf(k + ':') >= 0; }).map(function (k) { return mb(field(m, k)) + '  ' + k; }));
 }
@@ -75,6 +75,13 @@ function listApps(then) {
     var boot = ls('/var/lib/webosbrew/init.d'); if (boot.length) out('Started with the TV', boot);
     then();
   });
+}
+// Without Quick Start+ the TV starts from nothing each time it is turned on, and so does the menu. Not every model offers it.
+function quickStart(then) {
+  var p = { category: 'option', keys: ['quickStartMode'] };
+  ask(SET + 'getSystemSettings', p, function (now) { ask(SET + 'getSystemSettingDesc', p, function (d) {
+    then(((now.settings || {}).quickStartMode || 'not known') + ((((d.results || [])[0] || {}).ui || {}).visible === false ? ', not offered on this TV' : ''));
+  }); });
 }
 // The picture mode as the TV describes it, and everything about games: it is not the same on every webOS
 function picture(then) {
@@ -122,7 +129,9 @@ bridge(function () { ask(SAM + 'running', {}, function (r) {
   setTimeout(function () {
     var span = ms(from), after = processes(), used = 0;
     Object.keys(after).forEach(function (p) { if (before[p]) used += after[p].ticks - before[p].ticks; });
-    machine(Math.round(share(used, span) / CORES));
-    storage(function () { speed(function () { picture(function () { listApps(function () { listProcesses(before, after, span, apps); }); }); }); });
+    quickStart(function (start) {
+      machine(Math.round(share(used, span) / CORES), start);
+      storage(function () { speed(function () { picture(function () { listApps(function () { listProcesses(before, after, span, apps); }); }); }); });
+    });
   }, WAIT);
 }); });
