@@ -52,13 +52,9 @@ function save(body, cb) {
       if (o.preset || o.logo) inputs.splash(id, o.preset);
     });
     if (body.quick) next.quick = { at: Date.now(), lists: lists(body.quick.lists) }; else if (had.quick) next.quick = had.quick;
-    inputs.save(next);
   } catch (e) { return cb({ ok: false, error: e.message }); }
-  // A name that is new is given to the TV as well, so its home screen shows it too.
-  inputs.tvNames(function (names) {
-    var todo = inputs.IDS.filter(function (id) { return next[id] && next[id].name && next[id].name !== names[id]; });
-    (function one() { var id = todo.shift(); if (id) inputs.rename(id, next[id].name, one); else reload(cb); })();
-  });
+  var failed = '';
+  inputs.rename(had, next, function () { try { inputs.save(next); return true; } catch (e) { failed = e.message; } }, function () { if (failed) cb({ ok: false, error: failed }); else reload(cb); });
 }
 function reload(cb) {
   if (!fs.existsSync(path.join(ROOT, 'quick-menu.sh'))) {   // older TVs: closed, it is loaded again by itself (webos5/bridge.js)

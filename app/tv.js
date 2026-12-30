@@ -113,18 +113,25 @@
   }
   /* The sleep timer has a value among the settings, but that turns nothing off: this service counts, and knows what is left.
      sleepEnds: when the TV goes off, 0 without a timer. A TV without the service keeps the setting.
-     Older TVs have no tvReservationAgent, but com.webos.service.tv.time counts instead. Which one a TV has is tried once,
-     and remembered for the page: only a missing service or method switches, never a timeout or another failure. */
-  var SLEEP = 'com.webos.service.tvReservationAgent/timer/sleep/', SLEEP_TIME = 'com.webos.service.tv.time/', sleepHow = null;
-  function missing(e) { return /does not exist|Unknown method/i.test((e && e.message) || ''); }
-  function leftFrom(r) { var s = (r.sleepTimeMinute || 0) * 60 + (r.sleepTimeSecond || 0); return { sleepTimer: s ? String(Math.ceil(s / 60)) : 'off', sleepEnds: s && Date.now() + s * 1000 }; }
-  function sleepLeft() {
-    if (sleepHow === 'none') return Promise.resolve(null);
-    if (sleepHow) return call(sleepHow === 'time' ? SLEEP_TIME + 'getSleepTimeInfo' : SLEEP + 'getRemainTime').then(leftFrom).catch(function () { return null; });
-    return call(SLEEP + 'getRemainTime').then(function (r) { sleepHow = 'agent'; return leftFrom(r); }).catch(function (e) {
-      if (!missing(e)) return null;
-      return call(SLEEP_TIME + 'getSleepTimeInfo').then(function (r) { sleepHow = 'time'; return leftFrom(r); }).catch(function (e2) { if (missing(e2)) sleepHow = 'none'; return null; });
+     Older TVs have another service that does the same (found by tankwhitman). Only a missing one leads on to the next, never
+     a timeout or another failure, and that is remembered. */
+  var SLEEP = [{ set: 'com.webos.service.tvReservationAgent/timer/sleep/add', left: 'com.webos.service.tvReservationAgent/timer/sleep/getRemainTime' },
+    { set: 'com.webos.service.tv.time/setSleepTimeInfo', left: 'com.webos.service.tv.time/getSleepTimeInfo' }];
+  // none: what to do on a TV that has neither
+  function sleep(what, params, none) {
+    var by = SLEEP[0];
+    if (!by) return Promise.resolve().then(none);
+    return call(by[what], params).catch(function (e) {
+      if (!/does not exist|Unknown method/i.test(e.message)) throw e;
+      if (SLEEP[0] === by) SLEEP.shift();   // unless another question found that out meanwhile
+      return sleep(what, params, none);
     });
+  }
+  function sleepLeft() {
+    return sleep('left', {}, function () { throw new Error('no sleep timer'); }).then(function (r) {
+      var s = (r.sleepTimeMinute || 0) * 60 + (r.sleepTimeSecond || 0);
+      return { sleepTimer: s ? String(Math.ceil(s / 60)) : 'off', sleepEnds: s && Date.now() + s * 1000 };
+    }).catch(function () { return null; });
   }
   // What this model does not have, although the TV answers for it: found at installation by tools/lg-names.js
   var ABSENT = (root.MENU_TV || {}).absent || [];
@@ -177,20 +184,7 @@
     if (o.values && o.values.length < 2) o.values = (fit.length > 1 ? fit : all).map(function (x) { return x !== null && typeof x === 'object' ? x.value : x; });
   }
   function set(category, key, value, app) {
-    if (key === 'sleepTimer') {
-      var minutes = Number(value) || 0;
-      if (sleepHow === 'time') return call(SLEEP_TIME + 'setSleepTimeInfo', { sleepTimeMinute: minutes });
-      if (sleepHow === 'agent') return call(SLEEP + 'add', { sleepTimeMinute: minutes });
-      if (sleepHow === 'none') return store(category, key, value, app);
-      return call(SLEEP + 'add', { sleepTimeMinute: minutes }).then(function () { sleepHow = 'agent'; }).catch(function (e) {
-        if (!missing(e)) throw e;
-        return call(SLEEP_TIME + 'setSleepTimeInfo', { sleepTimeMinute: minutes }).then(function () { sleepHow = 'time'; }).catch(function (e2) {
-          if (!missing(e2)) throw e2;
-          sleepHow = 'none';
-          return store(category, key, value, app);
-        });
-      });
-    }
+    if (key === 'sleepTimer') return sleep('set', { sleepTimeMinute: Number(value) || 0 }, function () { return store(category, key, value, app); });
     if (key === 'blackLevel') return videoRange(category, key, value);
     return store(category, key, value, app);
   }

@@ -37,16 +37,32 @@ exports.takeNames = function () {
   if (was !== text) exports.write(file, text);
   return was !== text;
 };
+// What the TV itself calls them, also after a name from here was given to it
 exports.tvNames = function (cb) {
   require('child_process').execFile('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.eim/getAllInputStatus', '{}'], { timeout: 5000 }, function (e, out) {
-    var names = {};
-    try { JSON.parse(out).devices.forEach(function (d) { if (exports.IDS.indexOf(d.id) >= 0) names[d.id] = String(d.label || ''); }); } catch (x) {}
+    var names = {}, saved = exports.saved();
+    try { JSON.parse(out).devices.forEach(function (d) { if (exports.IDS.indexOf(d.id) >= 0) names[d.id] = String((saved[d.id] || {}).was || d.label || ''); }); } catch (x) {}
     cb(names);
   });
 };
-// The name the TV itself shows for an input, on its home screen as well. Not every TV takes it: then only the menu has the name.
-exports.rename = function (id, name, cb) {
-  require('child_process').execFile('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.eim/setDeviceInfo', JSON.stringify({ id: id, label: name })], { timeout: 5000 }, function () { cb(); });
+// A name that is new is given to the TV as well, so that its home screen shows it too. Not every TV takes it: then only the menu has it.
+// was: what the TV called the input before. It gets that back when the name is taken away here. keep: writes that down
+// before anything is renamed, and says whether it could.
+exports.rename = function (had, next, keep, cb) {
+  function name(all, id) { return (all[id] || {}).name || ''; }
+  var todo = exports.IDS.filter(function (id) { return name(had, id) !== name(next, id); });
+  exports.IDS.forEach(function (id) { if (name(next, id) && had[id] && had[id].was !== undefined) next[id].was = had[id].was; });
+  function one() {
+    var id = todo.shift(), label = id && (name(next, id) || (had[id] || {}).was);
+    if (!id) return cb();
+    if (!label || (name(next, id) && next[id].was === undefined)) return one();   // no way back is known: left alone
+    require('child_process').execFile('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.eim/setDeviceInfo', JSON.stringify({ id: id, label: label })], { timeout: 5000 }, one);
+  }
+  if (!todo.length) { keep(); return cb(); }
+  exports.tvNames(function (names) {
+    todo.forEach(function (id) { if (name(next, id) && next[id].was === undefined && names[id]) next[id].was = names[id]; });
+    if (keep()) one(); else cb();
+  });
 };
 // Written into the file that is there: the TV has that very file mounted over its own.
 exports.splash = function (id, preset) {
