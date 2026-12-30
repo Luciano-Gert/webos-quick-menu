@@ -337,7 +337,7 @@ Your devices are recognised by the name you gave them in Glasshouse, or else by 
 | **With the remote** | open the **Quick Menu** app on the TV, choose **Your logos** and point your phone's camera at the code |
 | **With SSH** | run `sh /var/lib/webos-quick-menu/install.sh page`. It prints the address |
 
-Pick a logo or upload one, set the name and the size, and save. The menu shows it the next time you open it. The page also says which pictures work best.
+Pick a logo or upload one, set the name and the size, and save. The menu shows it the next time you open it. The page also says which pictures work best. A new name is given to the TV as well, so LG's home screen shows it too. Remove the name, and the TV has its own back.
 
 The page only runs while you need it, and only opens with the number in its address.
 
