@@ -313,7 +313,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Signal and FPS** | only on webOS 5 to 25: resolution, HDR and VRR below the settings, and the real FPS in the gaming view. Off unless you turn it on. webOS 26 always has them |
 | **FPS and Hz in games** | the large numbers in the gaming view, shown with VRR. On unless you turn it off: the Hz then stand next to the resolution. On webOS 5 to 25 it appears with *Signal and FPS* turned on |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
-| **Language** | the TV's own by default, or English, German, Greek, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
+| **Language** | the TV's own by default, or English, Czech, German, Greek, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
 | **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
 | **Arrange the quick menu** | [move, remove and add](#make-it-yours) settings and inputs |

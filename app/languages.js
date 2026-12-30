@@ -3,7 +3,7 @@
    Only English and the language in use are loaded. Then run the tests: they find every text that does not fit. */
 (function (root) {
   // As each one calls itself, in the order of the menu
-  var NAMES = { de: 'Deutsch', el: 'Ελληνικά', en: 'English', es: 'Español', fr: 'Français', it: 'Italiano', nl: 'Nederlands', pl: 'Polski', pt: 'Português', ru: 'Русский', tr: 'Türkçe' };
+  var NAMES = { cs: 'Čeština', de: 'Deutsch', el: 'Ελληνικά', en: 'English', es: 'Español', fr: 'Français', it: 'Italiano', nl: 'Nederlands', pl: 'Polski', pt: 'Português', ru: 'Русский', tr: 'Türkçe' };
   var HERE = document.currentScript.src.replace(/[^\/]*$/, 'languages/');
   root.TEXTS = {};
   // Which file "it-IT" means. Without a wish, or with 'auto': the language of the TV, or of the phone.
