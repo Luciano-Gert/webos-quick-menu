@@ -530,8 +530,9 @@
       var i = v.videoInfo || {}, t = vrr();
       html = '<span class="size">' + (v.height === 2160 ? '4K' : v.height === 4320 ? '8K' : v.height + (/interlace/i.test(v.scanType) ? 'i' : 'p')) + (withHz && hz() ? ' ' + hz() + Labels.name('hz') : '') + '</span>' + rangeTag(i);
       if (!gaming()) html += audioTag();
+      // The rate and VRR in one line, with the large numbers turned off: no room for one more
       if (t) html += tag('vrr', /sync/i.test(t) ? (/free/i.test(t) ? 'FreeSync' : 'G-Sync') : 'VRR');
-      if (gaming() && i.allmEnabled) html += tag('', Labels.name('lowLatency'));
+      if (gaming() && i.allmEnabled && !(withHz && t)) html += tag('', Labels.name('lowLatency'));
     }
     if (line.html !== html) { line.html = html; line.innerHTML = html; }
   }

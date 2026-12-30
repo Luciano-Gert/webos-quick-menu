@@ -6,7 +6,8 @@ const CASES={
  film:{fg:1,video:V(2160,60,{hdrType:'dolbyVision'}),audio:'AUDIO_CODEC_MAT_ATMOS',mode:'cinema',line:'4K 60Hz|Dolby Vision|Dolby Atmos',rows:'OLED brightness,Picture,Sound,Screen off,Sleep timer'},
  sdr:{fg:1,video:V(2160,60,{hdrType:'none'}),mode:'expert1',line:'4K 60Hz|SDR|PCM',rows:'OLED brightness,Picture,Sound,Screen off,Sleep timer'},
  vrr:{fg:2,video:V(2160,120,HDR),vrr:'vrr',fps:119,mode:'hdrGame',range:'hdrALLM',line:'4K|HDR10|VRR|Low latency',hero:'119/120',rows:'Picture,Tone mapping,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound'},
- quiet:{fg:2,video:V(2160,120,HDR),vrr:'vrr',fps:119,mode:'hdrGame',range:'hdrALLM',own:{counters:'off'},line:'4K 120Hz|HDR10|VRR|Low latency',rows:'Picture,Tone mapping,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound'},
+ quiet:{fg:2,video:V(2160,120,HDR),vrr:'vrr',fps:119,mode:'hdrGame',range:'hdrALLM',own:{counters:'off'},line:'4K 120Hz|HDR10|VRR',rows:'Picture,Tone mapping,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound'},
+ quietest:{fg:4,video:V(1440,120,{hdrType:'dolbyVision',allmEnabled:1}),vrr:'freesync',fps:104,mode:'hdrGame',range:'hdrALLM',own:{counters:'off'},line:'1440p 120Hz|Dolby Vision|FreeSync',rows:'Picture,Tone mapping,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound'},
  novrr:{fg:2,video:V(2160,60,HDR),mode:'hdrGame',range:'hdrALLM',line:'4K 60Hz|HDR10|Low latency',rows:'Picture,Tone mapping,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound'},
  switch1:{fg:4,video:V(1080,60,{hdrType:'none'}),mode:'game',line:'1080p 60Hz|SDR',rows:'Picture,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound'},
  switch2:{fg:4,video:V(1440,120,HDR),vrr:'freesync',fps:104,mode:'hdrGame',range:'hdrALLM',line:'1440p|HDR10|FreeSync|Low latency',hero:'104/120',rows:'Picture,Tone mapping,Dark areas,Brightness,Game genre,Input delay,FPS counter,Sound'}
