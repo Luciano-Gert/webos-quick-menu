@@ -54,6 +54,13 @@ function save(body, cb) {
     if (body.quick) next.quick = { at: Date.now(), lists: lists(body.quick.lists) }; else if (had.quick) next.quick = had.quick;
     inputs.save(next);
   } catch (e) { return cb({ ok: false, error: e.message }); }
+  // A name that is new is given to the TV as well, so its home screen shows it too.
+  inputs.tvNames(function (names) {
+    var todo = inputs.IDS.filter(function (id) { return next[id] && next[id].name && next[id].name !== names[id]; });
+    (function one() { var id = todo.shift(); if (id) inputs.rename(id, next[id].name, one); else reload(cb); })();
+  });
+}
+function reload(cb) {
   if (!fs.existsSync(path.join(ROOT, 'quick-menu.sh'))) {   // older TVs: closed, it is loaded again by itself (webos5/bridge.js)
     child.spawn('luna-send', ['-n', '1', 'luna://com.webos.applicationManager/closeByAppId', '{"id":"io.github.lucianogert.quickmenu.panel"}'], { stdio: 'ignore' }).on('error', function () {});
     return cb({ ok: true, reloaded: true });

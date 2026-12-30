@@ -44,6 +44,10 @@ exports.tvNames = function (cb) {
     cb(names);
   });
 };
+// The name the TV itself shows for an input, on its home screen as well. Not every TV takes it: then only the menu has the name.
+exports.rename = function (id, name, cb) {
+  require('child_process').execFile('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.eim/setDeviceInfo', JSON.stringify({ id: id, label: name })], { timeout: 5000 }, function () { cb(); });
+};
 // Written into the file that is there: the TV has that very file mounted over its own.
 exports.splash = function (id, preset) {
   if (!fs.existsSync(SPLASH)) return;   // older TVs have no black screens
