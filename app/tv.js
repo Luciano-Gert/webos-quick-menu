@@ -112,13 +112,19 @@
     });
   }
   /* The sleep timer has a value among the settings, but that turns nothing off: this service counts, and knows what is left.
-     sleepEnds: when the TV goes off, 0 without a timer. A TV without the service keeps the setting. */
-  var SLEEP = 'com.webos.service.tvReservationAgent/timer/sleep/';
+     sleepEnds: when the TV goes off, 0 without a timer. A TV without the service keeps the setting.
+     Older TVs have no tvReservationAgent, but com.webos.service.tv.time counts instead. Which one a TV has is tried once,
+     and remembered for the page: only a missing service or method switches, never a timeout or another failure. */
+  var SLEEP = 'com.webos.service.tvReservationAgent/timer/sleep/', SLEEP_TIME = 'com.webos.service.tv.time/', sleepHow = null;
+  function missing(e) { return /does not exist|Unknown method/i.test((e && e.message) || ''); }
+  function leftFrom(r) { var s = (r.sleepTimeMinute || 0) * 60 + (r.sleepTimeSecond || 0); return { sleepTimer: s ? String(Math.ceil(s / 60)) : 'off', sleepEnds: s && Date.now() + s * 1000 }; }
   function sleepLeft() {
-    return call(SLEEP + 'getRemainTime').then(function (r) {
-      var s = (r.sleepTimeMinute || 0) * 60 + (r.sleepTimeSecond || 0);
-      return { sleepTimer: s ? String(Math.ceil(s / 60)) : 'off', sleepEnds: s && Date.now() + s * 1000 };
-    }).catch(function () { return null; });
+    if (sleepHow === 'none') return Promise.resolve(null);
+    if (sleepHow) return call(sleepHow === 'time' ? SLEEP_TIME + 'getSleepTimeInfo' : SLEEP + 'getRemainTime').then(leftFrom).catch(function () { return null; });
+    return call(SLEEP + 'getRemainTime').then(function (r) { sleepHow = 'agent'; return leftFrom(r); }).catch(function (e) {
+      if (!missing(e)) return null;
+      return call(SLEEP_TIME + 'getSleepTimeInfo').then(function (r) { sleepHow = 'time'; return leftFrom(r); }).catch(function (e2) { if (missing(e2)) sleepHow = 'none'; return null; });
+    });
   }
   // What this model does not have, although the TV answers for it: found at installation by tools/lg-names.js
   var ABSENT = (root.MENU_TV || {}).absent || [];
@@ -171,7 +177,20 @@
     if (o.values && o.values.length < 2) o.values = (fit.length > 1 ? fit : all).map(function (x) { return x !== null && typeof x === 'object' ? x.value : x; });
   }
   function set(category, key, value, app) {
-    if (key === 'sleepTimer') return call(SLEEP + 'add', { sleepTimeMinute: Number(value) || 0 }).catch(function () { return store(category, key, value, app); });
+    if (key === 'sleepTimer') {
+      var minutes = Number(value) || 0;
+      if (sleepHow === 'time') return call(SLEEP_TIME + 'setSleepTimeInfo', { sleepTimeMinute: minutes });
+      if (sleepHow === 'agent') return call(SLEEP + 'add', { sleepTimeMinute: minutes });
+      if (sleepHow === 'none') return store(category, key, value, app);
+      return call(SLEEP + 'add', { sleepTimeMinute: minutes }).then(function () { sleepHow = 'agent'; }).catch(function (e) {
+        if (!missing(e)) throw e;
+        return call(SLEEP_TIME + 'setSleepTimeInfo', { sleepTimeMinute: minutes }).then(function () { sleepHow = 'time'; }).catch(function (e2) {
+          if (!missing(e2)) throw e2;
+          sleepHow = 'none';
+          return store(category, key, value, app);
+        });
+      });
+    }
     if (key === 'blackLevel') return videoRange(category, key, value);
     return store(category, key, value, app);
   }

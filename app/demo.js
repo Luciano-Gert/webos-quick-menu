@@ -14,7 +14,7 @@
   var demo = root.DEMO = { wifi: wifi, nets: nets, speakers: speakers, settings: S, calls: [], fg: 'com.webos.app.hdmi1', range: 'sdr', refuse: false, bars: 3, vrr: 'off', fps: 60, audio: 'AUDIO_CODEC_PCM', every: 1000,
     video: { sink: 'MAIN', connected: true, connectedSource: 'HDMI', width: 3840, height: 2160, frameRate: 60, videoInfo: { pixelEncoding: 'YCbCr444', hdrType: 'none', allmEnabled: 0 } } };
   root.demoCall = function (uri, p) {
-    var method = uri.split('/').pop(), r = {}, c = p && S[p.category], fail = false;
+    var method = uri.split('/').pop(), r = {}, c = p && S[p.category], fail = false, failText = '';
     demo.calls.push([uri, p]);
     if (method === 'getSystemSettings') {
       r.settings = {}; p.keys.forEach(function (k) { if (c && c[k]) r.settings[k] = c[k].v; });
@@ -53,10 +53,13 @@
     else if (/videooutput/.test(uri)) r.video = [demo.video];
     else if (method === 'getPanelUsageTime') r.panelUsageTime = 13984;
     else if (method === 'getSystemInfo') { r.modelName = 'OLED55C5PSA'; r.firmwareVersion = '43.21.96'; r.sdkVersion = '11.2.0'; }
-    else if (/timer\/sleep\//.test(uri)) {   // like the TV: the setting "sleepTimer" is another thing, and turns nothing off
-      if (demo.noSleep) fail = true;
-      else if (method === 'add') demo.off = p.sleepTimeMinute && Date.now() + p.sleepTimeMinute * 60000;
-      else { var left = Math.max(0, Math.floor(((demo.off || 0) - Date.now()) / 1000)); if (left >= 60) r.sleepTimeMinute = Math.floor(left / 60); r.sleepTimeSecond = left % 60; }
+    else if (/timer\/sleep\//.test(uri) || /tv\.time\/(set|get)SleepTimeInfo$/.test(uri)) {   // like the TV: the setting "sleepTimer" is another thing, and turns nothing off
+      var isTime = /tv\.time\//.test(uri), write = method === 'add' || method === 'setSleepTimeInfo';
+      if (demo.noSleep) { fail = true; failText = 'Service does not exist: ' + (isTime ? 'com.webos.service.tv.time' : 'com.webos.service.tvReservationAgent') + '.'; }
+      else if (!isTime && demo.sleepViaTime) { fail = true; failText = 'Service does not exist: com.webos.service.tvReservationAgent.'; }
+      else if (demo.sleepFail && write) fail = true;
+      else if (write) demo.off = p.sleepTimeMinute && Date.now() + p.sleepTimeMinute * 60000;
+      else { var left = Math.max(0, Math.floor(((demo.off || 0) - Date.now()) / 1000)); if (left >= 60) r.sleepTimeMinute = Math.floor(left / 60); r.sleepTimeSecond = left % 60; }   // sleepTimeMinute is omitted when under a minute
     }
     else if (method === 'exec' && /VERSION$/.test(p.command)) r.stdoutString = demo.version || '';
     else if (method === 'exec' && /install\.sh measure /.test(p.command)) r.stdoutString = demo.measured || 'http://192.168.0.20:18442/log?k=123456';
@@ -64,7 +67,7 @@
     else if (method === 'newest') r.text = JSON.stringify({ packages: [{ manifest: demo.newest || { version: '0.0', ipkUrl: 'https://github.com/Luciano-Gert/webos-quick-menu/releases/download/v0/x.ipk', ipkHash: { sha256: new Array(65).join('0') } } }] });
     else if (method === 'getConfiguration') r.root = demo.root !== false;
     r = JSON.parse(JSON.stringify(r));
-    return new Promise(function (ok, no) { setTimeout(function () { if (fail) no(new Error('refused')); else ok(r); }, 15); });
+    return new Promise(function (ok, no) { setTimeout(function () { if (fail) no(new Error(failText || 'refused')); else ok(r); }, 15); });
   };
   root.demoListen = function (uri, p, each) {
     demo.calls.push([uri, p]);
