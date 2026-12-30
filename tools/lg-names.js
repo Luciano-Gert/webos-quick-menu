@@ -5,7 +5,7 @@
 'use strict';
 var fs = require('fs'), run = require('child_process').execFile;
 var CONFIG = ['tv.hw.turnkeyVersion', 'tv.hw.panelResolution', 'tv.model.toolType', 'tv.model.languageCountrySel', 'tv.model.digitalEye', 'tv.model.supportIsf',
-  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode', 'tv.model.supportOledTconOrbit', 'tv.model.logoLight',
+  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode', 'tv.model.supportOledTconOrbit', 'tv.model.logoLight', 'tv.hw.panelOutputFrameRate',
   'tv.model.supportHeadPhone', 'tv.model.supportAudioLineOut', 'tv.model.supportOpticalJack', 'tv.model.supportWiSA', 'system.supportBluetoothFeatures'];
 var ECO = ['AUS', 'NZL', 'SGP', 'THA', 'VNM', 'PHL', 'MYS', 'IND', 'USA', 'CAN', 'MEX'], ECO_GROUPS = ['PH', 'EU', 'CS', 'CCS'], CRICKET = ['IND', 'AUS', 'NZL', 'LKA'];
 
@@ -37,6 +37,7 @@ exports.absent = function (code, config, profiles) {
   var out = [], on = function (x) { return x === true || x === 'true'; };
   if (/tv\.model\.supportOledTconOrbit/.test(code) && Object.keys(config).length && !on(config['tv.model.supportOledTconOrbit'])) out.push('picture.screenShift');
   if (/tv\.model\.logoLight/.test(code) && (on(config['tv.model.logoLight']) || (profiles.lifeStyle || {}).support === true || (profiles.rollingScreen || {}).screenType === 'atelier')) out.push('option.standByLight');
+  if (parseInt(config['tv.hw.panelOutputFrameRate'], 10) < 144) out.push('other.enable144HzBooster');
   return out;
 };
 
@@ -67,9 +68,9 @@ function ask(address, params, then) {
 exports.read = function (then) {
   var code = '', got = {}, left = 4;
   try { code = fs.readFileSync(process.env.LG_SETTINGS || '/usr/palm/applications/com.palm.app.settings/main.js', 'utf8'); } catch (e) { /* older TVs have another one */ }
-  function part(name) { return function (r) { got[name] = r; if (--left) return; var c = got.config.configs || {}, p = got.profiles.profiles || {}; then(exports.names(code, c, p, (got.country.settings || {}).country, (((got.film.results || [])[0] || {}).ui || {}).visible === true), exports.absent(code, c, p), exports.outputs(code, c, p)); }; }
+  function part(name) { return function (r) { got[name] = r; if (--left) return; var c = got.config.configs || {}, p = got.profiles.profiles || {}; then(exports.names(code, c, p, (got.country.settings || {}).country, (((got.film.results || [])[0] || {}).ui || {}).visible === true), exports.absent(code, c, p), exports.outputs(code, c, p), Number(String(p.productName).split('_')[1]) || undefined); }; }   // TV_2025_...: the year of the model
   ask('config/getConfigs', { configNames: CONFIG }, part('config'));
-  ask('systemprofile/getProfiles', { names: ['smartSound', 'aiSound', 'advancedSettings', 'lifeStyle', 'rollingScreen', 'arc', 'audioRenderer', 'wowplay'] }, part('profiles'));
+  ask('systemprofile/getProfiles', { names: ['smartSound', 'aiSound', 'advancedSettings', 'lifeStyle', 'rollingScreen', 'arc', 'audioRenderer', 'wowplay', 'productName'] }, part('profiles'));
   ask('settings/getSystemSettings', { category: 'option', keys: ['country'] }, part('country'));
   ask('settings/getSystemSettingDesc', { category: 'picture', keys: ['filmMakerMode'] }, part('film'));
 };
