@@ -5,7 +5,7 @@ const LOCK=['picture.isfMode','picture.pictureMode','other.oledCareMode'], GAME=
 export const RULES=new Map; const rule=(looks,...ids)=>{for(const id of ids){if(RULES.has(id))throw new Error('twice: '+id);RULES.set(id,[...looks].sort())}};
 const pic=(looks,names)=>rule([...LOCK,...looks],...names.split(' ').map(n=>'picture.'+n));
 // Advanced Settings > Brightness, Color, Clarity
-pic(['picture.brightnessActive'],'contrast brightness hdrDynamicToneMapping peakBrightness localDimming dynamicContrast expressionEnhancer gamma nearBlackDetail blackLevel');
+pic(['picture.brightnessActive'],'contrast brightness hdrDynamicToneMapping peakBrightness localDimming dynamicContrast expressionEnhancer gamma nearBlackDetail blackLevel filmmakerAmbientLight');
 pic(['picture.brightnessActive','picture.energySaving'],'backlight'); pic(['picture.brightnessActive','picture.gamma'],'gammaLevel');
 pic(['picture.colorActive'],'color tint colorTemperature colorGamut dynamicColor whiteBalanceMethod wbPoint wbRed wbGreen wbBlue wbLuminance');
 pic(['picture.colorActive','picture.dynamicColor'],'colorManagementColorSystem cmsSaturation cmsHue cmsLuminance');
@@ -17,6 +17,7 @@ rule(OUT,'sound.audioBalance','sound.tvSetupConfiguration','sound.autoVolume','s
 rule(SYNC,'sound.avSync','sound.avSyncSpeaker');
 rule(GAME,...'gameOptimization inputOptimization enableALLM gameGenre blackStabilizer whiteStabilizer darkMode fpsCounter crosshair enableQFT freesync enable144HzBooster'.split(' ').map(n=>'other.'+n));
 rule([...GAME,'sound.soundMode'],'sound.aigamesound');   // up to 2025; later models look at the picture mode, see test/limits.mjs
+rule([...GAME,'other.gameOptimization','other.freesync'],'other.lowLevelAdjustment');
 rule(['other.enableDolbyVision'],'other.enableDolbyVisionPC');
 rule([...GAME,...LOCK],...'gameAdjustContrast gameBlackLevel gameColorDepth gameSharpness'.split(' ').map(n=>'other.'+n));
 // Only what the TV itself says counts for these. The picture mode is always there, on purpose: see freeMode in app/tv.js
@@ -31,7 +32,7 @@ export const markOf=id=>id==='picture.energySaving'?'energySavingModified':STEPS
 /* Every value these can have, as a TV with webOS 26 answers: a condition that waits for any other never works. */
 const ONOFF=['on','off'], YESNO=[true,false];
 export const VALUES={'picture.brightnessActive':YESNO,'picture.colorActive':YESNO,'picture.clarityActive':YESNO,'picture.isfMode':['none','day','night'],'picture.energySaving':['auto','off','min','med','max'],'picture.truMotionMode':['off','cinemaClear','natural','smooth','user','clear'],
-  'picture.gamma':['low','medium','high1','high2','mediumHavingLevel'],'picture.dynamicColor':['off','low','medium','high','user'],'other.oledCareMode':['off','comfortCare','cinemaCare','kidsCare'],'other.gameMode':ONOFF,'other.enableDolbyVision':ONOFF,'sound.lgSoundSync':ONOFF,'sound.avSync':ONOFF,'sound.avSyncBypassInput':ONOFF,
+  'picture.gamma':['low','medium','high1','high2','mediumHavingLevel'],'picture.dynamicColor':['off','low','medium','high','user'],'other.oledCareMode':['off','comfortCare','cinemaCare','kidsCare'],'other.gameMode':ONOFF,'other.gameOptimization':ONOFF,'other.freesync':ONOFF,'other.enableDolbyVision':ONOFF,'sound.lgSoundSync':ONOFF,'sound.avSync':ONOFF,'sound.avSyncBypassInput':ONOFF,
   'sound.soundMode':['personalized','aiSoundPlus','aiSound','aiSound_soundbar','standard','movie','news','newsHigh','sports','music','game','game_rts','game_fps','dtsVirtualX','custom','bassBlast','voiceEnhance','bassBoost','customEq'],
   'sound.soundOutput':['tv_speaker','tv_speakerbar','external_optical','external_arc','bt_soundbar','wisa_speaker','mobile_phone','lineout','builtin_soundbar','headphone','bt_audio','tv_external_speaker','tv_speaker_headphone','tv_speaker_bluetooth','tv_speakerbar_headphone','tv_speaker_external_arc','usb_speaker','tv_speaker_optical_arc','wow_cast','tv_speaker_wow_cast','flex_connector']};
 /* The rows of app/pages.js with their conditions, and what is wrong with them. Also used on the Mac with the real TV. */

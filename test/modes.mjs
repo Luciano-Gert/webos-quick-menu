@@ -15,6 +15,7 @@ is('without ISF',[pic({'tv.model.supportIsf':false}).expert1,pic({'tv.model.supp
 is('sound: no AI, an older AI, a basic one',[snd({},'BRA',{...P,smartSound:{mode:'none'}}),snd({},'BRA',{...P,aiSound:{version:2}}),snd({'tv.model.aiSoundType':'Basic'})],[{news:'clearVoice'},{news:'clearVoice',aiSoundPlus:'aiSound'},{aiSoundPlus:'aiSound'}]);
 is('a TV that answers nothing: the usual names',names('',{},{},undefined,false),{pictureMode:{},soundMode:{}}); is('nor its settings service',names(LG,{},{},'USA',false),{pictureMode:{},soundMode:{}});
 is('rows: a C5 has all of them',absent(LG,c(),P),[]); is('no Screen Move on this model',absent(LG,c({'tv.model.supportOledTconOrbit':undefined}),P),['picture.screenShift']); is('a lit logo, a Gallery or Posé: no standby light',[absent(LG,c({'tv.model.logoLight':true}),P),absent(LG,c(),{lifeStyle:{support:true}}),absent(LG,c(),{rollingScreen:{screenType:'atelier'}})],Array(3).fill(['option.standByLight']));
+is('Filmmaker ambient light: not without a light sensor',['off','OTP_eyeSensor'].map(e=>absent(LG,c({'tv.model.digitalEye':e}),P).includes('picture.filmmakerAmbientLight')),[true,false]);
 is('144 Hz: only on a panel that can, and where the TV does not say',[60,120,144,165].map(n=>absent(LG,c({'tv.hw.panelOutputFrameRate':n+'Hz'}),P).length),[1,1,0,0]);
 is('rows: nothing is left out where LG’s app does not look, or the TV does not answer',[absent('',c({'tv.model.supportOledTconOrbit':false}),P),absent(LG,{},{})],[[],[]]);
 // ---- the installer writes them for the menu, also when the TV does not answer

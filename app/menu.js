@@ -176,7 +176,7 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters', '444BypassHDMI1', '444BypassHDMI2', '444BypassHDMI3', '444BypassHDMI4', 'enableDolbyVisionPC', 'enable144HzBooster', 'aigamesound', 'crosshair'], visited = false;
+  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters', '444BypassHDMI1', '444BypassHDMI2', '444BypassHDMI3', '444BypassHDMI4', 'enableDolbyVisionPC', 'enable144HzBooster', 'aigamesound', 'crosshair', 'lowLevelAdjustment', 'filmmakerAmbientLight'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');

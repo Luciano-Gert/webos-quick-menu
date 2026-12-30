@@ -168,7 +168,7 @@
       return ((descs.picture || {})[b[1]] || {}).active === false || locked(all.picture || {}) || cared(all.other);
     });
   });
-  part('brightnessActive', ['backlight', 'contrast', 'brightness', 'hdrDynamicToneMapping', 'peakBrightness', 'localDimming', 'dynamicContrast', 'expressionEnhancer', 'gamma', 'gammaLevel', 'nearBlackDetail', 'blackLevel']);
+  part('brightnessActive', ['backlight', 'contrast', 'brightness', 'hdrDynamicToneMapping', 'peakBrightness', 'localDimming', 'dynamicContrast', 'expressionEnhancer', 'gamma', 'gammaLevel', 'nearBlackDetail', 'blackLevel', 'filmmakerAmbientLight']);
   part('colorActive', ['color', 'tint', 'colorTemperature', 'colorGamut', 'dynamicColor', 'skinColor', 'grassColor', 'skyColor', 'whiteBalanceColorTemperature', 'whiteBalanceMethod',
     'wbPoint', 'wbRed', 'wbGreen', 'wbBlue', 'wbLuminance', 'colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance']);
   part('clarityActive', ['sharpness', 'truMotionMode', 'truMotionJudder', 'truMotionBlur', 'motionProOLED', 'motionPro', 'realCinema', 'superResolution', 'dolbyPrecisionDetail', 'noiseReduction', 'mpegNoiseReduction', 'smoothGradation']);
@@ -183,9 +183,15 @@
   });
 
   // Game Optimizer is on or off for each input, and all of its settings with it. gameInput is not a setting: see read in menu.js.
-  limit('other', ['gameOptimization', 'inputOptimization', 'enableALLM', 'gameGenre', 'blackStabilizer', 'whiteStabilizer', 'darkMode', 'fpsCounter', 'crosshair', 'enableQFT', 'freesync', 'enable144HzBooster',
+  limit('other', ['gameOptimization', 'inputOptimization', 'enableALLM', 'gameGenre', 'blackStabilizer', 'whiteStabilizer', 'darkMode', 'fpsCounter', 'crosshair', 'enableQFT', 'freesync', 'enable144HzBooster', 'lowLevelAdjustment',
     'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['gameMode'], function (v) { return (v.gameMode || {})[v.gameInput] === 'off'; });
   limit('other', ['gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['oledCareMode', 'picture.isfMode', 'picture.pictureMode'], function (v, d, all) { return cared(v) || locked(all.picture || {}); });
+
+  // It is for a picture with a variable frame rate: VRR or FreeSync has to be on, and possible now.
+  limit('other', ['lowLevelAdjustment'], ['gameOptimization', 'freesync'], function (v, d) {
+    var has = ['gameOptimization', 'freesync'].filter(function (k) { return v[k] !== undefined; });
+    return has.length > 0 && !has.some(function (k) { return v[k] !== 'off' && (d[k] || {}).active !== false; });
+  });
 
   // The AI sound for games belongs to the game sound mode, and on TVs from 2026 on to the game picture mode instead.
   var BY = (root.MENU_TV || {}).year >= 2026 ? 'picture.pictureMode' : 'soundMode';
@@ -219,10 +225,10 @@
       s('net', 'wifi')].concat([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return { act: 'net', slot: i }; }), [{ act: 'netSearch' }, { act: 'otherNet' },
       s('net', 'fixed', { gap: true }), { act: 'ip' }, s('net', 'dns'), s('network', 'wolwowlOnOff'), { act: 'mac' }]) },
     { id: 'gaming', perInput: true, rows: [].concat(port('gameOptimization', 'gameOptimizationPort'), [
-      o('gameOptimization'), o('inputOptimization'), o('enableALLM'), o('gameGenre'), o('blackStabilizer'), o('whiteStabilizer'),
+      o('gameOptimization'), o('inputOptimization'), o('enableALLM'), o('gameGenre'), o('blackStabilizer'), o('whiteStabilizer'), o('lowLevelAdjustment'),
       o('darkMode'), o('fpsCounter'), s('other', 'crosshair', { when: newer }), o('enableQFT'), o('freesync'), o('enable144HzBooster'), s('sound', 'aigamesound')]) },
     { id: 'tone', perInput: true, rows: [
-      p('peakBrightness'), p('localDimming'), p('dynamicContrast'), p('expressionEnhancer'), p('gamma'), p('gammaLevel'), p('nearBlackDetail'), p('blackLevel', { name: 'videoRange' }),   // LG calls it blackLevel, and the black level "brightness"
+      p('peakBrightness'), p('localDimming'), p('dynamicContrast'), p('expressionEnhancer'), p('filmmakerAmbientLight'), p('gamma'), p('gammaLevel'), p('nearBlackDetail'), p('blackLevel', { name: 'videoRange' }),   // LG calls it blackLevel, and the black level "brightness"
       p('colorGamut'), p('tint'), p('dynamicColor'), p('skinColor'), p('grassColor'), p('skyColor')] },
     { id: 'motion', perInput: true, rows: [
       p('truMotionMode', { app: true }), p('truMotionJudder'), p('truMotionBlur'), p('motionProOLED'), p('motionPro'), p('realCinema'),

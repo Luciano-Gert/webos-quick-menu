@@ -5,7 +5,7 @@
 'use strict';
 var fs = require('fs'), run = require('child_process').execFile;
 var CONFIG = ['tv.hw.turnkeyVersion', 'tv.hw.panelResolution', 'tv.model.toolType', 'tv.model.languageCountrySel', 'tv.model.digitalEye', 'tv.model.supportIsf',
-  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode', 'tv.model.supportOledTconOrbit', 'tv.model.logoLight', 'tv.hw.panelOutputFrameRate',
+  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode', 'tv.model.supportOledTconOrbit', 'tv.model.logoLight', 'tv.hw.panelOutputFrameRate', 'tv.model.digitalEye',
   'tv.model.supportHeadPhone', 'tv.model.supportAudioLineOut', 'tv.model.supportOpticalJack', 'tv.model.supportWiSA', 'system.supportBluetoothFeatures'];
 var ECO = ['AUS', 'NZL', 'SGP', 'THA', 'VNM', 'PHL', 'MYS', 'IND', 'USA', 'CAN', 'MEX'], ECO_GROUPS = ['PH', 'EU', 'CS', 'CCS'], CRICKET = ['IND', 'AUS', 'NZL', 'LKA'];
 
@@ -38,6 +38,7 @@ exports.absent = function (code, config, profiles) {
   if (/tv\.model\.supportOledTconOrbit/.test(code) && Object.keys(config).length && !on(config['tv.model.supportOledTconOrbit'])) out.push('picture.screenShift');
   if (/tv\.model\.logoLight/.test(code) && (on(config['tv.model.logoLight']) || (profiles.lifeStyle || {}).support === true || (profiles.rollingScreen || {}).screenType === 'atelier')) out.push('option.standByLight');
   if (parseInt(config['tv.hw.panelOutputFrameRate'], 10) < 144) out.push('other.enable144HzBooster');
+  if (config['tv.model.digitalEye'] === 'off') out.push('picture.filmmakerAmbientLight');   // it follows the light sensor
   return out;
 };
 

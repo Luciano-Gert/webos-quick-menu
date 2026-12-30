@@ -27,7 +27,7 @@ TEXTS.en = {
     avSync: 'Lip sync', avSyncSpeaker: 'Sound delay', tvPowerSound: 'Power sound',
     gameOptimization: 'VRR and G-Sync', gameOptimizationPort: 'Game optimization', inputOptimization: 'Input delay', enableALLM: 'Auto low latency', qmsVrr: 'Quick media switching', enableQFT: 'Quick frame transport',
     freesync: 'FreeSync Premium', hdmi: 'HDMI', pass444: '4:4:4 Pass Through', enableDolbyVisionPC: 'Dolby Vision PC', enable144HzBooster: 'High refresh rate', aigamesound: 'AI game sound', crosshair: 'Crosshair',
-    gameGenre: 'Game genre', blackStabilizer: 'Black stabilizer', whiteStabilizer: 'White stabilizer', darkMode: 'Dark room mode', fpsCounter: 'FPS counter',
+    gameGenre: 'Game genre', blackStabilizer: 'Black stabilizer', whiteStabilizer: 'White stabilizer', lowLevelAdjustment: 'Dark fine-tuning', filmmakerAmbientLight: 'Filmmaker ambient light', darkMode: 'Dark room mode', fpsCounter: 'FPS counter',
     screenShift: 'Screen move', logoLuminanceAdjust: 'Dim static logos', screenSaverTimer: 'Screen saver after',
     simplinkEnable: 'HDMI-CEC', simplinkAutoPowerOn: 'Power on together', uhdDeepColor: 'HDMI Deep Color',
     sleepTimer: 'Sleep timer', quickStartMode: 'Quick Start+', autoOff15Min: 'Off without signal', standByLight: 'Standby light', lgLogoDisplay: 'LG logo at start',
@@ -55,7 +55,7 @@ TEXTS.en = {
     gameOptimization: 'Follows the frame rate of a console or PC, without tearing.', gameOptimizationPort: 'Cuts the input delay for a console or PC.', inputOptimization: 'Boost cuts the delay further at 60 Hz.',
     enableALLM: 'Goes to game mode when a game starts.', qmsVrr: 'Avoids the black screen when the frame rate changes.', enableQFT: 'Sends each frame sooner, for less delay.',
     freesync: 'For AMD graphics.', pass444: 'For PCs: a picture without processing or TruMotion.', enableDolbyVisionPC: 'For PCs. Turn on HDR on the computer as well.', enable144HzBooster: 'For PCs with 144 Hz or more. Others may lose quality.', aigamesound: 'Clearer voices and fuller sound in games.', crosshair: 'A mark in the middle of the screen, for shooters.',
-    gameGenre: 'Each genre keeps its own stabilizers.', blackStabilizer: 'Lifts dark areas to show detail.', whiteStabilizer: 'Holds back bright areas to show detail.',
+    gameGenre: 'Each genre keeps its own stabilizers.', blackStabilizer: 'Lifts dark areas to show detail.', whiteStabilizer: 'Holds back bright areas to show detail.', lowLevelAdjustment: 'Sets how bright dark areas are while VRR is on.', filmmakerAmbientLight: 'Fits Filmmaker Mode to the light in the room.',
     darkMode: 'Lowers brightness for playing in the dark.', screenShift: 'Moves the image slightly to protect the panel.', logoLuminanceAdjust: 'Protects the panel from logos that never move.',
     simplinkEnable: 'Devices and TV control each other over HDMI.', simplinkAutoPowerOn: 'The TV and its devices turn on together.', uhdDeepColor: 'Needed for 4K HDR and 120 Hz. The picture blinks once.',
     quickStartMode: 'Wakes at once and keeps this menu loaded.', autoOff15Min: 'Turns off after 15 minutes without signal.',
@@ -67,7 +67,7 @@ TEXTS.en = {
     openLg: 'Updates, accounts and channels.', look_same: 'One look, whatever is on.', look_match: 'The menu takes the color of the device that is on.', look_each: 'Any input, the home and apps can have their own.', lookAll: 'Everything without a look of its own.', lookOwn: '{n} has a look of its own.', lookNone: '{n}: looks like the others until you change it.', lookReset: 'It looks like everything else again.', theme: 'Black is off on an OLED. Glass lets the picture through.', themeStyle: 'How this theme looks.', slowLook: 'May be slow or lag: it draws the video again, live.', blur: 'How soft the picture behind the menu is.', bend: 'How much the edges bend the picture.', themeColor: 'The color of the whole menu.', transparency: 'How much of the picture shows through the menu.', side: 'The side of the screen the menu comes from.', attached: 'The panel touches the edge of the screen.', menuBrightness: 'How bright the white of this menu is.', startOn: 'What is already selected when the menu opens.', brightnessStep: 'How far each press moves OLED brightness.'
   },
   // Where the full name does not fit in the quick menu
-  short: { autoOff15Min: 'Off if no signal', expressionEnhancer: 'Expression', colorTemperature: 'Color temp.', wolwowlOnOff: 'Wake by phone', gammaLevel: 'Gamma adjust', filmMakerMode: 'Filmmaker auto', qmsVrr: 'Quick switching', enableQFT: 'Fast frames', freesync: 'FreeSync', simplinkAutoPowerOn: 'Power together' },
+  short: { lowLevelAdjustment: 'Dark tuning', filmmakerAmbientLight: 'Filmmaker light', autoOff15Min: 'Off if no signal', expressionEnhancer: 'Expression', colorTemperature: 'Color temp.', wolwowlOnOff: 'Wake by phone', gammaLevel: 'Gamma adjust', filmMakerMode: 'Filmmaker auto', qmsVrr: 'Quick switching', enableQFT: 'Fast frames', freesync: 'FreeSync', simplinkAutoPowerOn: 'Power together' },
   hold: 'Hold OK to add to the quick menu', unhold: 'Hold OK to remove from the quick menu',
   values: {
     onInput: 'Input', onFirst: 'First setting',
