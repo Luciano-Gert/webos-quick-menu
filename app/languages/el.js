@@ -1,0 +1,132 @@
+TEXTS.el = {
+  names: {
+    reorder: 'Διάταξη γρήγορου μενού', original: 'Αρχικό γρήγορο μενού', add: 'Προσθήκη', done: 'Τέλος', oldHome: 'Η σχεδίασή σας στο Glasshouse', newNote: 'Νέο: στα μέτρα σας',
+    signal: 'Σήμα και FPS', opening: 'Χρόνος ανοίγματος', measure: 'Μέτρηση της TV', close: 'Κλείσιμο', updates: 'Έλεγχος ενημερώσεων', lookUpdates: 'Αναζήτηση εκδόσεων', updateNote: 'Βγήκε η έκδοση {n}', startNote: 'Το Quick Start+ είναι ενεργό', ambient: 'Φωτισμός χώρου', netSearch: 'Αναζήτηση δικτύων', pointer: 'Δείκτης στο μενού',
+    ambientPower: 'Ταινία LED', ambientHost: 'Διεύθυνση WLED', ambientStatus: 'Κατάσταση ελεγκτή', ambientHyperHDR: 'Διαχείριση HyperHDR', ambientMode: 'Λειτουργία φωτισμού', ambientBrightness: 'Φωτεινότητα LED', ambientPreset: 'Προεπιλογή WLED',
+    ambientColor: 'Σταθερό χρώμα', ambientConnect: 'Δεν έχει ρυθμιστεί', ambientInvalid: 'Δώστε ιδιωτική διεύθυνση IPv4', ambientBusy: 'Εφαρμογή…', ambientError: 'Η αλλαγή απέτυχε', ambientNoPreset: 'Χωρίς προεπιλογή',
+    picture: 'Εικόνα', tone: 'Τόνοι και χρώμα', motion: 'Κίνηση και θόρυβος', gaming: 'Παιχνίδια', sound: 'Ήχος', tv: 'Τηλεόραση', menu: 'Αυτό το μενού',
+    calibration: 'Βαθμονόμηση', network: 'Δίκτυο', info: 'Πληροφορίες', openLg: 'Άνοιγμα ρυθμίσεων LG', shrink: 'Σμίκρυνση στη ρύθμιση', tvInfo: 'Στοιχεία TV στο μενού', rooted: 'Με root', notRooted: 'Χωρίς root',
+    whiteBalanceColorTemperature: 'Σημείο λευκού', whiteBalanceMethod: 'Ισορροπία λευκού', wbPoint: 'Επίπεδο', wbRed: 'Κόκκινο', wbGreen: 'Πράσινο', wbBlue: 'Μπλε', wbLuminance: 'Φωτεινότητα',
+    colorManagementColorSystem: 'Χρώμα', cmsSaturation: 'Κορεσμός', cmsHue: 'Απόχρωση', cmsLuminance: 'Φωτεινότητα',
+    copyAll: 'Αντιγραφή σε όλες τις εισόδους', copyNow: 'Αντιγραφή', resetPicture: 'Επαναφορά λειτουργίας', resetNow: 'Επαναφορά', cancel: 'Ακύρωση', save: 'Αποθήκευση',
+    none: 'Καμία', searching: 'Αναζήτηση…', connected: 'Συνδεδεμένο', saved: 'Αποθηκευμένο', joining: 'Σύνδεση…', failed: 'Η σύνδεση απέτυχε',
+    otherNet: 'Άλλο δίκτυο', ssid: 'Όνομα δικτύου', password: 'Κωδικός', join: 'Σύνδεση', forget: 'Διαγραφή δικτύου',
+    online: 'Σε σύνδεση', offline: 'Χωρίς σύνδεση', noInternet: 'Χωρίς internet', cable: 'Καλώδιο', fixed: 'Σταθερή διεύθυνση', ip: 'Διεύθυνση IP', mac: 'Διεύθυνση MAC', wolwowlOnOff: 'Αφύπνιση από κινητό ή PC',
+    resolution: 'Σήμα', format: 'Μορφή', range: 'Εύρος', variable: 'Μεταβλητή ανανέωση', usage: 'Χρήση οθόνης', model: 'Μοντέλο', software: 'Λογισμικό', hours: 'ώ.',
+    cleanPixels: 'Καθαρισμός pixel', cleanNow: 'Γρήγορος, λίγα λεπτά', cleanFull: 'Πλήρης, περίπου μία ώρα', restart: 'Επανεκκίνηση TV', restartNow: 'Επανεκκίνηση',
+    screenOff: 'Σβήσιμο οθόνης',
+    pictureMode: 'Λειτουργία εικόνας', backlight: 'Φωτειν. OLED', contrast: 'Αντίθεση', brightness: 'Επίπεδο μαύρου', color: 'Βάθος χρώματος', sharpness: 'Ευκρίνεια',
+    colorTemperature: 'Θερμ. χρώματος', hdrDynamicToneMapping: 'Αντιστοίχιση τόνων', energySaving: 'Εξοικονόμηση ενέργειας', eyeComfortMode: 'Μείωση μπλε φωτός',
+    filmMakerMode: 'Αυτόματο Filmmaker', peakBrightness: 'Μέγιστη φωτεινότητα', dynamicContrast: 'Δυναμική αντίθεση', expressionEnhancer: 'Βελτίωση έκφρασης',
+    gamma: 'Γάμμα', gammaLevel: 'Ρύθμιση γάμμα', nearBlackDetail: 'Λεπτομέρεια σκιών', colorGamut: 'Χρωματικό φάσμα', tint: 'Απόχρωση', dynamicColor: 'Δυναμικό χρώμα',
+    skinColor: 'Τόνοι δέρματος', grassColor: 'Γρασίδι', skyColor: 'Ουρανός', truMotionJudder: 'Μείωση τρέμουλου', truMotionBlur: 'Μείωση θολώματος',
+    realCinema: 'Πραγματικό σινεμά', localDimming: 'Τοπική μείωση φωτισμού', videoRange: 'Εύρος βίντεο', dolbyPrecisionDetail: 'Λεπτομέρεια ακριβείας', superResolution: 'Πολύ υψηλή ανάλυση', noiseReduction: 'Μείωση θορύβου',
+    mpegNoiseReduction: 'Θόρυβος MPEG', smoothGradation: 'Ομαλή διαβάθμιση', arcPerApp: 'Λόγος διαστάσεων', justScan: 'Απλή σάρωση',
+    soundMode: 'Λειτουργία ήχου', soundOutput: 'Έξοδος', audioBalance: 'Ισορροπία', autoVolume: 'Αυτόματη ένταση',
+    tvSetupConfiguration: 'Θέση τηλεόρασης', volumeControl: 'Βήμα έντασης', soundOutputDigital: 'Ψηφιακή έξοδος', inputAudioFormat: 'Ήχος εισόδου',
+    avSync: 'Συγχρονισμός ήχου', avSyncSpeaker: 'Καθυστέρηση ήχου', tvPowerSound: 'Ήχος εκκίνησης',
+    gameOptimization: 'VRR και G-Sync', gameOptimizationPort: 'Βελτιστοποίηση παιχνιδιών', inputOptimization: 'Καθυστέρηση εισόδου', enableALLM: 'Χαμηλή καθυστέρηση', qmsVrr: 'Γρήγορη αλλαγή ρυθμού', enableQFT: 'Γρήγορη μεταφορά καρέ',
+    gameGenre: 'Είδος παιχνιδιού', blackStabilizer: 'Σταθερ. μαύρου', whiteStabilizer: 'Σταθερ. λευκού', darkMode: 'Σκοτεινό δωμάτιο', fpsCounter: 'Μετρητής FPS',
+    screenShift: 'Μετακίνηση οθόνης', logoLuminanceAdjust: 'Μείωση στατικών λογότυπων', screenSaverTimer: 'Προφύλαξη οθόνης μετά',
+    simplinkAutoPowerOn: 'Κοινή ενεργοποίηση',
+    sleepTimer: 'Χρονοδιακόπτης', autoOff15Min: 'Κλείσιμο χωρίς σήμα', standByLight: 'Φωτισμός αναμονής', lgLogoDisplay: 'Λογότυπο LG στην αρχή',
+    pointerSpeed: 'Ταχύτητα δείκτη', pointerSize: 'Μέγεθος δείκτη', lookMode: 'Εμφάνιση ανά είσοδο', lookFor: 'Επιλογή για', lookReset: 'Κατάργηση εμφάνισης', theme: 'Θέμα', themeStyle: 'Στιλ', themeColor: 'Χρώμα', transparency: 'Διαφάνεια', blur: 'Θόλωση', bend: 'Καμπύλωση', side: 'Θέση μενού', attached: 'Κολλητά στην άκρη', menuBrightness: 'Φωτειν. μενού', startOn: 'Αρχική επιλογή', brightnessStep: 'Βήμα φωτεινότητας', language: 'Γλώσσα',
+    darkAreas: 'Σκοτεινά σημεία', light: 'Φωτεινότητα', delay: 'Καθυστέρηση', fpsShown: 'Μετρητής FPS', tones: 'Τόνοι HDR', lowLatency: 'ALLM'
+  },
+  help: {
+    reorder: 'Μετακίνηση, αφαίρεση και προσθήκη στοιχείων.', menuFull: 'Το γρήγορο μενού είναι γεμάτο. Αφαιρέστε κάτι πρώτα.', pickUp: 'OK: πιάσιμο  ·  Παρατεταμένα: αφαίρεση', carry: 'Βέλη: μετακίνηση  ·  OK: άφημα', putIn: 'OK: προσθήκη εδώ', oldHome: 'Παραμένει, αλλά το Quick Menu δεν την ενημερώνει πλέον. Αν την αλλάξει μια ενημέρωση του Glasshouse, δείτε τον οδηγό του: rorygallagher2024.github.io/\u200bglasshouse', newNote: 'Κρατήστε πατημένο το OK σε μια ρύθμιση για να τη μετακινήσετε. Μπορείτε επίσης να την αφαιρέσετε και να προσθέσετε άλλες.',
+    signal: 'Ανάλυση, HDR και VRR κάτω, FPS στα παιχνίδια.', opening: 'Από το κουμπί ως την πρώτη εικόνα, αυτή τη φορά.', measure: 'Αναφορά για την TV και το μενού. Δεν στέλνεται τίποτα.', measuring: 'Διαρκεί περίπου δέκα δευτερόλεπτα.', measured: 'Σαρώστε τον: η αναφορά ανοίγει στο κινητό σας.', updates: 'Αναζητά τώρα νέα έκδοση.', lookUpdates: 'Μία φορά τη μέρα. Τίποτα δεν εγκαθίσταται μόνο του.', updateNote: 'Για ενημέρωση: γρανάζι > {info} > {updates}.', startNote: 'Το μενού μένει φορτωμένο και ανοίγει πιο γρήγορα. Στην αναμονή η TV καταναλώνει λίγο περισσότερο. Για απενεργοποίηση: γρανάζι > {tv} > {quickStartMode}.', updateNow: 'Υπάρχει η έκδοση {n}. Ρυθμίσεις και λογότυπα μένουν.', updating: 'Μπορείτε να κλείσετε το μενού. Η TV θα σας ειδοποιήσει.', updateFailed: 'Ελέγξτε το internet ή το Homebrew Channel.', ambient: 'Προσθέτει σελίδα για LED πίσω από την TV (WLED).',
+    netSearch: 'Μπορεί να διακόψει το Dolby Atmos FlexConnect.', pointer: 'Ανενεργό: επιλογή μόνο με τα κουμπιά.',
+    ambientHost: 'Η διεύθυνση IP του WLED. Κενό: ανενεργό.', ambientStatus: 'Το OK ελέγχει ξανά τον ελεγκτή.', ambientHyperHDR: 'Διακόπτει και ξεκινά την έξοδο LED του HyperHDR.',
+    ambientPower: 'Ανάβει ή σβήνει την ταινία LED.', ambientMode: 'Το «Χειροκίνητα» αγνοεί τη λήψη της οθόνης.', ambientBrightness: 'Η λήψη μπορεί να έχει δική της φωτεινότητα.',
+    ambientPreset: 'Επιλέξτε αποθηκευμένο εφέ ή προεπιλογή WLED.', ambientColor: 'Σταθερό χρώμα, με αλλαγή σε «Χειροκίνητα».',
+    pictureMode: 'Η αφετηρία για όλα τα παρακάτω.', brightness: 'Πολύ ψηλά: γκρίζο μαύρο. Πολύ χαμηλά: χαμένες σκιές.',
+    colorTemperature: 'Αρνητικό: πιο θερμό. Θετικό: πιο ψυχρό.',
+    hdrDynamicToneMapping: 'HGIG: ρυθμίζει η κονσόλα. Ενεργό: κάθε σκηνή χωριστά.', energySaving: 'Χαμηλώνει την οθόνη για λιγότερη κατανάλωση.',
+    filmMakerMode: 'Ενεργοποιείται μόνο του όταν το ζητά η ταινία.', peakBrightness: 'Κάνει τις μικρές λάμψεις πιο φωτεινές.',
+    dynamicContrast: 'Αλλάζει την αντίθεση σε κάθε σκηνή.', gamma: 'Μεγαλύτερες τιμές σκουραίνουν τους μεσαίους τόνους.', colorGamut: 'Το «Αυτόματο» ακολουθεί τη συσκευή.',
+    truMotionMode: 'Κάνει την κίνηση ομαλή. Για ταινίες: ανενεργό.', truMotionJudder: 'Κάνει ομαλές τις αργές κινήσεις.', truMotionBlur: 'Καθαρίζει τη γρήγορη κίνηση.',
+    localDimming: 'Χαμηλώνει το φως στα σκοτεινά, για βαθύτερο μαύρο.', videoRange: 'Ό,τι στέλνει η συσκευή. Με λάθος, το μαύρο γκριζάρει.', motionPro: 'Πιο καθαρή κίνηση, αλλά πιο σκούρα, ίσως με τρέμουλο.', dolbyPrecisionDetail: 'Τονίζει τις λεπτές υφές στο Dolby Vision.',
+    motionProOLED: 'Πιο καθαρή κίνηση, αλλά πιο σκούρα, ίσως με τρέμουλο.', realCinema: 'Παίζει ταινίες 24 fps με σταθερό ρυθμό.',
+    smoothGradation: 'Κρύβει τις λωρίδες σε ουρανό και διαβαθμίσεις.', justScan: 'Δείχνει κάθε pixel, χωρίς να κόβει τις άκρες.',
+    supportATMOS: 'Για τα ηχεία της τηλεόρασης.', autoVolume: 'Εξισορροπεί δυνατούς και χαμηλούς ήχους.', soundOutputDigital: 'Τι στέλνεται σε soundbar ή ενισχυτή.',
+    inputAudioFormat: 'Το Bitstream διατηρεί Dolby και Atmos.', avSync: 'Επιτρέπει την παρακάτω καθυστέρηση.',
+    gameOptimization: 'Ακολουθεί τα καρέ κονσόλας ή PC, χωρίς σκισίματα.', gameOptimizationPort: 'Μειώνει την καθυστέρηση για κονσόλα ή PC.', inputOptimization: 'Η «Ενίσχυση» τη μειώνει κι άλλο στα 60 Hz.',
+    enableALLM: 'Λειτουργία παιχνιδιού μόλις ξεκινά ένα παιχνίδι.', qmsVrr: 'Χωρίς μαύρη οθόνη όταν αλλάζουν τα καρέ.', enableQFT: 'Στέλνει κάθε καρέ νωρίτερα, με λιγότερη καθυστέρηση.',
+    freesync: 'Για κάρτες γραφικών AMD.', gameGenre: 'Κάθε είδος έχει τους δικούς του σταθεροποιητές.', blackStabilizer: 'Φωτίζει τα σκοτεινά για να φαίνεται η λεπτομέρεια.', whiteStabilizer: 'Συγκρατεί τα φωτεινά για να φαίνεται η λεπτομέρεια.',
+    darkMode: 'Μειώνει τη φωτεινότητα για παιχνίδι στο σκοτάδι.', screenShift: 'Μετακινεί λίγο την εικόνα για προστασία της οθόνης.', logoLuminanceAdjust: 'Προστατεύει την οθόνη από ακίνητα λογότυπα.',
+    simplinkEnable: 'Συσκευές και TV ελέγχονται μεταξύ τους μέσω HDMI.', simplinkAutoPowerOn: 'Η TV και οι συσκευές ανάβουν μαζί.', uhdDeepColor: 'Για 4K HDR και 120 Hz. Η εικόνα σβήνει για λίγο.',
+    quickStartMode: 'Ανάβει αμέσως και κρατά το μενού φορτωμένο.', autoOff15Min: 'Σβήνει μετά από 15 λεπτά χωρίς σήμα.',
+    whiteBalanceColorTemperature: 'Το «Θερμό 2» είναι πιο κοντά στις ταινίες.', whiteBalanceMethod: 'Πόσα επίπεδα, από μαύρο ως λευκό, διορθώνονται.', wbPoint: 'Το επίπεδο που αλλάζουν οι παρακάτω γραμμές.',
+    colorManagementColorSystem: 'Το χρώμα που αλλάζουν οι παρακάτω γραμμές.', copyAll: 'Αντικαθιστά τις ρυθμίσεις εικόνας των άλλων εισόδων.', resetPicture: 'Μόνο αυτή η λειτουργία, σε αυτή την είσοδο.',
+    bluetooth: 'Ηχεία και ακουστικά.', btSearch: 'Βάλτε τη συσκευή σε λειτουργία σύζευξης.', password: 'Τουλάχιστον 8 χαρακτήρες.', forget: 'Η TV αποσυνδέεται και ξεχνά τον κωδικό.',
+    fixed: 'Ο δρομολογητής δεν δίνει άλλη διεύθυνση στην TV.', ip: 'Αλλάζει όσο η διεύθυνση είναι σταθερή.', dns: 'Το AdGuard μπλοκάρει και διαφημίσεις.', wolwowlOnOff: 'Άλλες συσκευές μπορούν να ανάβουν την TV.',
+    cleanPixels: 'Γίνεται με κλειστή TV. Αν την ανάψετε, σταματά.', restart: 'Διαρκεί περίπου ένα λεπτό.', shrink: 'Μένει μόνο η γραμμή που αλλάζετε, για να βλέπετε.', tvInfo: 'Έκδοση webOS, root και IP, κάτω από το σήμα.',
+    openLg: 'Ενημερώσεις, λογαριασμοί και κανάλια.', look_same: 'Μία εμφάνιση, ό,τι κι αν παίζει.', look_match: 'Το μενού παίρνει το χρώμα της συσκευής.', look_each: 'Κάθε είσοδος, η αρχική και οι εφαρμογές, χωριστά.', lookAll: 'Όλα όσα δεν έχουν δική τους εμφάνιση.', lookOwn: '{n}: έχει δική του εμφάνιση.', lookNone: '{n}: όπως τα άλλα, μέχρι να το αλλάξετε.', lookReset: 'Γίνεται ξανά όπως όλα τα άλλα.', theme: 'Μαύρο: σβηστό στην OLED. Γυαλί: φαίνεται η εικόνα.', themeStyle: 'Πώς δείχνει αυτό το θέμα.', slowLook: 'Ίσως είναι αργό: σχεδιάζει ξανά το βίντεο, ζωντανά.', blur: 'Πόσο απαλή είναι η εικόνα πίσω από το μενού.', bend: 'Πόσο λυγίζουν οι άκρες την εικόνα.', themeColor: 'Το χρώμα όλου του μενού.', transparency: 'Πόσο φαίνεται η εικόνα μέσα από το μενού.', side: 'Η πλευρά της οθόνης από όπου βγαίνει το μενού.', attached: 'Το μενού ακουμπά στην άκρη της οθόνης.', menuBrightness: 'Πόσο φωτεινό είναι το λευκό του μενού.', startOn: 'Τι είναι επιλεγμένο όταν ανοίγει το μενού.', brightnessStep: 'Πόσο αλλάζει η φωτεινότητα OLED με κάθε πάτημα.'
+  },
+  // Where the full name does not fit in the quick menu
+  short: {
+    autoOff15Min: 'Χωρίς σήμα', expressionEnhancer: 'Έκφραση', colorTemperature: 'Θερμοκρασία', wolwowlOnOff: 'Αφύπνιση', gammaLevel: 'Γάμμα', filmMakerMode: 'Αυτόμ. Filmmaker', qmsVrr: 'Αλλαγή ρυθμού', enableQFT: 'Γρήγορα καρέ', freesync: 'FreeSync', simplinkAutoPowerOn: 'Μαζί',
+    energySaving: 'Εξοικονόμηση', eyeComfortMode: 'Μπλε φως', soundOutputDigital: 'Ψηφ. έξοδος', tvSetupConfiguration: 'Θέση TV', inputOptimization: 'Καθυστέρηση', enableALLM: 'Αυτόμ. ALLM', darkMode: 'Στο σκοτάδι', peakBrightness: 'Μέγ. φωτειν.', dynamicContrast: 'Δυν. αντίθεση', nearBlackDetail: 'Λεπτ. σκιών',
+    colorGamut: 'Φάσμα', superResolution: 'Υψηλή ανάλυση', noiseReduction: 'Θόρυβος', smoothGradation: 'Διαβάθμιση', whiteBalanceMethod: 'Ισορρ. λευκού', screenShift: 'Μετακίνηση', logoLuminanceAdjust: 'Λογότυπα', screenSaverTimer: 'Προφύλαξη', standByLight: 'Φως αναμονής', lgLogoDisplay: 'Λογότυπο LG', pointerSize: 'Δείκτης', gameOptimizationPort: 'Βελτιστοποίηση', localDimming: 'Τοπ. φωτισμός', dolbyPrecisionDetail: 'Ακρίβεια'
+  },
+  hold: 'Παρατεταμένο OK: προσθήκη στο γρήγορο μενού', unhold: 'Παρατεταμένο OK: αφαίρεση από το μενού',
+  values: {
+    onInput: 'Είσοδος', onFirst: 'Πρώτη ρύθμιση',
+    newest: 'Ενημερωμένο', off: 'Ανενεργό', on: 'Ενεργό', auto: 'Αυτόματο', low: 'Χαμηλό', medium: 'Μεσαίο', high: 'Υψηλό', min: 'Ελάχιστο', med: 'Μεσαίο', max: 'Μέγιστο', user: 'Χρήστης', standard: 'Τυπικό', normal: 'Κανονικό',
+    light: 'Ήπιο', strong: 'Ισχυρό', slow: 'Αργό', fast: 'Γρήγορο', 'very slow': 'Πολύ αργό', small: 'Μικρό', large: 'Μεγάλο', level1: 'Επίπεδο 1', level2: 'Επίπεδο 2', original: 'Αρχικό',
+    native: 'Εγγενές', dynamic: 'Δυναμικό', detail: 'Λεπτομέρεια', highlight: 'Φωτεινότητα', passThrough: 'Διέλευση',
+    topLeft: 'Πάνω αριστερά', topRight: 'Πάνω δεξιά', bottomLeft: 'Κάτω αριστερά', bottomRight: 'Κάτω δεξιά', stand: 'Βάση', wall_mount: 'Τοίχος',
+    tv_speaker: 'Ηχεία TV', external_optical: 'Οπτική', headphone: 'Ακουστικά', tv_speaker_headphone: 'TV + ακουστικά',
+    tv_external_speaker: 'TV + οπτική', lineout: 'Έξοδος line', mobile_phone: 'Κινητό'
+  },
+  // Where a value means something else for one setting
+  by: {
+    blackLevel: { low: 'Περιορισμένο', high: 'Πλήρες' },
+    ambientMode: { live: 'Ζωντανή TV', manual: 'Χειροκίνητα' }, ambientColor: { custom: 'Δικό μου', warm: 'Θερμό λευκό', neutral: 'Λευκό', red: 'Κόκκινο', green: 'Πράσινο', blue: 'Μπλε', purple: 'Μοβ' },
+    pictureMode: {
+      personalized: 'Εξατομικευμένη', vivid: 'Ζωηρόχρωμη', standard: 'Τυπική', normal: 'Τυπική', cinema: 'Σινεμά', cinemaBright: 'Οικιακό σινεμά', cinemaHome: 'Οικιακό σινεμά',
+      sports: 'Αθλήματα', game: 'Παιχνίδι', photo: 'Φωτογραφία', creator: 'Δημιουργός', expert1: 'ISF Φωτεινό', expert2: 'ISF Σκοτεινό',
+      enhanced: 'Βελτιωμένη', dynamic: 'Δυναμική', autoSave: 'Εξοικονόμηση', basic: 'Βασική', soccer: 'Ποδόσφαιρο', cricket: 'Κρίκετ', football: 'Ποδόσφαιρο', expertBright: 'Expert Φωτεινό', expertDark: 'Expert Σκοτεινό', effect: 'Εφέ HDR', wallScreen: 'Οθόνη τοίχου', brightPJT: 'Πιο φωτεινή'
+    },
+    colorGamut: { wide: 'Ευρύ', extended: 'Διευρυμένο', 'dci-p3': 'Σινεμά' },
+    arcPerApp: { full_wide: 'Πλήρες πλάτος', vertZoom: 'Κατακόρυφο ζουμ', allDirZoom: 'Ζουμ 4 πλευρών', twinZoom: 'Ευρύ ζουμ' },
+    soundMode: {
+      personalized: 'Εξατομικευμένος', aiSoundPlus: 'Ήχος AI Pro', aiSound: 'Ήχος AI', aiSound_soundbar: 'Ήχος AI Pro', movie: 'Σινεμά', news: 'Καθαρή φωνή Pro', newsHigh: 'Καθαρή φωνή Pro+',
+      sports: 'Αθλήματα', music: 'Μουσική', game: 'Παιχνίδι', custom: 'Δικός μου', customEq: 'Δικό μου EQ',
+      clearVoice: 'Καθαρή φωνή', soccer: 'Ποδόσφαιρο', cricket: 'Κρίκετ', football: 'Ποδόσφαιρο', game_rts: 'Παιχνίδι (RTS)', game_fps: 'Παιχνίδι (FPS)', voiceEnhance: 'Ενίσχυση φωνής', bassBoost: 'Ενίσχυση μπάσων', precision: 'Ήχος ακριβείας'
+    },
+    truMotionMode: { cinemaClear: 'Κινηματογραφική', natural: 'Φυσική', smooth: 'Ομαλή', clear: 'Καθαρή' },
+    inputOptimization: { auto: 'Τυπική', on: 'Ενίσχυση' },
+    lookMode: { same: 'Ίδια για όλα', match: 'Όπως η είσοδος', each: 'Επιλέγω εγώ' }, lookFor: { all: 'Όλα τα άλλα', home: 'Αρχική οθόνη' },
+    theme: { black: 'Μαύρο', glass: 'Γυαλί' }, themeStyle: { clear: 'Διάφανο', smoke: 'Φιμέ', fade: 'Σβήσιμο', light: 'Φωτεινό', solid: 'Συμπαγές', frosted: 'Αμμοβολή', liquid: 'Υγρό' }, themeColor: { none: 'Τυπικό', silver: 'Ασημί', blue: 'Μπλε', green: 'Πράσινο', red: 'Κόκκινο', violet: 'Μοβ' }, side: { left: 'Αριστερά', right: 'Δεξιά' },
+    gameGenre: { Standard: 'Τυπικό', FPS: 'Βολών', RPG: 'Ρόλων', RTS: 'Στρατηγικής', Sports: 'Αθλητικό', USER: 'Χρήστης' },
+    whiteBalanceColorTemperature: { cool: 'Ψυχρό', medium: 'Μεσαίο', warm1: 'Θερμό 1', warm2: 'Θερμό 2', warm3: 'Θερμό 3' },
+    whiteBalanceMethod: { 2: '2 σημεία', 10: '10 σημεία', 20: '20 σημεία', 22: '22 σημεία', 24: '24 σημεία', '10code': '10 σημεία', '22code': '22 σημεία', '24code': '24 σημεία' },
+    wbPoint: { low: 'Σκούροι τόνοι', high: 'Φωτεινοί τόνοι' }, dns: { auto: 'Δρομολογητής' },
+    colorManagementColorSystem: { red: 'Κόκκινο', green: 'Πράσινο', blue: 'Μπλε', cyan: 'Κυανό', magenta: 'Ματζέντα', yellow: 'Κίτρινο' },
+    language: { auto: 'Αυτόματα' }
+  },
+  home: 'Αρχική', min: ' λεπτά',
+  // The app that installs the menu
+  installer: {
+    checking: 'Έλεγχος…', working: 'Μια στιγμή…', none: 'Δεν έχει εγκατασταθεί ακόμη', on: 'Εγκατεστημένο', version: 'έκδοση ', root: 'Το Homebrew Channel δεν έχει πρόσβαση root σε αυτή την τηλεόραση. Ανοίξτε το Homebrew Channel, ελέγξτε στις ρυθμίσεις του ότι το «Root status» είναι ok και κάντε επανεκκίνηση της τηλεόρασης.', denied: 'Το Homebrew Channel δεν επέτρεψε την πρόσβαση σε αυτή την εφαρμογή. Στο webOS 26 αυτό συμβαίνει με εκδόσεις πριν από την 0.8.0, ακόμη κι αν το «Root status» είναι ok. Ενημερώστε το Homebrew Channel στην έκδοση 0.8.0 ή νεότερη και κάντε επανεκκίνηση της τηλεόρασης.', failed: 'Αυτό δεν πέτυχε',
+    allText: 'Το γρήγορο μενού και το πλήρες πάνελ, μαύρη οθόνη με λογότυπο όταν αλλάζετε είσοδο, και τέλος στο μήνυμα εισόδου της LG.',
+    safe: '\n\nΟι ρυθμίσεις της τηλεόρασης μένουν όπως είναι και τίποτα της LG δεν διαγράφεται. Μετά, πατήστε το κουμπί ρυθμίσεων στο τηλεχειριστήριο.', done: 'Έτοιμο. Πατήστε το κουμπί ρυθμίσεων στο τηλεχειριστήριο.', fresh: 'Νέο', next: 'Τώρα μπορείτε να κάνετε ενημέρωση μέσα από το μενού: γρανάζι > {info} > {updates}.',
+    update: 'Ενημέρωση', updateText: 'Εγκαθιστά την έκδοση που ήρθε με αυτή την εφαρμογή. Τα λογότυπα και οι ρυθμίσεις του μενού μένουν.',
+    logos: 'Τα λογότυπά σας', logosText: 'Αλλάξτε το όνομα και το λογότυπο κάθε εισόδου από το κινητό ή τον υπολογιστή σας. Πατήστε OK για να ανοίξει η σελίδα.', scan: 'Στρέψτε την κάμερα του κινητού στον κωδικό ή ανοίξτε αυτή τη διεύθυνση στο ίδιο δίκτυο. Η σελίδα λειτουργεί όσο είναι ανοιχτή αυτή η οθόνη.',
+    remove: 'Κατάργηση', removeText: 'Επαναφέρει το μενού της LG και αναιρεί όλα τα άλλα. Κάντε το πριν απεγκαταστήσετε αυτή την εφαρμογή.', sure: 'Πατήστε ξανά OK για κατάργηση', removed: 'Καταργήθηκε. Το μενού της LG επέστρεψε.',
+    report: 'Αναφορά προβλήματος', reportText: 'Δείχνει έναν κωδικό για το κινητό σας με όσα χρειαζόμαστε για να το διορθώσουμε: το μοντέλο της τηλεόρασης, τις εκδόσεις, τις ρυθμίσεις που δεν έχει ακόμη αυτό το μενού και το αρχείο της τελευταίας εγκατάστασης.', send: 'Στρέψτε την κάμερα του κινητού στον κωδικό. Ανοίγει μια συμπληρωμένη αναφορά στο GitHub και την ελέγχετε πριν τη στείλετε. Δεν έχετε GitHub; Στείλτε μια φωτογραφία αυτής της οθόνης.',
+    install: 'Εγκατάσταση', olderText: 'Το γρήγορο μενού και το πλήρες πάνελ. Το μενού της LG μένει στην τηλεόραση, αλλά το κουμπί ρυθμίσεων του τηλεχειριστηρίου ανοίγει αυτό.',
+    button: 'Κουμπί ρυθμίσεων', buttonText: 'Στο Glasshouse, το κουμπί ρυθμίσεων κάνει άλλη δουλειά. Πατήστε OK και θα ανοίγει ξανά αυτό το μενού.\n\nΜπορείτε να το αλλάξετε στο Glasshouse όποτε θέλετε.',
+    unfit: 'Δεν γίνεται σε αυτή την τηλεόραση', unfitText: 'Αυτή η εφαρμογή δεν γνωρίζει το γρήγορο μενού αυτής της τηλεόρασης, οπότε δεν μπορεί να το αντικαταστήσει. Χρειάζεται webOS 4 ή νεότερο. Δεν άλλαξε τίποτα.\n\nΠατήστε OK για να μας πείτε ποια τηλεόραση είναι.'
+  },
+  // The page for the logos, on a phone or computer
+  logoPage: {
+    order: 'Γρήγορο μενού', watching: 'Παρακολούθηση', drag: 'Σύρετε για μετακίνηση. Το μείον αφαιρεί, το συν προσθέτει.',
+    title: 'Λογότυπα εισόδων', intro: 'Επιλέξτε το όνομα και το λογότυπο κάθε εισόδου. Για δική σας εικόνα:',
+    save: 'Αποθήκευση στην TV', name: 'Όνομα', logo: 'Λογότυπο', size: 'Μέγεθος', own: 'Μεταφόρτωση εικόνας', show: 'Εμφάνιση στο μενού', plain: 'Χωρίς λογότυπο', saving: 'Αποθήκευση…', saved: 'Αποθηκεύτηκε. Το μενού έχει τώρα τα νέα λογότυπα.',
+    'This picture cannot be used.': 'Αυτή η εικόνα δεν μπορεί να χρησιμοποιηθεί.', bad: 'Δεν ήταν δυνατό το άνοιγμα της εικόνας.', fail: 'Δεν αποθηκεύτηκε: ', gone: 'Η τηλεόραση δεν απάντησε. Είναι ανοιχτή;', password: 'Ανοίξτε πρώτα το Glasshouse, συνδεθείτε με τον κωδικό σας και επιστρέψτε εδώ.', code: 'Ανοίξτε τη διεύθυνση ακριβώς όπως τη δείχνει η τηλεόραση, με τον αριθμό στο τέλος.',
+    tips: [['Μορφή', 'SVG, ή PNG με διάφανο φόντο. Τα JPG και WebP λειτουργούν, αλλά το φόντο τους φαίνεται σαν πλαίσιο.'], ['Μέγεθος', 'Τουλάχιστον 400 × 120 pixel. Το SVG είναι καθαρό σε κάθε μέγεθος. Οι μεγαλύτερες εικόνες μικραίνουν εδώ, οπότε δεν υπάρχει όριο αρχείου.'], ['Σχήμα', 'Τετράγωνο, ή έως 3 φορές πιο πλατύ από το ύψος του. Τα πολύ πλατιά λογότυπα μικραίνουν στην προβολή παιχνιδιού.'], ['Χρώματα', 'Το μενού είναι μαύρο: χρησιμοποιήστε τη λευκή ή την έγχρωμη εκδοχή ενός λογότυπου, όχι τη μαύρη.'], ['Περιθώρια', 'Ο κενός χώρος γύρω του κόβεται μόνος του. Ρυθμίστε τα υπόλοιπα με το Μέγεθος.'], ['Μαύρη οθόνη', 'Όταν αλλάζετε είσοδο, οι δικές σας εικόνες δείχνουν μαύρη οθόνη χωρίς λογότυπο.']]
+  }
+};

@@ -104,7 +104,7 @@ svg{flex:none;display:block}
 
 /* The top bar: the time, the network, the full panel */
 #bar{flex:none;display:flex;align-items:center;height:64px;margin:-7px 0 10px;padding:0 7px 0 24px}
-.time,.sleep{font-family:Outfit,sans-serif;font-size:26px}
+.time,.sleep{font-family:Outfit,Manrope,sans-serif;font-size:26px}
 /* In the middle of the free space that is seen, from the clock to the Wi-Fi sign: its button is 20 px wider than the sign, less the 4 px
    that the drawing of the timer has on its left */
 .sleep{flex:1;margin-right:-16px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -248,7 +248,7 @@ canvas.code{display:block;margin:24px 24px 16px;border-radius:20px}
 #tip{position:absolute;right:23px;top:96px;max-width:360px;padding:12px 22px 13px;border:1px solid var(--line);border-radius:16px;background:#000;pointer-events:none;visibility:hidden;white-space:nowrap}
 #tip.shown{visibility:visible}
 #tip b,#tip i{display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}
-#tip b{font:400 24px/32px Outfit,sans-serif}
+#tip b{font:400 24px/32px Outfit,Manrope,sans-serif}
 #tip i{font-size:18px;line-height:26px;color:var(--dim)}
 .attached #tip{top:121px}
 .attached.at-right #tip{right:48px}
