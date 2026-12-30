@@ -311,6 +311,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Shrink while adjusting** | leaves only the row you are changing on the screen |
 | **TV info in the quick menu** | the webOS version, root status and IP address in one line below the signal. Off unless you turn it on |
 | **Signal and FPS** | only on webOS 5 to 25: resolution, HDR and VRR below the settings, and the real FPS in the gaming view. Off unless you turn it on. webOS 26 always has them |
+| **FPS and Hz in games** | the large numbers in the gaming view, shown with VRR. On unless you turn it off: the Hz then stand next to the resolution. On webOS 5 to 25 it appears with *Signal and FPS* turned on |
 | **Brightness step** | how far each press moves OLED brightness: 1, 2, 5 or 10 |
 | **Language** | the TV's own by default, or English, German, Greek, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |

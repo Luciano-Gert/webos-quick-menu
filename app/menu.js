@@ -97,7 +97,7 @@
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { ambient: 'off', pointer: 'on', signal: 'off', startOn: 'onInput', lookUpdates: 'on', quickStart: '', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
+  var own = { ambient: 'off', pointer: 'on', signal: 'off', counters: 'on', startOn: 'onInput', lookUpdates: 'on', quickStart: '', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
   Object.assign(own, TV.recollect('quickMenu'));
   // Arranged on the web page since. It is written next to the names and logos, so there is nothing more to load.
@@ -157,7 +157,7 @@
   // What is kept is always the look for everything: which input was on last does not matter.
   function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), lookUpdates: Object.assign(choice(['on', 'off']), { visible: TV.updates() }), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), lookUpdates: Object.assign(choice(['on', 'off']), { visible: TV.updates() }), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), counters: choice(['on', 'off']), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   // busy: a 4K game above 60 Hz, which leaves the TV little time for the menu
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
@@ -168,6 +168,7 @@
     root.setProperty('--line', grey([74, 71, 68])); root.setProperty('--logo', k);
     desc.menu.themeStyle.values = is.styles; desc.menu.themeColor.values = is.colors;
     desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1 && own.lookMode !== 'match';
+    desc.menu.counters.visible = !TV.older || own.signal === 'on';   // without the signal there is nothing to count
     desc.menu.transparency.visible = is.clear; desc.menu.attached.visible = is.edge;
     ['blur', 'bend'].forEach(function (k) { desc.menu[k].visible = is.live.indexOf(k) >= 0; });
     document.documentElement.classList.toggle('still', own.pointer === 'off'); TV.pointer(own.pointer !== 'off');
@@ -175,14 +176,14 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates'], visited = false;
+  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');
     visited = false;
     pages.forEach(function (p, i) {
       var here = false;
-      p.rows.filter(function (r) { return news(r.spec); }).forEach(function (r) {
+      p.rows.filter(function (r) { return news(r.spec) && (desc.menu[r.spec.k] || {}).visible !== false; }).forEach(function (r) {
         var is = TV.updates() && told.indexOf(r.spec.act || r.spec.k) < 0;
         r.el.classList.toggle('fresh', is); here = here || is;
       });
@@ -547,7 +548,7 @@
   // Which of the views it is: with the readout or without, and the inputs large or, when room is needed, in one line.
   var drawn = '', ready = false;   // ready: open, arrived and up to date
   function drawView() {
-    var game = gaming(), read = !!(game && vrr() && !blind), extra = placed.filter(function (r) { return !r.el.hidden && QUICK.game.indexOf(r.el.ref) < 0; }).length;
+    var game = gaming(), read = !!(game && own.counters === 'on' && vrr() && !blind), extra = placed.filter(function (r) { return !r.el.hidden && QUICK.game.indexOf(r.el.ref) < 0; }).length;
     var compact = read || (game && extra > 0), view = [game, read, compact, blind].join();
     // Another view while the menu is open comes up softly instead of jumping. Only opacity moves: one layer, no redrawing.
     if (view !== drawn && drawn && ready) main.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
