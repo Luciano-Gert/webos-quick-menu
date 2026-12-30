@@ -1143,7 +1143,7 @@
         if (g.c === 'time') drawSleep();
         if (mine === session) g.keys.forEach(function (k) { known[g.c + '.' + k] = mine; });
         if (g.c === 'picture' && !g.app) {
-          ctx.input = dim.input || '';
+          if (dim.input || g.keys.indexOf('pictureMode') >= 0) ctx.input = dim.input || '';   // nor does it for what all inputs share
           if (dim.dynamicRange) setRange(dim.dynamicRange);   // only some keys come with it
           if (vals.picture.pictureMode) ctx.pictureMode = vals.picture.pictureMode;
         }

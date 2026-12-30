@@ -20,6 +20,7 @@
       r.settings = {}; p.keys.forEach(function (k) { if (c && c[k]) r.settings[k] = c[k].v; });
       r.dimension = { input: /hdmi/.test(demo.fg) ? demo.fg.split('.').pop() : 'default', dynamicRange: demo.range };
       if (p.category === 'other') r.dimension = { gameInput: r.dimension.input };
+      else if (p.keys.every(function (k) { return /^(screenShift|logoLuminanceAdjust)$/.test(k); })) r.dimension = {};   // the same for every input: then the TV names none
     } else if (method === 'getSystemSettingDesc') {
       r.results = p.keys.filter(function (k) { return c && c[k]; }).map(function (k) {
         var e = c[k];
