@@ -64,7 +64,7 @@ const VALUES={
   screenSaverTimer: '3 10 20 30'
 };
 VALUES.pictureMode+=' hdrExternal hdrEffect dolbyHdrDarkAmazon wallScreen hdrBrightPJT'; VALUES.soundMode+=' pagode sertaWego brazilianPunk precision';
-// The TV lists these too, but no TV with them is known, nor a name of LG's
+// Every TV lists these too, but LG's menu has no place for them on any, nor a name: they are never offered, see test/outputs.mjs
 const NAMELESS=['tv_speakerbar','builtin_soundbar','bt_audio','tv_speakerbar_headphone','tv_speaker_optical_arc'];
 const b=await browser();
 for(const [n,mine,want] of [['this model does not have it',['picture.screenShift'],true],['the others do',[],false]]){ const p=await tv(b); await p.addInitScript(a=>{localStorage.quickMenu='{"language":"en"}';window.MENU_TV={absent:a}; let D;Object.defineProperty(window,'DEMO',{configurable:true,get:()=>D,set:v=>{D=v;v.settings.picture.screenShift={v:'on',a:['on','off']}}})},mine); await load(p,300); await p.evaluate(()=>{Menu.close();Menu.open('full')}); await p.waitForTimeout(500); await p.locator('#rail .tab').nth(await p.evaluate(()=>PAGES.findIndex(x=>x.id==='tv'))).click(); await p.waitForTimeout(400);

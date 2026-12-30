@@ -5,7 +5,8 @@
 'use strict';
 var fs = require('fs'), run = require('child_process').execFile;
 var CONFIG = ['tv.hw.turnkeyVersion', 'tv.hw.panelResolution', 'tv.model.toolType', 'tv.model.languageCountrySel', 'tv.model.digitalEye', 'tv.model.supportIsf',
-  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode', 'tv.model.supportOledTconOrbit', 'tv.model.logoLight'];
+  'tv.model.supportSoccerMode', 'tv.model.supportFootballMode', 'tv.model.aiSoundType', 'tv.conti.supportEnhancedMode', 'tv.conti.supportDynamicMode', 'tv.model.supportOledTconOrbit', 'tv.model.logoLight',
+  'tv.model.supportHeadPhone', 'tv.model.supportAudioLineOut', 'tv.model.supportOpticalJack', 'tv.model.supportWiSA', 'system.supportBluetoothFeatures'];
 var ECO = ['AUS', 'NZL', 'SGP', 'THA', 'VNM', 'PHL', 'MYS', 'IND', 'USA', 'CAN', 'MEX'], ECO_GROUPS = ['PH', 'EU', 'CS', 'CCS'], CRICKET = ['IND', 'AUS', 'NZL', 'LKA'];
 
 // code: LG's settings app of this TV. An older one that does not rename a mode yet is followed in that too.
@@ -39,15 +40,36 @@ exports.absent = function (code, config, profiles) {
   return out;
 };
 
+// Sound outputs the TV names although this model has no such socket or wireless link. LG's menu asks the same. What the TV does not
+// say no to stays: a socket that is there must never be missing from the list.
+exports.outputs = function (code, config, profiles) {
+  var out = [], p = profiles || {}, radio = config['system.supportBluetoothFeatures'];
+  function no(x) { return x === false || /^(false|off|none)$/i.test(x); }
+  function without(test, names) { if (test) out.push.apply(out, names); }
+  if (!/supportHeadPhone/.test(code)) return out;
+  var ear = no(config['tv.model.supportHeadPhone']);
+  without(ear, ['headphone', 'tv_speaker_headphone']);
+  without(ear || no(config['tv.model.supportAudioLineOut']), ['lineout']);
+  without(no(config['tv.model.supportOpticalJack']), ['external_optical', 'tv_external_speaker']);
+  without(no(config['tv.model.supportWiSA']), ['wisa_speaker']);
+  without(Array.isArray(radio) && radio.indexOf('btsound') < 0, ['bt_soundbar']);
+  without(Array.isArray(radio) && radio.indexOf('bluetoothPlusTvSpeaker') < 0, ['tv_speaker_bluetooth']);
+  without(no((p.arc || {}).support), ['external_arc', 'tv_speaker_external_arc']);
+  without(no((p.audioRenderer || {}).enableUsbSoundOutput), ['usb_speaker']);
+  without(no((p.wowplay || {}).supportWowCast), ['wow_cast', 'tv_speaker_wow_cast']);
+  without(no((p.wowplay || {}).supportDolbyAtmosFlexConnect), ['flex_connector']);
+  return out;
+};
+
 function ask(address, params, then) {
   run('luna-send', ['-n', '1', '-w', '3000', 'luna://com.webos.service.' + address, JSON.stringify(params)], { timeout: 5000 }, function (e, out) { var r = {}; try { r = JSON.parse(out) || {}; } catch (x) {} then(r); });
 }
 exports.read = function (then) {
   var code = '', got = {}, left = 4;
   try { code = fs.readFileSync(process.env.LG_SETTINGS || '/usr/palm/applications/com.palm.app.settings/main.js', 'utf8'); } catch (e) { /* older TVs have another one */ }
-  function part(name) { return function (r) { got[name] = r; if (--left) return; var c = got.config.configs || {}, p = got.profiles.profiles || {}; then(exports.names(code, c, p, (got.country.settings || {}).country, (((got.film.results || [])[0] || {}).ui || {}).visible === true), exports.absent(code, c, p)); }; }
+  function part(name) { return function (r) { got[name] = r; if (--left) return; var c = got.config.configs || {}, p = got.profiles.profiles || {}; then(exports.names(code, c, p, (got.country.settings || {}).country, (((got.film.results || [])[0] || {}).ui || {}).visible === true), exports.absent(code, c, p), exports.outputs(code, c, p)); }; }
   ask('config/getConfigs', { configNames: CONFIG }, part('config'));
-  ask('systemprofile/getProfiles', { names: ['smartSound', 'aiSound', 'advancedSettings', 'lifeStyle', 'rollingScreen'] }, part('profiles'));
+  ask('systemprofile/getProfiles', { names: ['smartSound', 'aiSound', 'advancedSettings', 'lifeStyle', 'rollingScreen', 'arc', 'audioRenderer', 'wowplay'] }, part('profiles'));
   ask('settings/getSystemSettings', { category: 'option', keys: ['country'] }, part('country'));
   ask('settings/getSystemSettingDesc', { category: 'picture', keys: ['filmMakerMode'] }, part('film'));
 };

@@ -84,8 +84,8 @@ try {
 } catch (e) { why = e.code === 'ENOENT' ? 'this TV does not have the font they are in' : e.message; }
 // Who has the design for Glasshouse's home from version 1.5.2 or before is told once that it is no longer updated
 try { if (fs.readFileSync((process.env.GLASSHOUSE || '/var/lib/tvweb') + '/assets/home.html', 'utf8').indexOf('WEBOS-QUICK-MENU') >= 0) out.oldHome = true; } catch (e) { /* no Glasshouse */ }
-require('./lg-names.js').read(function (names, absent) {
-  out.names = names; out.absent = absent;
+require('./lg-names.js').read(function (names, absent, outputs) {
+  out.names = names; out.absent = absent; out.noOutputs = outputs;
   if (names.pictureMode.expert1) out.modeLogos = {};   // not an ISF mode on this TV
   fs.writeFileSync(path.join(MINE, 'tv.js'), 'window.MENU_TV = ' + JSON.stringify(out) + ';\n');
   console.log('logos from the TV: ' + (done.join(', ') || 'none, words are shown instead') + (why && ' (' + why + ')'));

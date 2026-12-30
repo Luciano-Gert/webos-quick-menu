@@ -272,6 +272,7 @@
     row.word = function (v) { return spec.c === 'ambient' ? strip.word(spec.k, v) : spec.k === 'lookFor' && v !== 'all' ? nameOf(v) : valueName(real().name || spec.k, v); };
     row.values = function () {
       var v = d.values.slice(), now = row.value();
+      if (spec.k === 'soundOutput') return TV.outputs(v, now);
       // The time that is left on a timer stands between the ones to choose from
       if (spec.k === 'sleepTimer' && Number(now) && v.indexOf(now) < 0) v.splice(v.filter(function (x) { return !(Number(x) > now); }).length, 0, now);
       return v;
@@ -1066,21 +1067,33 @@
     return e;
   }
   function openList(row) {
-    var box = openView(row, row.label()), on = null;
-    row.values().forEach(function (x) {
-      var e = el('item option', '<span class="name"></span>' + ICON.check);
-      e.val = x;
-      text(e.firstChild, row.word(x));
-      if (mark(row.spec.k, x)) e.insertAdjacentHTML('afterbegin', mark(row.spec.k, x));
-      if (x === row.value()) on = e;
-      // The list stays open, so modes can be compared against the picture behind it.
-      e.press = function () { if (x === row.value()) closeList(); else row.write(x); };
-      box.appendChild(e);
-    });
+    openView(row, row.label()); list.fill = fill;
+    var shown = '', all = {};
     drawList();
-    setFocus(on || box.firstChild);
+    setFocus(all[row.value()] || list.box.firstChild);
+    // Again while it is open: which sound outputs there are depends on the one in use
+    function fill() {
+      var now = row.values(), at = focus && focus.val;
+      if (shown === (shown = JSON.stringify(now))) return;
+      var inside = focus && focus.parentNode === list.box; all = {};
+      list.box.innerHTML = '';
+      now.forEach(function (x) {
+        var e = all[x] = el('item option', '<span class="name"></span>' + ICON.check);
+        e.val = x;
+        text(e.firstChild, row.word(x));
+        if (mark(row.spec.k, x)) e.insertAdjacentHTML('afterbegin', mark(row.spec.k, x));
+        // The list stays open, so modes can be compared against the picture behind it.
+        e.press = function () { if (x === row.value()) closeList(); else row.write(x); };
+        list.box.appendChild(e);
+      });
+      if (inside) setFocus(all[at] || all[row.value()] || list.box.firstChild);
+    }
   }
-  function drawList() { if (list) [].forEach.call(list.box.children, function (e) { if (e.val !== undefined) e.classList.toggle('on', e.val === list.row.value()); }); }
+  function drawList() {
+    if (!list) return;
+    if (list.fill) list.fill();
+    [].forEach.call(list.box.children, function (e) { if (e.val !== undefined) e.classList.toggle('on', e.val === list.row.value()); });
+  }
   function leaveList() { if (list.up) list.up(); else closeList(); }   // one step back: out of the list, or to the one before
   function closeList() {
     if (!list) return;

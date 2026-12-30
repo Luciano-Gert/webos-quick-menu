@@ -122,6 +122,30 @@
   }
   // What this model does not have, although the TV answers for it: found at installation by tools/lg-names.js
   var ABSENT = (root.MENU_TV || {}).absent || [];
+  /* The sound outputs to choose from, as in LG's menu. The TV names every one its software knows, on any model. Left out are
+     noOutputs: what this model does not have (tools/lg-names.js), and those LG has no place for on any TV
+     PLUS: an output together with the TV speakers, only while that output is in use, and then next to it
+     linked: the wireless ones that need a device, unless it is connected. A TV that does not say so keeps them.
+     The one in use is always there. */
+  var NOWHERE = ['mobile_phone', 'tv_speakerbar', 'builtin_soundbar', 'bt_audio', 'tv_speakerbar_headphone', 'tv_speaker_optical_arc'].concat((root.MENU_TV || {}).noOutputs || []);
+  var PLUS = { external_optical: 'tv_external_speaker', headphone: 'tv_speaker_headphone', bt_soundbar: 'tv_speaker_bluetooth', external_arc: 'tv_speaker_external_arc', wow_cast: 'tv_speaker_wow_cast' };
+  var linked = { wow_cast: false, wisa_speaker: false };
+  function outputs(all, now) {
+    var bases = Object.keys(PLUS), base = bases.filter(function (k) { return now === k || now === PLUS[k]; })[0], both = PLUS[base];
+    function had(x) { return all.indexOf(x) >= 0 && (x === now || NOWHERE.indexOf(x) < 0); }
+    var out = all.filter(function (x) { return had(x) && (x === now || x === base || linked[x] !== false) && !bases.some(function (k) { return PLUS[k] === x; }); });
+    if (both && had(both)) out.splice(out.indexOf(base) < 0 ? out.length : out.indexOf(base) + 1, 0, both);
+    return out;
+  }
+  // Nobody waits for these answers: they are only about what is in the list
+  function findLinked(all) {
+    function look(name, uri, params, is) {
+      if (all.indexOf(name) < 0 || NOWHERE.indexOf(name) >= 0) return;
+      call('com.webos.service.' + uri, params).then(is, function () { return true; }).then(function (r) { linked[name] = r; });
+    }
+    look('wow_cast', 'wowplay/getLatestConnectionInfo', {}, function (r) { return r.state === 'connected' || (r.device || {}).state === 'connected'; });
+    look('wisa_speaker', 'pdm/getAttachedNonStorageDeviceList', { subscribe: false }, function (r) { return (r.nonStorageDeviceList || []).some(function (d) { return d.deviceType === 'WISADONGLE'; }); });
+  }
   // What the TV accepts for each key right now, and whether it applies to what is on screen.
   function describe(category, keys, app) {
     return ask('getSystemSettingDesc', category, keys, app, 'results').then(function (r) {
@@ -133,6 +157,7 @@
           return x === null || typeof x !== 'object' || (x.visible !== false && x.active !== false);
         }).map(function (x) { return x !== null && typeof x === 'object' ? x.value : x; });
         if (d.key === 'pictureMode') freeMode(o, v);
+        if (d.key === 'soundOutput' && o.values) findLinked(o.values);
         out[d.key] = o;
       });
       return out;
@@ -355,7 +380,7 @@
     // older TVs only have power/reboot
     restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
     real: !!Bridge, older: !!Via, updates: function () { return !!Bridge || !!root.DEMO.version; },   // the page on the web has no version
-    get: get, describe: describe, set: set, setSoon: setSoon,
+    get: get, describe: describe, outputs: outputs, set: set, setSoon: setSoon,
     // Is a change of this on its way? asked: or was it when the TV was asked for it, so that the answer may be from before
     busy: function (category, key, asked) { var q = queue[category + '.' + key]; return !!q && (q.busy || q.done >= asked); },
     saving: function () { return Object.keys(queue).some(function (id) { return queue[id].busy; }); },
