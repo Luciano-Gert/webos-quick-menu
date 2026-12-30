@@ -42,7 +42,7 @@ TEXTS.en = {
     ambientPreset: 'Choose a saved WLED effect or lighting preset.', ambientColor: 'Choose a static color; switches to Manual.',
     pictureMode: 'The starting point for everything below.', brightness: 'Too high turns black grey; too low hides shadow detail.',
     colorTemperature: 'Negative is warmer, positive is cooler.',
-    hdrDynamicToneMapping: 'HGIG leaves it to a calibrated console. On adjusts each scene.', energySaving: 'Dims the screen to save power.',
+    hdrDynamicToneMapping: 'HGIG: the console decides. On: adjusts each scene.', energySaving: 'Dims the screen to save power.',
     filmMakerMode: 'Switches by itself when a film asks for it.', peakBrightness: 'Lets small highlights go brighter than the rest.',
     dynamicContrast: 'Changes contrast scene by scene.', gamma: 'Higher values darken the mid-tones.', colorGamut: 'Auto follows what the device sends.',
     truMotionMode: 'Smooths motion. Off keeps films looking like films.', truMotionJudder: 'Smooths slow pans.', truMotionBlur: 'Clears fast motion.',
