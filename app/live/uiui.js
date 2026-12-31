@@ -12,13 +12,13 @@ Live.looks.uiui = function (live) {
     // The light on an edge, from the top left and a little from the other side
     'float rim(float d,vec2 n){float a=abs(dot(n,vec2(-.548,-.836)));return exp(-(d+1.2)*(d+1.2)*.6)*(.16+.84*a*a);}';
   // A piece, or below the writing what is selected once it stands still (kind: radius, selected)
-  var PIECE = HEAD + GLASS + 'uniform vec4 box;uniform vec2 kind;uniform float bright,clear;' +   // clear: from 0, the plain tint of the stylesheet, to 1, all glass
+  var PIECE = HEAD + GLASS + 'uniform vec4 box;uniform vec2 kind;uniform float bright;' +
     'void main(){vec2 p=vec2(u.x*752.,(1.-u.y)*1080.);float d=sd(p,box,kind.x),a=smoothstep(.8,-.8,d),s=1.-smoothstep(0.,24.,sd(p-vec2(0.,3.),box,kind.x));' +
     'float dark=d>-1.?mix(.08,.07,light)*s*s*(1.-smoothstep(12.,24.,d)):0.;if(d>1.){gl_FragColor=vec4(0.,0.,0.,dark);return;}' +
     'vec2 n=nor(p,box,kind.x);if(kind.y>.5){float f=mix(.1,.62,light),i=rim(d,n)*mix(.7,.6,light),k=min(1.,f+i)*a;gl_FragColor=vec4(vec3(k*bright),k+dark*(1.-k));return;}' +
     'float m=min(box.z,box.w),t=clamp(1.+d/min(m*.25,20.),0.,1.),e=1.-sqrt(1.-t*t);vec2 q=uv(p-n*min(m*.5,60.)*e);' +
     'vec3 g=face(mix(texture2D(soft,q).rgb,texture2D(sharp,q).rgb,e*.45))+rim(d,n)*mix(.4,.5,light)+smoothstep(-10.,0.,d)*.045;' +
-    'float see=mix(.66,.652,light);vec3 tint=vec3(mix(.04,.652,light)+rim(d,n)*mix(.4,.5,light));gl_FragColor=vec4(mix(tint,clamp(g,0.,1.),clear)*bright*a,a*mix(see,1.,clear)+dark*(1.-a));}';
+    'gl_FragColor=vec4(clamp(g,0.,1.)*bright*a,a+dark*(1.-a));}';
   // The lens on its way, above the menu: it bends the video, the pieces and the writing below it, and its edge parts the colours.
   // Or it is the thumb of a slider (rail, how: how far, a slider that starts in the middle, a switch).
   var LENS = HEAD + GLASS + 'uniform sampler2D ink;uniform vec4 here,strip,lens,rail,pane[6];uniform float round[6],bright;uniform vec2 shape;uniform vec3 how;' +
@@ -176,17 +176,13 @@ Live.looks.uiui = function (live) {
     if (hold.up.to === 0 && hold.up.x < .04 && Math.abs(hold.x.to - hold.x.x) < .004) release();
   }
 
-  // The first picture comes a little after the menu. From the tint it has until then the glass clears up, so nothing jumps
-  var skipped = 0, cameAt = 0, seenOpening = null, CLEAR = 160;
+  var skipped = 0;
   function draw(now) {
-    if (seenOpening !== live.shown().from) { seenOpening = live.shown().from; cameAt = now; }
-    var clear = Math.min(1, (now - cameAt) / CLEAR);
-    if (clear < 1) paint();
     if (gliding) glide(now); else if (hold) slideOn(now);
     if (gliding || hold) paint();
     var o = P.canvas.getBoundingClientRect(), panes = live.panes(o);
     P.look(.5);
-    var a = start(P); P.gl.uniform1f(a.clear, clear * (2 - clear));
+    var a = start(P);
     function one(p, selected) { P.gl.uniform4f(a.box, p[0], p[1], p[2], p[3]); P.gl.uniform2f(a.kind, p[4], selected); P.box(p[0], p[1], p[2], p[3], 24); }
     panes.forEach(function (p) { one(p, 0); });
     if (drop && !gliding) one([drop.x.x, drop.y.x, drop.w.x, drop.h.x, drop.r.x], 1);
