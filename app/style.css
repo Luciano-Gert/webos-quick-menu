@@ -229,7 +229,8 @@ canvas.code{display:block;margin:24px 24px 16px;border-radius:20px}
 
 /* Shrunk to the one row being adjusted */
 .solo{background:transparent!important;border-color:transparent!important}
-#live{position:absolute;left:-24px;top:-24px;width:752px;height:1080px}   /* only there with a style that copies the video */
+#live{position:absolute;left:-24px;top:-24px;width:752px;height:1080px;visibility:hidden}   /* only there with a style that copies the video */
+.lit #live{visibility:visible}   /* not before it is drawn: what is on it until then is from the last opening */
 .at-right #live{left:auto;right:-24px}
 .solo #rail,.solo .head,.solo #help,.solo .row{visibility:hidden}
 .solo .row.focus{visibility:visible;background:#000}

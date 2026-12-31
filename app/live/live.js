@@ -8,7 +8,6 @@
      draw(now)        one picture of the menu
      aim              what is selected may be another one, or somewhere else
      rest             nothing is drawn any more: let go of what was moving
-     patience         optional: how long the menu may wait for the first picture
      slid             optional: the value of the selected slider or switch has changed */
 (function (root) {
   var $ = function (q) { return document.querySelector(q); }, stage = $('#stage');
@@ -125,8 +124,10 @@
   var waiting = 0;
   function paint() { if (!waiting) waiting = requestAnimationFrame(draw); }
   function draw(now) { waiting = 0; if (!look) return; if (look.ok() && lit) look.draw(now); else look.rest(); }
-  function light() { if (!lit) { lit = true; stage.classList.add('lit'); look.aim(); } }
-  function dim() { lit = false; if (look) look.rest(); stage.classList.remove('lit'); }
+  function light() { if (!lit) { lit = true; soon(false); stage.classList.add('lit'); look.aim(); } }
+  // The menu is there some moments before the first picture is: "soon". A stylesheet can have it look as it will then
+  function soon(is) { stage.classList.toggle('soon', is); }
+  function dim() { soon(false); lit = false; if (look) look.rest(); stage.classList.remove('lit'); }
 
   function drop() { dim(); if (look) look.end(); look = null; }
   var TOOLS = { WIDE: WIDE, HIGH: HIGH, HEAD: HEAD, EDGE: EDGE, stage: stage, Surface: Surface, spot: spot, panes: panes, paint: paint, own: function () { return own; }, lit: function () { return lit; }, shown: function () { return shown; } };
@@ -135,7 +136,7 @@
   var PACE = 16;   // ms from one picture to the next, 60 a second. The next is asked for once the last has come, so a slower TV gets fewer
   // A 4K game above 60 Hz leaves the TV little of its memory's time. More than it can show there only makes it uneven.
   function pace() { return below().busy ? 25 : PACE; }
-  var eye = null, askedAt = 0, tried = 0, flat = 0, asked = false, ready = false, looked = false, seenUi = null, arrived = null;
+  var eye = null, askedAt = 0, tried = 0, flat = 0, asked = false, ready = false, looked = false, seenUi = null;
   function ask(what) { return !!eye && eye.ask(right() ? what.toUpperCase() : what); }
   function connect() {
     if (eye || Date.now() - tried < 3000) return;
@@ -146,12 +147,6 @@
   function show() { light(); paint(); }
   // One colour all over is no picture: nothing plays there, or the TV keeps it to itself.
   function plain(d) { for (var i = 97, a = d[i]; i < d.length; i += 487) if (Math.abs(d[i] - a) > 2) return false; return true; }
-  // The menu comes in with its glass finished, if that takes no longer than the theme wants to wait (ms). Once it is coming in the TV is busy, and
-  // the picture would be shown some moments after it.
-  function first() {
-    var ms = asked && look.patience;
-    return !ms ? Promise.resolve() : new Promise(function (ok) { var t = setTimeout(done, ms); function done() { clearTimeout(t); arrived = null; ok(); } arrived = done; });
-  }
   function take(buffer) {
     var h = new DataView(buffer), kind = h.getUint8(0), w = h.getUint16(4, true), t = h.getUint16(6, true);
     if (seenUi) {   // asked for before the first picture of the video, so it is the first answer
@@ -165,7 +160,6 @@
     haveVideo = !none || (had && flat < 12);   // a cut to black in a film is over sooner
     if (had && !haveVideo) shown = { from: opening, v: null, u: haveUi ? shown.u : null };
     if (!haveVideo && !haveUi) dim(); else if (!none || had !== haveVideo || !lit) show();
-    if (arrived) arrived();
     if (ready) setTimeout(next, haveVideo ? Math.max(0, pace() - (Date.now() - askedAt)) : 400);   // no video: look now and then
   }
   // The interface as it is, a home screen for example. The menu must not be on it yet.
@@ -217,7 +211,7 @@
       dim();
       if (!look || !look.ok()) return Promise.resolve();
       connect();
-      if (below().video) { next(); return first(); }
+      if (below().video) { next(); soon(asked); return Promise.resolve(); }
       return lookAtUi().then(next);
     },
     // It stands still: from now on there is time for one picture after the other
