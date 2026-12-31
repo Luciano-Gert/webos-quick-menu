@@ -3,7 +3,7 @@
 # styles that need it. It prints its port, serves the one page that knows the token, and ends when that page goes away.
 # Asked with one letter each time, so pictures never pile up: v the video now, u the interface as it is, s stop. V and U:
 # the same of the right half of the screen, for a menu that stands there.
-import base64, hashlib, os, select, socket, struct, sys, time
+import base64, fcntl, hashlib, os, select, signal, socket, struct, sys, time
 from ctypes import CDLL, POINTER, Structure, byref, c_int16, c_int32, c_uint16, c_uint32, c_void_p, create_string_buffer, string_at
 
 W, H, PART = 480, 270, 240   # only the half the menu is on is sent
@@ -20,11 +20,21 @@ def part(data, stride, rows, width, start):
     return b''.join([data[i * stride + start:i * stride + start + width] for i in range(rows)])
 
 
+def timed(f, *args):
+    """LG's libraries can wait for ever. Then the system ends this helper, the menu notices and starts another one."""
+    signal.setitimer(signal.ITIMER_REAL, 2)
+    try: return f(*args)
+    finally: signal.setitimer(signal.ITIMER_REAL, 0)
+
+
 class Video:
-    """What the TV shows, after its scaler."""
+    """What the TV shows, after its scaler. One at a time: started while the one of another helper ends, as after a quick change
+    of the look, the library hangs. So whoever has a capture holds this file."""
     lib = None
 
     def __init__(self):
+        self.mine = open(__file__)
+        fcntl.flock(self.mine, fcntl.LOCK_EX)
         if not Video.lib:
             Video.lib = CDLL('libvtcapture.so.1')
             Video.lib.vtCapture_create.restype = c_void_p
@@ -45,6 +55,7 @@ class Video:
     def end(self):
         for step in ('stop', 'postprocess', 'finalize'): getattr(Video.lib, 'vtCapture_' + step)(self.driver, self.client)
         Video.lib.vtCapture_release(self.driver)
+        self.mine.close()
 
 
 def screen(start):
@@ -112,18 +123,18 @@ def serve(door, token):
     try:
         while True:
             # A hidden page is frozen and asks for nothing: then nothing is captured either.
-            if video and not select.select([c], [], [], 1.5)[0]: video.end(); video = None
+            if video and not select.select([c], [], [], 1.5)[0]: timed(video.end); video = None
             want = heard(c)
             start = PART if want.isupper() else 0
             want = want.lower()
             if want == 'v':
-                video = video or Video()
-                tell(c, VIDEO, video.next(start))
+                video = video or timed(Video)
+                tell(c, VIDEO, timed(video.next, start))
             elif want == 'u':
-                tell(c, SCREEN, screen(start))
-            elif want == 's' and video: video.end(); video = None
+                tell(c, SCREEN, timed(screen, start))
+            elif want == 's' and video: timed(video.end); video = None
     finally:
-        if video: video.end()
+        if video: timed(video.end)
 
 
 if __name__ == '__main__':

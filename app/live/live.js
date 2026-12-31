@@ -134,14 +134,16 @@
 
   /* ---- the pictures ---- */
   var PACE = 16;   // ms from one picture to the next, 60 a second. The next is asked for once the last has come, so a slower TV gets fewer
-  // A 4K game above 60 Hz leaves the TV little of its memory's time. More than it can show there only makes it uneven.
-  function pace() { return below().busy ? 25 : PACE; }
   var eye = null, askedAt = 0, tried = 0, flat = 0, asked = false, ready = false, looked = false, seenUi = null;
   function ask(what) { return !!eye && eye.ask(right() ? what.toUpperCase() : what); }
   function connect() {
     if (eye || Date.now() - tried < 3000) return;
     tried = Date.now();
-    eye = TV.pictures(take, begin, function () { eye = null; asked = false; dim(); if (seenUi) seenUi(); });
+    var worked = false;
+    eye = TV.pictures(take, function () { worked = true; begin(); }, function () {
+      eye = null; asked = false; dim(); if (seenUi) seenUi();
+      if (worked) setTimeout(function () { if (awake && own) connect(); }, Math.max(0, 3000 - (Date.now() - tried)));   // the helper is gone: another one, or the glass would stand still
+    });
   }
   function next() {
     if (!awake || !own || asked) return;
@@ -163,7 +165,7 @@
     haveVideo = !none || (had && flat < 12);   // a cut to black in a film is over sooner
     if (had && !haveVideo) shown = { from: opening, v: null, u: haveUi ? shown.u : null };
     if (!haveVideo && !haveUi) dim(); else if (!none || had !== haveVideo || !lit) show();
-    if (ready) setTimeout(next, haveVideo ? Math.max(0, pace() - (Date.now() - askedAt)) : 400);   // no video: look now and then
+    if (ready) setTimeout(next, haveVideo ? Math.max(0, PACE - (Date.now() - askedAt)) : 400);   // no video: look now and then
   }
   // The interface as it is, a home screen for example. The menu must not be on it yet.
   function lookAtUi() {

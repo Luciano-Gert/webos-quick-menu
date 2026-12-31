@@ -161,10 +161,16 @@
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   // busy: a 4K game above 60 Hz, which leaves the TV little time for the menu
   Themes.below = function () { return { video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
+  // Too much is on for a theme that draws the video again: a game, or 4K above 60 Hz. The number of pictures goes up and down with VRR:
+  // once it was too much, it is so until the menu closes, or the look would change back and forth
+  var strained = '', dressedFor, worn = 'black';   // worn: the theme it shows, there not always the one that is chosen
+  function heavy() { if (live && Themes.below().busy) strained = ctx.app; else if (!opened) strained = ''; return gaming() || !!strained && strained === ctx.app; }
   function applyOwn() {
-    var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own, tone()), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
+    dressedFor = heavy();
+    var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own, tone(), dressedFor), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
     function grey(c, dark) { return 'rgb(' + c.map(function (x) { return Math.round(dark ? x : x * k); }).join(',') + ')'; }
     ['--fg', '--dim', '--faint'].forEach(function (n, i) { root.setProperty(n, grey(ink[i], is.light)); });
+    worn = is.worn;
     root.setProperty('--line', grey([74, 71, 68])); root.setProperty('--logo', k);
     desc.menu.themeStyle.values = is.styles; desc.menu.themeColor.values = is.colors;
     desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1 && own.lookMode !== 'match';
@@ -1131,6 +1137,7 @@
   var fonts = 0;
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { fonts++; if (ready) updateAll(); });
   function updateAll() {
+    if (heavy() !== dressedFor) applyOwn();
     if (scene() !== placedIn) drawRows();
     visibleRows().forEach(function (r) { r.update(); });   // the others are drawn when they come on screen
     // A big row keeps other distances to a row above it than to the inputs or another big one
@@ -1607,7 +1614,7 @@
   // The page is frozen as soon as it is hidden, so what has to be done on the way out is done before that.
   function close(action, delay) {
     if (!opened) return;
-    Measure.end({ theme: own.theme, game: gaming() });
+    Measure.end({ theme: worn, game: gaming() });
     opened = ready = false; waiting = [];
     endLive(); clearInterval(ticking); clearTimeout(counting);
     document.body.classList.remove('open'); Themes.close();

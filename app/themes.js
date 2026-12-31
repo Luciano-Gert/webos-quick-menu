@@ -85,13 +85,15 @@
   }
   root.Themes = {
     list: LIST,
-    /* tone: a color for now, in place of the chosen one. own: the menu's settings. Puts a choice this theme does not have back to its usual one, and tells what there is to choose. */
-    apply: function (own, tone) {
+    /* tone: a color for now, in place of the chosen one. heavy: a game is on, or 4K above 60 Hz. There the styles that draw the video again
+       are not worn, but Black: the TV has no time left for them. What is chosen stays chosen. own: the menu's settings. Puts a choice this theme does not have back to its usual one, and tells what there is to choose. */
+    apply: function (own, tone, heavy) {
       var t = find(own.theme), clear, x, names;
       own.theme = t.id; back(own, t);
       if (t.styles && !has(t.styles, own.themeStyle)) own.themeStyle = t.styles[0];
       if (t.colors && !has(t.colors, own.themeColor)) own.themeColor = t.colors[0];
       tune(own, t); x = 1 - own.transparency / 100;
+      var chosen = t; if (heavy && t.live && t.live[own.themeStyle]) t = LIST[0];
       clear = has(t.clear, own.themeStyle);
       var color = has(t.colors, tone) ? tone : own.themeColor;
       var edge = !(t.styles && has(t.edgeless, own.themeStyle)), light = !!t.styles && has(t.light, own.themeStyle);
@@ -103,7 +105,7 @@
       if (s.wait) s.wait.then(function () { if (mine === turn) wear(); }); else wear();   // chosen again meanwhile: the last one counts
       // How solid the panel is, from 1 to 0. Never below 0.4: the writing has to stay readable.
       html.style.setProperty('--solid', String(Math.round((.4 + .6 * x) * 100) / 100));
-      return { live: how || [], styles: t.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
+      return { worn: t.id, live: how || [], styles: chosen.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
     },
     // Does this style, or the one the theme would have, ask more of the TV?
     slow: function (own, id, style) {
