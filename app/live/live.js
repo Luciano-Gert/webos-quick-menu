@@ -8,6 +8,7 @@
      draw(now)        one picture of the menu
      aim              what is selected may be another one, or somewhere else
      rest             nothing is drawn any more: let go of what was moving
+     moving           optional: something moves, and over a game that leaves the TV no time the next picture of the video waits for it
      slid             optional: the value of the selected slider or switch has changed */
 (function (root) {
   var $ = function (q) { return document.querySelector(q); }, stage = $('#stage');
@@ -130,7 +131,7 @@
   function dim() { soon(false); lit = false; if (look) look.rest(); stage.classList.remove('lit'); }
 
   function drop() { dim(); if (look) look.end(); look = null; }
-  var TOOLS = { WIDE: WIDE, HIGH: HIGH, HEAD: HEAD, EDGE: EDGE, stage: stage, Surface: Surface, spot: spot, panes: panes, paint: paint, own: function () { return own; }, lit: function () { return lit; }, shown: function () { return shown; } };
+  var TOOLS = { WIDE: WIDE, HIGH: HIGH, HEAD: HEAD, EDGE: EDGE, stage: stage, Surface: Surface, spot: spot, panes: panes, paint: paint, own: function () { return own; }, busy: function () { return below().busy; }, lit: function () { return lit; }, shown: function () { return shown; } };
 
   /* ---- the pictures ---- */
   var PACE = 16;   // ms from one picture to the next, 60 a second. The next is asked for once the last has come, so a slower TV gets fewer
@@ -143,7 +144,12 @@
     tried = Date.now();
     eye = TV.pictures(take, begin, function () { eye = null; asked = false; dim(); if (seenUi) seenUi(); });
   }
-  function next() { if (awake && own && !asked) { asked = ask('v'); askedAt = Date.now(); } }
+  var later = 0;
+  function next() {
+    if (!awake || !own || asked || later) return;
+    if (below().busy && look && look.moving && look.moving()) { later = setTimeout(function () { later = 0; next(); }, 50); return; }
+    asked = ask('v'); askedAt = Date.now();
+  }
   function show() { light(); paint(); }
   // One colour all over is no picture: nothing plays there, or the TV keeps it to itself.
   function plain(d) { for (var i = 97, a = d[i]; i < d.length; i += 487) if (Math.abs(d[i] - a) > 2) return false; return true; }
@@ -207,11 +213,15 @@
     },
     slid: function (e) { if (look && look.slid) look.slid(e); },
     open: function () {
-      awake = true; ready = looked = haveVideo = haveUi = false; flat = 0; shown = { from: ++opening };
-      dim();
+      // It comes in as glass from the first moment: the TV needs up to 0.3 s for a picture, and until then the last one of before, soft as it is,
+      // does very well. Only if there is one, and it was of a video too
+      var last = lit && haveVideo && !haveUi && below().video && look && look.ok();
+      awake = true; ready = looked = haveUi = false; haveVideo = !!last; flat = last ? 12 : 0;   // 12: if the first one is none, the last one goes at once
+      if (last) { shown.from = ++opening; look.rest(); look.aim(); paint(); }
+      else { shown = { from: ++opening }; dim(); }
       if (!look || !look.ok()) return Promise.resolve();
       connect();
-      if (below().video) { next(); soon(asked); return Promise.resolve(); }
+      if (below().video) { next(); if (last && !asked) dim(); soon(asked && !last); return Promise.resolve(); }
       return lookAtUi().then(next);
     },
     // It stands still: from now on there is time for one picture after the other

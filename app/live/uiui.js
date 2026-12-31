@@ -40,6 +40,7 @@ Live.looks.uiui = function (live) {
       P = live.Surface('live', WIDE, HIGH, PIECE); L = live.Surface('lens', WIDE, TALL, LENS, function (me) { me.ink = me.texture(); });
       stage.insertBefore(P.canvas, stage.firstChild); stage.appendChild(L.canvas);
     }
+    drawn = '';
     return P.build() && L.build();
   }
   function start(s, list) {
@@ -176,17 +177,22 @@ Live.looks.uiui = function (live) {
     if (hold.up.to === 0 && hold.up.x < .04 && Math.abs(hold.x.to - hold.x.x) < .004) release();
   }
 
-  var skipped = 0;
+  function moving() { return gliding || !!hold; }
+  var skipped = 0, drawn = '';   // drawn: which pieces are on the canvas, and what is selected
   function draw(now) {
     if (gliding) glide(now); else if (hold) slideOn(now);
-    if (gliding || hold) paint();
+    if (moving()) paint();
     var o = P.canvas.getBoundingClientRect(), panes = live.panes(o);
-    P.look(.5);
-    var a = start(P);
-    function one(p, selected) { P.gl.uniform4f(a.box, p[0], p[1], p[2], p[3]); P.gl.uniform2f(a.kind, p[4], selected); P.box(p[0], p[1], p[2], p[3], 24); }
-    panes.forEach(function (p) { one(p, 0); });
-    if (drop && !gliding) one([drop.x.x, drop.y.x, drop.w.x, drop.h.x, drop.r.x], 1);
-    if (gliding || hold) above(o, panes);
+    // The pieces are drawn again for a new picture of the video, or when something about them is another. While only the lens moves they
+    // stay as they are: over a 4K game above 60 Hz the TV has no time to spare, and there even the video waits until the lens has arrived
+    var rests = drop && !gliding ? [drop.x.x, drop.y.x, drop.w.x, drop.h.x, drop.r.x] : null, what = panes.concat([rests]).join();
+    if (!(moving() && live.busy()) && P.look(.5) || what !== drawn) {
+      drawn = what;
+      var a = start(P), one = function (p, selected) { P.gl.uniform4f(a.box, p[0], p[1], p[2], p[3]); P.gl.uniform2f(a.kind, p[4], selected); P.box(p[0], p[1], p[2], p[3], 24); };
+      panes.forEach(function (p) { one(p, 0); });
+      if (rests) one(rests, 1);
+    }
+    if (moving()) above(o, panes);
   }
   function above(o, panes) {
     var box, r, l, rail = [0, 0, 0, 0], how = [0, 0, 0];
@@ -205,7 +211,7 @@ Live.looks.uiui = function (live) {
     var top = Math.round(Math.max(-40, Math.min(HIGH + 40 - TALL, box[1] + box[3] / 2 - TALL / 2))), g = L.gl;
     var near = panes.filter(function (p) { return p[1] < box[1] + box[3] + 60 && p[1] + p[3] > box[1] - 60; }).slice(0, 6), boxes = [], rounds = [];
     for (var i = 0; i < 6; i++) { var n = near[i] || [-999, -999, 1, 1, 0]; boxes.push(n[0], n[1], n[2], n[3]); rounds.push(n[4]); }
-    if (!L.seen || L.seen.from !== live.shown().from || ++skipped % 2 === 0) L.look(.5);   // the video in the moving lens: every second picture is enough
+    if (!L.seen || L.seen.from !== live.shown().from || !live.busy() && ++skipped % 2 === 0) L.look(.5);   // the video in the moving lens: every second picture is enough
     var a = start(L, [[L.p.at.ink, L.ink]]);
     g.uniform4f(a.here, 0, top, WIDE, TALL); g.uniform4f(a.strip, strip.x, strip.y, Math.max(1, strip.w), Math.max(1, strip.h)); g.uniform4f(a.lens, box[0], box[1], box[2], box[3]); g.uniform2f(a.shape, r, l);
     g.uniform4f(a.rail, rail[0], rail[1], rail[2], rail[3]); g.uniform3f(a.how, how[0], how[1], how[2]); g.uniform4fv(a.pane, boxes); g.uniform1fv(a.round, rounds);
@@ -214,7 +220,7 @@ Live.looks.uiui = function (live) {
   }
 
   return {
-    build: build, ok: function () { return !!P && P.ok; }, draw: draw, aim: aim, rest: rest, slid: slid,
+    build: build, ok: function () { return !!P && P.ok; }, draw: draw, aim: aim, rest: rest, slid: slid, moving: moving,
     end: function () { if (P) { P.end(); L.end(); P = L = null; } }
   };
 };
