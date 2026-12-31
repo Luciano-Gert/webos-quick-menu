@@ -161,7 +161,7 @@
     mark('picture', keys, 'pictureSettingModified', 'pictureMode');
     limit('picture', keys, [flag, 'isfMode', 'pictureMode', CARE], function (v, d, all) { return v[flag] === false || locked(v) || cared(all.other); });
   }
-  limit('picture', ['eyeComfortMode', 'filmMakerMode'], [CARE], function (v, d, all) { return cared(all.other); });
+  limit('picture', ['eyeComfortMode', 'filmMakerMode', 'autoCreatorMode'], [CARE], function (v, d, all) { return cared(all.other); });
   // The two buttons there have no value of their own: the TV says about these keys whether they can be used.
   [['copyAll', 'applyToAllInput'], ['resetPicture', 'pictureReset']].forEach(function (b) {
     limit('act', [b[0]], ['picture.' + b[1], 'picture.isfMode', 'picture.pictureMode', CARE], function (v, d, all, descs) {
@@ -215,7 +215,7 @@
       s('other', 'gameAdjustContrast', { name: 'contrast', when: game }), s('other', 'gameBlackLevel', { name: 'brightness', when: game }),
       s('other', 'gameColorDepth', { name: 'color', when: game }), s('other', 'gameSharpness', { name: 'sharpness', when: game }),
       p('colorTemperature'), p('hdrDynamicToneMapping'), s('aspectRatio', 'arcPerApp', { app: true }),
-      p('energySaving'), p('eyeComfortMode'), p('filmMakerMode')] },
+      p('energySaving'), p('eyeComfortMode'), p('filmMakerMode'), p('autoCreatorMode')] },
     { id: 'sound', rows: [
       s('sound', 'soundMode'), s('sound', 'soundOutput'), { act: 'bluetooth' },
       s('sound', 'audioBalance'), s('sound', 'autoVolume'), s('sound', 'supportATMOS'), s('sound', 'volumeControl'),

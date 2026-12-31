@@ -17,7 +17,7 @@ TEXTS.el = {
     screenOff: 'Σβήσιμο οθόνης',
     pictureMode: 'Λειτουργία εικόνας', backlight: 'Φωτειν. OLED', contrast: 'Αντίθεση', brightness: 'Επίπεδο μαύρου', color: 'Βάθος χρώματος', sharpness: 'Ευκρίνεια',
     colorTemperature: 'Θερμ. χρώματος', hdrDynamicToneMapping: 'Αντιστοίχιση τόνων', energySaving: 'Εξοικονόμηση ενέργειας', eyeComfortMode: 'Μείωση μπλε φωτός',
-    filmMakerMode: 'Αυτόματο Filmmaker', peakBrightness: 'Μέγιστη φωτεινότητα', dynamicContrast: 'Δυναμική αντίθεση', expressionEnhancer: 'Βελτίωση έκφρασης',
+    filmMakerMode: 'Αυτόματο Filmmaker', autoCreatorMode: 'Λειτουργία δημιουργού', peakBrightness: 'Μέγιστη φωτεινότητα', dynamicContrast: 'Δυναμική αντίθεση', expressionEnhancer: 'Βελτίωση έκφρασης',
     gamma: 'Γάμμα', gammaLevel: 'Ρύθμιση γάμμα', nearBlackDetail: 'Λεπτομέρεια σκιών', colorGamut: 'Χρωματικό φάσμα', tint: 'Απόχρωση', dynamicColor: 'Δυναμικό χρώμα',
     skinColor: 'Τόνοι δέρματος', grassColor: 'Γρασίδι', skyColor: 'Ουρανός', truMotionJudder: 'Μείωση τρέμουλου', truMotionBlur: 'Μείωση θολώματος',
     realCinema: 'Πραγματικό σινεμά', localDimming: 'Τοπική μείωση φωτισμού', videoRange: 'Εύρος βίντεο', dolbyPrecisionDetail: 'Λεπτομέρεια ακριβείας', superResolution: 'Πολύ υψηλή ανάλυση', noiseReduction: 'Μείωση θορύβου',
@@ -44,7 +44,7 @@ TEXTS.el = {
     pictureMode: 'Η αφετηρία για όλα τα παρακάτω.', brightness: 'Πολύ ψηλά: γκρίζο μαύρο. Πολύ χαμηλά: χαμένες σκιές.',
     colorTemperature: 'Αρνητικό: πιο θερμό. Θετικό: πιο ψυχρό.',
     hdrDynamicToneMapping: 'HGIG: ρυθμίζει η κονσόλα. Ενεργό: κάθε σκηνή χωριστά.', energySaving: 'Χαμηλώνει την οθόνη για λιγότερη κατανάλωση.',
-    filmMakerMode: 'Ενεργοποιείται μόνο του όταν το ζητά η ταινία.', peakBrightness: 'Κάνει τις μικρές λάμψεις πιο φωτεινές.',
+    filmMakerMode: 'Ενεργοποιείται μόνο του όταν το ζητά η ταινία.', autoCreatorMode: 'Αλλάζει σε Δημιουργός όταν το ζητά η ταινία.', peakBrightness: 'Κάνει τις μικρές λάμψεις πιο φωτεινές.',
     dynamicContrast: 'Αλλάζει την αντίθεση σε κάθε σκηνή.', gamma: 'Μεγαλύτερες τιμές σκουραίνουν τους μεσαίους τόνους.', colorGamut: 'Το «Αυτόματο» ακολουθεί τη συσκευή.',
     truMotionMode: 'Κάνει την κίνηση ομαλή. Για ταινίες: ανενεργό.', truMotionJudder: 'Κάνει ομαλές τις αργές κινήσεις.', truMotionBlur: 'Καθαρίζει τη γρήγορη κίνηση.',
     localDimming: 'Χαμηλώνει το φως στα σκοτεινά, για βαθύτερο μαύρο.', videoRange: 'Ό,τι στέλνει η συσκευή. Με λάθος, το μαύρο γκριζάρει.', motionPro: 'Πιο καθαρή κίνηση, αλλά πιο σκούρα, ίσως με τρέμουλο.', dolbyPrecisionDetail: 'Τονίζει τις λεπτές υφές στο Dolby Vision.',
@@ -68,7 +68,7 @@ TEXTS.el = {
   },
   // Where the full name does not fit in the quick menu
   short: { lowLevelAdjustment: 'Ρύθμ. σκοτεινών', filmmakerAmbientLight: 'Φως Filmmaker',
-    autoOff15Min: 'Χωρίς σήμα', expressionEnhancer: 'Έκφραση', colorTemperature: 'Θερμοκρασία', wolwowlOnOff: 'Αφύπνιση', gammaLevel: 'Γάμμα', filmMakerMode: 'Αυτόμ. Filmmaker', qmsVrr: 'Αλλαγή ρυθμού', enableQFT: 'Γρήγορα καρέ', freesync: 'FreeSync', simplinkAutoPowerOn: 'Μαζί',
+    autoOff15Min: 'Χωρίς σήμα', expressionEnhancer: 'Έκφραση', colorTemperature: 'Θερμοκρασία', wolwowlOnOff: 'Αφύπνιση', gammaLevel: 'Γάμμα', filmMakerMode: 'Αυτόμ. Filmmaker', autoCreatorMode: 'Δημιουργός', qmsVrr: 'Αλλαγή ρυθμού', enableQFT: 'Γρήγορα καρέ', freesync: 'FreeSync', simplinkAutoPowerOn: 'Μαζί',
     energySaving: 'Εξοικονόμηση', eyeComfortMode: 'Μπλε φως', soundOutputDigital: 'Ψηφ. έξοδος', tvSetupConfiguration: 'Θέση TV', inputOptimization: 'Καθυστέρηση', enableALLM: 'Αυτόμ. ALLM', darkMode: 'Στο σκοτάδι', peakBrightness: 'Μέγ. φωτειν.', dynamicContrast: 'Δυν. αντίθεση', nearBlackDetail: 'Λεπτ. σκιών',
     colorGamut: 'Φάσμα', superResolution: 'Υψηλή ανάλυση', noiseReduction: 'Θόρυβος', smoothGradation: 'Διαβάθμιση', whiteBalanceMethod: 'Ισορρ. λευκού', screenShift: 'Μετακίνηση', logoLuminanceAdjust: 'Λογότυπα', screenSaverTimer: 'Προφύλαξη', standByLight: 'Φως αναμονής', lgLogoDisplay: 'Λογότυπο LG', pointerSize: 'Δείκτης', gameOptimizationPort: 'Βελτιστοποίηση', ambientMode: 'Φωτισμός', localDimming: 'Τοπ. φωτισμός', dolbyPrecisionDetail: 'Ακρίβεια'
   },

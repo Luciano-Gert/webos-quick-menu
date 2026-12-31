@@ -17,7 +17,7 @@ TEXTS.en = {
      screenOff: 'Screen off',
     pictureMode: 'Picture mode', backlight: 'OLED brightness', contrast: 'Contrast', brightness: 'Black level', color: 'Color depth', sharpness: 'Sharpness',
     colorTemperature: 'Color temperature', hdrDynamicToneMapping: 'Tone mapping', energySaving: 'Energy saving', eyeComfortMode: 'Reduce blue light',
-    filmMakerMode: 'Filmmaker auto start', peakBrightness: 'Peak brightness', dynamicContrast: 'Dynamic contrast', expressionEnhancer: 'Expression enhancer',
+    filmMakerMode: 'Filmmaker auto start', autoCreatorMode: 'Creator Original mode', peakBrightness: 'Peak brightness', dynamicContrast: 'Dynamic contrast', expressionEnhancer: 'Expression enhancer',
     gamma: 'Gamma', gammaLevel: 'Gamma adjustment', nearBlackDetail: 'Near black detail', colorGamut: 'Color gamut', tint: 'Tint', dynamicColor: 'Dynamic color',
     skinColor: 'Skin tones', grassColor: 'Grass', skyColor: 'Sky', truMotionMode: 'TruMotion', truMotionJudder: 'De-judder', truMotionBlur: 'De-blur',
     motionProOLED: 'OLED Motion', realCinema: 'Real Cinema', localDimming: 'Local dimming', videoRange: 'Video range', dolbyPrecisionDetail: 'Precision detail', motionPro: 'Motion Pro', superResolution: 'Super resolution', noiseReduction: 'Noise reduction',
@@ -44,7 +44,7 @@ TEXTS.en = {
     pictureMode: 'The starting point for everything below.', brightness: 'Too high turns black grey; too low hides shadow detail.',
     colorTemperature: 'Negative is warmer, positive is cooler.',
     hdrDynamicToneMapping: 'HGIG: the console decides. On: adjusts each scene.', energySaving: 'Dims the screen to save power.',
-    filmMakerMode: 'Switches by itself when a film asks for it.', peakBrightness: 'Lets small highlights go brighter than the rest.',
+    filmMakerMode: 'Switches by itself when a film asks for it.', autoCreatorMode: 'Switches to Creator when a film or show asks for it.', peakBrightness: 'Lets small highlights go brighter than the rest.',
     dynamicContrast: 'Changes contrast scene by scene.', gamma: 'Higher values darken the mid-tones.', colorGamut: 'Auto follows what the device sends.',
     truMotionMode: 'Smooths motion. Off keeps films looking like films.', truMotionJudder: 'Smooths slow pans.', truMotionBlur: 'Clears fast motion.',
     localDimming: 'Dims the light behind dark parts, for deeper black.', videoRange: 'What your device sends. The wrong one makes black gray.', motionPro: 'Clearer motion, but a dimmer picture that can flicker.', dolbyPrecisionDetail: 'Sharpens fine texture in Dolby Vision.',
@@ -67,7 +67,7 @@ TEXTS.en = {
     openLg: 'Updates, accounts and channels.', look_same: 'One look, whatever is on.', look_match: 'The menu takes the color of the device that is on.', look_each: 'Any input, the home and apps can have their own.', lookAll: 'Everything without a look of its own.', lookOwn: '{n} has a look of its own.', lookNone: '{n}: looks like the others until you change it.', lookReset: 'It looks like everything else again.', theme: 'Black is off on an OLED. Glass lets the picture through.', themeStyle: 'How this theme looks.', slowLook: 'May be slow or lag: it draws the video again, live.', blur: 'How soft the picture behind the menu is.', bend: 'How much the edges bend the picture.', themeColor: 'The color of the whole menu.', transparency: 'How much of the picture shows through the menu.', side: 'The side of the screen the menu comes from.', attached: 'The panel touches the edge of the screen.', menuBrightness: 'How bright the white of this menu is.', startOn: 'What is already selected when the menu opens.', brightnessStep: 'How far each press moves OLED brightness.'
   },
   // Where the full name does not fit in the quick menu
-  short: { lowLevelAdjustment: 'Dark tuning', filmmakerAmbientLight: 'Filmmaker light', autoOff15Min: 'Off if no signal', expressionEnhancer: 'Expression', colorTemperature: 'Color temp.', wolwowlOnOff: 'Wake by phone', gammaLevel: 'Gamma adjust', filmMakerMode: 'Filmmaker auto', qmsVrr: 'Quick switching', enableQFT: 'Fast frames', freesync: 'FreeSync', simplinkAutoPowerOn: 'Power together' },
+  short: { lowLevelAdjustment: 'Dark tuning', filmmakerAmbientLight: 'Filmmaker light', autoOff15Min: 'Off if no signal', expressionEnhancer: 'Expression', colorTemperature: 'Color temp.', wolwowlOnOff: 'Wake by phone', gammaLevel: 'Gamma adjust', filmMakerMode: 'Filmmaker auto', autoCreatorMode: 'Creator auto', qmsVrr: 'Quick switching', enableQFT: 'Fast frames', freesync: 'FreeSync', simplinkAutoPowerOn: 'Power together' },
   hold: 'Hold OK to add to the quick menu', unhold: 'Hold OK to remove from the quick menu',
   values: {
     onInput: 'Input', onFirst: 'First setting',

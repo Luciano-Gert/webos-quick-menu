@@ -11,7 +11,7 @@ pic(['picture.colorActive'],'color tint colorTemperature colorGamut dynamicColor
 pic(['picture.colorActive','picture.dynamicColor'],'colorManagementColorSystem cmsSaturation cmsHue cmsLuminance');
 pic(['picture.clarityActive'],'sharpness truMotionMode realCinema superResolution dolbyPrecisionDetail noiseReduction mpegNoiseReduction smoothGradation');
 pic(['picture.clarityActive','picture.truMotionMode'],'truMotionJudder truMotionBlur motionPro motionProOLED');   // one block, only there for "user"
-rule(['other.oledCareMode'],'picture.eyeComfortMode','picture.filmMakerMode');   // on the page Advanced Settings itself
+rule(['other.oledCareMode'],'picture.eyeComfortMode','picture.filmMakerMode','picture.autoCreatorMode');   // on the page Advanced Settings itself
 rule([...LOCK,'picture.applyToAllInput'],'act.copyAll'); rule([...LOCK,'picture.pictureReset'],'act.resetPicture');
 rule(OUT,'sound.audioBalance','sound.tvSetupConfiguration','sound.autoVolume','sound.supportATMOS','sound.eArcSupport'); rule([...OUT,'sound.lgSoundSync'],'sound.soundOutputDigital');
 rule(SYNC,'sound.avSync','sound.avSyncSpeaker');
