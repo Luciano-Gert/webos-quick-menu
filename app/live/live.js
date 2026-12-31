@@ -67,7 +67,7 @@
       gl = me.gl = gl || c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
       if (!gl || gl.isContextLost()) return false;
       mix = program(MIX); blur = program(BLUR); me.p = program(frag);
-      y = texture(); uvs = texture(); ui = texture(); me.sharp = texture(240, 270); me.soft = texture(120, 135); me.half = texture(120, 135); me.seen = me.had = null; if (more) more(me);
+      y = texture(); uvs = texture(); ui = texture(); me.sharp = texture(480, 540); me.soft = texture(120, 135); me.half = texture(120, 135); me.seen = me.had = null; if (more) more(me);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);

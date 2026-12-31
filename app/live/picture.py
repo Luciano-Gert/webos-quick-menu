@@ -6,7 +6,7 @@
 import base64, fcntl, hashlib, os, select, signal, socket, struct, sys, time
 from ctypes import CDLL, POINTER, Structure, byref, c_int16, c_int32, c_uint16, c_uint32, c_void_p, create_string_buffer, string_at
 
-W, H, PART = 480, 270, 240   # only the half the menu is on is sent
+W, H, PART = 960, 540, 480   # only the half the menu is on is sent
 NONE, VIDEO, SCREEN = 0, 1, 2
 
 

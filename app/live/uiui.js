@@ -178,7 +178,7 @@ Live.looks.uiui = function (live) {
   }
 
   function moving() { return gliding || !!hold; }
-  var skipped = 0, drawn = '';   // drawn: which pieces are on the canvas, and what is selected
+  var drawn = '';   // drawn: which pieces are on the canvas, and what is selected
   function draw(now) {
     if (gliding) glide(now); else if (hold) slideOn(now);
     if (moving()) paint();
@@ -211,7 +211,7 @@ Live.looks.uiui = function (live) {
     var top = Math.round(Math.max(-40, Math.min(HIGH + 40 - TALL, box[1] + box[3] / 2 - TALL / 2))), g = L.gl;
     var near = panes.filter(function (p) { return p[1] < box[1] + box[3] + 60 && p[1] + p[3] > box[1] - 60; }).slice(0, 6), boxes = [], rounds = [];
     for (var i = 0; i < 6; i++) { var n = near[i] || [-999, -999, 1, 1, 0]; boxes.push(n[0], n[1], n[2], n[3]); rounds.push(n[4]); }
-    if (!L.seen || L.seen.from !== live.shown().from || ++skipped % 2 === 0) L.look(.5);   // the video in the moving lens: every second picture is enough
+    L.look(.5);
     var a = start(L, [[L.p.at.ink, L.ink]]);
     g.uniform4f(a.here, 0, top, WIDE, TALL); g.uniform4f(a.strip, strip.x, strip.y, Math.max(1, strip.w), Math.max(1, strip.h)); g.uniform4f(a.lens, box[0], box[1], box[2], box[3]); g.uniform2f(a.shape, r, l);
     g.uniform4f(a.rail, rail[0], rail[1], rail[2], rail[3]); g.uniform3f(a.how, how[0], how[1], how[2]); g.uniform4fv(a.pane, boxes); g.uniform1fv(a.round, rounds);
