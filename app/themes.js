@@ -7,6 +7,7 @@
      styles, colors   what there is to choose from: the classes style-<x> and color-<x>. The first is the usual one
      clear            the styles that let the picture through, and so have a transparency
      pieces           made of pieces instead of one panel, and their shape: see live/pieces.js. They share live/pieces.css
+     filled           a level fills its whole row: every row has the place and the size it has in Black, but what is in it lies otherwise
      live             the styles that need a copy of the video, and what can be set about it: see live/live.js. live/<id>.js draws them
      edgeless         the styles without a panel to put against the edge of the screen
      slow             styles that do not hold 60 pictures a second on a TV. Those in live are always named as slow: the menu says so
@@ -21,7 +22,8 @@
       ink: [[255, 255, 255], [226, 226, 230], [190, 190, 196]], darkInk: [[23, 24, 28], [63, 65, 75], [86, 89, 99]] },
     { id: 'liquid', by: 'Luciano-Gert', styles: ['liquid', 'frosted', 'clear'], clear: ['liquid', 'frosted', 'clear'], pieces: { round: 34 }, edgeless: ['liquid', 'frosted', 'clear'],
       live: { frosted: ['blur'], liquid: ['blur', 'bend'] }, ink: [[250, 250, 252], [242, 243, 247], [204, 207, 215]],
-      usual: { liquid: { transparency: 100, blur: 0, bend: 100 }, frosted: { transparency: 55, blur: 45 }, clear: { transparency: 55 } } }
+      usual: { liquid: { transparency: 100, blur: 0, bend: 100 }, frosted: { transparency: 55, blur: 45 }, clear: { transparency: 55 } } },
+    { id: 'level', by: 'Luciano-Gert', filled: true, ink: [[255, 255, 255], [184, 184, 190], [150, 150, 157]] }
   ];
   function has(list, x) { return !!list && list.indexOf(x) >= 0; }
   function find(id) { return LIST.filter(function (t) { return t.id === id; })[0] || LIST[0]; }

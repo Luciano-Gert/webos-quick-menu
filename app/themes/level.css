@@ -1,0 +1,65 @@
+/* Level: a setting with a level is filled up to it, over its whole row. What has no level is plain writing.
+   Solid surfaces, one typeface, no colour of its own: that belongs to the logos and the signal. Every row is where it is in
+   Black, and as large; what is in it lies otherwise ("filled" in themes.js). */
+.theme-level{--panel:#1c1c1e;--side:#141415;--well:#2a2a2d;--level:#4d4d52;--on:var(--fg);--on-well:rgba(20,20,21,.27);--ink:#141415;--ink-dim:#4a4a4f}
+.theme-level body{font-family:Manrope,sans-serif}
+.theme-level .panel{background:var(--panel);border-color:transparent;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.theme-level .item{outline:0}
+.theme-level .time,.theme-level .head,.theme-level .row .name{font-family:Manrope,sans-serif;font-weight:650}
+.theme-level .row .name{font-size:23px}
+.theme-level .head{font-size:30px}
+
+/* Rows are 4 px apart, inside their own height: nothing moves */
+.theme-level .row,.theme-level .option,.theme-level .tab,.theme-level .top{border:2px solid transparent;border-width:2px 0;background-clip:padding-box;border-radius:16px}
+.theme-level .row{position:relative;z-index:0}
+
+/* The level is the row itself, behind the writing */
+.theme-level .row .ctl,.theme-level #quick .big .ctl{position:static}
+.theme-level .row .track,.theme-level #quick .row .track,.theme-level .game .track{display:block;position:absolute;z-index:-1;left:0;top:0;width:100%!important;height:100%;border-radius:14px;background:var(--well)}
+.theme-level .fill{background:var(--level)}
+.theme-level .both .track::after{top:0;width:4px;height:100%;margin-left:-2px;border-radius:0;background:var(--faint)}
+.theme-level .num{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:650}
+
+/* The one you use most is the largest */
+.theme-level #quick .big{padding-bottom:0;border-width:2px 0 10px}
+.theme-level #quick .big .track{top:0;right:auto;border-radius:20px}
+.theme-level #quick .big{border-radius:22px}
+.theme-level #quick .big .num{font-size:38px}
+.theme-level #quick .big .icon:first-child{width:34px;height:34px}
+
+/* Selected: white, dark writing */
+.theme-level .row.focus,.theme-level .option.focus,.theme-level .tab.focus,.theme-level .top.focus,.theme-level .done.focus{--fg:var(--ink);--dim:var(--ink-dim);--mark:invert(1);background-color:var(--on);color:var(--ink)}
+.theme-level .row.focus .ctl{font-weight:650}
+.theme-level .focus .track{background:var(--on-well)!important}
+.theme-level .focus .fill{background:var(--on)}
+
+/* Logos keep their colours, so an input is never white: a well for the one that is on, a ring for the selected one */
+.theme-level .input{border-radius:20px}
+.theme-level .input.current{background:var(--well)}
+.theme-level .input .name{font-size:19px}
+.theme-level .input.current .name{font-weight:650}
+.theme-level .input.focus{box-shadow:inset 0 0 0 4px var(--on)}
+
+/* A switch says On or Off by itself */
+.theme-level .flip .value{display:none}
+.theme-level .switch{width:52px;height:30px;border:0;border-radius:15px;background:#5c5c62}
+.theme-level .knob{width:22px;height:22px;background:#fff}
+.theme-level .switch.on{background:var(--fg)}
+.theme-level .on .knob{background:var(--panel)}
+.theme-level .focus .switch{background:#8b8b92}
+.theme-level .focus .switch.on{background:var(--ink)}
+.theme-level .focus .on .knob{background:#fff}
+
+/* The pages stand on a side of their own */
+.theme-level #rail{background:var(--side);border-radius:28px 0 0 28px;padding-right:9px}
+.theme-level.at-right:not(.attached) #rail{border-radius:28px 0 0 28px}
+.theme-level.attached #rail{border-radius:0;padding-right:9px}
+.theme-level .tab.current:not(.focus){background-color:var(--well)}
+.theme-level #tip,.theme-level #note{background:var(--well);border-color:transparent}
+.theme-level .field{background:var(--well)}
+.theme-level .field.focus{box-shadow:inset 0 0 0 4px var(--on)}
+.theme-level .solo{box-shadow:none}
+.theme-level .solo #rail{background:none}
+.theme-level .solo .row.focus{background:var(--on)}
+.theme-level{--plate:var(--well);--plate-held:#fff;--tile-held:var(--level)}
+.theme-level .arranging #main .row.focus:not(.free){background-color:var(--on)}

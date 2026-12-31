@@ -98,7 +98,7 @@ TEXTS.en = {
     truMotionMode: { cinemaClear: 'Cinematic', natural: 'Natural', smooth: 'Smooth', clear: 'Clear' },
     inputOptimization: { auto: 'Standard', on: 'Boost' }, fpsCounter: {},
     lookMode: { same: 'Same for all', match: 'Match my input', each: 'I choose' }, lookFor: { all: 'Everything else', home: 'Home screen' },
-    theme: { black: 'Black', uiui: 'UiUi Glass', glass: 'Glass', liquid: 'Liquid Glass' }, themeStyle: { dark: 'Dark', clear: 'Clear', smoke: 'Smoke', fade: 'Fade', light: 'Light', solid: 'Solid', frosted: 'Frosted', liquid: 'Liquid' }, themeColor: { none: 'Standard', silver: 'Silver', blue: 'Blue', green: 'Green', red: 'Red', violet: 'Purple' }, side: { left: 'Left', right: 'Right' },
+    theme: { black: 'Black', uiui: 'UiUi Glass', glass: 'Glass', liquid: 'Liquid Glass', level: 'Level' }, themeStyle: { dark: 'Dark', clear: 'Clear', smoke: 'Smoke', fade: 'Fade', light: 'Light', solid: 'Solid', frosted: 'Frosted', liquid: 'Liquid' }, themeColor: { none: 'Standard', silver: 'Silver', blue: 'Blue', green: 'Green', red: 'Red', violet: 'Purple' }, side: { left: 'Left', right: 'Right' },
     crosshair: { redCross: 'Red cross', greenCross: 'Green cross', redDot: 'Red dot', greenDot: 'Green dot' },
     gameGenre: { Standard: 'Standard', FPS: 'Shooter', RPG: 'Role-playing', RTS: 'Strategy', Sports: 'Sports', USER: 'User' },
     whiteBalanceColorTemperature: { cool: 'Cool', medium: 'Medium', warm1: 'Warm 1', warm2: 'Warm 2', warm3: 'Warm 3' },

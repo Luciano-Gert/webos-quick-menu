@@ -11,7 +11,7 @@ A theme changes how the menu looks, never where things are. Every theme has the 
 
 **A theme may not:**
 
-- move or resize anything. To set rows apart, use a transparent border with `background-clip: padding-box`, as `glass.css` does
+- move or resize anything. (Level fills whole rows, named `filled` in the list: its rows are where they are, and only what is in them lies otherwise.) To set rows apart, use a transparent border with `background-clip: padding-box`, as `glass.css` does
 - bring a script (those in `live/`, which Liquid Glass and UiUi Glass use, belong to the menu and are loaded only with them), load anything from the internet, or ask the TV for something. The menu runs with the rights of the TV's own settings
 - animate, blur or filter. The menu has to open as fast with your theme as without it, also on older TVs
 

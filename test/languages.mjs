@@ -7,7 +7,7 @@ const flat=(o,at='')=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'&
 const shared = {
   cs: ['16:9','4:3','4K','PCM','HDMI ARC','Bluetooth','TV + Bluetooth','TV + HDMI ARC','WOWCAST','TV + WOWCAST','WiSA','LG Sound Sync','USB','FlexConnect',
     'Eco','Filmmaker','sRGB','Adobe RGB','21:9','14:9','32:9','32:12','AI Sound Pro','AI Sound','DTS Virtual:X','Pagode','Sertanejo',
-    '1.9','2.2','2.4','BT.1886','Liquid Glass','UiUi Glass','Router','Cloudflare','Quad9','AdGuard','Google']
+    '1.9','2.2','2.4','BT.1886','Liquid Glass','UiUi Glass','Level','Router','Cloudflare','Quad9','AdGuard','Google']
 };
 const slots=s=>(s.match(/\{\w+\}/g)||[]).sort().join();
 function check(source,translation,allowed,at=''){

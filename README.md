@@ -72,11 +72,12 @@ LG's network settings cover the whole screen. Here the network is one more page 
 <p align="center"><img src="docs/themes.gif" alt="The menu in Black, in the colors and styles of Glass, and in Liquid Glass"></p>
 
 - **Black** is the original, and what you get if you change nothing.
-- **UiUi Glass** is dark or light glass. What is selected is a clear lens that glides through the menu and bends what is under it. The design follows [UiUi](https://github.com/ktiays/UiUi) by ktiays. Like Liquid Glass it draws the video again, live, and the menu warns you where you choose it.
+- **UiUi Glass** is dark or light glass. What is selected is a clear lens that glides through the menu and bends what is under it. The design follows [UiUi](https://github.com/ktiays/UiUi) by ktiays. Like Liquid Glass it draws the video again, live.
 - **Glass** lets the picture through: Clear, Smoke, Fade, Light or Solid, in six colors, as see-through as you like. By [picu555](https://github.com/picu555).
-- **Liquid Glass** is made of pieces that bend the picture at their edges. Its Liquid and Frosted styles draw the video again, live, and need much more of the TV. The menu warns you where you choose them. Its Clear style does without that.
+- **Liquid Glass** is made of pieces that bend the picture at their edges. Its Liquid and Frosted styles draw the video again, live, and need much more of the TV. Its Clear style does without that.
+- **Level** is solid graphite. A setting with a level is filled up to it over its whole row, and what is selected is white.
 
-> **In a 4K 120 Hz game,** the Liquid and Frosted styles run at about 35 pictures a second, because the game leaves less of the TV for them. The game itself is not slowed down. Black, Glass and the Clear style stay at 60. With *Look for each input* you can use one of those for the console and Liquid Glass for everything else.
+> **In games,** and with any 4K picture above 60 Hz, UiUi Glass and the Liquid and Frosted styles give way to Black: the game leaves too little of the TV for them. They are back afterwards by themselves. With *Look for each input* you can give the console another look, for example Glass or Level.
 
 Themes, the position of the menu and a look for each input are under *This menu*, see [Menu options](#menu-options). To make a theme of your own, see [Making a theme](app/themes/README.md).
 
