@@ -9,7 +9,9 @@ const page=async p=>{await p.evaluate(()=>document.querySelector('.gear').press(
 const to=async(p,k)=>{for(let i=0;i<16&&await at(p)!==k;i++)await key(p,'ArrowDown');for(let i=0;i<16&&await at(p)!==k;i++)await key(p,'ArrowUp')}, rows=p=>p.evaluate(()=>[...document.querySelectorAll('#full .view:not([hidden]) .row')].filter(e=>e.offsetParent&&e.row.spec.act!=='reorder'&&!/startOn|counters/.test(e.row.spec.k)).map(e=>e.row.spec.k).slice(8).join());
 const measured=p=>p.evaluate(()=>[...document.querySelectorAll('#quick .item:not([hidden]):not(.top),#quick .name,#quick .value,#quick .track,#line')].filter(e=>e.offsetParent).map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)}).join(' '));
 // Where everything is once it stands still: a busy computer needs longer than any fixed time to slide the menu in
-const places=async p=>{let was='',now=await measured(p); for(let i=0;i<40&&(was!==now||await p.evaluate(()=>document.getAnimations().some(a=>a.playState==='running')));i++){was=now;await p.waitForTimeout(120);now=await measured(p)} return now}, litSoon=p=>p.waitForFunction(()=>document.querySelector('#stage').classList.contains('lit'),null,{timeout:9000}).then(()=>true,()=>false);
+// Whether something still moves is asked before it is measured: asked afterwards, the menu could arrive in between and the old places would count.
+const moves=p=>p.evaluate(()=>document.getAnimations().some(a=>a.playState==='running'));
+const places=async p=>{let was='',now='',busy=true; for(let i=0;i<40&&(busy||was!==now);i++){if(i)await p.waitForTimeout(120);was=now;busy=await moves(p);now=await measured(p)} return now}, litSoon=p=>p.waitForFunction(()=>document.querySelector('#stage').classList.contains('lit'),null,{timeout:9000}).then(()=>true,()=>false);
 const live=[['liquid','frosted'],['liquid','liquid']], P=(themeStyle,more)=>({theme:'liquid',themeStyle,...more});
 let where;
 await Promise.all([
