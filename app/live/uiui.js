@@ -143,7 +143,7 @@ Live.looks.uiui = function (live) {
     paint();
   }
   function still() { gliding = false; if (L && !hold) L.canvas.style.visibility = ''; }
-  function rest() { goal = drop = null; release(); here(null); still(); }
+  function rest() { goal = drop = null; drawn = ''; release(); here(null); still(); }   // drawn anew after it: a hidden page may lose what is on its canvas
   function glide(now) {
     var dt = before ? Math.min(.05, (now - before) / 1000) : .016, far = 0;
     before = now;
