@@ -19,5 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      # Without --with-deps: GitHub's machine has all the libraries, and Ubuntu's mirror was once so slow that a test ran out of time
+      - run: npm install --no-save playwright && npx playwright install --only-shell chromium
       - run: set -- ${{ matrix.test }}; t=$1; shift; node "test/$t.mjs" "$@"
