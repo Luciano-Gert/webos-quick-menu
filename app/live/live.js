@@ -84,7 +84,7 @@
       if (shown.u && me.had !== shown.u) { me.had = shown.u; upload(ui, gl.RGBA, shown.u.w, shown.u.h, new Uint8Array(shown.u.b, 8, shown.u.w * shown.u.h * 4)); }
       gl.disable(gl.BLEND);
       gl.useProgram(mix.p); into(me.sharp); bind([[mix.at.y, y], [mix.at.c, uvs], [mix.at.s, ui]]);
-      gl.uniform3f(mix.at.how, shown.v ? 1 : 0, shown.u ? 1 : 0, below().hdr ? 1 : 0); quad(mix, 0, 0, 1, 1);
+      gl.uniform3f(mix.at.how, shown.v ? 1 : 0, shown.u ? 1 : 0, (shown.v || below()).hdr ? 1 : 0); quad(mix, 0, 0, 1, 1);
       me.pass(blur, me.sharp, me.half, soft, 0); me.pass(blur, me.half, me.soft, 0, soft);
       return true;
     };
@@ -129,6 +129,41 @@
   function soon(is) { stage.classList.toggle('soon', is); }
   function dim() { soon(false); lit = false; if (look) look.rest(); stage.classList.remove('lit'); }
 
+  /* ---- the last picture of each input, a quarter as wide and high: the glass is soft anyway. The TV needs up to 0.5 s for a new one, and
+     with this the menu comes in as glass whatever was in between: another input, the home, Black, or a page the TV has thrown out ---- */
+  var KEPT = 'quickMenuGlass.', kept = {};
+  function place() { return below().app + (right() ? '/right' : ''); }
+  function keep() {
+    var v = shown.v, at = shown.at, w = v && v.w >> 2, h = v && v.h >> 3 << 1;
+    if (!v || !haveVideo || v.small) return;
+    var from = new Uint8Array(v.b, 8), to = new Uint8Array(8 + w * h * 1.5), o = 8, x, y, i;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = (y * 4 + 1) * v.w + x * 4 + 1; to[o++] = from[i] + from[i + 1] + from[i + v.w] + from[i + v.w + 1] >> 2; }
+    for (y = 0; y < h / 2; y++) for (x = 0; x < w; x += 2) { i = v.w * v.h + (y * 4 + 1) * v.w + x * 4 + 2; to[o++] = from[i]; to[o++] = from[i + 1]; }
+    kept[at] = { b: to.buffer, w: w, h: h, hdr: v.hdr, small: true };
+    for (o = 8, i = ''; o < to.length; o += 8192) i += String.fromCharCode.apply(null, to.subarray(o, o + 8192));
+    try { localStorage[KEPT + at] = [w, h, v.hdr ? 1 : 0, btoa(i)].join(); } catch (e) {}   // no room: then only until this page goes
+  }
+  function forget() { delete kept[place()]; try { localStorage.removeItem(KEPT + place()); } catch (e) {} }
+  function last() {
+    var at = place(), v = shown.v && shown.at === at ? shown.v : kept[at];
+    if (v) return v;
+    try {
+      var p = localStorage[KEPT + at].split(','), s = atob(p[3]), b = new Uint8Array(8 + s.length);
+      for (var i = 0; i < s.length; i++) b[8 + i] = s.charCodeAt(i);
+      return s.length === p[0] * p[1] * 1.5 ? kept[at] = { b: b.buffer, w: +p[0], h: +p[1], hdr: p[2] === '1', small: true } : null;
+    } catch (e) { return null; }
+  }
+  // Glass at once, from the last picture there is of this input. If there turn out to be none now, it goes again soon: see flat
+  function recall() {
+    var v = below().video && look && look.ok() && last();
+    if (!v) return false;
+    if (v !== shown.v || shown.u) shown = { v: v, at: place() };   // the same one is still where it is drawn from
+    shown.from = opening; haveVideo = true; haveUi = false; flat = 9;
+    look.rest(); if (lit) look.aim(); else light();
+    paint();
+    return true;
+  }
+
   function drop() { dim(); if (look) look.end(); look = null; }
   var TOOLS = { WIDE: WIDE, HIGH: HIGH, HEAD: HEAD, EDGE: EDGE, stage: stage, Surface: Surface, spot: spot, panes: panes, paint: paint, own: function () { return own; }, lit: function () { return lit; }, shown: function () { return shown; } };
 
@@ -159,10 +194,16 @@
       return seenUi();
     }
     asked = false;
-    if (!look || !awake || !own) return;
+    if (!look || !own) return;
+    if (!awake) {   // one ahead, for the first opening
+      if (kind !== 1 || haveVideo || plain(new Uint8Array(buffer, 8, w * t))) return;
+      shown = { from: opening, v: { b: buffer, w: w, h: t, hdr: below().hdr }, at: place() }; haveVideo = true; keep();
+      return;
+    }
     var y = kind === 1 && new Uint8Array(buffer, 8, w * t), none = !y || plain(y), had = haveVideo;
-    if (none) flat++; else { flat = 0; shown = { from: opening, v: { b: buffer, w: w, h: t }, u: haveUi ? shown.u : null }; }
+    if (none) flat++; else { flat = 0; shown = { from: opening, v: { b: buffer, w: w, h: t, hdr: below().hdr }, u: haveUi ? shown.u : null, at: place() }; }
     haveVideo = !none || (had && flat < 12);   // a cut to black in a film is over sooner
+    if (!haveVideo && flat >= 12) forget();
     if (had && !haveVideo) shown = { from: opening, v: null, u: haveUi ? shown.u : null };
     if (!haveVideo && !haveUi) dim(); else if (!none || had !== haveVideo || !lit) show();
     if (ready) setTimeout(next, haveVideo ? Math.max(0, PACE - (Date.now() - askedAt)) : 400);   // no video: look now and then
@@ -180,7 +221,8 @@
   // The next picture. If the interface was not looked at before the menu came, because the style was only chosen now, the menu
   // steps aside for a moment.
   function begin() {
-    if (!awake || !look || !own) return;
+    if (!look || !own) return;
+    if (!awake) { if (below().video && !last() && ask('v')) ask('s'); return; }   // out of sight: the helper is there, and has a picture for the first opening
     if (below().video || looked || !ready) return next();
     stage.style.opacity = 0;
     setTimeout(function () { lookAtUi().then(function () { stage.style.opacity = ''; if (look && haveUi) show(); next(); }); }, 60);
@@ -199,32 +241,29 @@
       if (!look.ok() && !look.build()) return;
       shown = Object.assign({}, shown);   // prepared again: how soft it is may have changed
       if (there && !awake) awake = ready = true;
+      connect();   // also while it is closed: at the opening it would come too late
       if (!awake) return;
-      connect();
-      if (was && same) show(); else begin();
+      if (was && same) show(); else { recall(); begin(); }
     },
     // Another style: nothing stays behind, neither here nor on the TV
     off: function () {
       if (!own) return;
-      drop();
+      keep(); drop();
       own = null; awake = ready = asked = looked = haveUi = haveVideo = false; tried = 0; shown = {};
       if (eye) { eye.end(); eye = null; }
     },
     slid: function (e) { if (look && look.slid) look.slid(e); },
     open: function () {
-      // It comes in as glass from the first moment: the TV needs up to 0.3 s for a picture, and until then the last one of before, soft as it is,
-      // does very well. Only if there is one, and it was of a video too
-      var last = lit && haveVideo && !haveUi && below().video && look && look.ok();
-      awake = true; ready = looked = haveUi = false; haveVideo = !!last; flat = last ? 12 : 0;   // 12: if the first one is none, the last one goes at once
-      if (last) { shown.from = ++opening; look.rest(); look.aim(); paint(); }
-      else { shown = { from: ++opening }; dim(); }
+      awake = true; ready = looked = false; opening++;
+      var there = recall();
+      if (!there) { haveVideo = haveUi = false; flat = 0; shown = { from: opening }; dim(); }
       if (!look || !look.ok()) return Promise.resolve();
       connect();
-      if (below().video) { next(); if (last && !asked) dim(); soon(asked && !last); return Promise.resolve(); }
+      if (below().video) { next(); if (!eye) dim(); else soon(!there); return Promise.resolve(); }
       return lookAtUi().then(next);
     },
     // It stands still: from now on there is time for one picture after the other
     settled: function () { ready = true; if (haveUi && !lit && look) show(); begin(); },
-    close: function () { awake = ready = asked = false; ask('s'); }
+    close: function () { keep(); awake = ready = asked = false; ask('s'); }
   };
 })(window);

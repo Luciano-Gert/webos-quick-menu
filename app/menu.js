@@ -160,7 +160,7 @@
   desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), lookUpdates: Object.assign(choice(['on', 'off']), { visible: TV.updates() }), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), counters: choice(['on', 'off']), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   // busy: a 4K game above 60 Hz, which leaves the TV little time for the menu
-  Themes.below = function () { return { video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
+  Themes.below = function () { return { app: ctx.app, video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   // Too much is on for a theme that draws the video again: a game, or 4K above 60 Hz. The number of pictures goes up and down with VRR:
   // once it was too much, it is so until the menu closes, or the look would change back and forth
   var strained = '', dressedFor, worn = 'black';   // worn: the theme it shows, there not always the one that is chosen
@@ -1738,6 +1738,9 @@
     clearTimeout(waking);
     if (up && !opened) waking = setTimeout(function () { if (!opened) { wokeAt = Date.now(); open(); } }, WAKE);
   });
+  // An input or an app that comes up by itself, a console that is turned on for example: the TV then closes a menu that is open, and its page
+  // with it. It is loaded again right away, out of sight, or the next press would have to wait for that.
+  if (cfg.residency !== 'close') window.addEventListener('pagehide', function () { if (opened) { Themes.close(); TV.again(); } });
   // Something else came up over it, such as the home: the next press has to open the menu, not close it
   if (cfg.residency === 'close') document.addEventListener('visibilitychange', function () { if (document.hidden) close(); });
 

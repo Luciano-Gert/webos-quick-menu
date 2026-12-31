@@ -456,6 +456,7 @@
     // Tells when the TV brings this page's window up or puts it away. Not in a browser, where that is only a change of tabs.
     shown: function (each) { if (sys) document.addEventListener('visibilitychange', function () { each(!document.hidden); }); },
     hide: function () { if (sys && sys.hide) sys.hide(); },
+    again: function () { if (!Via) asRoot('sh ' + HOME + 'quick-menu.sh again </dev/null >/dev/null 2>&1 &').catch(function () {}); },   // this page is going: see quick-menu.sh
     close: function () { if (Bridge) root.close(); }
   };
 })(window);
