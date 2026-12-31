@@ -40,6 +40,13 @@ await Promise.all(LANGUAGES.map(async language=>{ const p=await start({language}
   await p.close(); }));
 { const p=await start({theme:'gone',themeStyle:'gone',themeColor:7,transparency:'x'}); ok('a theme that is gone: Black',await p.evaluate(()=>document.documentElement.className)==='theme-black'); ok('Black loads nothing extra',await p.evaluate(()=>!document.querySelector('link[href^="themes/"]'))); await p.close(); }
 
+// A page that goes on says so, on the side where it does, and what is selected is never in the part that fades. A page that fits says nothing
+await Promise.all([{theme:'black'},{theme:'uiui'},{theme:'liquid',themeStyle:'clear'},{theme:'glass',themeStyle:'fade'}].map(async look=>{ const p=await start({...look,lookMode:'each'}), bad=[], n=look.theme; const see=()=>p.evaluate(()=>{const v=document.querySelector('#full .view:not([hidden])'),s=v.querySelector('.scroll'),c=s.parentNode.getBoundingClientRect(),f=document.querySelector('.focus').getBoundingClientRect(),y=s.y||0,rest=s.offsetHeight-c.height-y,cl=x=>v.classList.contains(x);
+    return {up:cl('above'),down:cl('below'),y,rest,mask:getComputedStyle(s.parentNode).webkitMaskImage!=='none',over:cl('above')?f.top+y*0-c.top:99,under:cl('below')?c.bottom-f.bottom:99}});
+  await toPage(p,'picture'); let s=await see(); ok(n+': a page that fits has no arrow',!s.up&&!s.down&&!s.mask&&s.rest<=0,s); await K(p,'Escape'); await toPage(p,'menu'); let both=[0,0];
+  for(let i=0;i<18;i++){ await p.waitForTimeout(170); s=await see(); both[0]+=s.up;both[1]+=s.down; if(s.up!==s.y>30||s.down!==s.rest>30||s.mask!==(s.up||s.down)||s.over<60||s.under<60)bad.push(i+' '+JSON.stringify(s)); await K(p,'ArrowDown'); }
+  ok(n+': a page that goes on shows where, and the selection stays clear of it',!bad.length&&both[0]>0&&both[1]>0,[both,bad.slice(0,4)]); await p.close(); }));
+
 // Readable, in every look, over a black and over a white picture: all writing on what lies under it
 await Promise.all([['quick',null],['page',p=>toPage(p,'menu')]].map(async([name,then])=>{ const p=await start({theme:'glass'}); if(then)await then(p); const low=await p.evaluate(async()=>{ const out=[], num=c=>{const v=(c.match(/[\d.]+/g)||[0,0,0,0]).map(Number);return v.length<4?[...v,1]:v}, over=(a,z)=>[0,1,2].map(i=>a[i]*a[3]+z[i]*(1-a[3])), lum=v=>{const x=v.map(y=>{y/=255;return y<=.03928?y/12.92:((y+.055)/1.055)**2.4});return .2126*x[0]+.7152*x[1]+.0722*x[2]};
   // The colors a background can have: of a gradient the ones where the menu stands, without its end that is clear

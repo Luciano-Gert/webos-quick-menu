@@ -1,6 +1,6 @@
 /* UiUi Glass: capsules of glass after github.com/ktiays/UiUi, in dark and in light. live/pieces.js puts the pieces below the groups of the
    menu, live/uiui.js draws them from a copy of the video ("lit"). Without one they look as they do here. */
-.theme-uiui .pane{background:var(--glass);box-shadow:0 10px 28px rgba(0,0,0,.24)}
+.theme-uiui .pane{background:var(--glass);box-shadow:0 3px 18px rgba(0,0,0,.1)}
 
 /* Selected: a lens of clear glass, and what is in it turns blue. uiui.js draws it, above the writing while it moves. Once it stands
    still it is below, and the row is "here". Without the copy of the video it is a plain light capsule. */

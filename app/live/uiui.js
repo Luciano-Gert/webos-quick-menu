@@ -213,7 +213,7 @@ Live.looks.uiui = function (live) {
   }
 
   return {
-    build: build, ok: function () { return !!P && P.ok; }, draw: draw, aim: aim, rest: rest, slid: slid,
+    build: build, ok: function () { return !!P && P.ok; }, draw: draw, aim: aim, rest: rest, slid: slid, patience: 80,
     end: function () { if (P) { P.end(); L.end(); P = L = null; } }
   };
 };

@@ -675,7 +675,7 @@
     pageLook();
     pages[i].rows.forEach(function (r) { r.update(); });
     pages[i].view.hidden = false; tabs[i].classList.add('current');
-    drawHead();
+    drawHead(); drawMore();
     // Read again once the page is settled on, not for every page passed on the way.
     clearTimeout(pageTimer);
     pageTimer = setTimeout(function () {
@@ -993,11 +993,22 @@
     if (e.parentNode === bar && opened) { full.hidden = false; readAll(); }   // so the full panel is ready the moment it opens
     var s = e.parentNode;
     if (s.classList.contains('scroll')) {
-      var h = s.parentNode.clientHeight, y = s.y || 0, top = e.offsetTop - (e.offsetParent === s ? 0 : s.offsetTop), bottom = top + e.offsetHeight;
+      // The row at the edge is fading if the page goes on there: what is selected stops before it
+      var h = s.parentNode.clientHeight, y = s.y || 0, top = e.offsetTop - (e.offsetParent === s ? 0 : s.offsetTop) - FADE, bottom = top + e.offsetHeight + 2 * FADE, most = Math.max(0, s.offsetHeight - h);
       if (top < y) y = top; else if (bottom > y + h) y = bottom - h;
+      y = Math.max(0, Math.min(most, y));
       if (y !== s.y) { s.y = y; s.style.transform = 'translate3d(0,' + -y + 'px,0)'; }
+      drawMore();
     }
     drawHelp();
+  }
+  // Whether the page, or the list, goes on above or below what can be seen: it fades there, with an arrow. See style.css
+  var FADE = 72;
+  function drawMore() {
+    var v = list ? list.view : mode === 'full' ? pages[current].view : null, s = v && v.querySelector('.scroll');
+    if (!s) return;
+    var y = s.y || 0, part = 30;   // half a row: less than that is only the space around one
+    v.classList.toggle('above', y > part); v.classList.toggle('below', s.offsetHeight - s.parentNode.clientHeight - y > part);
   }
   // A row can stop applying while it is selected, for instance after a change of picture mode.
   function keepFocus() {
@@ -1124,7 +1135,7 @@
       if (r.spec.big) { r.el.classList.toggle('below', i > 0 && !all[i - 1].spec.big); r.el.classList.toggle('last', i === all.length - 1); }
     });
     if (mode === 'full') drawHead(); else drawView();
-    drawList(); keepFocus(); drawHelp();
+    drawList(); keepFocus(); drawMore(); drawHelp();
   }
 
   /* ---- reading the TV: on opening and after a change, nothing runs while hidden ---- */
