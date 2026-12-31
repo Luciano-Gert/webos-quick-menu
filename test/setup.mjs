@@ -20,4 +20,6 @@ export const load=async(p,ms,from=url)=>{await p.goto(from); await shown(p,ms)};
 // What the menu wrote into mine/memory.js so far, and a restart of the TV: the page's storage is empty, and only such a file is left.
 export const files=p=>p.evaluate(()=>DEMO.calls.filter(c=>/hbchannel.*exec/.test(c[0])&&/memory/.test(c[1].command)).map(c=>decodeURIComponent(escape(atob(/echo (\S+)/.exec(c[1].command)[1])))));
 export const restart=async(p,file,ms)=>{await p.addInitScript(f=>{localStorage.clear();(0,eval)(f)},file); await p.reload(); await shown(p,ms)};
+// The page again, with its storage. Chromium on a busy computer now and then starts a reloaded file:// page with an empty one, so it is handed over.
+export const again=async p=>{await p.addInitScript(k=>Object.assign(localStorage,k),await p.evaluate(()=>({...localStorage}))); await p.reload()};
 export const done=name=>{console.log(bad?bad+' PROBLEMS':name+' OK');process.exit(bad?1:0)};
