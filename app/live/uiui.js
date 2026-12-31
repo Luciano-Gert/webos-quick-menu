@@ -127,13 +127,14 @@ Live.looks.uiui = function (live) {
     if (goal && drop && goal.e === g.e && goal.panel === g.panel && KEYS.every(function (k) { return Math.abs(goal[k] - g[k]) < .5; })) return;
     release();
     // With a button held the next step comes before a lens in no hurry has arrived: it would never be on the options in between. So it is as
-    // fast as the steps are, without swinging, and from the last one to the first it does not fly over all the others
+    // fast as the steps are, without swinging, and starts each one where the step before should have ended: never more than one option behind,
+    // also when the TV shows few pictures. And from the last one to the first it does not fly over all the others
     var now = performance.now(), since = now - steppedAt, quick = since < 260, long = quick && drop && Math.abs(drop.y.to - g.y) > 300;
     steppedAt = now;
     var jump = !drop || goal.panel !== g.panel || !L.ok || long;
     goal = g;
     if (jump) { drop = {}; KEYS.forEach(function (k) { drop[k] = spring(g[k], .32, k === 'x' || k === 'y' ? .8 : .9); }); lift.x = lift.v = lift.to = 0; still(); here(g.e); return; }
-    KEYS.forEach(function (k) { var s = drop[k]; s.to = g[k]; s.time = quick ? Math.max(.06, Math.min(.32, since * .0011)) : .32; s.damp = quick ? 1 : k === 'x' || k === 'y' ? .8 : .9; });
+    KEYS.forEach(function (k) { var s = drop[k]; if (quick) { s.x = s.to; s.v = 0; } s.to = g[k]; s.time = quick ? Math.max(.045, Math.min(.32, since * .0008)) : .32; s.damp = quick ? 1 : k === 'x' || k === 'y' ? .8 : .9; });
     record(g.panel, g.o, { x: drop.x.x, y: drop.y.x, w: drop.w.x, h: drop.h.x }, g);
     here(null);   // after everything was measured, or the TV would lay it all out twice
     lift.to = 1;
