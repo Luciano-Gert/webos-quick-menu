@@ -45,11 +45,12 @@
   function game(ctx) { return /game/i.test(ctx.pictureMode || ''); }
   function film(ctx) { return !game(ctx); }
   function onPort(n) { return function (ctx) { return new RegExp('^hdmi' + n + '(_|$)').test(ctx.input); }; }   // "hdmi2_pc" when the TV sees a computer or console
+  function newer() { return !root.TV.older; }   // LG offers it on webOS 26 only, whatever an older TV says
   function audio(n) {
     return s('sound', 'inputAudioFormatHDMI' + n, { name: 'inputAudioFormat', when: onPort(n) });
   }
 
-  // The LG B9 (webOS 4.10) has no Game Optimizer: its game settings are one key per HDMI port. Other TVs do not have them, so they stay hidden.
+  // One key per HDMI port. The LG B9 (webOS 4.10) has no Game Optimizer, and keeps its game settings and Deep Color that way: other TVs do not have those, so they stay hidden.
   function port(key, name) {
     return [1, 2, 3, 4].map(function (n) {
       return s('other', key + 'HDMI' + n, { name: name, when: onPort(n) });
@@ -160,14 +161,14 @@
     mark('picture', keys, 'pictureSettingModified', 'pictureMode');
     limit('picture', keys, [flag, 'isfMode', 'pictureMode', CARE], function (v, d, all) { return v[flag] === false || locked(v) || cared(all.other); });
   }
-  limit('picture', ['eyeComfortMode', 'filmMakerMode'], [CARE], function (v, d, all) { return cared(all.other); });
+  limit('picture', ['eyeComfortMode', 'filmMakerMode', 'autoCreatorMode'], [CARE], function (v, d, all) { return cared(all.other); });
   // The two buttons there have no value of their own: the TV says about these keys whether they can be used.
   [['copyAll', 'applyToAllInput'], ['resetPicture', 'pictureReset']].forEach(function (b) {
     limit('act', [b[0]], ['picture.' + b[1], 'picture.isfMode', 'picture.pictureMode', CARE], function (v, d, all, descs) {
       return ((descs.picture || {})[b[1]] || {}).active === false || locked(all.picture || {}) || cared(all.other);
     });
   });
-  part('brightnessActive', ['backlight', 'contrast', 'brightness', 'hdrDynamicToneMapping', 'peakBrightness', 'localDimming', 'dynamicContrast', 'expressionEnhancer', 'gamma', 'gammaLevel', 'nearBlackDetail', 'blackLevel']);
+  part('brightnessActive', ['backlight', 'contrast', 'brightness', 'hdrDynamicToneMapping', 'peakBrightness', 'localDimming', 'dynamicContrast', 'expressionEnhancer', 'gamma', 'gammaLevel', 'nearBlackDetail', 'blackLevel', 'filmmakerAmbientLight']);
   part('colorActive', ['color', 'tint', 'colorTemperature', 'colorGamut', 'dynamicColor', 'skinColor', 'grassColor', 'skyColor', 'whiteBalanceColorTemperature', 'whiteBalanceMethod',
     'wbPoint', 'wbRed', 'wbGreen', 'wbBlue', 'wbLuminance', 'colorManagementColorSystem', 'cmsSaturation', 'cmsHue', 'cmsLuminance']);
   part('clarityActive', ['sharpness', 'truMotionMode', 'truMotionJudder', 'truMotionBlur', 'motionProOLED', 'motionPro', 'realCinema', 'superResolution', 'dolbyPrecisionDetail', 'noiseReduction', 'mpegNoiseReduction', 'smoothGradation']);
@@ -182,9 +183,23 @@
   });
 
   // Game Optimizer is on or off for each input, and all of its settings with it. gameInput is not a setting: see read in menu.js.
-  limit('other', ['gameOptimization', 'inputOptimization', 'enableALLM', 'gameGenre', 'blackStabilizer', 'whiteStabilizer', 'darkMode', 'fpsCounter', 'enableQFT', 'freesync',
+  limit('other', ['gameOptimization', 'inputOptimization', 'enableALLM', 'gameGenre', 'blackStabilizer', 'whiteStabilizer', 'darkMode', 'fpsCounter', 'crosshair', 'enableQFT', 'freesync', 'enable144HzBooster', 'lowLevelAdjustment',
     'gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['gameMode'], function (v) { return (v.gameMode || {})[v.gameInput] === 'off'; });
   limit('other', ['gameAdjustContrast', 'gameBlackLevel', 'gameColorDepth', 'gameSharpness'], ['oledCareMode', 'picture.isfMode', 'picture.pictureMode'], function (v, d, all) { return cared(v) || locked(all.picture || {}); });
+
+  // It is for a picture with a variable frame rate: VRR or FreeSync has to be on, and possible now.
+  limit('other', ['lowLevelAdjustment'], ['gameOptimization', 'freesync'], function (v, d) {
+    var has = ['gameOptimization', 'freesync'].filter(function (k) { return v[k] !== undefined; });
+    return has.length > 0 && !has.some(function (k) { return v[k] !== 'off' && (d[k] || {}).active !== false; });
+  });
+
+  // The AI sound for games belongs to the game sound mode, and on TVs from 2026 on to the game picture mode instead.
+  var BY = (root.MENU_TV || {}).year >= 2026 ? 'picture.pictureMode' : 'soundMode';
+  limit('sound', ['aigamesound'], ['other.gameMode', BY], function (v, d, all) {
+    var o = all.other || {}, mode = BY === 'soundMode' ? v.soundMode : (all.picture || {}).pictureMode;
+    return (o.gameMode || {})[o.gameInput] === 'off' || mode !== undefined && !/^(game|hdrGame|dolbyHdrGame)$/.test(mode);
+  });
+  limit('other', ['enableDolbyVisionPC'], ['enableDolbyVision'], function (v) { return v.enableDolbyVision === 'off'; });
 
   // Game Optimizer does not work without Deep Color, so LG's settings turn it off for this input too. also: what else is written, before the value itself
   function noGame(v, to) {
@@ -200,7 +215,7 @@
       s('other', 'gameAdjustContrast', { name: 'contrast', when: game }), s('other', 'gameBlackLevel', { name: 'brightness', when: game }),
       s('other', 'gameColorDepth', { name: 'color', when: game }), s('other', 'gameSharpness', { name: 'sharpness', when: game }),
       p('colorTemperature'), p('hdrDynamicToneMapping'), s('aspectRatio', 'arcPerApp', { app: true }),
-      p('energySaving'), p('eyeComfortMode'), p('filmMakerMode')] },
+      p('energySaving'), p('eyeComfortMode'), p('filmMakerMode'), p('autoCreatorMode')] },
     { id: 'sound', rows: [
       s('sound', 'soundMode'), s('sound', 'soundOutput'), { act: 'bluetooth' },
       s('sound', 'audioBalance'), s('sound', 'autoVolume'), s('sound', 'supportATMOS'), s('sound', 'volumeControl'),
@@ -209,11 +224,11 @@
     { id: 'network', rows: [
       s('net', 'wifi')].concat([0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return { act: 'net', slot: i }; }), [{ act: 'netSearch' }, { act: 'otherNet' },
       s('net', 'fixed', { gap: true }), { act: 'ip' }, s('net', 'dns'), s('network', 'wolwowlOnOff'), { act: 'mac' }]) },
-    { id: 'gaming', perInput: true, rows: [].concat(port('gameOptimization', 'gameOptimizationPort'), port('uhdDeepColor', 'uhdDeepColor'), [
-      o('gameOptimization'), o('inputOptimization'), o('enableALLM'), o('gameGenre'), o('blackStabilizer'), o('whiteStabilizer'),
-      o('darkMode'), o('fpsCounter'), o('qmsVrr'), o('enableQFT'), o('freesync')]) },
+    { id: 'gaming', perInput: true, rows: [].concat(port('gameOptimization', 'gameOptimizationPort'), [
+      o('gameOptimization'), o('inputOptimization'), o('enableALLM'), o('gameGenre'), o('blackStabilizer'), o('whiteStabilizer'), o('lowLevelAdjustment'),
+      o('darkMode'), o('fpsCounter'), s('other', 'crosshair', { when: newer }), o('enableQFT'), o('freesync'), o('enable144HzBooster'), s('sound', 'aigamesound')]) },
     { id: 'tone', perInput: true, rows: [
-      p('peakBrightness'), p('localDimming'), p('dynamicContrast'), p('expressionEnhancer'), p('gamma'), p('gammaLevel'), p('nearBlackDetail'), p('blackLevel', { name: 'videoRange' }),   // LG calls it blackLevel, and the black level "brightness"
+      p('peakBrightness'), p('localDimming'), p('dynamicContrast'), p('expressionEnhancer'), p('filmmakerAmbientLight'), p('gamma'), p('gammaLevel'), p('nearBlackDetail'), p('blackLevel', { name: 'videoRange' }),   // LG calls it blackLevel, and the black level "brightness"
       p('colorGamut'), p('tint'), p('dynamicColor'), p('skinColor'), p('grassColor'), p('skyColor')] },
     { id: 'motion', perInput: true, rows: [
       p('truMotionMode', { app: true }), p('truMotionJudder'), p('truMotionBlur'), p('motionProOLED'), p('motionPro'), p('realCinema'),
@@ -224,9 +239,12 @@
       wb('wbRed', 'whiteBalanceRed', 'Red'), wb('wbGreen', 'whiteBalanceGreen', 'Green'), wb('wbBlue', 'whiteBalanceBlue', 'Blue'), wb('wbLuminance', 'adjustingLuminance'),
       p('colorManagementColorSystem', { gap: true }), cms('Saturation'), cms('Hue'), cms('Luminance'),
       { act: 'copyAll', gap: true }, { act: 'resetPicture' }] },
+    // LG's "HDMI Settings", with most of it for the input in use
+    { id: 'hdmi', perInput: true, rows: [].concat([o('simplinkEnable'), o('simplinkAutoPowerOn'), s('other', 'uhdDeepColor', { needs: ['uhdDeepColor', 'other.gameMode'], also: noGame })], port('uhdDeepColor', 'uhdDeepColor'),
+      [o('qmsVrr')], port('444Bypass', 'pass444'), [o('enableDolbyVisionPC')]) },
     { id: 'tv', rows: [
       s('time', 'sleepTimer'), { act: 'screenOff' }, p('screenShift'), p('logoLuminanceAdjust'), s('option', 'screenSaverTimer'),
-      o('simplinkEnable'), o('simplinkAutoPowerOn'), s('other', 'uhdDeepColor', { needs: ['uhdDeepColor', 'other.gameMode'], also: noGame }), s('option', 'quickStartMode'), s('time', 'autoOff15Min'),
+      s('option', 'quickStartMode'), s('time', 'autoOff15Min'),
       s('option', 'standByLight'), o('lgLogoDisplay'), s('option', 'pointerSpeed'), s('option', 'pointerSize')] },
     { id: 'ambient', rows: [s('ambient', 'ambientPower'), s('ambient', 'ambientBrightness', { step: 5 }), s('ambient', 'ambientMode'), s('ambient', 'ambientPreset'), s('ambient', 'ambientColor'),
       { act: 'ambientHost', gap: true }, { act: 'ambientStatus' }, s('ambient', 'ambientHyperHDR')] },

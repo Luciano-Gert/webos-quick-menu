@@ -48,7 +48,7 @@ It appears by itself when the TV is in a game mode: real FPS and Hz with VRR, pi
 
 ### Full panel
 
-One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, TV, the menu itself and info, and [ambient lighting](#ambient-lighting) once you turn it on. Up and down change the page, right or OK goes into it. Most settings have a line below that says what they do. LG's own settings are still there, under *Info > Open LG settings*.
+One click away, at the gear: picture, sound, network, gaming, tone and color, motion, calibration, HDMI, TV, the menu itself and info, and [ambient lighting](#ambient-lighting) once you turn it on. Up and down change the page, right or OK goes into it. Most settings have a line below that says what they do. LG's own settings are still there, under *Info > Open LG settings*.
 
 ![The full panel: picture, gaming and calibration](docs/full-panel.png)
 
@@ -115,7 +115,7 @@ The menu has the settings people change most, not everything LG has. One that yo
 | **Full panel** | all the pages | all the pages |
 | **Your own logos** | yes | yes |
 | **[Themes](#themes)** | yes | not tested yet |
-| **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization and HDMI Deep Color, for each HDMI input |
+| **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization, for each HDMI input |
 | **Real FPS and Hz in games,** and resolution, HDR and VRR at the bottom | yes | from webOS 5, with *Signal and FPS* turned on in [This menu](#menu-options) |
 | **[Ambient lighting](#ambient-lighting)** | yes, once you turn it on | the same |
 | **Opening** | stays loaded, see [Speed](#speed) | loaded again out of sight after each use, ready for the next one |

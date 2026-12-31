@@ -176,7 +176,7 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters'], visited = false;
+  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters', '444BypassHDMI1', '444BypassHDMI2', '444BypassHDMI3', '444BypassHDMI4', 'enableDolbyVisionPC', 'enable144HzBooster', 'aigamesound', 'crosshair', 'lowLevelAdjustment', 'filmmakerAmbientLight', 'autoCreatorMode'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');
@@ -1143,7 +1143,7 @@
         if (g.c === 'time') drawSleep();
         if (mine === session) g.keys.forEach(function (k) { known[g.c + '.' + k] = mine; });
         if (g.c === 'picture' && !g.app) {
-          ctx.input = dim.input || '';
+          if (dim.input || g.keys.indexOf('pictureMode') >= 0) ctx.input = dim.input || '';   // nor does it for what all inputs share
           if (dim.dynamicRange) setRange(dim.dynamicRange);   // only some keys come with it
           if (vals.picture.pictureMode) ctx.pictureMode = vals.picture.pictureMode;
         }

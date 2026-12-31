@@ -15,13 +15,15 @@ is('without ISF',[pic({'tv.model.supportIsf':false}).expert1,pic({'tv.model.supp
 is('sound: no AI, an older AI, a basic one',[snd({},'BRA',{...P,smartSound:{mode:'none'}}),snd({},'BRA',{...P,aiSound:{version:2}}),snd({'tv.model.aiSoundType':'Basic'})],[{news:'clearVoice'},{news:'clearVoice',aiSoundPlus:'aiSound'},{aiSoundPlus:'aiSound'}]);
 is('a TV that answers nothing: the usual names',names('',{},{},undefined,false),{pictureMode:{},soundMode:{}}); is('nor its settings service',names(LG,{},{},'USA',false),{pictureMode:{},soundMode:{}});
 is('rows: a C5 has all of them',absent(LG,c(),P),[]); is('no Screen Move on this model',absent(LG,c({'tv.model.supportOledTconOrbit':undefined}),P),['picture.screenShift']); is('a lit logo, a Gallery or Posé: no standby light',[absent(LG,c({'tv.model.logoLight':true}),P),absent(LG,c(),{lifeStyle:{support:true}}),absent(LG,c(),{rollingScreen:{screenType:'atelier'}})],Array(3).fill(['option.standByLight']));
+is('Filmmaker ambient light: not without a light sensor',['off','OTP_eyeSensor'].map(e=>absent(LG,c({'tv.model.digitalEye':e}),P).includes('picture.filmmakerAmbientLight')),[true,false]);
+is('144 Hz: only on a panel that can, and where the TV does not say',[60,120,144,165].map(n=>absent(LG,c({'tv.hw.panelOutputFrameRate':n+'Hz'}),P).length),[1,1,0,0]);
 is('rows: nothing is left out where LG’s app does not look, or the TV does not answer',[absent('',c({'tv.model.supportOledTconOrbit':false}),P),absent(LG,{},{})],[[],[]]);
 // ---- the installer writes them for the menu, also when the TV does not answer
 { const T=fs.mkdtempSync(path.join(os.tmpdir(),'modes-')); for(const d of ['tools','app/mine','bin'])fs.mkdirSync(T+'/'+d,{recursive:true}); for(const f of ['tv-logos.js','lg-names.js'])fs.copyFileSync(HERE+'/tools/'+f,T+'/tools/'+f); fs.writeFileSync(T+'/main.js',LG);
-  const run=luna=>{ fs.writeFileSync(T+'/bin/luna-send','#!/bin/sh\n'+luna,{mode:0o755}); const r=spawnSync(process.execPath,[T+'/tools/tv-logos.js','/no/font'],{env:{...process.env,PATH:T+'/bin:'+process.env.PATH,LG_SETTINGS:T+'/main.js',GLASSHOUSE:T},encoding:'utf8'}); return [JSON.parse(fs.readFileSync(T+'/app/mine/tv.js','utf8').replace(/^window.MENU_TV = |;\s*$/g,'')).names,r.stdout.trim()] };
-  let r=run(`case "$*" in *getConfigs*) echo '${JSON.stringify({configs:c()})}';; *getProfiles*) echo '${JSON.stringify({profiles:P})}';; *country*) echo '{"settings":{"country":"USA"}}';; *) echo '{"results":[{"ui":{"visible":true}}]}';; esac`);
+  const run=luna=>{ fs.writeFileSync(T+'/bin/luna-send','#!/bin/sh\n'+luna,{mode:0o755}); const r=spawnSync(process.execPath,[T+'/tools/tv-logos.js','/no/font'],{env:{...process.env,PATH:T+'/bin:'+process.env.PATH,LG_SETTINGS:T+'/main.js',GLASSHOUSE:T},encoding:'utf8'}); return [JSON.parse(fs.readFileSync(T+'/app/mine/tv.js','utf8').replace(/^window.MENU_TV = |;\s*$/g,'')).names,r.stdout.trim(),JSON.parse(fs.readFileSync(T+'/app/mine/tv.js','utf8').replace(/^window.MENU_TV = |;\s*$/g,'')).year] };
+  let r=run(`case "$*" in *getConfigs*) echo '${JSON.stringify({configs:c()})}';; *getProfiles*) echo '${JSON.stringify({profiles:{...P,productName:'TV_2025_o22n3_W25G_OLED_2.5G'}})}';; *country*) echo '{"settings":{"country":"USA"}}';; *) echo '{"results":[{"ui":{"visible":true}}]}';; esac`);
   is('installer: what the TV says',r[0],{pictureMode:{...FMM,eco:'autoSave'},soundMode:{}}); ok('installer: its message is still there',/^logos from the TV: none/.test(r[1]),r[1]);
-  is('installer: no answer',run('exit 1')[0],{pictureMode:{},soundMode:{}}); fs.rmSync(T,{recursive:true}); }
+  is('installer: the year of the model',r[2],2025); is('installer: no answer',run('exit 1')[0],{pictureMode:{},soundMode:{}}); fs.rmSync(T,{recursive:true}); }
 // ---- every value a TV with webOS 26 can give (switches left out), and more modes that LG's code knows
 const VALUES={
   blackLevel: 'auto low high',
@@ -50,6 +52,7 @@ const VALUES={
   gameGenre: 'Standard FPS RPG RTS Sports USER',
   inputOptimization: 'auto on',
   uhdDeepColor: 'off 4k',
+  crosshair: 'off redCross greenCross redDot greenDot',
   arcPerApp: '16x9 original full_wide 4x3 vertZoom allDirZoom 32x9 32x12 twinZoom',
   justScan: 'auto on off',
   inputAudioFormatHDMI1: 'bitstream pcm',
