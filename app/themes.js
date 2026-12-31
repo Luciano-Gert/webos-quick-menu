@@ -99,7 +99,7 @@
         own.side === 'right' && 'at-right', edge && own.attached === 'on' && 'attached'].filter(Boolean).join(' ');
       var how = t.live && t.live[own.themeStyle], mine = ++turn, s = coming = dress(t.id);
       // All in one go, once the stylesheet is there. Until then everything stays as it is.
-      function wear() { worn = needs(t.id); only(); if (html.className !== names) html.className = names; html[t.pieces ? 'setAttribute' : 'removeAttribute']('data-pieces', ''); extras(own, t, how); }
+      function wear() { worn = needs(t.id); only(); var all = names + (html.classList.contains('still') ? ' still' : ''); if (html.className !== all) html.className = all;   /* still: the pointer is off, see menu.js */ html[t.pieces ? 'setAttribute' : 'removeAttribute']('data-pieces', ''); extras(own, t, how); }
       if (s.wait) s.wait.then(function () { if (mine === turn) wear(); }); else wear();   // chosen again meanwhile: the last one counts
       // How solid the panel is, from 1 to 0. Never below 0.4: the writing has to stay readable.
       html.style.setProperty('--solid', String(Math.round((.4 + .6 * x) * 100) / 100));
@@ -119,6 +119,7 @@
     open: function () { return call('open'); }, settled: function () { call('settled'); }, close: function () { call('close'); },
     slid: function (e) { call('slid', e); },   // the value of the selected slider or switch changed
     waiting: function () { return !!(coming && coming.wait) || pending > 0; },
-    ready: function () { return Promise.all([coming && coming.wait].concat(Object.keys(files).map(function (n) { return files[n]; }))); }
+    // The scripts are only asked for once the stylesheet is there: so it looks again
+    ready: function () { return Promise.all([coming && coming.wait].concat(Object.keys(files).map(function (n) { return files[n]; }))).then(function () { return root.Themes.waiting() ? root.Themes.ready() : undefined; }); }
   };
 })(window);

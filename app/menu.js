@@ -979,7 +979,9 @@
     text(help.firstChild, slow ? Labels.help('slowLook') : full ? Labels.help('menuFull') : list && list.note !== undefined ? list.note : r ? r.help() : '');
     text(help.lastChild, r && !list && !full && canPin(r.spec) ? Labels.hold(QUICK.list(own, scene()).indexOf(id) >= 0) : '');
   }
-  function setFocus(e) {
+  function topIn(s, e) { return e.offsetTop - (e.offsetParent === s ? 0 : s.offsetTop); }
+  // pointed: with the pointer. Then nothing moves that can be seen already, or the page would run away below it
+  function setFocus(e, pointed) {
     if (!e || e === focus) return;
     if (lifted) lower();
     refused = null;
@@ -994,7 +996,7 @@
     var s = e.parentNode;
     if (s.classList.contains('scroll')) {
       // The row at the edge is fading if the page goes on there: what is selected stops before it
-      var h = s.parentNode.clientHeight, y = s.y || 0, top = e.offsetTop - (e.offsetParent === s ? 0 : s.offsetTop) - FADE, bottom = top + e.offsetHeight + 2 * FADE, most = Math.max(0, s.offsetHeight - h);
+      var room = pointed ? 0 : FADE, h = s.parentNode.clientHeight, y = s.y || 0, top = topIn(s, e) - room, bottom = top + e.offsetHeight + 2 * room, most = Math.max(0, s.offsetHeight - h);
       if (top < y) y = top; else if (bottom > y + h) y = bottom - h;
       y = Math.max(0, Math.min(most, y));
       if (y !== s.y) { s.y = y; s.style.transform = 'translate3d(0,' + -y + 'px,0)'; }
@@ -1007,8 +1009,9 @@
   function drawMore() {
     var v = list ? list.view : mode === 'full' ? pages[current].view : null, s = v && v.querySelector('.scroll');
     if (!s) return;
-    var y = s.y || 0, part = 30;   // half a row: less than that is only the space around one
-    v.classList.toggle('above', y > part); v.classList.toggle('below', s.offsetHeight - s.parentNode.clientHeight - y > part);
+    var y = s.y || 0, h = s.parentNode.clientHeight, part = 30;   // half a row: less than that is only the space around one
+    var at = focus && focus.parentNode === s ? topIn(s, focus) - y : FADE, end = focus && focus.parentNode === s ? at + focus.offsetHeight : 0;   // what is selected does not fade, wherever the pointer finds it
+    v.classList.toggle('above', y > part && at >= FADE); v.classList.toggle('below', s.offsetHeight - h - y > part && end <= h - FADE);
   }
   // A row can stop applying while it is selected, for instance after a change of picture mode.
   function keepFocus() {
@@ -1678,7 +1681,7 @@
     moved = true;
     if (held > 0) letGo();
     if (mode === 'full' && !list) zone = i.classList.contains('tab') ? 'rail' : 'page';
-    setFocus(i);
+    setFocus(i, true);
   });
   document.addEventListener('mousedown', function (e) {
     asKey = !pointing();
