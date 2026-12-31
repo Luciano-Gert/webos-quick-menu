@@ -1,7 +1,8 @@
 /* For themes that are made of pieces instead of one panel: a piece of glass below each group of the menu. themes.js loads this only
    for them. The pieces are read from the menu as it is laid out, so any row, pin or page gets its own. */
 (function (root) {
-  var $ = function (q) { return document.querySelector(q); }, INSET = 12, GAP = 20, ROUND = 34;   // what is selected keeps INSET to the edge of its piece, on every side; themes/liquid.css lays it out for that
+  var $ = function (q) { return document.querySelector(q); }, INSET = 12, GAP = 20;   // what is selected keeps INSET to the edge of its piece, on every side; pieces.css lays it out for that
+  var shape = {};   // of the theme, see themes.js. round: the corners, low: those of pieces that are not high, joined: what lies in one row and is small shares a piece
   var on = false, list = [], drawn = {}, holders = {}, then = null;
   function shown(e) { return !e.hidden && e.offsetHeight > 0; }
   function around(group, side) {
@@ -40,9 +41,10 @@
     close();
     if (!out.length) return [];   // nothing in it yet
     air(out);
-    var tops = [].map.call(bar.querySelectorAll('.top'), function (e) { return around([e], 0); }), clock = around([bar], INSET);
+    function each(l, one) { return !l.length ? [] : one ? [around(l, 0)] : l.map(function (e) { return around([e], 0); }); }
+    var tops = each([].slice.call(bar.querySelectorAll('.top')), shape.joined), clock = around([bar], INSET);
     clock.w = tops[0].x - GAP - clock.x;
-    var inputs = [].filter.call(document.querySelectorAll('#inputs .input'), shown).map(function (e) { return around([e], 0); });
+    var inputs = each([].filter.call(document.querySelectorAll('#inputs .input'), shown), shape.joined && main.classList.contains('compact'));
     return [clock].concat(tops, inputs, out.slice(inputs.length ? 1 : 0));
   }
   function full() {
@@ -57,7 +59,7 @@
     if (!on) return;
     var panel = $('.panel:not(.away)'), at = panel.getBoundingClientRect();
     list = panel.id === 'full' ? full() : quick();
-    list.forEach(function (p) { p.x -= at.left; p.y -= at.top; p.r = Math.min(ROUND, p.h / 2, p.w / 2); });
+    list.forEach(function (p) { p.x -= at.left; p.y -= at.top; p.r = Math.min(p.h < 100 && shape.low || shape.round, p.h / 2, p.w / 2); });
     var key = list.map(function (p) { return [p.x, p.y, p.w, p.h].map(Math.round).join(); }).join(' '), box = holders[panel.id];
     if (drawn[panel.id] !== key) {
       drawn[panel.id] = key;
@@ -76,9 +78,9 @@
   function only(m) { return m.attributeName === 'class' && m.target.classList.contains('item'); }
   var eye = new MutationObserver(function (all) { if (all.every(only) && !$('.solo')) { if (then) then(); } else draw(); });
   root.Pieces = {
-    on: function () {
-      if (on) return;
-      on = true;
+    on: function (s) {
+      if (on) { if (s !== shape) { shape = s; drawn = {}; draw(); } return; }
+      on = true; shape = s;
       ['quick', 'full'].forEach(function (id) { var b = holders[id] = document.createElement('div'), p = document.getElementById(id); b.className = 'panes'; b.style.cssText = 'position:absolute;left:-1px;top:-1px';   /* never in the way of the menu, whatever the stylesheet says */ p.insertBefore(b, p.firstChild); });
       eye.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
       draw();

@@ -1,0 +1,40 @@
+/* For every theme that is made of pieces of glass: pieces.js puts them below the groups of the menu, and this makes the room for them. The pieces
+   fill the panel, 20 px apart, each input is one, and what is selected keeps 12 px to the edge of its piece on every side.
+   Its own stylesheet, loaded after this one, gives the glass, the colors and the corners. */
+[data-pieces] .open.on-home #scrim{opacity:.2}
+[data-pieces] .panel{background:none;border-color:transparent}
+[data-pieces] .panes{will-change:transform;   /* a layer of their own: what is selected on them does not draw them again */ z-index:-1}
+[data-pieces] .lit .pane{visibility:hidden}
+[data-pieces] .pane::before{content:'';position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;padding:1.5px;opacity:var(--logo);background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.14) 30%,rgba(255,255,255,.08) 68%,rgba(255,255,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor}
+[data-pieces] #quick{padding:0 11px}
+[data-pieces] #bar{height:56px;margin:0 -12px 0 0;padding:0 0 0 24px}
+[data-pieces] .sleep{margin-right:0}
+[data-pieces] #inputs{margin:0 -12px -8px}
+[data-pieces] #hero{height:92px;margin:0}
+[data-pieces] #quick .big .track{width:400px}
+[data-pieces] #quick .row{height:60px}
+[data-pieces] #quick .row.big{height:84px;margin:4px 0 40px;padding-bottom:24px;border-width:0;border-radius:22px}
+[data-pieces] #quick .row.big.below{margin-top:40px}
+[data-pieces] .rule{height:36px}
+[data-pieces] .foot{height:40px}
+[data-pieces] #line,[data-pieces] #about{margin-bottom:8px}
+[data-pieces] #quick .head{margin-top:11px}
+[data-pieces] #rail{padding:11px 0 11px 11px}
+[data-pieces] .body{padding:11px 11px 11px 23px}
+[data-pieces] .track{background:var(--bars)}
+[data-pieces] .row,[data-pieces] .option{border:solid transparent;border-width:4px 0;background-clip:padding-box}
+[data-pieces] .top{position:relative;z-index:0;width:56px;height:56px}
+[data-pieces] .input{width:calc(50% - 10px);height:132px;margin-top:20px}
+[data-pieces] .compact .input{width:calc(25% - 15px);height:84px}
+[data-pieces] #help.warn p:first-child{display:inline-block;max-width:100%;margin:0 -12px;padding:0 14px 0 12px;border-radius:14px;background:rgba(12,13,17,.78)}   /* red is hard to read on a bright picture */
+[data-pieces] .solo .row.focus{background-color:transparent}
+
+/* Arranging: one sheet of glass, and everything on it is a plate */
+[data-pieces] #quick.arranging{padding:0 23px}
+[data-pieces] .arranging #bar{margin:8px 0 0;padding:0}
+[data-pieces] .arranging #inputs{margin:0 0 -8px}
+[data-pieces] #quick.arranging .row.big.last{margin-bottom:4px}
+[data-pieces] .arranging .done{margin-right:0;background:var(--plate)}
+[data-pieces] .arranging #main .input.focus{box-shadow:inset 0 0 0 3px var(--fg)}
+[data-pieces] .arranging #main .free:not(.focus){box-shadow:inset 0 0 0 2px var(--bars)}
+[data-pieces] .arranging #main .row.focus{background-color:var(--plate-held)}

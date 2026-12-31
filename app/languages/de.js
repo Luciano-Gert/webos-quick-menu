@@ -79,7 +79,7 @@ TEXTS.de = {
       clearVoice: 'Klare Stimme', soccer: 'Fußball', football: 'Football', game_rts: 'Spiel (RTS)', game_fps: 'Spiel (FPS)', bassBlast: 'Bass-Blast', voiceEnhance: 'Sprachverstärker', bassBoost: 'Bass-Boost' },
     truMotionMode: { cinemaClear: 'Filmisch', natural: 'Natürlich', smooth: 'Flüssig', clear: 'Klar' }, volumeControl: { low: 'Klein', high: 'Groß' },
     lookMode: { same: 'Für alle gleich', match: 'Farbe des Eingangs', each: 'Ich wähle' }, lookFor: { all: 'Alles andere', home: 'Startbildschirm' },
-    theme: { black: 'Schwarz', glass: 'Glas', liquid: 'Liquid Glass' }, themeStyle: { clear: 'Klar', smoke: 'Rauch', fade: 'Verlauf', light: 'Hell', solid: 'Deckend', frosted: 'Milchig', liquid: 'Flüssig' }, themeColor: { none: 'Standard', silver: 'Silber', blue: 'Blau', green: 'Grün', red: 'Rot', violet: 'Violett' }, side: { left: 'Links', right: 'Rechts' },
+    theme: { black: 'Schwarz', glass: 'Glas', liquid: 'Liquid Glass' }, themeStyle: { dark: 'Dunkel', clear: 'Klar', smoke: 'Rauch', fade: 'Verlauf', light: 'Hell', solid: 'Deckend', frosted: 'Milchig', liquid: 'Flüssig' }, themeColor: { none: 'Standard', silver: 'Silber', blue: 'Blau', green: 'Grün', red: 'Rot', violet: 'Violett' }, side: { left: 'Links', right: 'Rechts' },
     crosshair: { redCross: 'Rotes Kreuz', greenCross: 'Grünes Kreuz', redDot: 'Roter Punkt', greenDot: 'Grüner Punkt' },
     gameGenre: { RPG: 'Rollenspiel', RTS: 'Strategie', Sports: 'Sport', USER: 'Benutzer' }, language: { auto: 'Automatisch' }, wbPoint: { low: 'Dunkle Bereiche', high: 'Helle Bereiche' },
     whiteBalanceColorTemperature: { cool: 'Kühl', medium: 'Mittel' },

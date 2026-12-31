@@ -81,7 +81,7 @@ TEXTS.it = {
       soccer: 'Calcio', football: 'Football', game_rts: 'Gioco (RTS)', game_fps: 'Gioco (FPS)', voiceEnhance: 'Voce migliorata', bassBoost: 'Bassi potenziati', brazilianPunk: 'Funk brasiliano' },
     truMotionMode: { cinemaClear: 'Cinema', natural: 'Naturale', smooth: 'Fluido', clear: 'Nitido' }, volumeControl: { low: 'Piccolo', high: 'Grande' }, peakBrightness: { low: 'Bassa', medium: 'Media', high: 'Alta' },
     lookMode: { same: 'Uguale per tutti', match: 'Come l’ingresso', each: 'Scelgo io' }, lookFor: { all: 'Tutto il resto', home: 'Schermata Home' },
-    theme: { black: 'Nero', glass: 'Vetro' }, themeStyle: { clear: 'Trasparente', smoke: 'Fumé', fade: 'Sfumato', light: 'Chiaro', solid: 'Pieno', frosted: 'Satinato', liquid: 'Liquido' }, themeColor: { silver: 'Argento', blue: 'Blu', green: 'Verde', red: 'Rosso', violet: 'Viola' }, side: { left: 'Sinistra', right: 'Destra' },
+    theme: { black: 'Nero', glass: 'Vetro' }, themeStyle: { dark: 'Scuro', clear: 'Trasparente', smoke: 'Fumé', fade: 'Sfumato', light: 'Chiaro', solid: 'Pieno', frosted: 'Satinato', liquid: 'Liquido' }, themeColor: { silver: 'Argento', blue: 'Blu', green: 'Verde', red: 'Rosso', violet: 'Viola' }, side: { left: 'Sinistra', right: 'Destra' },
     crosshair: { redCross: 'Croce rossa', greenCross: 'Croce verde', redDot: 'Punto rosso', greenDot: 'Punto verde' },
     gameGenre: { FPS: 'Sparatutto', RPG: 'Gioco di ruolo', RTS: 'Strategia', Sports: 'Sport', USER: 'Utente' }, language: { auto: 'Automatica' }, wbPoint: { low: 'Toni scuri', high: 'Toni chiari' },
     whiteBalanceColorTemperature: { cool: 'Freddo', medium: 'Medio', warm1: 'Caldo 1', warm2: 'Caldo 2', warm3: 'Caldo 3' },

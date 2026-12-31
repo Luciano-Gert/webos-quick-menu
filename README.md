@@ -72,6 +72,7 @@ LG's network settings cover the whole screen. Here the network is one more page 
 <p align="center"><img src="docs/themes.gif" alt="The menu in Black, in the colors and styles of Glass, and in Liquid Glass"></p>
 
 - **Black** is the original, and what you get if you change nothing.
+- **UiUi Glass** is dark or light glass. What is selected is a clear lens that glides through the menu and bends what is under it. The design follows [UiUi](https://github.com/ktiays/UiUi) by ktiays. Like Liquid Glass it draws the video again, live, and the menu warns you where you choose it.
 - **Glass** lets the picture through: Clear, Smoke, Fade, Light or Solid, in six colors, as see-through as you like. By [picu555](https://github.com/picu555).
 - **Liquid Glass** is made of pieces that bend the picture at their edges. Its Liquid and Frosted styles draw the video again, live, and need much more of the TV. The menu warns you where you choose them. Its Clear style does without that.
 

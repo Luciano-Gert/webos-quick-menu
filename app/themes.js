@@ -6,37 +6,46 @@
   /* id: also the name of the stylesheet, and the class theme-<id>. Optional:
      styles, colors   what there is to choose from: the classes style-<x> and color-<x>. The first is the usual one
      clear            the styles that let the picture through, and so have a transparency
-     pieces           made of pieces instead of one panel: see live/pieces.js
-     live             the styles that need a copy of the video, and what can be set about it: see live/live.js
+     pieces           made of pieces instead of one panel, and their shape: see live/pieces.js. They share live/pieces.css
+     live             the styles that need a copy of the video, and what can be set about it: see live/live.js. live/<id>.js draws them
      edgeless         the styles without a panel to put against the edge of the screen
      slow             styles that do not hold 60 pictures a second on a TV. Those in live are always named as slow: the menu says so
      usual            where the sliders of a style start, if not at 40
      ink              the writing: what is in front, the values, what is faint. darkInk: the same for the styles named in light */
   var LIST = [
     { id: 'black' },
+    { id: 'uiui', by: 'Luciano-Gert', styles: ['dark', 'light'], pieces: { round: 38, low: 44, joined: true }, edgeless: ['dark', 'light'], light: ['light'], live: { dark: [], light: [] },
+      ink: [[255, 255, 255], [222, 224, 230], [190, 193, 202]], darkInk: [[13, 15, 20], [62, 65, 74], [84, 88, 99]] },
     { id: 'glass', by: 'picu555', styles: ['clear', 'smoke', 'fade', 'light', 'solid'], colors: ['none', 'silver', 'blue', 'green', 'red', 'violet'],
       clear: ['clear', 'smoke', 'fade', 'light'], edgeless: ['fade'], light: ['light'],
       ink: [[255, 255, 255], [226, 226, 230], [190, 190, 196]], darkInk: [[23, 24, 28], [63, 65, 75], [86, 89, 99]] },
-    { id: 'liquid', by: 'Luciano-Gert', styles: ['liquid', 'frosted', 'clear'], clear: ['liquid', 'frosted', 'clear'], pieces: true, edgeless: ['liquid', 'frosted', 'clear'],
+    { id: 'liquid', by: 'Luciano-Gert', styles: ['liquid', 'frosted', 'clear'], clear: ['liquid', 'frosted', 'clear'], pieces: { round: 34 }, edgeless: ['liquid', 'frosted', 'clear'],
       live: { frosted: ['blur'], liquid: ['blur', 'bend'] }, ink: [[250, 250, 252], [242, 243, 247], [204, 207, 215]],
       usual: { liquid: { transparency: 100, blur: 0, bend: 100 }, frosted: { transparency: 55, blur: 45 }, clear: { transparency: 55 } } }
   ];
   function has(list, x) { return !!list && list.indexOf(x) >= 0; }
   function find(id) { return LIST.filter(function (t) { return t.id === id; })[0] || LIST[0]; }
-  // A stylesheet is loaded once. It stays then, but only that of the theme that is worn is on, so changing back takes no time.
-  var sheets = {}, worn = 'black', coming = null;
-  function sheet(id) {
-    if (id === 'black' || sheets[id]) return sheets[id] || null;   // black is style.css itself
-    var e = document.createElement('link'), s = sheets[id] = { link: e };
+  // A stylesheet is loaded once. It stays then, but only those of the theme that is worn are on, so changing back takes no time.
+  var sheets = {}, worn = [], coming = null;
+  function needs(id) { return (find(id).pieces ? ['live/pieces.css'] : []).concat(id === 'black' ? [] : 'themes/' + id + '.css'); }   // black is style.css itself
+  function sheet(href) {
+    if (sheets[href]) return sheets[href];
+    var e = document.createElement('link'), s = sheets[href] = { link: e };
     s.wait = new Promise(function (ok) {
       e.onload = function () { s.wait = null; only(); ok(); };
-      e.onerror = function () { s.wait = null; delete sheets[id]; document.head.removeChild(e); ok(); };
+      e.onerror = function () { s.wait = null; delete sheets[href]; document.head.removeChild(e); ok(); };
     });
-    e.rel = 'stylesheet'; e.id = 'theme-' + id; e.href = 'themes/' + id + '.css';
+    e.rel = 'stylesheet'; e.href = href;
     document.head.appendChild(e);
     return s;
   }
-  function only() { Object.keys(sheets).forEach(function (id) { var c = sheets[id].link.sheet; if (c && c.disabled !== (id !== worn)) c.disabled = id !== worn; }); }
+  // The stylesheets of a theme, and a promise if one of them is not there yet
+  function dress(id) {
+    var open = needs(id).map(sheet).filter(function (s) { return s.wait; }).map(function (s) { return s.wait; }), all = {};
+    if (open.length) all.wait = Promise.all(open).then(function () { all.wait = null; });
+    return all;
+  }
+  function only() { Object.keys(sheets).forEach(function (href) { var c = sheets[href].link.sheet, off = !has(worn, href); if (c && c.disabled !== off) c.disabled = off; }); }
   // What only some themes need, loaded with the first of them: the pieces they are made of, and the live copy of the video.
   var files = {}, pending = 0, wanted = null, turn = 0;
   function file(name) {
@@ -46,16 +55,17 @@
       s.src = 'live/' + name + '.js'; s.async = false; document.head.appendChild(s);
     });
   }
-  function extras(own, pieces, how) {
-    function there() { return (!pieces || root.Pieces) && (!how || root.Live); }
-    wanted = pieces ? own : null;
+  function extras(own, t, how) {
+    var names = !t.pieces ? [] : how ? ['pieces', 'live', t.id] : ['pieces'];
+    function there() { return !names.length || root.Pieces && (!how || root.Live && root.Live.looks[t.id]); }
+    wanted = t.pieces ? own : null;
     if (!how && root.Live) root.Live.off();
-    if (!pieces) { if (root.Pieces) root.Pieces.off(); return; }
-    if (!there()) { Promise.all([file('pieces'), how && file('live')]).then(function () { if (wanted === own && there()) root.Themes.apply(own); }); return; }
-    root.Pieces.on();
-    if (how) root.Live.use(own, has(how, 'bend'), document.body.classList.contains('open'));
+    if (!t.pieces) { if (root.Pieces) root.Pieces.off(); return; }
+    if (!there()) { Promise.all(names.map(file)).then(function () { if (wanted === own && there()) root.Themes.apply(own); }); return; }
+    root.Pieces.on(t.pieces);
+    if (how) root.Live.use(own, { bends: has(how, 'bend'), light: has(t.light, own.themeStyle) }, document.body.classList.contains('open'));
   }
-  function call(what) { return wanted && root.Live ? root.Live[what]() : undefined; }
+  function call(what, x) { return wanted && root.Live ? root.Live[what](x) : undefined; }
   // Two themes may both have a style of the same name: each theme goes back to the one it had.
   function back(own, t) {
     var was = (own.tuned || '').split('/'), looks = own.looks = own.looks || {};
@@ -87,10 +97,10 @@
       var edge = !(t.styles && has(t.edgeless, own.themeStyle)), light = !!t.styles && has(t.light, own.themeStyle);
       names = ['theme-' + t.id, t.styles && 'style-' + own.themeStyle, t.colors && color !== t.colors[0] && 'colored color-' + color,
         own.side === 'right' && 'at-right', edge && own.attached === 'on' && 'attached'].filter(Boolean).join(' ');
-      var how = t.live && t.live[own.themeStyle], mine = ++turn, s = coming = sheet(t.id);
+      var how = t.live && t.live[own.themeStyle], mine = ++turn, s = coming = dress(t.id);
       // All in one go, once the stylesheet is there. Until then everything stays as it is.
-      function wear() { worn = t.id; only(); if (html.className !== names) html.className = names; extras(own, t.pieces, how); }
-      if (s && s.wait) s.wait.then(function () { if (mine === turn) wear(); }); else wear();   // chosen again meanwhile: the last one counts
+      function wear() { worn = needs(t.id); only(); if (html.className !== names) html.className = names; html[t.pieces ? 'setAttribute' : 'removeAttribute']('data-pieces', ''); extras(own, t, how); }
+      if (s.wait) s.wait.then(function () { if (mine === turn) wear(); }); else wear();   // chosen again meanwhile: the last one counts
       // How solid the panel is, from 1 to 0. Never below 0.4: the writing has to stay readable.
       html.style.setProperty('--solid', String(Math.round((.4 + .6 * x) * 100) / 100));
       return { live: how || [], styles: t.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
@@ -102,11 +112,12 @@
       return !!(t.live && t.live[style]) || has(t.slow, style);
     },
     // Themes that will be needed: another input has another look, and is not to wait for it.
-    load: function (ids) { ids.forEach(sheet); },
+    load: function (ids) { ids.forEach(dress); },
     colors: function (id) { return find(id).colors || []; },
     below: function () { return { video: true, hdr: false, busy: false }; },   // menu.js knows
     // For the live copy, if there is one. open: a promise when there is something to wait for before the menu may be seen
     open: function () { return call('open'); }, settled: function () { call('settled'); }, close: function () { call('close'); },
+    slid: function (e) { call('slid', e); },   // the value of the selected slider or switch changed
     waiting: function () { return !!(coming && coming.wait) || pending > 0; },
     ready: function () { return Promise.all([coming && coming.wait].concat(Object.keys(files).map(function (n) { return files[n]; }))); }
   };

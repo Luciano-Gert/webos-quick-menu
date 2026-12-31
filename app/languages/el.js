@@ -101,7 +101,7 @@ TEXTS.el = {
     truMotionMode: { cinemaClear: 'Κινηματογραφική', natural: 'Φυσική', smooth: 'Ομαλή', clear: 'Καθαρή' },
     inputOptimization: { auto: 'Τυπική', on: 'Ενίσχυση' },
     lookMode: { same: 'Ίδια για όλα', match: 'Όπως η είσοδος', each: 'Επιλέγω εγώ' }, lookFor: { all: 'Όλα τα άλλα', home: 'Αρχική οθόνη' },
-    theme: { black: 'Μαύρο', glass: 'Γυαλί' }, themeStyle: { clear: 'Διάφανο', smoke: 'Φιμέ', fade: 'Σβήσιμο', light: 'Φωτεινό', solid: 'Συμπαγές', frosted: 'Αμμοβολή', liquid: 'Υγρό' }, themeColor: { none: 'Τυπικό', silver: 'Ασημί', blue: 'Μπλε', green: 'Πράσινο', red: 'Κόκκινο', violet: 'Μοβ' }, side: { left: 'Αριστερά', right: 'Δεξιά' },
+    theme: { black: 'Μαύρο', glass: 'Γυαλί' }, themeStyle: { dark: 'Σκούρο', clear: 'Διάφανο', smoke: 'Φιμέ', fade: 'Σβήσιμο', light: 'Φωτεινό', solid: 'Συμπαγές', frosted: 'Αμμοβολή', liquid: 'Υγρό' }, themeColor: { none: 'Τυπικό', silver: 'Ασημί', blue: 'Μπλε', green: 'Πράσινο', red: 'Κόκκινο', violet: 'Μοβ' }, side: { left: 'Αριστερά', right: 'Δεξιά' },
     crosshair: { redCross: 'Κόκκινος σταυρός', greenCross: 'Πράσινος σταυρός', redDot: 'Κόκκινη κουκκίδα', greenDot: 'Πράσινη κουκκίδα' },
     gameGenre: { Standard: 'Τυπικό', FPS: 'Βολών', RPG: 'Ρόλων', RTS: 'Στρατηγικής', Sports: 'Αθλητικό', USER: 'Χρήστης' },
     whiteBalanceColorTemperature: { cool: 'Ψυχρό', medium: 'Μεσαίο', warm1: 'Θερμό 1', warm2: 'Θερμό 2', warm3: 'Θερμό 3' },

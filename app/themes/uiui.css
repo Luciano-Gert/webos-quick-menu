@@ -1,0 +1,45 @@
+/* UiUi Glass: capsules of glass after github.com/ktiays/UiUi, in dark and in light. live/pieces.js puts the pieces below the groups of the
+   menu, live/uiui.js draws them from a copy of the video ("lit"). Without one they look as they do here. */
+.theme-uiui .pane{background:var(--glass);box-shadow:0 10px 28px rgba(0,0,0,.24)}
+
+/* Selected: a lens of clear glass, and what is in it turns blue. uiui.js draws it, above the writing while it moves. Once it stands
+   still it is below, and the row is "here". Without the copy of the video it is a plain light capsule. */
+.theme-uiui{--accent:#8ccfff;--thumb:32px;--glass:rgba(22,25,33,.78);--in:rgba(255,255,255,.16);--bars:rgba(255,255,255,.26)}
+.theme-uiui.style-light{--accent:#0070e0;--glass:rgba(232,235,242,.86);--in:rgba(255,255,255,.8);--bars:rgba(40,44,60,.22);--mark:invert(1);--pale:brightness(0)}
+.theme-uiui .item{outline:0;border-radius:32px}
+.theme-uiui #stage:not(.lit) .item.focus{--fg:var(--accent);--dim:var(--accent);--faint:var(--accent);color:var(--accent);background-color:var(--in)}
+.theme-uiui .item.focus.here{--fg:var(--accent);--dim:var(--accent);--faint:var(--accent);color:var(--accent)}
+.theme-uiui .lit .item.focus:not(.here) .step{visibility:hidden}
+.theme-uiui #lens{position:absolute;left:-24px;top:0;width:752px;height:256px;z-index:3;pointer-events:none;visibility:hidden;will-change:transform}
+.theme-uiui.at-right #lens{left:auto;right:-24px}
+
+/* Sliders and switches */
+.theme-uiui .track{height:8px;border-radius:4px;overflow:visible}
+.theme-uiui .fill{border-radius:4px;background:#0a8cff}
+.theme-uiui .thumb{position:absolute;top:50%;left:0;width:var(--thumb);height:20px;margin-top:-10px;border-radius:10px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.theme-uiui .big{--thumb:40px}
+.theme-uiui .big .thumb{height:26px;margin-top:-13px;border-radius:13px}
+.theme-uiui .game{--thumb:28px}
+.theme-uiui .both .track::after{display:none}
+.theme-uiui .switch{width:60px;height:28px;border:0;border-radius:14px;background:var(--bars)}
+.theme-uiui .switch.on{background:#30c55a}
+.theme-uiui .knob{width:35px;height:22px;margin:3px;border-radius:11px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.theme-uiui .on .knob{transform:translate3d(19px,0,0)}
+.theme-uiui .held .thumb,.theme-uiui .held .knob{visibility:hidden}
+/* The pieces fill the panel, 20 px apart, each input is one, and what is selected keeps 12 px to the edge of its piece on every side: see pieces.js */
+.theme-uiui .top{margin-left:12px}
+.theme-uiui .top+.top{margin-left:0}
+.theme-uiui .input{border-radius:38px}
+.theme-uiui .compact .input{width:25%;border-radius:42px}
+.theme-uiui .compact .dot{top:20px;right:22px}
+
+.theme-uiui .tag{color:var(--fg);border-color:transparent;border-radius:17px;background-color:rgba(255,255,255,.15)}
+.theme-uiui.style-light .tag{background-color:rgba(20,24,34,.1)}
+.theme-uiui .field{background:rgba(0,0,0,.2)}
+.theme-uiui #tip,.theme-uiui #note{background:rgb(22,25,33);border-color:rgba(255,255,255,.4)}
+.theme-uiui.style-light #tip,.theme-uiui.style-light #note{background:rgb(236,239,245);border-color:rgba(20,24,34,.2)}
+.theme-uiui #help.warn p:first-child{background:rgba(12,13,17,.86)}
+
+/* Arranging: one sheet of glass, and everything on it is a plate */
+.theme-uiui{--plate:rgba(13,15,21,.46);--plate-held:rgba(90,96,112,.95);--tile-held:rgba(90,96,112,.95)}
+.theme-uiui.style-light{--plate:rgba(255,255,255,.55);--plate-held:#fff;--tile-held:#fff}

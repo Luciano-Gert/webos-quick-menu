@@ -79,7 +79,7 @@ TEXTS.nl = {
       clearVoice: 'Heldere stem', soccer: 'Voetbal', football: 'American football', game_rts: 'Game (RTS)', game_fps: 'Game (FPS)', voiceEnhance: 'Spraakverbetering', brazilianPunk: 'Braziliaanse funk' },
     truMotionMode: { cinemaClear: 'Bioscoop', natural: 'Natuurlijk', smooth: 'Vloeiend', clear: 'Helder' }, inputOptimization: { auto: 'Standaard' }, volumeControl: { low: 'Klein', high: 'Groot' },
     lookMode: { same: 'Voor alles gelijk', match: 'Zoals de ingang', each: 'Ik kies zelf' }, lookFor: { all: 'Al het andere', home: 'Startscherm' },
-    theme: { black: 'Zwart', glass: 'Glas' }, themeStyle: { clear: 'Helder', smoke: 'Rook', fade: 'Verloop', light: 'Licht', solid: 'Dekkend', frosted: 'Mat', liquid: 'Vloeibaar' }, themeColor: { none: 'Standaard', silver: 'Zilver', blue: 'Blauw', green: 'Groen', red: 'Rood', violet: 'Paars' }, side: { left: 'Links', right: 'Rechts' },
+    theme: { black: 'Zwart', glass: 'Glas' }, themeStyle: { dark: 'Donker', clear: 'Helder', smoke: 'Rook', fade: 'Verloop', light: 'Licht', solid: 'Dekkend', frosted: 'Mat', liquid: 'Vloeibaar' }, themeColor: { none: 'Standaard', silver: 'Zilver', blue: 'Blauw', green: 'Groen', red: 'Rood', violet: 'Paars' }, side: { left: 'Links', right: 'Rechts' },
     crosshair: { redCross: 'Rood kruis', greenCross: 'Groen kruis', redDot: 'Rode stip', greenDot: 'Groene stip' },
     gameGenre: { Standard: 'Standaard', RPG: 'Rollenspel', RTS: 'Strategie', Sports: 'Sport', USER: 'Gebruiker' }, language: { auto: 'Automatisch' }, wbPoint: { low: 'Donkere tonen', high: 'Lichte tonen' },
     whiteBalanceColorTemperature: { cool: 'Koel', medium: 'Gemiddeld' },

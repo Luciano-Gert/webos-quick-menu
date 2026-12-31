@@ -98,7 +98,7 @@ TEXTS.ru = {
     truMotionMode: { cinemaClear: 'Кино', natural: 'Естественно', smooth: 'Плавно', clear: 'Чётко' }, volumeControl: { low: 'Малый', high: 'Большой' },
     inputOptimization: { auto: 'Стандарт', on: 'Ускоренный' },
     lookMode: { same: 'Общее', match: 'По цвету устройства', each: 'Для каждого' }, lookFor: { all: 'Всё остальное', home: 'Главный экран' },
-    theme: { black: 'Чёрная', glass: 'Стекло', liquid: 'Жидкое стекло' }, themeStyle: { clear: 'Прозрачный', smoke: 'Дымчатый', fade: 'Градиент', light: 'Светлый', solid: 'Сплошной', frosted: 'Матовый', liquid: 'Жидкий' },
+    theme: { black: 'Чёрная', glass: 'Стекло', liquid: 'Жидкое стекло' }, themeStyle: { dark: 'Тёмный', clear: 'Прозрачный', smoke: 'Дымчатый', fade: 'Градиент', light: 'Светлый', solid: 'Сплошной', frosted: 'Матовый', liquid: 'Жидкий' },
     themeColor: { none: 'Стандартный', silver: 'Серебристый', blue: 'Синий', green: 'Зелёный', red: 'Красный', violet: 'Фиолетовый' }, side: { left: 'Слева', right: 'Справа' },
     crosshair: { redCross: 'Красный крест', greenCross: 'Зелёный крест', redDot: 'Красная точка', greenDot: 'Зелёная точка' },
     gameGenre: { Standard: 'Стандарт', FPS: 'Шутер', RPG: 'Ролевая', RTS: 'Стратегия', Sports: 'Спорт', USER: 'Свой' },

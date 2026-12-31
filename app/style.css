@@ -179,6 +179,7 @@ svg{flex:none;display:block}
 .tag{display:flex;align-items:center;height:34px;padding:0 10px;margin-right:7px;border-radius:10px;border:1px solid rgba(168,164,158,.42);background:rgba(168,164,158,.12);color:#c4bfb8;font-size:19px;font-weight:650;opacity:var(--logo)}
 .tag:last-child{margin-right:0}
 .tag img{display:block;height:18px;margin-top:2px;width:auto}
+.tag img,.pale{filter:var(--pale,none)}   /* white too, and logos that are: for a theme with light glass */
 .vision{color:#b98cff;border-color:rgba(185,140,255,.42);background:rgba(185,140,255,.12)}
 .dolby{color:#6fb6ff;border-color:rgba(111,182,255,.42);background:rgba(111,182,255,.12)}
 .hdr{color:#ffb454;border-color:rgba(255,180,84,.42);background:rgba(255,180,84,.12)}

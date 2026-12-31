@@ -176,7 +176,7 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters', '444BypassHDMI1', '444BypassHDMI2', '444BypassHDMI3', '444BypassHDMI4', 'enableDolbyVisionPC', 'enable144HzBooster', 'aigamesound', 'crosshair', 'lowLevelAdjustment', 'filmmakerAmbientLight', 'autoCreatorMode'], visited = false;
+  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters', '444BypassHDMI1', '444BypassHDMI2', '444BypassHDMI3', '444BypassHDMI4', 'enableDolbyVisionPC', 'enable144HzBooster', 'aigamesound', 'crosshair', 'lowLevelAdjustment', 'filmmakerAmbientLight', 'autoCreatorMode', 'theme'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');
@@ -281,13 +281,20 @@
 
     function build(k) {
       kind = k; ctl.innerHTML = ''; parts = {};
-      var inner = k === 'number' ? '<div class="track"><div class="fill"></div></div><span class="num"></span>'
+      var inner = k === 'number' ? '<div class="track"><div class="fill"></div><div class="thumb"></div></div><span class="num"></span>'
         : k === 'switch' ? '<span class="value"></span><div class="switch"><div class="knob"></div></div>' : '<span class="value"></span>';
       ctl.innerHTML = STEP[0] + inner + STEP[1];
       ['track', 'fill', 'num', 'value', 'switch'].forEach(function (c) { parts[c] = ctl.querySelector('.' + c); });
       parts.prev = ctl.firstChild; parts.next = ctl.lastChild;
       row.el.classList.toggle('flip', k === 'switch');
     }
+    // Where the slider stands. row.slide is also used by live.js, which lets it glide there
+    function slide(x) { row.slide(x); told(x); }
+    row.slide = function (x) {
+      parts.fill.style.transform = 'scaleX(' + x + ')';
+      parts.fill.nextSibling.style.left = 'calc((100% - var(--thumb)) * ' + (d.min < 0 ? .5 + x / 2 : x) + ')';
+    };
+    function told(x) { var was = row.at; row.at = x; if (was !== undefined && was !== x && opened && focus === row.el) Themes.slid({ row: row, from: was, to: x, both: kind === 'number' && d.min < 0, part: parts.track || parts.switch }); }
     function isOn(v) { return v === true || v === 'on' || v === 'true'; }
     function ends(first, final) { parts.prev.classList.toggle('end', first); parts.next.classList.toggle('end', final); }
     row.update = function () {
@@ -315,10 +322,10 @@
       row.el.classList.toggle('both', k === 'number' && d.min < 0);   // here, because the key in use can change
       if (k === 'number') {
         text(parts.num, String(v)); ends(Number(v) <= d.min, Number(v) >= d.max);
-        parts.fill.style.transform = 'scaleX(' + (d.min < 0 ? Number(v) / Math.max(d.max, -d.min) : (Number(v) - d.min) / (d.max - d.min)) + ')';
+        slide(d.min < 0 ? Number(v) / Math.max(d.max, -d.min) : (Number(v) - d.min) / (d.max - d.min));
       } else if (k === 'switch') {
         text(parts.value, Labels.value(spec.k, isOn(v) ? 'on' : 'off'));
-        parts.switch.classList.toggle('on', isOn(v)); ends(!isOn(v), isOn(v));
+        parts.switch.classList.toggle('on', isOn(v)); told(isOn(v) ? 1 : 0); ends(!isOn(v), isOn(v));
       } else {
         var list = row.values(), i = list.indexOf(v);
         var word = v === null || v === '' ? '' : row.word(v), sign = mark(spec.k, v);
@@ -567,6 +574,7 @@
   function drawLogo(box, src, h) {
     var img = new Image(), c = document.createElement('canvas');
     c.style.height = h + 'px';
+    if (/logos\/(appletv|mac)\./.test(src)) c.className = 'pale';   // white: black on light glass
     c.paint = function (alpha) {
       if (!c.ready || c.alpha === alpha) return;   // the size is known before the picture is: painted then, it stays empty
       c.alpha = alpha;

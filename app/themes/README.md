@@ -12,7 +12,7 @@ A theme changes how the menu looks, never where things are. Every theme has the 
 **A theme may not:**
 
 - move or resize anything. To set rows apart, use a transparent border with `background-clip: padding-box`, as `glass.css` does
-- bring a script (those in `live/`, which Liquid Glass uses, belong to the menu and are loaded only with it), load anything from the internet, or ask the TV for something. The menu runs with the rights of the TV's own settings
+- bring a script (those in `live/`, which Liquid Glass and UiUi Glass use, belong to the menu and are loaded only with them), load anything from the internet, or ask the TV for something. The menu runs with the rights of the TV's own settings
 - animate, blur or filter. The menu has to open as fast with your theme as without it, also on older TVs
 
 The menu runs at 60 pictures a second, or the most the TV can do, and a theme has to keep that. If one of your styles does not on a real TV, name it in `slow`, and the menu warns about it where it is chosen.

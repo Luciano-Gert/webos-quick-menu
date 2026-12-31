@@ -81,7 +81,7 @@ TEXTS.fr = {
       clearVoice: 'Voix claire', soccer: 'Football', football: 'Football américain', game_rts: 'Jeu (RTS)', game_fps: 'Jeu (FPS)', voiceEnhance: 'Voix renforcée', bassBoost: 'Graves renforcés', brazilianPunk: 'Funk brésilien' },
     truMotionMode: { cinemaClear: 'Cinéma', natural: 'Naturel', smooth: 'Fluide', clear: 'Net' }, volumeControl: { low: 'Petit', high: 'Grand' }, peakBrightness: { low: 'Basse', medium: 'Moyenne', high: 'Haute' },
     lookMode: { same: 'Le même partout', match: 'Selon l’entrée', each: 'Je choisis' }, lookFor: { all: 'Tout le reste', home: 'Écran d’accueil' },
-    theme: { black: 'Noir', glass: 'Verre' }, themeStyle: { clear: 'Transparent', smoke: 'Fumé', fade: 'Dégradé', light: 'Clair', solid: 'Opaque', frosted: 'Givré', liquid: 'Liquide' }, themeColor: { silver: 'Argent', blue: 'Bleu', green: 'Vert', red: 'Rouge', violet: 'Violet' }, side: { left: 'Gauche', right: 'Droite' },
+    theme: { black: 'Noir', glass: 'Verre' }, themeStyle: { dark: 'Sombre', clear: 'Transparent', smoke: 'Fumé', fade: 'Dégradé', light: 'Clair', solid: 'Opaque', frosted: 'Givré', liquid: 'Liquide' }, themeColor: { silver: 'Argent', blue: 'Bleu', green: 'Vert', red: 'Rouge', violet: 'Violet' }, side: { left: 'Gauche', right: 'Droite' },
     crosshair: { redCross: 'Croix rouge', greenCross: 'Croix verte', redDot: 'Point rouge', greenDot: 'Point vert' },
     gameGenre: { FPS: 'Tir', RPG: 'Jeu de rôle', RTS: 'Stratégie', Sports: 'Sport', USER: 'Utilisateur' }, language: { auto: 'Automatique' }, dns: { auto: 'Routeur' }, wbPoint: { low: 'Tons sombres', high: 'Tons clairs' },
     whiteBalanceColorTemperature: { cool: 'Froid', medium: 'Moyen', warm1: 'Chaud 1', warm2: 'Chaud 2', warm3: 'Chaud 3' },
