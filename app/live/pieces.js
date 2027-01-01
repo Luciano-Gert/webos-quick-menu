@@ -21,6 +21,8 @@
     out.forEach(function (p) { var up = p.up === undefined ? p.pad : p.up; p.y -= up; p.h += up + (p.down === undefined ? p.pad : p.down); });
     return out;
   }
+  // Beside the menu: the name of the network, or a word about something new
+  function notes() { return ['tip', 'note'].map(function (id) { return document.getElementById(id); }).filter(function (e) { return e && e.classList.contains('shown'); }).map(function (e) { return around([e], 0); }); }
   function quick() {
     var main = $('#main'), bar = $('#bar'), out = [], group = [];
     if (main.hidden) {   // the list of a setting's values
@@ -47,6 +49,14 @@
     var inputs = each([].filter.call(document.querySelectorAll('#inputs .input'), shown), shape.joined && main.classList.contains('compact'));
     return [clock].concat(tops, inputs, out.slice(inputs.length ? 1 : 0));
   }
+  // The menu of the Input button: its inputs in one capsule, or each its own piece
+  function strip() {
+    var all = [].filter.call(document.querySelectorAll('#strip .input'), shown);
+    if (!shape.joined || !all.length) return all.map(function (e) { return around([e], 0); });
+    var p = around(all, INSET);
+    p.y -= INSET; p.h += 2 * INSET; p.round = 56;
+    return [p];
+  }
   function full() {
     var tabs = [].filter.call($('#rail').children, shown), row = $('#full .row.focus');
     if ($('#full').classList.contains('solo')) return row ? [around([row], 0)] : [];
@@ -58,8 +68,8 @@
   function draw() {
     if (!on) return;
     var panel = $('.panel:not(.away)'), at = panel.getBoundingClientRect();
-    list = panel.id === 'full' ? full() : quick();
-    list.forEach(function (p) { p.x -= at.left; p.y -= at.top; p.r = Math.min(p.h < 100 && shape.low || shape.round, p.h / 2, p.w / 2); });
+    list = panel.id === 'full' ? full() : panel.id === 'strip' ? strip() : quick().concat(notes());
+    list.forEach(function (p) { p.x -= at.left; p.y -= at.top; p.r = Math.min(p.round || p.h < 100 && shape.low || shape.round, p.h / 2, p.w / 2); });
     var key = list.map(function (p) { return [p.x, p.y, p.w, p.h].map(Math.round).join(); }).join(' '), box = holders[panel.id];
     if (drawn[panel.id] !== key) {
       drawn[panel.id] = key;
@@ -81,7 +91,7 @@
     on: function (s) {
       if (on) { if (s !== shape) { shape = s; drawn = {}; draw(); } return; }
       on = true; shape = s;
-      ['quick', 'full'].forEach(function (id) { var b = holders[id] = document.createElement('div'), p = document.getElementById(id); b.className = 'panes'; b.style.cssText = 'position:absolute;left:-1px;top:-1px';   /* never in the way of the menu, whatever the stylesheet says */ p.insertBefore(b, p.firstChild); });
+      ['quick', 'full', 'strip'].forEach(function (id) { var p = document.getElementById(id); if (!p) return; var b = holders[id] = document.createElement('div'); b.className = 'panes'; b.style.cssText = 'position:absolute;left:-1px;top:-1px';   /* never in the way of the menu, whatever the stylesheet says */ p.insertBefore(b, p.firstChild); });
       eye.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
       draw();
     },

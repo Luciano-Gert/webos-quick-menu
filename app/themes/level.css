@@ -55,7 +55,6 @@
 .theme-level.at-right:not(.attached) #rail{border-radius:28px 0 0 28px}
 .theme-level.attached #rail{border-radius:0;padding-right:9px}
 .theme-level .tab.current:not(.focus){background-color:var(--well)}
-.theme-level #tip,.theme-level #note{background:var(--well);border-color:transparent}
 .theme-level .field{background:var(--well)}
 .theme-level .field.focus{box-shadow:inset 0 0 0 4px var(--on)}
 .theme-level .solo{box-shadow:none}
@@ -63,3 +62,8 @@
 .theme-level .solo .row.focus{background:var(--on)}
 .theme-level{--plate:var(--well);--plate-held:#fff;--tile-held:var(--level)}
 .theme-level .arranging #main .row.focus:not(.free){background-color:var(--on)}
+
+/* The menu of the Input button */
+.theme-level #strip{--border:0px}
+.theme-level #strip .name{font:650 24px/34px Manrope,sans-serif}
+.theme-level #strip .input.focus{background-color:var(--well)}

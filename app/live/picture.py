@@ -2,12 +2,16 @@
 # this helper hands it over, small, over a socket that only this TV can reach. Started by tv.js, as root, and only for the
 # styles that need it. It prints its port, serves the one page that knows the token, and ends when that page goes away.
 # Asked with one letter each time, so pictures never pile up: v the video now, u the interface as it is, s stop. V and U:
-# the same of the right half of the screen, for a menu that stands there.
+# the same of the right half of the screen, for a menu that stands there. w and i: of its lower end, for the menu of the
+# Input button.
 import base64, fcntl, hashlib, os, select, signal, socket, struct, sys, time
 from ctypes import CDLL, POINTER, Structure, byref, c_int16, c_int32, c_uint16, c_uint32, c_void_p, create_string_buffer, string_at
 
-W, H, PART = 960, 540, 480   # only the half the menu is on is sent
+W, H = 960, 540
 NONE, VIDEO, SCREEN = 0, 1, 2
+# Only what the menu is on is sent: left, top, width, height
+LEFT, RIGHT, LOW = (0, 0, 480, 540), (480, 0, 480, 540), (0, 400, 960, 140)
+ASKED = {'v': (VIDEO, LEFT), 'V': (VIDEO, RIGHT), 'w': (VIDEO, LOW), 'u': (SCREEN, LEFT), 'U': (SCREEN, RIGHT), 'i': (SCREEN, LOW)}
 
 
 class Region(Structure): _fields_ = [('dump', c_int32), ('x', c_int16), ('y', c_int16), ('w', c_int16), ('h', c_int16), ('count', c_int32), ('rate', c_int32)]
@@ -16,8 +20,8 @@ class Buffer(Structure): _fields_ = [('y', c_void_p), ('uv', c_void_p), ('ysize'
 class Surface(Structure): _fields_ = [('offset', c_uint32), ('phys', c_void_p), ('pitch', c_uint16), ('bpp', c_uint16), ('w', c_uint16), ('h', c_uint16), ('fmt', c_uint16), ('pal', c_uint32 * 257), ('prop', c_uint32), ('vendor', c_uint32)]
 
 
-def part(data, stride, rows, width, start):
-    return b''.join([data[i * stride + start:i * stride + start + width] for i in range(rows)])
+def part(data, stride, left, top, width, height):
+    return b''.join([data[i * stride + left:i * stride + left + width] for i in range(top, top + height)])
 
 
 def timed(f, *args):
@@ -44,12 +48,12 @@ class Video:
                          or v.vtCapture_planeInfo(self.driver, self.client, byref(plane)) or v.vtCapture_process(self.driver, self.client))
         self.stride = plane.stride
 
-    def next(self, start):
+    def next(self, x, y, w, h):
         end, b = time.time() + .3, Buffer()
         while self.good and time.time() < end:
             if Video.lib.vtCapture_currentCaptureBuffInfo(self.driver, byref(b)) == 0 and b.y and b.y != self.last:
                 self.last = b.y
-                return part(string_at(b.y, self.stride * H), self.stride, H, PART, start) + part(string_at(b.uv, self.stride * H // 2), self.stride, H // 2, PART, start)
+                return part(string_at(b.y, self.stride * H), self.stride, x, y, w, h) + part(string_at(b.uv, self.stride * H // 2), self.stride, x, y // 2, w, h // 2)
             time.sleep(.002)
 
     def end(self):
@@ -58,7 +62,7 @@ class Video:
         self.mine.close()
 
 
-def screen(start):
+def screen(x, y, w, h):
     """The interface without the video: a home screen, or an app. Taken before the menu is on it."""
     import mmap
     g, s = CDLL('libhalgal.so.2'), Surface()
@@ -68,7 +72,7 @@ def screen(start):
         fd = os.open('/dev/gfx', os.O_RDWR)
         try: m = mmap.mmap(fd, s.prop or s.pitch * H, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE, offset=s.offset)
         finally: os.close(fd)
-        data = part(m[:s.pitch * H], s.pitch, H, PART * 4, start * 4)
+        data = part(m[:s.pitch * H], s.pitch, x * 4, y, w * 4, h)
         m.close()
         return data
     finally: g.HAL_GAL_DestroySurface(byref(s))
@@ -105,8 +109,8 @@ def heard(c):
     return bytes(b ^ mask[i % 4] for i, b in enumerate(data)).decode('latin1')
 
 
-def tell(c, kind, data):
-    data = struct.pack('<BxxxHH', kind if data else NONE, PART, H) + (data or b'')
+def tell(c, kind, data, box):
+    data = struct.pack('<BxxxHH', kind if data else NONE, box[2], box[3]) + (data or b'')
     c.sendall((struct.pack('>BBH', 130, 126, len(data)) if len(data) > 125 and len(data) < 65536 else struct.pack('>BBQ', 130, 127, len(data)) if len(data) > 125 else struct.pack('BB', 130, len(data))) + data)
 
 
@@ -125,14 +129,13 @@ def serve(door, token):
             # A hidden page is frozen and asks for nothing: then nothing is captured either.
             if video and not select.select([c], [], [], 1.5)[0]: timed(video.end); video = None
             want = heard(c)
-            start = PART if want.isupper() else 0
-            want = want.lower()
-            if want == 'v':
+            kind, box = ASKED.get(want, (NONE, None))
+            if kind == VIDEO:
                 video = video or timed(Video)
-                tell(c, VIDEO, timed(video.next, start))
-            elif want == 'u':
-                tell(c, SCREEN, timed(screen, start))
-            elif want == 's' and video: timed(video.end); video = None
+                tell(c, VIDEO, timed(video.next, *box), box)
+            elif kind == SCREEN:
+                tell(c, SCREEN, timed(screen, *box), box)
+            elif want in 'sS' and video: timed(video.end); video = None
     finally:
         if video: timed(video.end)
 

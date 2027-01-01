@@ -1,10 +1,12 @@
-/* The Settings button and Glasshouse, which can give it another job.
-   usage: node button.js   says "button: glasshouse" if it did   |   node button.js take   gives it back to the TV, where it opens the menu */
+/* The Settings button, the Input button and Glasshouse, which can give them another job.
+   usage: node button.js   says "button: glasshouse" if it did   |   node button.js input   says "glasshouse" if it has the Input button   |   node button.js take   gives it back to the TV, where it opens the menu */
 'use strict';
 var fs = require('fs'), path = require('path'), http = require('http'), G = process.env.GLASSHOUSE || '/var/lib/tvweb';
 function read(name) { try { return JSON.parse(fs.readFileSync(path.join(G, name), 'utf8')) || {}; } catch (e) { return {}; } }
 
-if (process.argv[2] !== 'take') { if (typeof (read('remotekeys.json').keys || {}).settings === 'string') console.log('button: glasshouse   (this menu can have it back: sh /var/lib/webos-quick-menu/install.sh button)'); }
+function has(key) { return typeof (read('remotekeys.json').keys || {})[key] === 'string'; }
+if (process.argv[2] === 'input') { if (has('input')) console.log('glasshouse'); }
+else if (process.argv[2] !== 'take') { if (has('settings')) console.log('button: glasshouse   (this menu can have it back: sh /var/lib/webos-quick-menu/install.sh button)'); }
 else {
   // Glasshouse does it itself, as if it were chosen on its Remote tab: it also puts away what it had opened.
   var body = JSON.stringify({ key: 'settings', action: 'lg' });

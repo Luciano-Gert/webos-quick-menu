@@ -310,9 +310,8 @@
   function live(each) {
     var EXT = 'com.webos.service.utp.extinputs/', stops = [], inner = [], id = '', bound = false, over = false;
     function end(list) { list.splice(0).forEach(function (f) { f(); }); }
-    stops.push(listen('com.webos.service.videooutput/getStatus', { subscribe: true }, function (r) {
-      if (over || !r.video) return;
-      var v = onScreen(r);
+    stops.push(video(function (v) {
+      if (over) return;
       each({ video: v });
       if (!v || v.connectedSource !== 'HDMI' || bound) return;
       bound = true;
@@ -332,6 +331,7 @@
     }));
     return function () { over = true; end(inner); end(stops); };
   }
+  function video(each) { return listen('com.webos.service.videooutput/getStatus', { subscribe: true }, function (r) { if (r.video) each(onScreen(r)); }); }
   // Which input is up, and in which picture mode. Never stopped: it only speaks when that changes, and what it says
   // while the menu is hidden is waiting when the menu wakes up.
   function watch(each) {
@@ -388,7 +388,10 @@
     // The TV draws the pointer itself, so it is asked to leave it out: at every opening, it forgets that when the menu closes
     pointer: function (on) { if (sys && sys.setCursor && (!on || unseen)) { unseen = !on; sys.setCursor(on ? 'default' : 'blank'); } },
     pictures: pictures,
-    net: net, bt: bt, about: about, system: system, appTitle: appTitle, live: live, watch: watch, clock: clock, resetPicture: resetPicture,
+    net: net, bt: bt, about: about, system: system, appTitle: appTitle, live: live, watch: watch, video: video,
+    much: function (v) { return !!v && v.width > 1920 && Math.round(v.frameRate || 0) > 60; },   // 4K above 60 Hz: little time is left for the menu
+    has: function (app) { return call(APPS + 'getAppInfo', { id: app }).then(function () { return true; }, function () { return false; }); },
+    clock: clock, resetPicture: resetPicture,
     cleanPixels: function (full) { return call('com.webos.service.oledepl/setPixelRefresherMode', { mode: full ? 'start_now' : 'light' }); },
     // older TVs only have power/reboot
     restart: function () { return call('com.webos.service.tvpower/power2/reboot', { reason: 'micomReset' }).catch(function () { return call('com.webos.service.tvpower/power/reboot', { reason: 'micomReset' }); }); },
@@ -456,7 +459,9 @@
     // Tells when the TV brings this page's window up or puts it away. Not in a browser, where that is only a change of tabs.
     shown: function (each) { if (sys) document.addEventListener('visibilitychange', function () { each(!document.hidden); }); },
     hide: function () { if (sys && sys.hide) sys.hide(); },
-    again: function () { if (!Via) asRoot('sh ' + HOME + 'quick-menu.sh again </dev/null >/dev/null 2>&1 &').catch(function () {}); },   // this page is going: see quick-menu.sh
+    again: function (what) { if (!Via) asRoot('sh ' + HOME + 'quick-menu.sh again ' + (what || '') + ' </dev/null >/dev/null 2>&1 &').catch(function () {}); },   // this page is going: see quick-menu.sh
+    // The page for the Input button, on or off as it is written in mine/memory.js. Says who has that button, if it is not the TV
+    inputMenu: function () { return asRoot('sh ' + HOME + 'quick-menu.sh inputs').then(function (r) { return String(r.stdoutString || '').trim(); }); },
     close: function () { if (Bridge) root.close(); }
   };
 })(window);

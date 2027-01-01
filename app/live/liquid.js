@@ -7,9 +7,9 @@ Live.looks.liquid = function (live) {
     'for(int i=0;i<8;i++)for(int j=0;j<8;j++){vec2 x=(vec2(float(i),float(j))-3.5)*.72;float g=exp(-.5*dot(x,x));s+=texture2D(t,u+d*x)*g;w+=g;}gl_FragColor=s/w;}';
   // One piece. The edge is curved: there it bends what is behind it and catches the light, from the top left and a little from the
   // other side. What is too bright to read on is brought down, more so with more darkness; black stays a little above black.
-  var GLASS = HEAD + 'uniform sampler2D sharp,soft,wide;uniform vec4 box;uniform vec4 look;uniform vec3 kind;uniform float from;const vec2 R=vec2(960.,1080.);' + live.EDGE +   // look: blur bend cap brightness; kind: radius, selected, white; from: where the drawing starts in the picture
-    'vec3 at(vec2 p,float b){vec2 q=clamp((p+vec2(from,0.))/R,.003,.997);return mix(texture2D(sharp,q).rgb,texture2D(soft,q).rgb,b);}' +
-    'void main(){vec2 p=vec2(u.x*752.,(1.-u.y)*1080.);float d=sd(p,box,kind.x);' +
+  var GLASS = HEAD + 'uniform sampler2D sharp,soft,wide;uniform vec4 box;uniform vec4 look;uniform vec3 kind;uniform vec2 from;' + live.EDGE +   // look: blur bend cap brightness; kind: radius, selected, white; from: where the drawing starts in the picture
+    'vec3 at(vec2 p,float b){vec2 q=clamp((p+from)/R,.003,.997);return mix(texture2D(sharp,q).rgb,texture2D(soft,q).rgb,b);}' +
+    'void main(){vec2 p=vec2(u.x,1.-u.y)*SIZE;float d=sd(p,box,kind.x);' +
     // The shadow goes on below the soft edge: ending where that begins, it would leave a hard step, seen on a bright picture.
     'float dark=d>-1.?.26*exp(-max(sd(p-vec2(0.,8.),box,kind.x),0.)/12.)*(1.-smoothstep(16.,24.,d)):0.;if(d>1.){gl_FragColor=vec4(0.,0.,0.,dark);return;}' +
     'float a=smoothstep(1.,-1.,d);vec2 h=box.zw*.5,n=nor(p,box,kind.x);' +
@@ -20,13 +20,13 @@ Live.looks.liquid = function (live) {
     'if(e<.08||look.y<=0.)g=at(p-o,k);else{vec3 w=vec3(0.);g=w;for(int j=0;j<7;j++){float x=float(j)/3.-1.;vec3 c=max(1.-abs(x-vec3(-.45,0.,.45))*.9,0.);' +
     'g+=at(p-o*(1.+x*.17)-n*x*.6,k)*c;w+=c;}g/=w;}' +
     'float l=dot(g,vec3(.2126,.7152,.0722));g=max(mix(vec3(l),g,1.35),0.);l=max(l,.001);float top=look.z+(look.y>0.?.22*(1.-smoothstep(0.,.7,t)):0.)+kind.y*.03;' +
-    'if(l>top)g*=(top+(l-top)*.08)/l;g+=.05*(1.-dot(texture2D(wide,clamp((p+vec2(from,0.))/R,0.,1.)).rgb,vec3(.3333)))+kind.y*.045;' +
+    'if(l>top)g*=(top+(l-top)*.08)/l;g+=.05*(1.-dot(texture2D(wide,clamp((p+from)/R,0.,1.)).rgb,vec3(.3333)))+kind.y*.045;' +
     'float i=abs(dot(n,vec2(-.548,-.836)));i=i*i*i;vec3 s=vec3(exp(-(d+1.1)*(d+1.1)*.65)*(.16+.6*i)+kind.y*exp(-(d+1.2)*(d+1.2)*.5)*.35);if(look.y>0.)s+=e*e*e*(.04+.12*i);' +
     'g=mix(g+s,vec3(.98),kind.z);gl_FragColor=vec4(clamp(g,0.,1.)*look.w*a,a+dark*(1.-a));}';
 
   function build() {
     if (!P) {
-      P = live.Surface('live', WIDE, HIGH, GLASS, function (me) { me.few = me.program(FEW); me.wide = me.texture(30, 34); });
+      P = live.Surface('live', WIDE, HIGH, GLASS, function (me) { me.few = me.program(FEW); me.wide = me.texture(live.SEE[0] >> 5, live.SEE[1] >> 5); });
       stage.insertBefore(P.canvas, stage.firstChild);
     }
     return P.build();

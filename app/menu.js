@@ -22,7 +22,7 @@
   /* ---- what is known about the TV: vals and desc by category and key ---- */
   var vals = {}, desc = {}, ctx = { input: '', signal: '', pictureMode: '', app: '' }, inputs = [], cards = {};
   // Settings that are not in the TV's settings service: this menu's own, the network and the lights behind the TV.
-  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); if (k === 'signal') { live = { video: null, vrr: 'off', fps: 0, audio: '' }; startLive(); } if (k === 'ambient') { showStrip(); drawRows(); } }, net: function (k, v) { Net.write(k, v); }, ambient: 1 };   // the last one: see ambilight.js
+  var local = { menu: function (k) { chosenLook(k); saveOwn(); if (k === 'tvInfo') readSystem(); if (k === 'inputMenu') inputMenu(); if (k === 'signal') { live = { video: null, vrr: 'off', fps: 0, audio: '' }; startLive(); } if (k === 'ambient') { showStrip(); drawRows(); } }, net: function (k, v) { Net.write(k, v); }, ambient: 1 };   // the last one: see ambilight.js
   // Nothing is changed from a remembered value: every key has to be read since the menu opened, because the
   // input, or another remote, may have changed it. known: key -> the opening it was last read in.
   var known = {}, session = 0;
@@ -97,7 +97,7 @@
   }
 
   /* This menu's own settings go through the same rows as the TV's. */
-  var own = { ambient: 'off', pointer: 'on', signal: 'off', counters: 'on', startOn: 'onInput', lookUpdates: 'on', quickStart: '', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
+  var own = { ambient: 'off', pointer: 'on', signal: 'off', counters: 'on', startOn: 'onInput', lookUpdates: 'on', inputMenu: 'off', quickStart: '', told: '', menuBrightness: 100, brightnessStep: String(cfg.brightnessStep || 5), language: cfg.lang || 'auto', shrink: 'off', tvInfo: 'off', theme: 'black', themeStyle: '', themeColor: '', side: 'left', attached: 'off', lookMode: 'same', pins: [] };
   var first = Object.assign({}, own);
   Object.assign(own, TV.recollect('quickMenu'));
   // Arranged on the web page since. It is written next to the names and logos, so there is nothing more to load.
@@ -106,15 +106,11 @@
   /* The look. lookMode: 'same' is one for everything, 'match' the same in the color of the device that is on, and with 'each' any
      input, the home screen or an app can have its own. own.all and own.each keep them; own.theme and the rest of LOOK are what is
      worn right now: that of what is on, or on the menu's own page that of the one chosen there (own.lookFor). */
-  var LOOK = ['theme', 'themeStyle', 'themeColor', 'transparency', 'blur', 'bend', 'side', 'attached', 'tuned'], HOMES = /^com\.(webos\.app\.(full)?home|tvweb\.home)$/, dressing = false, tinted;
+  var LOOK = ['theme', 'themeStyle', 'themeColor', 'transparency', 'blur', 'bend', 'side', 'attached', 'tuned'], dressing = false, tinted;
   own.each = own.each || {}; own.apps = own.apps || {};   // apps: their names
   own.lookFor = 'all';   // chosen anew whenever the page opens
   function lookNow() { var o = {}; LOOK.forEach(function (k) { if (own[k] !== undefined) o[k] = own[k]; }); return o; }
-  // What is on, by the name its look is kept under: an input, 'home' (LG's, or Glasshouse's in its place), or 'app:' and an app
-  function placeNow() {
-    var d = inputs.filter(function (x) { return x.appId === ctx.app; })[0];
-    return d ? d.id : !ctx.app ? '' : HOMES.test(ctx.app) ? 'home' : 'app:' + ctx.app;
-  }
+  function placeNow() { return cfg.place(ctx.app, inputs); }
   function places() {
     var now = placeNow(), apps = Object.keys(own.each).concat(now).filter(function (x, i, a) { return /^app:/.test(x) && a.indexOf(x) === i; });
     return ['all'].concat(shownInputs(), 'home', apps);
@@ -157,21 +153,18 @@
   // What is kept is always the look for everything: which input was on last does not matter.
   function kept() { return Object.assign({}, own, own.all, { lookFor: 'all' }); }
   vals.menu = own;
-  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), lookUpdates: Object.assign(choice(['on', 'off']), { visible: TV.updates() }), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), counters: choice(['on', 'off']), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
+  desc.menu = { menuBrightness: { visible: true, active: true, min: 30, max: 100 }, brightnessStep: choice(['1', '2', '5', '10']), startOn: choice(['onInput', 'onFirst']), inputMenu: Object.assign(choice(['on', 'off']), { visible: false }), lookUpdates: Object.assign(choice(['on', 'off']), { visible: TV.updates() }), language: choice(['auto'].concat(Object.keys(Languages.names))), shrink: choice(['on', 'off']), ambient: choice(['on', 'off']), signal: Object.assign(choice(['on', 'off']), { visible: TV.older }), counters: choice(['on', 'off']), pointer: choice(['on', 'off']), tvInfo: choice(['on', 'off']),
     theme: choice(Themes.list.map(function (t) { return t.id; })), themeStyle: choice([]), themeColor: choice([]), transparency: { visible: true, active: true, min: 0, max: 100 }, blur: { active: true, min: 0, max: 100 }, bend: { active: true, min: 0, max: 100 }, side: choice(['left', 'right']), attached: choice(['on', 'off']) };
   // busy: a 4K game above 60 Hz, which leaves the TV little time for the menu
-  Themes.below = function () { return { app: ctx.app, video: /hdmi/.test(ctx.app), busy: hz() > 60 && live.video.width > 1920, hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
+  Themes.below = function () { return { app: ctx.app, video: /hdmi/.test(ctx.app), busy: TV.much(live.video), hdr: !!live.video && rangeName((live.video.videoInfo || {}).hdrType) !== 'SDR' }; };
   // Too much is on for a theme that draws the video again: a game, or 4K above 60 Hz. The number of pictures goes up and down with VRR:
   // once it was too much, it is so until the menu closes, or the look would change back and forth
   var strained = '', dressedFor, worn = 'black';   // worn: the theme it shows, there not always the one that is chosen
   function heavy() { if (live && Themes.below().busy) strained = ctx.app; else if (!opened) strained = ''; return gaming() || !!strained && strained === ctx.app; }
   function applyOwn() {
     dressedFor = heavy();
-    var k = own.menuBrightness / 100, root = document.documentElement.style, is = Themes.apply(own, tone(), dressedFor), ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
-    function grey(c, dark) { return 'rgb(' + c.map(function (x) { return Math.round(dark ? x : x * k); }).join(',') + ')'; }
-    ['--fg', '--dim', '--faint'].forEach(function (n, i) { root.setProperty(n, grey(ink[i], is.light)); });
-    worn = is.worn;
-    root.setProperty('--line', grey([74, 71, 68])); root.setProperty('--logo', k);
+    var is = Themes.apply(own, tone(), dressedFor);
+    Themes.ink(is, own.menuBrightness); worn = is.worn;
     desc.menu.themeStyle.values = is.styles; desc.menu.themeColor.values = is.colors;
     desc.menu.themeStyle.visible = is.styles.length > 1; desc.menu.themeColor.visible = is.colors.length > 1 && own.lookMode !== 'match';
     desc.menu.counters.visible = !TV.older || own.signal === 'on';   // without the signal there is nothing to count
@@ -182,7 +175,7 @@
   }
   // Something new worth finding, by the name of its row: a red dot on the gear and on its page, the word "New" on the row.
   // To point to the next one, put its name in this list. Once its page was open, the marks go for good.
-  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'lookUpdates', 'counters', '444BypassHDMI1', '444BypassHDMI2', '444BypassHDMI3', '444BypassHDMI4', 'enableDolbyVisionPC', 'enable144HzBooster', 'aigamesound', 'crosshair', 'lowLevelAdjustment', 'filmmakerAmbientLight', 'autoCreatorMode', 'theme'], visited = false;
+  var NEWS = ['updates', 'measure', 'reorder', 'startOn', 'inputMenu', 'lookUpdates', 'counters', '444BypassHDMI1', '444BypassHDMI2', '444BypassHDMI3', '444BypassHDMI4', 'enableDolbyVisionPC', 'enable144HzBooster', 'aigamesound', 'crosshair', 'lowLevelAdjustment', 'filmmakerAmbientLight', 'autoCreatorMode', 'theme'], visited = false;
   function news(spec) { return NEWS.indexOf(spec.act || spec.k) >= 0; }
   function drawNews() {
     var any = false, told = own.told.split(' ');
@@ -203,6 +196,9 @@
     visited = true; own.told = own.told.split(' ').concat(names).join(' ').trim(); saveOwn();
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
+  // The page for the Input button. The setting is written first: quick-menu.sh and that page read it from there
+  var taken = false;   // Glasshouse has that button
+  function inputMenu() { file(true).then(TV.inputMenu).then(function (says) { taken = /glasshouse/.test(says); drawHelp(); }).catch(function () {}); }
   function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
 
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
@@ -264,6 +260,7 @@
     row.slow = function (v) { return label === 'theme' ? Themes.slow(own, v || own.theme) : label === 'themeStyle' && Themes.slow(own, own.theme, v || own.themeStyle); };
     row.help = function () {
       if (info && info.help) return info.help();
+      if (label === 'inputMenu' && own.inputMenu === 'on' && taken) return Labels.help('inputTaken');
       if (label === 'lookMode') return Labels.help('look_' + own.lookMode);
       if (label === 'lookFor') return Labels.help(own.lookFor === 'all' ? 'lookAll' : own.each[own.lookFor] ? 'lookOwn' : 'lookNone').replace('{n}', nameOf(own.lookFor));
       return Labels.help(label);
@@ -575,24 +572,6 @@
     drawLine(!read); drawAbout();
   }
 
-  // The TV throws away unpacked pictures while the menu is hidden, and unpacking them again on every opening is slow:
-  // a canvas keeps its pixels. They are also dimmed in there: opacity on an element costs a drawing pass of its own.
-  function drawLogo(box, src, h) {
-    var img = new Image(), c = document.createElement('canvas');
-    c.style.height = h + 'px';
-    if (/logos\/(appletv|mac)\./.test(src)) c.className = 'pale';   // white: black on light glass
-    c.paint = function (alpha) {
-      if (!c.ready || c.alpha === alpha) return;   // the size is known before the picture is: painted then, it stays empty
-      c.alpha = alpha;
-      c.height = h * 2; c.width = Math.round(h * 2 * img.naturalWidth / img.naturalHeight);   // this also clears it
-      var g = c.getContext('2d', { willReadFrequently: true });
-      g.globalAlpha = alpha; g.drawImage(img, 0, 0, c.width, c.height);
-    };
-    img.onload = function () { c.ready = true; paintLogos(); };
-    img.onerror = function () { if (c.parentNode === box) box.innerHTML = ICON.hdmi; };
-    box.appendChild(c);
-    img.src = src;
-  }
   function paintLogos() {
     var full = own.menuBrightness / 100, small = main.classList.contains('compact');
     Object.keys(cards).forEach(function (id) {
@@ -600,35 +579,19 @@
       if (c && c.paint) c.paint(small && !cards[id].classList.contains('current') ? full / 2 : full);
     });
   }
-  // Name and logo of an input: chosen on the logo page, else written in config.js, else the name typed in Glasshouse
-  // (mine/names.js), else recognised by what the TV calls it.
-  function look(d) {
-    var mine = (window.MENU_MINE || {})[d.id] || {}, is = seen.is = seen.is || {}, name = d.label || '', typed = (window.MENU_NAMES || {})[d.id], known = mine.preset || (!mine.logo && typed && cfg.recognise(typed));
-    if (!known && !mine.logo) {
-      // After a restart, or with the device off, the TV only says "HDMI 4" or "N.A Game Console": then it is still what it was.
-      if (name && !/^(HDMI[ _-]?\d$|N\.A\b)/i.test(name)) is[d.id] = cfg.recognise(name);
-      known = is[d.id];
-    }
-    // "N.A Game Console": the TV knows what kind of device it is, but not which one
-    var kind = /^N\.A\s+(.+)/i.exec(name);
-    return Object.assign(kind ? { name: kind[1], pad: /console/i.test(kind[1]) } : {}, cfg.presets[known], typed && { name: typed }, (cfg.inputs || {})[d.id], mine);
-  }
+  function look(d) { return cfg.look(d, seen.is = seen.is || {}); }
   function drawInputs() {
     offer(); redress();
+    var there = shownInputs();
     inputs.forEach(function (d) {
       var c = look(d), e = cards[d.id];
-      if (!isShown(d)) return;
+      if (there.indexOf(d.id) < 0) return;
       if (!e) {
         e = cards[d.id] = el('item input', '<div class="logo"></div><div class="name"></div><i class="dot"></i>');
         e.press = function () { leaveTo(e.appId); };
         e.ref = d.id;
       }
-      var logo = c.logo || (c.pad ? 'gaming' : 'hdmi');
-      if (e.logo !== logo) {
-        e.logo = logo;
-        e.firstChild.innerHTML = c.logo ? '' : ICON[logo];
-        if (c.logo) drawLogo(e.firstChild, c.logo, c.h || 46);
-      }
+      putLogo(e.firstChild, c, paintLogos);
       e.appId = d.appId;
       text(e.children[1], c.name || d.label);
       e.classList.toggle('signal', d.signal);
@@ -759,11 +722,7 @@
     var now = [].filter.call(box.children, function (e) { return els.indexOf(e) >= 0; });
     if (els.some(function (e, i) { return e !== now[i]; })) els.forEach(function (e) { box.insertBefore(e, end); });
   }
-  function isShown(d) { var l = QUICK.mine(own, 'inputs'); return l ? l.indexOf(d.id) >= 0 : !look(d).hidden; }
-  function shownInputs() {
-    var l = QUICK.mine(own, 'inputs'), now = inputs.filter(isShown).map(function (d) { return d.id; });
-    return l ? l.filter(function (id) { return now.indexOf(id) >= 0; }) : now;
-  }
+  function shownInputs() { return QUICK.inputs(own, inputs, look); }
   function placeInputs() {
     var now = shownInputs();
     Object.keys(cards).forEach(function (id) { if (now.indexOf(id) < 0 && cards[id].parentNode) grid.removeChild(cards[id]); });
@@ -1440,7 +1399,7 @@
   function readAbout() { TV.about().then(function (a) { seenTv = a; updateAll(); }); }
 
   /* ---- opening and closing ---- */
-  var opened = false, closing = 0, leaving = null, going = '', ticking = 0, active = 0;
+  var opened = false, closing = 0, closedAt = 0, leaving = null, going = '', ticking = 0, active = 0;
   // After two minutes without a press the TV closes any menu for good, and the next opening has to load it again:
   // it goes away by itself just before, and stays ready.
   var IDLE = 108000;
@@ -1615,7 +1574,7 @@
   function close(action, delay) {
     if (!opened) return;
     Measure.end({ theme: worn, game: gaming() });
-    opened = ready = false; waiting = [];
+    opened = ready = false; waiting = []; closedAt = Date.now();
     endLive(); clearInterval(ticking); clearTimeout(counting);
     document.body.classList.remove('open'); Themes.close();
     closing = setTimeout(function () {
@@ -1739,8 +1698,9 @@
     if (up && !opened) waking = setTimeout(function () { if (!opened) { wokeAt = Date.now(); open(); } }, WAKE);
   });
   // An input or an app that comes up by itself, a console that is turned on for example: the TV then closes a menu that is open, and its page
-  // with it. It is loaded again right away, out of sight, or the next press would have to wait for that.
-  if (cfg.residency !== 'close') window.addEventListener('pagehide', function () { if (opened) { Themes.close(); TV.again(); } });
+  // with it. It is loaded again right away, out of sight, or the next press would have to wait for that. Some keys, as the one for LG's hub, close
+  // the menu first and its page a moment later.
+  if (cfg.residency !== 'close') window.addEventListener('pagehide', function () { if (opened || Date.now() - closedAt < 3000) { Themes.close(); TV.again(); } });
   // Something else came up over it, such as the home: the next press has to open the menu, not close it
   if (cfg.residency === 'close') document.addEventListener('visibilitychange', function () { if (document.hidden) close(); });
 
@@ -1750,6 +1710,7 @@
   updateAll();
   window.Menu = { open: open, close: close, isOpen: function () { return opened; } };
   follow();
+  if (!TV.older) TV.has('com.webos.app.quickinputpicker').then(function (is) { desc.menu.inputMenu.visible = is; updateAll(); });   // LG's app for it
   var asked = TV.launchParams();
   if (asked.preload) logosReady().then(function () { loaded = true; });   // out of sight: the first opening has nothing to wait for
   else pressed(asked);

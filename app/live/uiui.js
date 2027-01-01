@@ -5,17 +5,20 @@ Live.looks.uiui = function (live) {
   var P = null, L = null;   // the pieces, and the lens
 
   // What all glass here has in common. Measures and light are those of UiUi's GlassMaterialProvider, by eye.
-  var GLASS = 'const vec2 R=vec2(960.,1080.);uniform float from,light;uniform sampler2D sharp,soft;' + live.EDGE +   // from: where the drawing starts in the picture
-    'vec2 uv(vec2 p){return clamp((p+vec2(from,0.))/R,.003,.997);}' +
+  var GLASS = 'uniform vec2 from;uniform float light;uniform sampler2D sharp,soft;' + live.EDGE +   // from: where the drawing starts in the picture
+    'vec2 uv(vec2 p){return clamp((p+from)/R,.003,.997);}' +
     // The face of a piece: dark glass keeps white writing readable on anything, light glass dark writing
     'vec3 face(vec3 g){float l=dot(g,vec3(.2126,.7152,.0722));g=max(mix(vec3(l),g,1.28),0.);return mix(g*.34+.04,mix(g*.6+.4,vec3(1.),.42),light);}' +
     // The light on an edge, from the top left and a little from the other side
     'float rim(float d,vec2 n){float a=abs(dot(n,vec2(-.548,-.836)));return exp(-(d+1.2)*(d+1.2)*.6)*(.16+.84*a*a);}';
   // A piece, or below the writing what is selected once it stands still (kind: radius, selected)
-  var PIECE = HEAD + GLASS + 'uniform vec4 box;uniform vec2 kind;uniform float bright;' +
-    'void main(){vec2 p=vec2(u.x*752.,(1.-u.y)*1080.);float d=sd(p,box,kind.x),a=smoothstep(.8,-.8,d),s=1.-smoothstep(0.,24.,sd(p-vec2(0.,3.),box,kind.x));' +
-    'float dark=d>-1.?mix(.08,.07,light)*s*s*(1.-smoothstep(12.,24.,d)):0.;if(d>1.){gl_FragColor=vec4(0.,0.,0.,dark);return;}' +
-    'vec2 n=nor(p,box,kind.x);if(kind.y>.5){float f=mix(.1,.62,light),i=rim(d,n)*mix(.7,.6,light),k=min(1.,f+i)*a;gl_FragColor=vec4(vec3(k*bright),k+dark*(1.-k));return;}' +
+  // deep: the shadow of a piece that lies alone on the video, in the menu of the Input button, and the colours on the edge of its lens
+  var deep = live.FRAME.deep, PIECE = HEAD + GLASS + 'uniform vec4 box;uniform vec2 kind;uniform float bright;' +
+    'void main(){vec2 p=vec2(u.x,1.-u.y)*SIZE;float d=sd(p,box,kind.x),a=smoothstep(.8,-.8,d),s=1.-smoothstep(0.,24.,sd(p-vec2(0.,3.),box,kind.x));' +
+    'float dark=d>-1.?mix(.08,.07,light)*s*s*(1.-smoothstep(12.,24.,d)):0.;' +
+    (deep ? 'if(kind.y<.5&&d>-1.){float z=max(sd(p-vec2(0.,8.),box,kind.x),0.);dark=mix(.22,.09,light)*exp(-z*z/400.);}' : '') + 'if(d>1.){gl_FragColor=vec4(0.,0.,0.,dark);return;}' +
+    'vec2 n=nor(p,box,kind.x);if(kind.y>.5){float f=mix(.1,.62,light),i=rim(d,n)*mix(.7,.6,light),k=min(1.,f+i)*a;vec3 c=vec3(k);' + (deep ? 'c+=a*smoothstep(-12.,0.,d)*.05*cos(vec3(0.,2.1,4.2)+n.x*3.+n.y*2.+d*.45)*(1.-light*.5);' : '') +
+    'gl_FragColor=vec4(c*bright,k+dark*(1.-k));return;}' +
     'float m=min(box.z,box.w),t=clamp(1.+d/min(m*.25,20.),0.,1.),e=1.-sqrt(1.-t*t);vec2 q=uv(p-n*min(m*.5,60.)*e);' +
     'vec3 g=face(mix(texture2D(soft,q).rgb,texture2D(sharp,q).rgb,e*.45))+rim(d,n)*mix(.4,.5,light)+smoothstep(-10.,0.,d)*.045;' +
     'gl_FragColor=vec4(clamp(g,0.,1.)*bright*a,a+dark*(1.-a));}';
@@ -124,13 +127,13 @@ Live.looks.uiui = function (live) {
     // At rest it lies in its piece, 8 px from the edge all around, or is the whole piece, as with an input. Only on its way it is larger: see above()
     var out = is('input') ? $('#main').classList.contains('compact') ? [-8, -8] : [0, 0] : is('top') ? [-5, -5] : is('tab') ? [4, -4] : is('big') ? [4, 4] : [4, 0];
     g.x -= out[0]; g.y -= out[1]; g.w += 2 * out[0]; g.h += 2 * out[1]; g.clip = clip && clip.getBoundingClientRect();
-    g.r = Math.min(is('input') ? 38 : 30, g.h / 2);
+    g.r = Math.min(is('input') ? live.FRAME.round : 30, g.h / 2);
     if (goal && drop && goal.e === g.e && goal.panel === g.panel && KEYS.every(function (k) { return Math.abs(goal[k] - g[k]) < .5; })) return;
     release();
     // With a button held the next step comes before a lens in no hurry has arrived: it would never be on the options in between. So it is as
     // fast as the steps are, without swinging, and starts each one where the step before should have ended: never more than one option behind,
     // also when the TV shows few pictures. And from the last one to the first it does not fly over all the others
-    var now = performance.now(), since = now - steppedAt, quick = since < 260, long = quick && drop && Math.abs(drop.y.to - g.y) > 300;
+    var now = performance.now(), since = now - steppedAt, quick = since < 260, long = quick && drop && Math.max(Math.abs(drop.x.to - g.x), Math.abs(drop.y.to - g.y)) > (WIDE > HIGH ? 400 : 300);
     steppedAt = now;
     var jump = !drop || goal.panel !== g.panel || !L.ok || long;
     goal = g;
@@ -186,9 +189,9 @@ Live.looks.uiui = function (live) {
     // The pieces are drawn again for a new picture of the video, or when something about them is another. While only the lens moves they
     // stay as they are. The video never waits for the lens, not even over a game: glass with a picture that stands still looks stuck
     var rests = drop && !gliding ? [drop.x.x, drop.y.x, drop.w.x, drop.h.x, drop.r.x] : null, what = panes.concat([rests]).join();
-    if (P.look(.5) || what !== drawn) {
+    if (P.look(live.FRAME.soft) || what !== drawn) {
       drawn = what;
-      var a = start(P), one = function (p, selected) { P.gl.uniform4f(a.box, p[0], p[1], p[2], p[3]); P.gl.uniform2f(a.kind, p[4], selected); P.box(p[0], p[1], p[2], p[3], 24); };
+      var a = start(P), one = function (p, selected) { P.gl.uniform4f(a.box, p[0], p[1], p[2], p[3]); P.gl.uniform2f(a.kind, p[4], selected); P.box(p[0], p[1], p[2], p[3], selected ? 24 : live.FRAME.room); };
       panes.forEach(function (p) { one(p, 0); });
       if (rests) one(rests, 1);
     }
@@ -211,7 +214,7 @@ Live.looks.uiui = function (live) {
     var top = Math.round(Math.max(-40, Math.min(HIGH + 40 - TALL, box[1] + box[3] / 2 - TALL / 2))), g = L.gl;
     var near = panes.filter(function (p) { return p[1] < box[1] + box[3] + 60 && p[1] + p[3] > box[1] - 60; }).slice(0, 6), boxes = [], rounds = [];
     for (var i = 0; i < 6; i++) { var n = near[i] || [-999, -999, 1, 1, 0]; boxes.push(n[0], n[1], n[2], n[3]); rounds.push(n[4]); }
-    L.look(.5);
+    L.look(live.FRAME.soft);
     var a = start(L, [[L.p.at.ink, L.ink]]);
     g.uniform4f(a.here, 0, top, WIDE, TALL); g.uniform4f(a.strip, strip.x, strip.y, Math.max(1, strip.w), Math.max(1, strip.h)); g.uniform4f(a.lens, box[0], box[1], box[2], box[3]); g.uniform2f(a.shape, r, l);
     g.uniform4f(a.rail, rail[0], rail[1], rail[2], rail[3]); g.uniform3f(a.how, how[0], how[1], how[2]); g.uniform4fv(a.pane, boxes); g.uniform1fv(a.round, rounds);

@@ -11,15 +11,19 @@
      slid             optional: the value of the selected slider or switch has changed */
 (function (root) {
   var $ = function (q) { return document.querySelector(q); }, stage = $('#stage');
-  var WIDE = 752, HIGH = 1080, HALF = 960;   // the drawing: all that a panel can cover; half of the screen, which is what a picture shows
+  // The drawing: all that a panel can cover, with a note beside the quick menu. see: the part of the screen a picture shows, one half. The menu of the Input button has another
+  // frame, see inputs.js: at is where its drawing begins in the picture, room what a shadow has around a piece, soft how much is blurred, ask what the helper is asked instead, name goes with what is kept
+  var F = root.FRAME || { name: '', w: 904, h: 1080, see: [960, 1080], round: 38, room: 24, soft: .5 }, WIDE = F.w, HIGH = F.h;
   var own = null, awake = false;
   function below() { return root.Themes.below(); }   // what the menu is over: is it only video, and is that HDR
   function right() { return own.side === 'right'; }
+  function from() { return F.at || [right() ? F.see[0] - WIDE : 0, 0]; }
 
   /* ---- the ways to draw: WebGL, from the pictures ---- */
   var look = null, lit = false, shown = {}, opening = 0, haveUi = false, haveVideo = false;   // look: the theme that draws. shown: the latest pictures
   var VERT = 'attribute vec2 a;uniform vec4 q;varying vec2 u;void main(){u=q.xy+a*q.zw;gl_Position=vec4(u*2.-1.,0.,1.);}';
-  var HEAD = 'precision highp float;varying vec2 u;';
+  function vec(a) { return 'vec2(' + a[0] + '.,' + a[1] + '.)'; }
+  var HEAD = 'precision highp float;varying vec2 u;const vec2 R=' + vec(F.see) + ',SIZE=' + vec([WIDE, HIGH]) + ';';   // R: what a picture shows, SIZE: the drawing
   // From what the TV hands over to plain colours. HDR is on another scale, brighter and with wider colours: brought back to this one.
   var MIX = HEAD + 'uniform sampler2D y,c,s;uniform vec3 how;' +
     'vec3 pq(vec3 e){vec3 p=pow(e,vec3(.0126833));return pow(max(p-.8359375,0.)/(18.8515625-18.6875*p),vec3(6.2773946));}' +
@@ -67,7 +71,7 @@
       gl = me.gl = gl || c.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
       if (!gl || gl.isContextLost()) return false;
       mix = program(MIX); blur = program(BLUR); me.p = program(frag);
-      y = texture(); uvs = texture(); ui = texture(); me.sharp = texture(480, 540); me.soft = texture(120, 135); me.half = texture(120, 135); me.seen = me.had = null; if (more) more(me);
+      y = texture(); uvs = texture(); ui = texture(); me.sharp = texture(F.see[0] / 2, F.see[1] / 2); me.soft = texture(F.see[0] / 8, F.see[1] / 8); me.half = texture(F.see[0] / 8, F.see[1] / 8); me.seen = me.had = null; if (more) more(me);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -93,7 +97,7 @@
       var a = me.p.at;
       into(null); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(me.p.p); bind([[a.sharp, me.sharp], [a.soft, me.soft]].concat(list || []));
-      gl.uniform1f(a.from, right() ? HALF - WIDE : 0);
+      gl.uniform2fv(a.from, from());
       return a;
     };
     // A box in the menu's own measures, with room around it for the shadow. top, h: which part of the menu the canvas shows
@@ -132,7 +136,7 @@
   /* ---- the last picture of each input, a quarter as wide and high: the glass is soft anyway. The TV needs up to 0.5 s for a new one, and
      with this the menu comes in as glass whatever was in between: another input, the home, Black, or a page the TV has thrown out ---- */
   var KEPT = 'quickMenuGlass.', kept = {};
-  function place() { return below().app + (right() ? '/right' : ''); }
+  function place() { return below().app + F.name + (right() ? '/right' : ''); }
   function keep() {
     var v = shown.v, at = shown.at, w = v && v.w >> 2, h = v && v.h >> 3 << 1;
     if (!v || !haveVideo || v.small) return;
@@ -165,12 +169,12 @@
   }
 
   function drop() { dim(); if (look) look.end(); look = null; }
-  var TOOLS = { WIDE: WIDE, HIGH: HIGH, HEAD: HEAD, EDGE: EDGE, stage: stage, Surface: Surface, spot: spot, panes: panes, paint: paint, own: function () { return own; }, lit: function () { return lit; }, shown: function () { return shown; } };
+  var TOOLS = { WIDE: WIDE, HIGH: HIGH, SEE: F.see, FRAME: F, HEAD: HEAD, EDGE: EDGE, stage: stage, Surface: Surface, spot: spot, panes: panes, paint: paint, own: function () { return own; }, lit: function () { return lit; }, shown: function () { return shown; } };
 
   /* ---- the pictures ---- */
   var PACE = 16;   // ms from one picture to the next, 60 a second. The next is asked for once the last has come, so a slower TV gets fewer
   var eye = null, askedAt = 0, tried = 0, flat = 0, asked = false, ready = false, looked = false, seenUi = null;
-  function ask(what) { return !!eye && eye.ask(right() ? what.toUpperCase() : what); }
+  function ask(what) { return !!eye && eye.ask(F.ask ? F.ask[what] : right() ? what.toUpperCase() : what); }
   function connect() {
     if (eye || Date.now() - tried < 3000) return;
     tried = Date.now();

@@ -43,12 +43,12 @@
 /* The signal keeps its colors, except where they could not be read */
 .theme-glass .tag{background-color:rgba(12,13,17,.45)}
 .style-light .tag,.colored .tag{color:var(--fg);border-color:transparent;background-color:var(--plate)}
-.theme-glass #tip,.theme-glass #note{background:rgb(var(--ground));border-color:var(--edge)}
 .theme-glass .solo{box-shadow:none}
 .theme-glass .solo::before{display:none}
 .theme-glass .solo .row.focus{background:var(--pick)}
 
 /* In Fade only what is selected has a plate */
+.style-fade #tip,.style-fade #note{background:rgba(var(--deep),.72)}   /* nothing to inherit: there the menu is no box */
 .theme-glass.style-fade .row:not(.focus),.theme-glass.style-fade .option:not(.focus),.theme-glass.style-fade .tab.current:not(.focus),.theme-glass.style-fade .input{background-color:transparent}
 
 /* Arranging: there everything has a plate, in Fade too */
@@ -72,3 +72,8 @@
 .color-red.style-light{--ground:250,200,200;--pick:#a3121c;--picked:#fff;--bar:#a3121c}
 .color-violet.style-light{--ground:216,202,250;--pick:#5a2bb0;--picked:#fff;--bar:#5a2bb0}
 .theme-glass.style-light #help.warn p:first-child{color:rgba(190,0,16,var(--logo))}
+
+/* The menu of the Input button */
+.theme-glass #strip .port{color:var(--faint)}
+.theme-glass:not(.colored):not(.style-light) #strip .input.focus{background-color:var(--now)}
+.style-light #strip .input{--fg:#fff;--faint:#d9dae0}

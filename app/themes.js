@@ -109,6 +109,13 @@
       html.style.setProperty('--solid', String(Math.round((.4 + .6 * x) * 100) / 100));
       return { worn: t.id, live: how || [], styles: chosen.styles || [], colors: t.colors || [], clear: !!t.styles && clear, edge: edge, ink: light ? t.darkInk : t.ink, light: light };
     },
+    // The colours of the writing, all brought down together by the Menu brightness. is: what apply answered
+    ink: function (is, brightness) {
+      var k = brightness / 100, ink = is.ink || [[236, 231, 223], [168, 164, 158], [119, 115, 109]];
+      function grey(c, dark) { return 'rgb(' + c.map(function (x) { return Math.round(dark ? x : x * k); }).join(',') + ')'; }
+      ['--fg', '--dim', '--faint'].forEach(function (n, i) { html.style.setProperty(n, grey(ink[i], is.light)); });
+      html.style.setProperty('--line', grey([74, 71, 68])); html.style.setProperty('--logo', k);
+    },
     // Does this style, or the one the theme would have, ask more of the TV?
     slow: function (own, id, style) {
       var t = find(id); if (!t.styles) return false;

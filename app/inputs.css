@@ -1,0 +1,16 @@
+/* The menu of the Input button: one row of inputs, in the middle above the lower edge of the screen. What it wears comes from style.css
+   and the themes; here is only what is where. The drawing of the glass is as large as FRAME in inputs.js says. */
+#stage{left:264px;top:844px;width:1392px;height:192px;transform:translate3d(0,236px,0)}
+.open #stage{animation-name:rise}
+@keyframes rise{from{transform:translate3d(0,40px,0);opacity:.01}}
+#stage #live{width:1440px;height:240px}
+#stage #lens{width:1440px}
+#strip{--room:16px;--between:8px;--border:1px;left:0;right:0;top:0;bottom:0;margin:auto;padding:var(--room);border-width:var(--border);
+  width:calc(var(--n)*322px + (var(--n) - 1)*var(--between) + 2*var(--room) + 2*var(--border));height:calc(120px + 2*var(--room) + 2*var(--border))}
+#strip #inputs{flex-wrap:nowrap;margin:0}
+#strip .input{flex:none;flex-direction:row;justify-content:flex-start;width:322px;height:120px;margin:0;padding:0 16px 0 18px}
+#strip .input+.input{margin-left:var(--between)}
+#strip .logo{flex:none;width:84px;height:56px;margin:0 12px 0 0}
+#strip .logo canvas{max-width:84px}
+#strip .name{max-width:192px;font:400 26px/34px Outfit,Manrope,sans-serif;color:var(--fg)}
+#strip .port{font-size:19px;line-height:26px;color:var(--dim)}

@@ -12,7 +12,7 @@
 .theme-uiui #stage:not(.lit) .item.focus{--fg:var(--accent);--dim:var(--accent);--faint:var(--accent);color:var(--accent);background-color:var(--in);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
 .theme-uiui .item.focus.here{--fg:var(--accent);--dim:var(--accent);--faint:var(--accent);color:var(--accent)}
 .theme-uiui .lit .item.focus:not(.here) .step{visibility:hidden}
-.theme-uiui #lens{position:absolute;left:-24px;top:0;width:752px;height:256px;z-index:3;pointer-events:none;visibility:hidden;will-change:transform}
+.theme-uiui #lens{position:absolute;left:-24px;top:0;width:904px;height:256px;z-index:3;pointer-events:none;visibility:hidden;will-change:transform}
 .theme-uiui.at-right #lens{left:auto;right:-24px}
 
 /* Sliders and switches */
@@ -33,15 +33,16 @@
 .theme-uiui .top+.top{margin-left:0}
 .theme-uiui .input{border-radius:38px}
 .theme-uiui .compact .input{width:25%;border-radius:42px}
-.theme-uiui .compact .dot{top:20px;right:22px}
 
 .theme-uiui .tag{color:var(--fg);border-color:transparent;border-radius:17px;background-color:rgba(255,255,255,.15)}
 .theme-uiui.style-light .tag{background-color:rgba(20,24,34,.1)}
 .theme-uiui .field{background:rgba(0,0,0,.2)}
-.theme-uiui #tip,.theme-uiui #note{background:rgb(22,25,33);border-color:rgba(255,255,255,.4)}
-.theme-uiui.style-light #tip,.theme-uiui.style-light #note{background:rgb(236,239,245);border-color:rgba(20,24,34,.2)}
 .theme-uiui #help.warn p:first-child{background:rgba(12,13,17,.86)}
 
 /* Arranging: one sheet of glass, and everything on it is a plate */
 .theme-uiui{--plate:rgba(13,15,21,.46);--plate-held:rgba(90,96,112,.95);--tile-held:rgba(90,96,112,.95)}
 .theme-uiui.style-light{--plate:rgba(255,255,255,.55);--plate-held:#fff;--tile-held:#fff}
+
+/* The menu of the Input button: one capsule, and the lens keeps 12 px to its edge */
+.theme-uiui #strip{--room:12px;--between:0px;--border:0px}
+.theme-uiui #strip .input{border-radius:44px}

@@ -116,11 +116,43 @@
       var l = (own.quick || {})[which];
       return Array.isArray(l) ? l.filter(function (id, i) { return typeof id === 'string' && l.indexOf(id) === i; }) : null;
     },
+    // The inputs that are shown, in their order. look: what is known about one, see config.js
+    inputs: function (own, all, look) {
+      var l = root.QUICK.mine(own, 'inputs'), now = all.filter(function (d) { return l ? l.indexOf(d.id) >= 0 : !look(d).hidden; }).map(function (d) { return d.id; });
+      return l ? l.filter(function (id) { return now.indexOf(id) >= 0; }) : now;
+    },
     list: function (own, view) {
       return root.QUICK.mine(own, view) || (own.pins || []).reduce(function (ids, id) { return root.QUICK.plus(view, ids, id); }, root.QUICK[view]);
     },
     // Can this row of the full panel be there?
     fits: function (s) { return (!!s.k || s.act === 'screenOff') && (!s.map || !!s.pin) && s.c !== 'menu' && s.c !== 'net' && s.k !== 'ambientHyperHDR'; }
+  };
+
+  // The TV throws away unpacked pictures while the menu is hidden, and unpacking them again on every opening is slow:
+  // a canvas keeps its pixels. They are also dimmed in there: opacity on an element costs a drawing pass of its own.
+  function drawLogo(box, src, h, ready) {
+    var img = new Image(), c = document.createElement('canvas');
+    c.style.height = h + 'px';
+    if (/logos\/(appletv|mac)\./.test(src)) c.className = 'pale';   // white: black on light glass
+    c.paint = function (alpha) {
+      if (!c.ready || c.alpha === alpha) return;   // the size is known before the picture is: painted then, it stays empty
+      c.alpha = alpha;
+      c.height = h * 2; c.width = Math.round(h * 2 * img.naturalWidth / img.naturalHeight);   // this also clears it
+      var g = c.getContext('2d', { willReadFrequently: true });
+      g.globalAlpha = alpha; g.drawImage(img, 0, 0, c.width, c.height);
+    };
+    img.onload = function () { c.ready = true; ready(); };
+    img.onerror = function () { if (c.parentNode === box) box.innerHTML = ICON.hdmi; };
+    box.appendChild(c);
+    img.src = src;
+  }
+  // The logo of an input in its box, or a sign for what it is. ready: it can be painted. c: what config.js knows about it
+  root.putLogo = function (box, c, ready) {
+    var logo = c.logo || (c.pad ? 'gaming' : 'hdmi');
+    if (box.logo === logo) return;
+    box.logo = logo;
+    box.innerHTML = c.logo ? '' : ICON[logo];
+    if (c.logo) drawLogo(box, c.logo, c.h || 46, ready);
   };
 
   /* LG's menus switch off more than the TV says itself: a row can be of no use while the TV calls it active. These are their
@@ -248,7 +280,7 @@
       s('option', 'standByLight'), o('lgLogoDisplay'), s('option', 'pointerSpeed'), s('option', 'pointerSize')] },
     { id: 'ambient', rows: [s('ambient', 'ambientPower'), s('ambient', 'ambientBrightness', { step: 5 }), s('ambient', 'ambientMode'), s('ambient', 'ambientPreset'), s('ambient', 'ambientColor'),
       { act: 'ambientHost', gap: true }, { act: 'ambientStatus' }, s('ambient', 'ambientHyperHDR')] },
-    { id: 'menu', rows: [s('menu', 'menuBrightness', { step: 5 }), s('menu', 'shrink'), s('menu', 'tvInfo'), s('menu', 'signal'), s('menu', 'counters'), s('menu', 'brightnessStep'), s('menu', 'language'), s('menu', 'ambient'), s('menu', 'pointer'), { act: 'reorder' }, s('menu', 'startOn'), s('menu', 'lookUpdates'),
+    { id: 'menu', rows: [s('menu', 'menuBrightness', { step: 5 }), s('menu', 'shrink'), s('menu', 'tvInfo'), s('menu', 'signal'), s('menu', 'counters'), s('menu', 'brightnessStep'), s('menu', 'language'), s('menu', 'ambient'), s('menu', 'pointer'), { act: 'reorder' }, s('menu', 'startOn'), s('menu', 'inputMenu'), s('menu', 'lookUpdates'),
       s('menu', 'lookMode', { gap: true }), s('menu', 'lookFor'), s('menu', 'theme'), s('menu', 'themeStyle'), s('menu', 'themeColor'), s('menu', 'transparency', { step: 5 }), s('menu', 'blur', { step: 5 }), s('menu', 'bend', { step: 5 }), s('menu', 'side'), s('menu', 'attached'), { act: 'lookReset' }] },
     { id: 'info', rows: [{ act: 'resolution' }, { act: 'format' }, { act: 'range' }, { act: 'variable' }, { act: 'usage', gap: true }, { act: 'model' }, { act: 'software' }, { act: 'updates' }, { act: 'opening', gap: true }, { act: 'measure' },
       { act: 'cleanPixels', gap: true }, { act: 'restart' }, { launch: 'com.palm.app.settings', name: 'openLg' }] }

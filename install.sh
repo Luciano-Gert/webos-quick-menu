@@ -57,7 +57,7 @@ report() {
   echo "TV $(echo "$I" | pick modelName | cut -d. -f1), webOS $(echo "$I" | pick sdkVersion), firmware $(echo "$I" | pick firmwareVersion)"
   echo "LG menu: $([ -d $LGMENU ] && echo app || echo "no app") $(ask com.webos.applicationManager/getAppInfo '{"id":"com.webos.app.quicksettings"}' | pick type) $(ls -d /usr/lib/qt*/qml/QuickSettings 2>/dev/null), key filters $(ask com.webos.service.config/getConfigs '{"configNames":["com.webos.surfacemanager.keyFilters"]}' | grep -o '"handler"' | wc -l)"
   B=$([ -f $ROOT/settings-key.js ] && echo "own script" || cat $ROOT/state/button 2>/dev/null || echo "not changed here"); [ -d $LGMENU ] || B="$B ($(node "$HERE/webos5/key.js" status $ROOT/settings-key.js 2>/dev/null))"; [ -n "$(node "$HERE/tools/button.js" 2>/dev/null)" ] && B="set in Glasshouse"
-  echo "Glasshouse $([ -f $G/lib/home.js ] && echo yes || echo no), Settings button: $B, installed: $(cat $ROOT/state/parts 2>/dev/null | tr '\n' ' ')$(cat $ROOT/VERSION 2>/dev/null), mounted $(cut -d' ' -f2 /proc/mounts | grep '^/usr/palm/applications' | grep -c 'quicksettings$\|_splash\|SimpleBanner')"
+  echo "Glasshouse $([ -f $G/lib/home.js ] && echo yes || echo no), Settings button: $B, installed: $(cat $ROOT/state/parts 2>/dev/null | tr '\n' ' ')$(cat $ROOT/VERSION 2>/dev/null), mounted $(cut -d' ' -f2 /proc/mounts | grep '^/usr/palm/applications' | grep -c 'quicksettings$\|quickinputpicker$\|_splash\|SimpleBanner')"
   node "$HERE/tools/missing.js" 2>/dev/null
   [ -s /tmp/qm-bridge.log ] && { echo "Bridge:"; tail -n 5 /tmp/qm-bridge.log; }
   echo "Last installation:"; cat $LAST 2>/dev/null || echo "none since the TV was turned on"

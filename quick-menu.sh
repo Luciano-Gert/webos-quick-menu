@@ -1,13 +1,15 @@
 #!/bin/sh
-# Replaces LG's Quick Settings with the app next to this script. Nothing of LG's is modified:
-# the folder is bind-mounted over the original, so "off" or a reboot without the boot hook undoes it.
-# usage: quick-menu.sh on | off | reload | again | status
+# Replaces LG's Quick Settings with the app next to this script, and LG's app for the Input button with its input menu, if that is on.
+# Nothing of LG's is modified: a folder is bind-mounted over the original, so "off" or a reboot without the boot hook undoes it.
+# usage: quick-menu.sh on | off | reload | status | inputs | again [inputs]
 exec </dev/null   # luna-send says nothing when its input is a closed pipe, as with "ssh tv sh quick-menu.sh"
-ID=com.webos.app.quicksettings
-TARGET=/usr/palm/applications/$ID
-APP=$(cd "$(dirname "$0")" && pwd)/app
+HERE=$(cd "$(dirname "$0")" && pwd); APP=$HERE/app
 SAM=luna://com.webos.applicationManager
-STOPPED=/tmp/webos-quick-menu.stopped   # we closed it ourselves, and take care of the rest
+
+# Which of the two the rest is about. The input menu is the same app with another first page: a folder of links, and a manifest of its own.
+menu() { ID=com.webos.app.quicksettings; FROM=$APP; about; }
+inputs() { ID=com.webos.app.quickinputpicker; FROM=$HERE/inputs; about; }
+about() { TARGET=/usr/palm/applications/$ID; STOPPED=/tmp/webos-quick-menu.stopped.$ID; }   # stopped: we closed it ourselves, and take care of the rest
 
 luna() { luna-send -w 5000 -n 1 "$1" "$2" 2>&1; }
 mounted() { grep -q " $TARGET " /proc/mounts; }
@@ -25,31 +27,48 @@ reread() {
 restore() { unmount; reread; }
 stop() { : > $STOPPED; luna $SAM/closeByAppId "{\"id\":\"$ID\"}" >/dev/null; }
 load() { rm -f $STOPPED; luna $SAM/launch "{\"id\":\"$ID\",\"params\":{\"preload\":\"full\"},\"preload\":\"full\"}" >/dev/null; }   # out of sight
+on() {
+  stop
+  unmount && mount --bind "$FROM" "$TARGET" || { restore; echo "mount failed, LG's menu restored"; return 1; }
+  reread; sleep 1
+  [ "$(kind)" = web ] || { restore; echo "not picked up, LG's menu restored"; return 1; }
+  load
+  echo "on"
+}
+off() { stop; restore; sleep 1; echo "off ($(kind))"; }
+reload() { mounted || return 0; stop; sleep 1; load; }
+# The input menu is on or off as it says in what the menu keeps, so an update, a new installation and a restart leave it as it is
+wanted() { grep -qs '"inputMenu":"on"' "$APP/mine/memory.js" && [ -d "$TARGET" ]; }
+follow() {
+  inputs
+  if wanted; then
+    unmount; rm -rf "$FROM"; mkdir "$FROM" && ln -s "$APP"/* "$FROM/" && rm "$FROM/appinfo.json" &&
+      sed 's/com.webos.app.quicksettings/com.webos.app.quickinputpicker/;s/index.html/inputs.html/;s/"title": "[^"]*"/"title": "Inputs"/;s/"west"/"south"/' "$APP/appinfo.json" > "$FROM/appinfo.json" && on
+  elif mounted; then off; else echo "off"; fi
+}
 
+menu
 case "$1" in
   on)
     [ -s "$APP/index.html" ] && [ -s "$APP/appinfo.json" ] || { echo "app folder incomplete: $APP"; exit 1; }
-    stop
-    unmount && mount --bind "$APP" "$TARGET" || { restore; echo "mount failed, LG's menu restored"; exit 1; }
-    reread; sleep 1
-    [ "$(kind)" = web ] || { restore; echo "not picked up, LG's menu restored"; exit 1; }
-    load
-    echo "on" ;;
+    on || exit 1
+    follow >/dev/null ;;
+  inputs)   # switched on or off in the menu. Glasshouse can have given the button another job
+    follow; wanted && node "$HERE/tools/button.js" input 2>/dev/null; true ;;
   reload)   # after new logos: the page is loaded again
-    mounted || exit 0
-    stop; sleep 1
-    load ;;
+    reload; inputs; reload ;;
   again)   # the TV closed the page, which asks for this with its last breath. Not if it was us, or if a press was faster
-    for i in 1 2 3 4 5 6 7 8 9 10; do
+    [ "$2" = inputs ] && inputs
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
       sleep .1
       [ -e $STOPPED ] && exit 0
       mounted || exit 0
       luna $SAM/running '{}' | grep -q "\"$ID\"" || { load; exit 0; }
     done ;;
   off)
-    stop
-    restore; sleep 1; echo "off ($(kind))" ;;
+    off
+    inputs; if mounted; then off >/dev/null; fi ;;
   status)
     mounted && echo "on ($(kind))" || echo "off ($(kind))" ;;
-  *) echo "usage: $0 on|off|reload|again|status"; exit 1 ;;
+  *) echo "usage: $0 on|off|reload|status|inputs|again"; exit 1 ;;
 esac

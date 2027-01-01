@@ -88,7 +88,7 @@
   };
   // A moving picture in the shape live/picture.py sends it: brightness, then colour. demo.dark: a film the TV keeps to itself.
   root.demoPictures = function (take, ready) {
-    var W = 240, H = 270, over = false, n = 0;
+    var over = false, n = 0;
     setTimeout(function () { if (!over) ready(); }, 60);
     demo.eyes = (demo.eyes || 0) + 1;
     return { end: function () { over = true; demo.eyes--; }, ask: function (what) {
@@ -96,7 +96,7 @@
       demo.asked = (demo.asked || '') + what;
       what = what.toLowerCase();
       if (what === 's') return true;
-      var ui = what === 'u', b = new Uint8Array(8 + (ui ? W * H * 4 : W * H * 1.5)), h = new DataView(b.buffer), x, y, o = 8;
+      var low = /[wi]/.test(what), W = low ? 480 : 240, H = low ? 70 : 270, ui = /[ui]/.test(what), b = new Uint8Array(8 + (ui ? W * H * 4 : W * H * 1.5)), h = new DataView(b.buffer), x, y, o = 8;
       h.setUint8(0, ui ? 2 : 1); h.setUint16(4, W, true); h.setUint16(6, H, true); n++;
       if (ui) for (y = 0; y < H; y++) for (x = 0; x < W; x++, o += 4) { b[o] = 200 - y / 2; b[o + 1] = 90 + x / 3; b[o + 2] = 60 + y / 2; b[o + 3] = 255; }
       else if (demo.dark) b.fill(16, 8, 8 + W * H), b.fill(128, 8 + W * H);

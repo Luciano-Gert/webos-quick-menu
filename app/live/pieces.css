@@ -13,7 +13,7 @@
 [data-pieces] #hero{height:92px;margin:0}
 [data-pieces] #quick .big .track{width:400px}
 [data-pieces] #quick .row{height:60px}
-[data-pieces] #quick .row.big{height:84px;margin:4px 0 40px;padding-bottom:24px;border-width:0;border-radius:22px}
+[data-pieces] #quick .row.big{height:96px;margin:4px 0 40px;padding-bottom:36px;border-width:0;border-radius:22px}
 [data-pieces] #quick .row.big.below{margin-top:40px}
 [data-pieces] .rule{height:36px}
 [data-pieces] .foot{height:40px}
@@ -26,6 +26,7 @@
 [data-pieces] .top{position:relative;z-index:0;width:56px;height:56px}
 [data-pieces] .input{width:calc(50% - 10px);height:132px;margin-top:20px}
 [data-pieces] .compact .input{width:calc(25% - 15px);height:84px}
+[data-pieces] #main:not(.compact) .dot{top:22px;right:22px}   /* the corners are rounder */
 [data-pieces] #help.warn p:first-child{display:inline-block;max-width:100%;margin:0 -12px;padding:0 14px 0 12px;border-radius:14px;background:rgba(12,13,17,.78)}   /* red is hard to read on a bright picture */
 [data-pieces] .solo .row.focus{background-color:transparent}
 

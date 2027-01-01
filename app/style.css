@@ -49,7 +49,7 @@ svg{flex:none;display:block}
 .logo svg{height:44px;width:44px}
 .input .name{font-size:20px;line-height:26px;color:var(--dim);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .input.current .name{color:var(--fg)}
-.dot{position:absolute;top:16px;right:16px;width:8px;height:8px;border-radius:50%;background:var(--fg);visibility:hidden}
+.dot{position:absolute;top:20px;right:20px;width:8px;height:8px;border-radius:50%;background:var(--fg);visibility:hidden}
 .signal .dot{visibility:visible}
 
 /* Groups are set apart by empty space, not by lines */
@@ -162,7 +162,7 @@ svg{flex:none;display:block}
 .compact .logo{margin:0}
 .compact .logo canvas{max-width:70px;max-height:34px}
 .compact .logo svg{width:34px;height:34px}
-.compact .dot{top:12px;right:12px}
+.compact .dot{top:auto;right:auto;bottom:10px;left:50%;margin-left:-4px}   /* below the logo: in the corner a wide one would touch it */
 #hero{flex:none;display:flex;justify-content:center;align-items:flex-end;height:96px;margin:0 0 6px}
 .fig{width:50%;text-align:center}
 .fig b{display:block;font:400 64px/64px Outfit,sans-serif;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
@@ -229,7 +229,7 @@ canvas.code{display:block;margin:24px 24px 16px;border-radius:20px}
 
 /* Shrunk to the one row being adjusted */
 .solo{background:transparent!important;border-color:transparent!important}
-#live{position:absolute;left:-24px;top:-24px;width:752px;height:1080px;visibility:hidden}   /* only there with a style that copies the video */
+#live{position:absolute;left:-24px;top:-24px;width:904px;height:1080px;visibility:hidden}   /* only there with a style that copies the video */
 .lit #live{visibility:visible}   /* not before it is drawn: what is on it until then is from the last opening */
 .at-right #live{left:auto;right:-24px}
 .solo #rail,.solo .head,.solo #help,.solo .row{visibility:hidden}
@@ -246,18 +246,14 @@ canvas.code{display:block;margin:24px 24px 16px;border-radius:20px}
 .attached.at-right #rail{width:104px;padding:48px 0 48px 23px}
 .attached.at-right .body{padding:48px 48px 48px 12px}
 
-/* A word about something new, beside the menu */
-#note{position:absolute;left:100%;width:330px;margin-left:20px;padding:18px 24px 20px;border:1px solid var(--line);border-radius:20px;background:#000;pointer-events:none;visibility:hidden}
-#note.shown{visibility:visible}
-#note b{font:400 24px/32px Outfit,Manrope,sans-serif}
+/* Beside the menu, and made of what it is made of: a word about something new, and the name of the network next to its icon */
+#note,#tip{position:absolute;left:100%;margin-left:20px;border:1px solid;border-color:inherit;border-radius:28px;background:inherit;pointer-events:none;visibility:hidden}
+#note.shown,#tip.shown{visibility:visible}
+.at-right #note,.at-right #tip{left:auto;right:100%;margin:0 20px 0 0}
+#note{width:330px;padding:18px 24px 20px}
+#note b,#tip b{font:400 24px/32px Outfit,Manrope,sans-serif}
 #note p{margin-top:4px;overflow-wrap:break-word;font-size:19px;line-height:27px;color:var(--dim)}
-.at-right #note{left:auto;right:100%;margin:0 20px 0 0}
-
-/* The name of the network, under its icon. The same in every theme */
-#tip{position:absolute;right:23px;top:96px;max-width:360px;padding:12px 22px 13px;border:1px solid var(--line);border-radius:16px;background:#000;pointer-events:none;visibility:hidden;white-space:nowrap}
-#tip.shown{visibility:visible}
+#tip{top:-1px;max-width:360px;padding:12px 28px 13px;white-space:nowrap}
 #tip b,#tip i{display:block;overflow:hidden;text-overflow:ellipsis;font-style:normal}
-#tip b{font:400 24px/32px Outfit,Manrope,sans-serif}
 #tip i{font-size:18px;line-height:26px;color:var(--dim)}
-.attached #tip{top:121px}
-.attached.at-right #tip{right:48px}
+.attached #tip{top:47px}
