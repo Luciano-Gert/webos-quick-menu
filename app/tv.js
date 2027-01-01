@@ -361,6 +361,7 @@
   function nextTo(name) { return decodeURI(location.pathname).replace(/[^\/]*$/, name); }
   var CHANNEL = 'org.webosbrew.hbchannel.service/', HOME = '/var/lib/webos-quick-menu/';
   function asRoot(command, patience) { return call(CHANNEL + 'exec', { command: command }, null, patience, true); }
+  function said(command, patience) { return asRoot(command, patience).then(function (r) { return String(r.stdoutString || '').trim(); }); }   // what it prints
   function quoted(s) { return "'" + s.replace(/["\\\x00-\x1f]/g, ' ').replace(/'/g, "'\\''") + "'"; }
   // Small pictures of what is on screen: live/picture.py hands one over each time it is asked. take: gets them, ready: now it can be
   // asked, lost: it is gone, or this TV does not have it.
@@ -435,7 +436,7 @@
       x.send();
     },
     // For "Check for updates" (updates.js). The version that is installed, and what is written about the newest one
-    version: function () { return asRoot('cat ' + HOME + 'VERSION').then(function (r) { return String(r.stdoutString || '').trim(); }); },
+    version: function () { return said('cat ' + HOME + 'VERSION'); },
     newest: function () {
       if (!Bridge) return root.demoCall('demo/newest').then(function (r) { return r.text; });
       return new Promise(function (ok, no) {
@@ -448,11 +449,11 @@
     },
     // The whole update, which goes on without this page. Answers "done" or "failed" if the page is still there then.
     update: function (p, done, failed) {
-      return asRoot('sh ' + HOME + 'install.sh update ' + [p.url, p.hash, p.version, done, failed].map(quoted).join(' '), 420000).then(function (r) { return String(r.stdoutString || '').trim(); });
+      return said('sh ' + HOME + 'install.sh update ' + [p.url, p.hash, p.version, done, failed].map(quoted).join(' '), 420000);
     },
     // The log of "Measure this TV": it takes some seconds. Answers with the address where a phone can get it.
     measure: function (openings) {
-      return asRoot('sh ' + HOME + 'install.sh measure ' + btoa(openings), 90000).then(function (r) { return String(r.stdoutString || '').trim(); });
+      return said('sh ' + HOME + 'install.sh measure ' + btoa(openings), 90000);
     },
     launchParams: function () { try { return JSON.parse(sys.launchParams) || {}; } catch (e) { return {}; } },
     show: function () { if (sys && sys.activate) sys.activate(); },
@@ -460,8 +461,9 @@
     shown: function (each) { if (sys) document.addEventListener('visibilitychange', function () { each(!document.hidden); }); },
     hide: function () { if (sys && sys.hide) sys.hide(); },
     again: function (what) { if (!Via) asRoot('sh ' + HOME + 'quick-menu.sh again ' + (what || '') + ' </dev/null >/dev/null 2>&1 &').catch(function () {}); },   // this page is going: see quick-menu.sh
-    // The page for the Input button, on or off as it is written in mine/memory.js. Says who has that button, if it is not the TV
-    inputMenu: function () { return asRoot('sh ' + HOME + 'quick-menu.sh inputs').then(function (r) { return String(r.stdoutString || '').trim(); }); },
+    // The page for the Input button, on or off as it is written in mine/memory.js. Says "glasshouse" if that has the button, which is then taken from it
+    inputMenu: function () { return said('sh ' + HOME + 'quick-menu.sh inputs'); },
+    inputButton: function () { return said('node ' + HOME + 'tools/button.js input'); },
     close: function () { if (Bridge) root.close(); }
   };
 })(window);

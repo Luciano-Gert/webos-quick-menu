@@ -53,8 +53,11 @@ case "$1" in
     [ -s "$APP/index.html" ] && [ -s "$APP/appinfo.json" ] || { echo "app folder incomplete: $APP"; exit 1; }
     on || exit 1
     follow >/dev/null ;;
-  inputs)   # switched on or off in the menu. Glasshouse can have given the button another job
-    follow; wanted && node "$HERE/tools/button.js" input 2>/dev/null; true ;;
+  inputs)   # switched on or off in the menu. If Glasshouse gave the button another job, it is taken back, after the menu could say so
+    follow
+    if wanted && [ -n "$(node "$HERE/tools/button.js" input 2>/dev/null)" ]; then
+      echo "glasshouse"; (sleep 4; wanted && node "$HERE/tools/button.js" take input) >/dev/null 2>&1 &
+    fi ;;
   reload)   # after new logos: the page is loaded again
     reload; inputs; reload ;;
   again)   # the TV closed the page, which asks for this with its last breath. Not if it was us, or if a press was faster

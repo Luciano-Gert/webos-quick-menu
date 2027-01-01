@@ -197,8 +197,16 @@
   }
   // Into the file without waiting for the closing, which never comes if the TV is turned off with the menu open. Once per change, not per step.
   // The page for the Input button. The setting is written first: quick-menu.sh and that page read it from there
-  var taken = false;   // Glasshouse has that button
-  function inputMenu() { file(true).then(TV.inputMenu).then(function (says) { taken = /glasshouse/.test(says); drawHelp(); }).catch(function () {}); }
+  // Glasshouse can have that button. quick-menu.sh then takes it a few seconds later, for which the TV's screen starts again and with it this page: whoever is still here has to look who has it now
+  var taken = '';
+  function inputMenu() {
+    function say(what) { taken = what; drawHelp(); }
+    file(true).then(TV.inputMenu).then(function (says) {
+      if (!/glasshouse/.test(says)) return say('');
+      say('inputTaking');
+      setTimeout(function () { TV.inputButton().then(function (who) { say(who ? 'inputTaken' : ''); }).catch(function () {}); }, 15000);
+    }).catch(function () {});
+  }
   function saveOwn() { applyOwn(); offer(); keep('quickMenu', kept()); clearTimeout(filing); filing = setTimeout(file, 500); }
 
   /* ---- rows that are not a setting: what each shows (null hides it) and what OK does ---- */
@@ -260,7 +268,7 @@
     row.slow = function (v) { return label === 'theme' ? Themes.slow(own, v || own.theme) : label === 'themeStyle' && Themes.slow(own, own.theme, v || own.themeStyle); };
     row.help = function () {
       if (info && info.help) return info.help();
-      if (label === 'inputMenu' && own.inputMenu === 'on' && taken) return Labels.help('inputTaken');
+      if (label === 'inputMenu' && own.inputMenu === 'on' && taken) return Labels.help(taken);
       if (label === 'lookMode') return Labels.help('look_' + own.lookMode);
       if (label === 'lookFor') return Labels.help(own.lookFor === 'all' ? 'lookAll' : own.each[own.lookFor] ? 'lookOwn' : 'lookNone').replace('{n}', nameOf(own.lookFor));
       return Labels.help(label);

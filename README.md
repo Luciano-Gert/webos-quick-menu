@@ -64,7 +64,7 @@ The Input button can show your inputs in the look of your menu, with your logos 
 - **Turn it on** at the gear, *This menu*, **Input menu**. It is off unless you do. It needs webOS 26.
 - Left and right choose an input, and so does the Input button itself. The TV changes to it a second later, or at once with OK. Back leaves everything as it is.
 - It shows the HDMI inputs.
-- **If Glasshouse has the Input button,** give it back there first, on its *Inputs* page.
+- **If Glasshouse has the Input button,** this menu takes it when you turn this on. The screen goes dark for a moment then. Glasshouse can have it again at any time, on its *Inputs* page.
 
 <details>
 <summary>In every theme</summary>
