@@ -946,10 +946,11 @@
   function drawHelp() {
     if (mode !== 'full') return;
     var r = list ? list.row : focus && focus.row, id = r && specId(r.spec);
-    var slow = !!r && !!r.slow && r.slow(list && focus ? focus.val : undefined);
     var full = !!r && r === refused;
-    help.classList.toggle('warn', slow || full);
-    text(help.firstChild, slow ? Labels.help('slowLook') : full ? Labels.help('menuFull') : list && list.note !== undefined ? list.note : r ? r.help() : '');
+    var slow = !full && !!r && !!r.slow && r.slow(list && focus ? focus.val : undefined);
+    help.classList.toggle('warn', full);
+    help.classList.toggle('info', slow);
+    text(help.firstChild, full ? Labels.help('menuFull') : slow ? Labels.help('slowLook') : list && list.note !== undefined ? list.note : r ? r.help() : '');
     text(help.lastChild, r && !list && !full && canPin(r.spec) ? Labels.hold(QUICK.list(own, scene()).indexOf(id) >= 0) : '');
   }
   function topIn(s, e) { return e.offsetTop - (e.offsetParent === s ? 0 : s.offsetTop); }
