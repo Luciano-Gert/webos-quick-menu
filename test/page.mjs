@@ -20,7 +20,7 @@ const state=(p,h)=>p.evaluate(h=>{const w=document.querySelector('#menu').conten
     return {h,input:w.DEMO.fg.slice(-1),panel:panel.id,pieces:d.querySelectorAll('#quick .pane').length,tab:(w.PAGES[[...d.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('current'))]||{}).id,on:f.row?(f.row.spec.k||f.row.spec.act||f.row.spec.name):f.className,list:!!panel.querySelector('.view:not([hidden])>.head>svg'),html:d.documentElement.className,own:JSON.parse(w.localStorage.quickMenu||'{}'),pic:Object.fromEntries(Object.entries(S.picture).map(([k,v])=>[k,v.v])),other:Object.fromEntries(Object.entries(S.other).map(([k,v])=>[k,v.v])),sound:S.sound.soundMode.v,sleep:!d.querySelector('.sleep').hidden,game:!d.querySelector('#hero').hidden,dark:!document.querySelector('#dark').hidden,field:!!d.querySelector('.field'),about:!d.querySelector('#about').hidden}},h);
 const SOUND=/"soundMode":\{"v":"(\w+)"/.exec(fs.readFileSync(path.join(HERE,'app/demo.js'),'utf8'))[1];
 const LINES={
-  wide:{glass:s=>s.html.includes('theme-glass')&&s.panel==='quick',liquid:s=>s.html.includes('theme-liquid')&&s.panel==='quick'&&s.own.theme==='liquid'&&s.pieces>8,black:s=>s.html.includes('theme-black')&&s.panel==='quick'}
+  wide:{glass:s=>s.html.includes('theme-glass')&&s.panel==='quick',liquid:s=>s.html.includes('theme-liquid')&&s.panel==='quick'&&s.own.theme==='liquid'&&s.pieces>8,uiui:s=>s.html.includes('theme-uiui')&&s.panel==='quick'&&s.pieces>5,level:s=>s.html.includes('theme-level')&&s.panel==='quick',black:s=>s.html.includes('theme-black')&&s.panel==='quick'}
 }; LINES.phone=LINES.wide;
 const named=Object.values(LINES).flatMap(Object.keys);
 await Promise.all([

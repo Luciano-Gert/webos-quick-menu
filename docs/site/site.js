@@ -76,7 +76,7 @@
 
   /* What Liquid Glass bends: on the TV a small copy of the video, in its format (live/picture.py). Here one of the picture on the page. */
   function glass(take, ready) {
-    var W = 240, H = 270, over = false, c = document.createElement('canvas'), g;
+    var W = 480, H = 540, over = false, c = document.createElement('canvas'), g;
     c.width = W; c.height = H; g = c.getContext('2d', { willReadFrequently: true });
     setTimeout(function () { if (!over) ready(); }, 30);
     return { end: function () { over = true; }, ask: function (what) {
@@ -85,7 +85,7 @@
       var e = $('#picture>.on'), ew = e.naturalWidth, eh = e.naturalHeight, tw = tv.clientWidth, th = tv.clientHeight;
       var k = Math.max(tw / ew, th / eh) || 1, from = what === 'V' ? 208 : 0;   // the other half of the TV starts that much earlier
       var ox = ((tw - ew * k) / 2 - at.x) / at.s + from, oy = ((th - eh * k) / 2 - at.y) / at.s;
-      try { g.drawImage(e, ox / 4, oy / 4, ew * k / at.s / 4, eh * k / at.s / 4); } catch (x) { return false; }
+      try { g.drawImage(e, ox / 2, oy / 2, ew * k / at.s / 2, eh * k / at.s / 2); } catch (x) { return false; }
       var d = g.getImageData(0, 0, W, H).data, b = new Uint8Array(8 + W * H * 1.5), h = new DataView(b.buffer), o = 8, i, x, y;
       h.setUint8(0, 1); h.setUint16(4, W, true); h.setUint16(6, H, true);
       for (i = 0; i < d.length; i += 4) b[o++] = 16 + (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) * .859;

@@ -55,6 +55,24 @@ One click away, at the gear: picture, sound, network, gaming, tone and color, mo
 - **Picture settings belong to the input you are watching.** Its name and format are at the top right. *Calibration > Copy to all inputs* gives the others the same ones.
 - **A greyed out setting** does not apply right now, for example tone mapping without HDR.
 
+### Input menu
+
+The Input button can show your inputs in the look of your menu, with your logos and names, along the bottom of the picture.
+
+![The input menu over a picture: Apple TV, PlayStation 5, Nintendo Switch and Mac](docs/input-menu.jpg)
+
+- **Turn it on** at the gear, *This menu*, **Input menu**. It is off unless you do. It needs webOS 26.
+- Left and right choose an input, and so does the Input button itself. The TV changes to it a second later, or at once with OK. Back leaves everything as it is.
+- It shows the HDMI inputs.
+- **If Glasshouse has the Input button,** give it back there first, on its *Inputs* page.
+
+<details>
+<summary>In every theme</summary>
+
+![The input menu in Black, UiUi Glass dark and light, Glass, Liquid Glass and Level](docs/input-menu-themes.jpg)
+
+</details>
+
 ### Network, without leaving the picture
 
 LG's network settings cover the whole screen. Here the network is one more page of the menu, beside the picture.
@@ -69,13 +87,15 @@ LG's network settings cover the whole screen. Here the network is one more page 
 
 ### Themes
 
-<p align="center"><img src="docs/themes.gif" alt="The menu in Black, in the colors and styles of Glass, and in Liquid Glass"></p>
+<p align="center"><img src="docs/themes.gif" alt="The menu in Black, UiUi Glass, Glass, Liquid Glass and Level"></p>
 
 - **Black** is the original, and what you get if you change nothing.
 - **UiUi Glass** is dark or light glass. What is selected is a clear lens that glides through the menu and bends what is under it. The design follows [UiUi](https://github.com/ktiays/UiUi) by ktiays. Like Liquid Glass it draws the video again, live.
 - **Glass** lets the picture through: Clear, Smoke, Fade, Light or Solid, in six colors, as see-through as you like. By [picu555](https://github.com/picu555).
 - **Liquid Glass** is made of pieces that bend the picture at their edges. Its Liquid and Frosted styles draw the video again, live, and need much more of the TV. Its Clear style does without that.
 - **Level** is solid graphite. A setting with a level is filled up to it over its whole row, and what is selected is white.
+
+<p align="center"><img src="docs/uiui-glass.gif" alt="UiUi Glass, dark and light: a clear lens glides through the menu and bends what is under it"></p>
 
 > **In games,** and with any 4K picture above 60 Hz, UiUi Glass and the Liquid and Frosted styles give way to Black: the game leaves too little of the TV for them. They are back afterwards by themselves. With *Look for each input* you can give the console another look, for example Glass or Level.
 
@@ -117,6 +137,7 @@ The menu has the settings people change most, not everything LG has. One that yo
 | **Full panel** | all the pages | all the pages |
 | **Your own logos** | yes | yes |
 | **[Themes](#themes)** | yes | not tested yet |
+| **[Input menu](#input-menu)** | yes | no |
 | **Gaming page** | VRR, game genre, input delay, FPS counter and more | game optimization, for each HDMI input |
 | **Real FPS and Hz in games,** and resolution, HDR and VRR at the bottom | yes | from webOS 5, with *Signal and FPS* turned on in [This menu](#menu-options) |
 | **[Ambient lighting](#ambient-lighting)** | yes, once you turn it on | the same |
@@ -305,7 +326,7 @@ The quick menu stays as it is. To have one of these there, hold OK on it, as wit
 
 The full panel has a page for the menu itself, *This menu*:
 
-<img src="docs/menu-options.png" width="376" alt="The menu's own page, with all its options">
+<img src="docs/menu-options.png" width="376" alt="The menu's own page">
 
 | Option | What it does |
 |---|---|
@@ -318,6 +339,7 @@ The full panel has a page for the menu itself, *This menu*:
 | **Language** | the TV's own by default, or English, Czech, German, Greek, Spanish, French, Italian, Dutch, Polish, Brazilian Portuguese, Russian or Turkish |
 | **Ambient lighting** | a page for [the LED strip behind the TV](#ambient-lighting). Off unless you turn it on |
 | **Pointer in this menu** | turned off, the Magic Remote's pointer stays out of sight while the menu is open, and only the buttons move the selection. On webOS 25 and older it goes away as soon as you press the Settings button |
+| **Input menu** | [your inputs in this look](#input-menu) for the Input button. Off unless you turn it on. webOS 26 |
 | **Arrange the quick menu** | [move, remove and add](#make-it-yours) settings and inputs |
 | **Start on** | what is already selected when the menu opens: the input that is on, or your first setting |
 | **Look for new versions** | once a day, and tells you when there is one. Nothing is installed by itself |
@@ -398,21 +420,24 @@ Opening is the menu's own part: from the moment the TV passes on your button pre
 
 | | Opening, Apple TV<br>4K 60 Hz | Opening, PS5 game<br>4K 120 Hz, HDR, VRR | Smoothness<br>Apple TV | Smoothness<br>PS5 game |
 |---|---|---|---|---|
-| **Black** | 157 ms | 191 ms | 60 | 60 |
-| **Glass**, Clear | 151 ms | 215 ms | 60 | 60 |
-| **Glass**, Fade | 147 ms | 258 ms | 60 | 60 |
-| **Glass**, Smoke, Light, Solid | 149 to 154 ms | | 60 | |
-| **Liquid Glass**, Clear | 147 ms | 281 ms | 60 | 60 |
-| **Liquid Glass**, Frosted | 168 ms | 467 ms | 60 | 36 |
-| **Liquid Glass**, Liquid | 170 ms | 338 ms | 60 | 36 |
+| **Black** | 131 ms | 191 ms | 60 | 60 |
+| **UiUi Glass**, Dark | 139 ms | as Black | 60 | as Black |
+| **UiUi Glass**, Light | 141 ms | as Black | 60 | as Black |
+| **Glass**, Clear | 127 ms | 215 ms | 60 | 60 |
+| **Glass**, Fade | 136 ms | 258 ms | 60 | 60 |
+| **Glass**, Smoke, Light, Solid | 133 to 136 ms | | 60 | |
+| **Liquid Glass**, Clear | 132 ms | 281 ms | 60 | 60 |
+| **Liquid Glass**, Frosted | 140 ms | as Black | 60 | as Black |
+| **Liquid Glass**, Liquid | 138 ms | as Black | 60 | as Black |
+| **Level** | 136 ms | | 60 | |
 
-While Liquid or Frosted is open, the TV's processor is at about 35% with the Apple TV and 75% with the PS5 game. With every other theme it is at 5 to 12%. Closed, the menu asks the TV for nothing, whatever the theme.
+UiUi Glass, Liquid and Frosted [give way to Black](#themes) over such a game. With the Apple TV, the TV's processor is at about 45 to 55% while one of them is open. With every other theme it is at 5 to 12%. Closed, the menu asks the TV for nothing, whatever the theme.
 
 ### Size
 
 | On the TV | This menu | LG's quick settings |
 |---|---|---|
-| App | **0.7 MB**, 40 files | 32.2 MB, 443 files |
+| App | **0.9 MB**, 52 files | 32.2 MB, 443 files |
 
 LG's number is without the separate apps it opens for the full settings and the network. The whole project, with the black screens and the tools, takes 4 MB.
 
@@ -428,7 +453,7 @@ The comparison with LG was made with `tools/speed.js`, the same way for both, on
 
 The first opening after restarting the TV was measured once, only for this menu, and is not counted above: 367 ms. After a longer time closed, the first opening also takes a little longer.
 
-The themes were timed by the menu itself: 525 openings with the Apple TV, on the last build before 1.3.0, and 46 with the PS5, on 1.3.0. The numbers of Liquid and Frosted over the PS5 game are from 1.5.0.
+The themes were timed by the menu itself: with the Apple TV on 1.8.0, ten openings of each, and with the PS5 on 1.3.0.
 
 To measure your own TV with webOS 26, close everything on the screen and run this as root, from the unpacked project. Not during a game: the frame rate in the menu keeps changing, and would count as still loading.
 
@@ -446,6 +471,7 @@ sh /var/lib/webos-quick-menu/quick-menu.sh on     # this menu again
 ## Thanks
 
 - [picu555](https://github.com/picu555): the Glass theme
+- [ktiays](https://github.com/ktiays): [UiUi](https://github.com/ktiays/UiUi), the design UiUi Glass follows
 - [theobch](https://github.com/theobch): the version for webOS 25 and below, tested on the B9
 - [PaRaN01a-hash](https://github.com/PaRaN01a-hash): ambient lighting with WLED
 - [ArdaDaMarda](https://github.com/ArdaDaMarda): the gear on LG's home screen, and the cause of the interrupted Wi-Fi
