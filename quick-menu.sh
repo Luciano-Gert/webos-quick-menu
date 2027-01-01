@@ -27,6 +27,10 @@ reread() {
 restore() { unmount; reread; }
 stop() { : > $STOPPED; luna $SAM/closeByAppId "{\"id\":\"$ID\"}" >/dev/null; }
 load() { rm -f $STOPPED; luna $SAM/launch "{\"id\":\"$ID\",\"params\":{\"preload\":\"full\"},\"preload\":\"full\"}" >/dev/null; }   # out of sight
+there() { luna $SAM/running '{}' | grep -q "\"$ID\""; }
+# After Glasshouse has changed a button it starts the TV's screen again, and every page is gone without a word. Loaded before the screen is back, a page would have no window.
+missed() { [ ! -e $STOPPED ] && mounted && ! there; }
+back() { for i in 1 2 3 4 5 6 7 8 9 10 11 12; do sleep 2; for which in menu inputs; do $which; if missed; then sleep 3; missed && load; fi; done; done; }
 on() {
   stop
   unmount && mount --bind "$FROM" "$TARGET" || { restore; echo "mount failed, LG's menu restored"; return 1; }
@@ -56,7 +60,7 @@ case "$1" in
   inputs)   # switched on or off in the menu. If Glasshouse gave the button another job, it is taken back, after the menu could say so
     follow
     if wanted && [ -n "$(node "$HERE/tools/button.js" input 2>/dev/null)" ]; then
-      echo "glasshouse"; (sleep 4; wanted && node "$HERE/tools/button.js" take input) >/dev/null 2>&1 &
+      echo "glasshouse"; (sleep 4; wanted && node "$HERE/tools/button.js" take input && back) >/dev/null 2>&1 &
     fi ;;
   reload)   # after new logos: the page is loaded again
     reload; inputs; reload ;;
@@ -66,7 +70,7 @@ case "$1" in
       sleep .1
       [ -e $STOPPED ] && exit 0
       mounted || exit 0
-      luna $SAM/running '{}' | grep -q "\"$ID\"" || { load; exit 0; }
+      there || { load; exit 0; }
     done ;;
   off)
     off
